@@ -1703,18 +1703,7 @@ function drawDecals(cx, cy) {
   }
   ctx.globalAlpha = 1;
 }
-function drawArena(cx, cy) {
-  const a = game.arena; if (!a) return;
-  const x = a.x - cx, y = a.y - cy;
-  ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,.5)';
-  ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.arc(x, y, a.r, 0, TAU, true); ctx.fill();
-  ctx.strokeStyle = 'rgba(167,139,250,.35)'; ctx.lineWidth = 18; aro(ctx, x, y, a.r);
-  ctx.strokeStyle = '#c4b5fd'; ctx.lineWidth = 3; ctx.setLineDash([22, 14]); ctx.lineDashOffset = -game.t * 40;
-  aro(ctx, x, y, a.r);
-  ctx.setLineDash([]);
-  ctx.restore();
-}
+function drawArena(cx, cy) { Muralla.pinta(cx, cy); }   // muralla.js
 
 function drawZone(z,cx,cy){
   if(Mapas.zona(z,z.x-cx,z.y-cy))return;   // eventos de cada mapa (eventos-mapas.js)

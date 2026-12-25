@@ -79,17 +79,24 @@ const Capsula = (() => {
   const R = [];
   function suelo(cx, cy) { for (const r of R) { const x = r.x - cx, y = r.y - cy, e = T() - r.t0; if (x < -260 || y < -260 || x > VW + 260 || y > VH + 260) continue; const s = r.va ? (T() - r.va) / 1.1 : 0, k = .55 + .45 * sale(e * 6); ctx.save(); ctx.globalAlpha = 1; ctx.translate(x, y); ctx.rotate(r.a); ctx.drawImage(crater(), -165 * k, -165 * k, 330 * k, 330 * k); ctx.restore(); if (s > .05) { if (s < 1) corona(x, y, s * 1.1, 14, 20, 150, 40, 1.1, 111); continue; } if (r.va) continue; const f = e / .5; if (f < 1) { ctx.save(); Volumen.pon('bola', Volumen.fuego(LLAMA), f, x, y, 150, 2, 1); ctx.restore(); luz(x, y, 240, '255,170,80', .5 * (1 - f) ** 2); } sombra(x + 6, y + 9, 80, .55); cel(1, x, y, 1, r.a); if (e >= .75) tapa(x, y, 1, 1, r.a); if (e > .8 && !pocos()) { const f = (e * .5) % 1, k2 = max(.25, 1 - e / 30); bocan('#b9bdc9', .05 + f * .9, x - 40 - 22 * f, y - 36 - 36 * f, 11 + 24 * f, 1 + f, .8 * k2); } }
     if (!game.lobby) for (const Q of players) if (Q.cae > GOLPE) { const f = sat((CAE - Q.cae) / (CAE - GOLPE)), x = Q.capX - cx, y = Q.capY - cy; sombra(x, y, 150 - 78 * f, .2 + .55 * f); luz(x, y, 120 - 50 * f, '255,130,40', .5 * f * f); } }
-  function aire(cx, cy) {
+  function aire(cx, cy) { vuelo(cx, cy); if (me && !game.lobby && !game.vs && me.cae > SALE) letrero(); }
+  function letrero() {   // a dónde llegas: el nombre del mapa entra letra a letra entre las nubes y se va cuando se abre la cápsula
+    const n = (BIOMES[curBiome] || {}).name; if (!n) return; const e = CAE - me.cae, s = sat((me.cae - SALE) / .22), g = ctx, k = min(64, VW / (n.length * .68 + 1)), y = VH * .2 - 16 * (1 - s); g.save(); g.globalAlpha = s; g.font = `900 ${k}px Inter, "Segoe UI", sans-serif`; g.textAlign = 'left'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+    const w = g.measureText(n).width, x = VW / 2 - w / 2, L = [...n], F = (dy, pinta) => { for (let i = 0; i < L.length; i++) { const u = sat((e - .12 - i * .028) / .2), b = 1 - (1 - u) ** 3, a = g.measureText(n.slice(0, i)).width; if (u > 0) { g.globalAlpha = s * sat(u * 2); pinta(L[i], x + a, y + dy - 26 * (1 - b)); } } };
+    g.lineWidth = k * .24; g.strokeStyle = '#17121d'; F(k * .07, (c, X, Y) => g.strokeText(c, X, Y)); F(0, (c, X, Y) => g.strokeText(c, X, Y)); g.fillStyle = '#ffffff'; F(0, (c, X, Y) => g.fillText(c, X, Y));
+    const b = S((e - .3) / .4), l = min(w * .6, 260) * b; g.globalAlpha = s; if (l > 4) { g.fillStyle = '#17121d'; g.fillRect(VW / 2 - l / 2 - 4, y + k * .72 - 4, l + 8, 14); g.fillStyle = `rgb(${rgb()})`; g.fillRect(VW / 2 - l / 2, y + k * .72, l, 6); } g.restore();
+  }
+  function vuelo(cx, cy) {
     const t = T(), L = game.lobby && quien();
     if (L && L.capL > FUEGO) { const f = sat((L.capL - FUEGO) / (FIN - FUEGO)), q = sat((f - .26) / .74), z = mez(1, .07, q ** .8 * q ** .6), x0 = LOBBY.start.x - cx, y0 = LOBBY.start.y - cy, m = S(q * 1.5), x = mez(x0, VW / 2, m), y = mez(y0, VH / 2, m), k = 1 + .5 * S(f / .3) - .12 * q, tr = (1 - q) * 2.4; if (q > 0) cielo(z, x, y, q, 1); const X = x + sin(t * 91) * tr, Y = y + cos(t * 77) * tr; const g0 = .9 * q * q; motor(X, Y, k, t, .8 + .2 * f); cel(1, X, Y, k, g0); cel(2, X, Y, k, g0); velo((f - .84) / .15); return; }
     if (game.lobby) return; for (const r of R) if (r.va) { const s = (t - r.va) / 1.1; if (s < 1) { const k = 1 + 2.6 * s ** 2.2, x = r.x - cx, y = r.y - cy - 40 * s * s; ctx.save(); motor(x, y, k, t, 1 - s); ctx.globalAlpha = 1 - S((s - .45) / .5); cel(1, x, y, k, r.a); cel(2, x, y, k, r.a); ctx.restore(); } }
     for (const Q of players) if (Q !== me && Q.cae > GOLPE) { const f = sat((CAE - Q.cae) / (CAE - GOLPE)); if (f <= 0) continue; const k = 1 + 3.4 * (1 - f) ** 1.4, x = Q.capX - cx, y = Q.capY - cy; ctx.save(); ctx.globalAlpha = sat(f * 3); reentrada(x, y, k, t, f); cel(1, x, y, k, Q.capA || 0); cel(2, x, y, k, Q.capA || 0); ctx.restore(); }
-    if (!me || !(me.cae > GOLPE)) return; const f = sat((CAE - me.cae) / (CAE - GOLPE)), q = sat(f / .84), z = mez(.1, 1, q ** 2.1), x1 = me.capX - cx, y1 = me.capY - cy, m = S((q - .3) / .7), x = mez(VW / 2, x1, m), y = mez(VH / 2, y1, m), k = f < .84 ? 1.5 : mez(1.5, 1, ((f - .84) / .16) ** 2), tr = 2.2; if (z < .999) cielo(z, x, y, q, -1); const X = x + sin(t * 91) * tr, Y = y + cos(t * 77) * tr; const g0 = (me.capA || 0) - .9 * (1 - S(q)); reentrada(X, Y, k, t, S(q * 1.6)); cel(1, X, Y, k, g0); cel(2, X, Y, k, g0); velo(1 - f / .14);
+    if (!me || !(me.cae > GOLPE)) return; const f = sat((CAE - me.cae) / (CAE - GOLPE)), q = sat(f / .84), z = mez(.1, 1, q ** 2.1), x1 = me.capX - cx, y1 = me.capY - cy, m = S((q - .3) / .7), x = mez(VW / 2, x1, m), y = mez(VH / 2, y1, m), k = f < .84 ? 1.5 : mez(1.5, 1, ((f - .84) / .16) ** 2), tr = 2.2; if (z < .999) cielo(z, x, y, q, -1); const X = x + sin(t * 91) * tr, Y = y + cos(t * 77) * tr; const g0 = (me.capA || 0) - .9 * (1 - S(q)); reentrada(X, Y, k, t, S(q * 1.6)); cel(1, X, Y, k, g0); cel(2, X, Y, k, g0); velo(1 - f / .14); 
   }
   // ---------------------------------------------------------------- lógica
   function lanza(A, dt) {   // desde lobbyUpdate, con lobbyAnim.phase === 'war'. Devuelve true cuando ya se ha cambiado de mapa
     const X = LOBBY.start.x, Y = LOBBY.start.y, l = me.capL = A.t, f = S(l / SUBE), paso = (n, s, fn) => { if ((A.e || 0) < n && l >= s) { A.e = n; fn(); } }; me.x = mez(A.sx, X, f); me.y = mez(A.sy, Y + 2, f); me.vx = me.vy = 0; me.moving = false; if (l < SUBE) me.angle = Math.atan2(Y - A.sy, X - A.sx); else me.angle += (PI / 2 - me.angle) * min(1, dt * 14);
-    paso(1, SUBE, () => sfx('kpcierra')); paso(2, CIERRA - .08, () => { sfx('kpclac'); game.shake = max(game.shake, 5); for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1; particles.push({ x: X, y: Y - 40 + i * 6, vx: s * rand(60, 190), vy: rand(-50, 50), t: 0, life: rand(.2, .42), color: i % 3 ? '#ffd27a' : '#ffffff', size: 3 }); } });
+    paso(1, SUBE, () => { sfx('kpcierra'); ftPreload(OPT.map); }); paso(2, CIERRA - .08, () => { sfx('kpclac'); game.shake = max(game.shake, 5); for (let i = 0; i < 14; i++) { const s = i % 2 ? 1 : -1; particles.push({ x: X, y: Y - 40 + i * 6, vx: s * rand(60, 190), vy: rand(-50, 50), t: 0, life: rand(.2, .42), color: i % 3 ? '#ffd27a' : '#ffffff', size: 3 }); } });
     paso(3, FUEGO - .1, () => { sfx('kpvuela'); game.shake = max(game.shake, 15); }); if (l > CIERRA && l < FUEGO) game.shake = max(game.shake, 1 + 5 * (l - CIERRA)); if (l > FUEGO && l < FUEGO + .7) game.shake = max(game.shake, 6);
     if (l < FIN) return false; lobbyAnim = null; me.capL = 0; newGame(lastCharIdx); if (!game.lobby) cae(); return true;
   }
@@ -102,8 +109,12 @@ const Capsula = (() => {
       Q.x = bx; Q.y = by; Q.cae = CAE + (Q === me ? 0 : .1 + .12 * (Q.idx || 0)); Q.angle = Q.capS; }
     if (!solo) { if (game.spawnT !== undefined) game.spawnT += CAE; game.banner = 0; if (game.phase === 'fight') game.phaseT += CAE; } updateCam(); sfx('kpcae');
   }
+  let esp = 0;
+  function tapado(dt) {   // entre las nubes se espera a que llegue la foto del mapa (con mala conexión, tres segundos como mucho): el suelo nunca sale a trozos
+    if (me.cae > CAE - .1) esp = 0; if (me.cae > CAE * .93 || me.cae < CAE * .8 || esp > 3 || !ftOn() || (FT[curBiome].sinfoto ? !FT[curBiome].bajo || artGet(curBiome + '-moqueta') || artGet(curBiome + '-losas') : ftArt())) return false; esp += dt; return true;
+  }
   function paso(dt) {   // P va dentro: ni se mueve ni ataca. Devuelve true mientras dure
-    if (game.lobby && P.capL > 0) { updateCam(dt); return true; } if (!(P.cae > 0)) return false; P.cae = max(0, P.cae - dt); P.vx = P.vy = 0; P.moving = false; const f = P.cae > SALE ? 0 : 1 - P.cae / SALE, d = (MED + P.r + 12) * (1 - (1 - f) ** 1.6); P.x = P.capX + cos(P.capS) * d; P.y = P.capY + sin(P.capS) * d; P.angle = P.capS; if (P.cae === 0) P.hurtCd = max(P.hurtCd || 0, 1); updateCam(dt); return true;
+    if (game.lobby && P.capL > 0) { updateCam(dt); return true; } if (!(P.cae > 0)) return false; if (P === me && tapado(dt)) { P.vx = P.vy = 0; P.moving = false; updateCam(dt); return true; } P.cae = max(0, P.cae - dt); P.vx = P.vy = 0; P.moving = false; const f = P.cae > SALE ? 0 : 1 - P.cae / SALE, d = (MED + P.r + 12) * (1 - (1 - f) ** 1.6); P.x = P.capX + cos(P.capS) * d; P.y = P.capY + sin(P.capS) * d; P.angle = P.capS; if (P.cae === 0) P.hurtCd = max(P.hurtCd || 0, 1); updateCam(dt); return true;
   }
   const TIERRA = { nieve: ['#8fa3bd', '#cfdcec', '#ffffff'], desierto: ['#a5794a', '#d8b37c', '#f6e2b4'], barco: ['#7a5a40', '#a98660', '#dcc5a0'], coliseo: ['#a5794a', '#d8b37c', '#f6e2b4'], volcan: ['#4a3f45', '#7a6a6c', '#b29f9c'] };
   function golpe(Q) {   // toca suelo
@@ -112,7 +123,7 @@ const Capsula = (() => {
     if (net.role !== 'guest') { sfx('kpgolpe'); for (const e of enemies) { const d = hypot(e.x - r.x, e.y - r.y); if (d < 190 && d > 0 && e.type !== 'jefe') { e.x += (e.x - r.x) / d * (190 - d) * .6; e.y += (e.y - r.y) / d * (190 - d) * .6; } } if (Q === me) game.banner = max(game.banner, 3.1); }
   }
   function red(dt) {   // invitado: lleva su propia cuenta desde que le llega el aviso, para que no dé saltos con cada foto del anfitrión
-    for (const Q of players) { if (Q.cae > 0) { Q._cc = Q._cc > 0 ? max(.001, Q._cc - dt) : Q.cae; Q.cae = Q._cc; } else Q._cc = 0; if (!game.lobby) Q.capL = Q._cl = 0; else if (Q.capL > 0) { Q._cl = Q._cl > 0 ? Q._cl + dt : Q.capL; Q.capL = Q._cl; } else Q._cl = 0; }
+    for (const Q of players) { if (Q.cae > 0) { Q._cc = Q._cc > 0 ? (Q === me && tapado(dt) ? Q._cc : max(.001, Q._cc - dt)) : Q.cae; Q.cae = Q._cc; } else Q._cc = 0; if (!game.lobby) Q.capL = Q._cl = 0; else if (Q.capL > 0) { Q._cl = Q._cl > 0 ? Q._cl + dt : Q.capL; Q.capL = Q._cl; } else Q._cl = 0; }
   }
   let juego = null, lugar = '';
   function tick() {   // en todos los clientes: cápsulas caídas, suelo que ocupan y cuándo se marchan solas

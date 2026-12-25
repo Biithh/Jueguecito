@@ -2803,3 +2803,10 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Sonidos: censo de 392 personajes y variantes. Había 132 técnicas mudas y unas 500 voces sueltas de una sola capa. Ahora cada técnica muda tiene su mezcla, 102 ultis que solo llevaban el golpe genérico tienen capa propia, y los sonidos sueltos tienen cuerpo y volumen igualado.
 - Probado: ataque, habilidad, C y ulti de los personajes visibles sin errores; el invitado oye las técnicas del anfitrión (dos navegadores). No cambian daños ni recargas.
 - Sin probar: el sonido **de oído** (aquí no hay altavoces: solo está medido) y el rendimiento con tarjeta gráfica.
+
+## Beta · Repaso para superar a la alfa (25-12-2026)
+- Avisos en una esquina y marcador con el emblema de cada técnica; enemigos más vivos; caída y pantalla final; 17 ultis con dibujo propio; menús nuevos en ordenador y móvil.
+- Llegada al mapa con su nombre, muralla de fuego del color de cada jefe, base despejada (carteles legibles) y mapas al día con la alfa: Laberinto con salas, Pantano encharcado, Barco, Supermercado y otros.
+- Corrección de la comparativa: el «suelo sin dibujar» al entrar era de mi prueba, que se saltaba la cápsula; y el mapa de Nieve no estaba vacío.
+- Probado: 328 fichas con ataque, habilidad, C y ulti sin errores; los 32 mapas con su jefe; en línea (dos páginas, conexión simulada) el invitado ve el mismo Laberinto y la muralla de su color. La muralla cuesta 2,4 ms sin tarjeta gráfica.
+- Sin probar: dos casas distintas, móvil real y tarjeta gráfica.

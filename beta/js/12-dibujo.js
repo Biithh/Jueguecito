@@ -248,29 +248,33 @@ function rectNearCircle(w, x, y, R) { const nx = clamp(x, w.x, w.x + w.w), ny = 
 function genMaze() {
   mapWalls = [];
   const T = 24, cx = WORLD.w / 2, cy = WORLD.h / 2, DOOR = 120, out = [];
-  const add = (x, y, w, h) => { if (w < 8 || h < 8) return; const r = { x, y, w, h }; if (r.x < 0 || r.y < 0 || r.x + r.w > WORLD.w || r.y + r.h > WORLD.h) return; if (rectNearCircle(r, cx, cy, 320)) return; out.push(r); };
+  const add = (x, y, w, h) => { if (Math.max(w, h) < 64 && w !== h) return; const r = { x, y, w, h }; if (r.x < 0 || r.y < 0 || r.x + r.w > WORLD.w || r.y + r.h > WORLD.h) return; if (rectNearCircle(r, cx, cy, 320) || typeof LB_C !== 'undefined' && LB_C.some(c => c && rectNearCircle(r, c[0], c[1], 235))) return; out.push(r); };   // despejado el centro y la plaza de cada sala
   const wall = (horiz, p, a0, a1, doors) => {   // tramo de pared con huecos de puerta
     const len = a1 - a0; if (len < 40) return; const cuts = [];
-    for (let k = 0; k < doors; k++) { const c = a0 + 50 + Math.random() * Math.max(1, len - 100 - DOOR); cuts.push([c, c + DOOR]); }
+    for (let k = 0; k < doors; k++) { const m = len > 330 ? 95 : 50, c = a0 + m + Math.random() * Math.max(1, len - m * 2 - DOOR); cuts.push([c, c + DOOR]); }
     cuts.sort((p1, p2) => p1[0] - p2[0]); let s0 = a0;
-    for (const [c0, c1] of cuts) { if (c0 > s0) horiz ? add(s0, p - T / 2, c0 - s0, T) : add(p - T / 2, s0, T, c0 - s0); s0 = Math.max(s0, c1); }
+    for (const [c0, c1] of cuts) { if (c0 > s0 && (s0 === a0 || c0 - s0 > 70)) horiz ? add(s0, p - T / 2, c0 - s0, T) : add(p - T / 2, s0, T, c0 - s0); s0 = Math.max(s0, c1); }
     if (a1 > s0) horiz ? add(s0, p - T / 2, a1 - s0, T) : add(p - T / 2, s0, T, a1 - s0);
   };
   const split = (x, y, w, h, depth) => {
     const big = w > 520 || h > 520;
     if (depth > 9 || (!big && Math.random() < 0.3) || (w < 260 && h < 260)) {   // habitación final
       if (w > 600 && h > 600 && Math.random() < 0.7) { const step = 220 + Math.random() * 80; for (let px = x + step / 2; px < x + w - 60; px += step) for (let py = y + step / 2; py < y + h - 60; py += step) add(px - 20, py - 20, 40, 40); }   // columnas
-      else if (w > 300 && h > 300 && Math.random() < 0.35) { const s2 = 110 + Math.random() * 40, ox = x + 30 + Math.random() * (w - s2 - 60), oy = y + 30 + Math.random() * (h - s2 - 60); wall(true, oy, ox, ox + s2, 1); wall(true, oy + s2, ox, ox + s2, 0); wall(false, ox, oy, oy + s2, 0); wall(false, ox + s2, oy, oy + s2, 0); }   // armario minúsculo en medio de la sala
+      else if (w > 300 && h > 300 && Math.random() < 0.35) { const s2 = 110 + Math.random() * 40, ox = x + 30 + Math.random() * (w - s2 - 60), oy = y + 30 + Math.random() * (h - s2 - 60); wall(true, oy, ox - T / 2, ox + s2 + T / 2, 1); wall(true, oy + s2, ox - T / 2, ox + s2 + T / 2, 0); wall(false, ox, oy, oy + s2, 0); wall(false, ox + s2, oy, oy + s2, 0); }   // armario minúsculo en medio de la sala
       if (Math.random() < 0.3) { const horiz = Math.random() < 0.5, L = 120 + Math.random() * 200; horiz ? add(x + Math.random() * Math.max(1, w - L), y + h * (0.3 + Math.random() * 0.4), L, T) : add(x + w * (0.3 + Math.random() * 0.4), y + Math.random() * Math.max(1, h - L), T, L); }   // tabique suelto que no lleva a nada
       return;
     }
     const horiz = h > w ? true : w > h ? false : Math.random() < 0.5, k = 0.3 + Math.random() * 0.4;
-    const drift = Math.random() < 0.15 ? (Math.random() - 0.5) * 60 : 0;   // a veces la pared está un poco descolocada
-    if (horiz) { const p = Math.round(y + h * k); if (Math.random() > 0.12) wall(true, p + drift, x, x + w, Math.random() < 0.3 ? 2 : 1); split(x, y, w, p - y, depth + 1); split(x, p, w, y + h - p, depth + 1); }
-    else { const p = Math.round(x + w * k); if (Math.random() > 0.12) wall(false, p + drift, y, y + h, Math.random() < 0.3 ? 2 : 1); split(x, y, p - x, h, depth + 1); split(p, y, x + w - p, h, depth + 1); }
+    if (horiz) { const p = Math.round(y + h * k); if (Math.random() > 0.12) wall(true, p, x, x + w, Math.random() < 0.3 ? 2 : 1); split(x, y, w, p - y, depth + 1); split(x, p, w, y + h - p, depth + 1); }
+    else { const p = Math.round(x + w * k); if (Math.random() > 0.12) wall(false, p, y, y + h, Math.random() < 0.3 ? 2 : 1); split(x, y, p - x, h, depth + 1); split(p, y, x + w - p, h, depth + 1); }
   };
   split(0, 0, WORLD.w, WORLD.h, 0);
-  mapWalls = out;
+  // repaso: fuera los tabiques pegados a otro paralelo y las puntas que casi tocan un muro se alargan hasta él, para que no queden rendijas ni muros dobles
+  const hz = w => w.w > w.h, col = w => w.w === w.h, ax = w => hz(w) ? w.y : w.x, a0 = w => hz(w) ? w.x : w.y, a1 = w => hz(w) ? w.x + w.w : w.y + w.h;
+  out.sort((p, q) => Math.max(q.w, q.h) - Math.max(p.w, p.h)); const ok = [];
+  for (const w of out) { if (!col(w) && ok.some(o => !col(o) && hz(o) === hz(w) && Math.abs(ax(o) - ax(w)) < 74 && ax(o) !== ax(w) && Math.min(a1(o), a1(w)) - Math.max(a0(o), a0(w)) > -20)) continue; ok.push(w); }
+  for (const w of ok) if (!col(w)) for (const o of ok) if (!col(o) && hz(o) !== hz(w) && ax(w) + T / 2 > a0(o) - 30 && ax(w) + T / 2 < a1(o) + 30) { const p = ax(o), s = a0(w), e = a1(w); if (s > p + T && s < p + T + 30) { if (hz(w)) { w.x = p; w.w = e - p; } else { w.y = p; w.h = e - p; } } else if (e < p && e > p - 30) { if (hz(w)) w.w = p + T - s; else w.h = p + T - s; } }
+  mapWalls = ok;
 }
 // nave de carga: pasillos y salas con puertas que se pueden cerrar
 function genShip() {

@@ -2985,7 +2985,8 @@ function drawHud() {
 
   }
   drawPortalArrow();
-  if (MOBILE) { ctx.save(); ctx.translate(players.length > 1 && !game.vs ? -164 : -138, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
+  const pasea = game.lobby && !(P.x > ARENA.x - 160 && Math.abs(P.y - ARENA.y - ARENA.h / 2) < ARENA.h / 2 + 90);   // paseando por la base el arma no hace falta: solo sale en la zona de pruebas
+  if (pasea) ; else if (MOBILE) { ctx.save(); ctx.translate(players.length > 1 && !game.vs ? -164 : -138, -(VH - 92) + 120); drawWeaponBox(); ctx.restore(); }   // en móvil, arriba para no quedar bajo los botones
   else drawWeaponBox();
   if (!game.lobby) { Marcador.mejoras(); Marcador.tecnicas(); } else if (MOBILE) Marcador.tecnicas();
   // tus compañeros en el modo online
