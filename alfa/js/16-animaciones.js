@@ -359,18 +359,19 @@ function drawThermal(cx, cy) {
 const HELD_W = { caballerito: '#e5e7eb', cazador: '#e5e7eb', explorador: '#bfdbfe', motosierra: '#fb923c', paladin: '#fbbf24', tirano: '#ef4444', triplet: '#fde68a', segador: '#c4b5fd',
   respiro: '#38bdf8', capitan: '#e5e7eb', taladro: '#fde047', espartano: '#7dd3fc', aventurero: '#fde047', garras: '#e5e7eb', impostor: '#e5e7eb', escudera: '#fbbf24', enten: '#fb7185',
   kai: '#f97316', jay: '#60a5fa', mercenario: '#e5e7eb', remolino: '#fb923c' };
+const HELD_GIRO = { caballerito: 0.6, triplet: 0.55, paladin: -0.9 };   // lo que su ficha ya gira el arma por su cuenta: se descuenta para que siga a la estela
 const HELD_STY = new Set(['blade', 'sword', 'claw', 'saber', 'saw', 'spear']);
 function swingCur(s) { const f = s.t / s.life, prog = Math.min(1, f * 2.2), ease = 1 - (1 - prog) * (1 - prog), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2; return s.flip > 0 ? a0 + (a1 - a0) * ease : a1 - (a1 - a0) * ease; }
 function heldSlash(Q) { if (!Q || !HELD_W[Q.c.id] || (Q.c.id === 'mercenario' && Q.mode !== 'katanas')) return null; for (const s of slashes) if (s.follow && s.o === Q && HELD_STY.has(s.style)) return s; return null; }
 // cuánto gira el arma de la mano en este momento del barrido
-function heldSwingRot(Q) { const s = heldSlash(Q); if (!s) return null; const f = s.t / s.life; return { rot: swingCur(s) - s.ang, no: alGrande(Q, s), sc: 1.18 + 0.12 * Math.sin(Math.min(1, f * 2.2) * Math.PI) }; }
+function heldSwingRot(Q) { const s = heldSlash(Q); if (!s) return null; const f = s.t / s.life; return { rot: swingCur(s) - s.ang, no: alGrande(Q, s), sc: 1.18 + 0.16 * Math.sin(Math.min(1, f * 1.3) * Math.PI), av: Math.min(15, s.range * 0.14) * Math.sin(Math.min(1, 0.28 + f * 0.72) * Math.PI) }; }   // av: el brazo se estira con el tajo
 // la estela que deja el arma (sin dibujar otra arma distinta)
 function drawHeldTrail(s, x, y, f) {
   const own = s.o || P, col = s.tc || HELD_W[own.c.id] || '#fff', cur = swingCur(s), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, from = s.flip > 0 ? a0 : cur, to = s.flip > 0 ? cur : a1;
   const R1 = s.range * 0.9, R0 = Math.max(own.r * 1.3, s.range * 0.35), fade = Math.min(1, (1 - f) * 1.8);
   if (to - from < 0.02) return;
   if (alGrande(own, s)) { alGiro(ctx, own, x, y, R1 * 1.04, cur, to - from, s.flip > 0 ? 1 : -1, f, own.c.id === 'segador' ? '#9a6bff' : '#6fb4ff', fade); return; }   // 162-alardes.js
-  if (efTajo(ctx, x, y, R1 * 1.04, cur, to - from, s.flip > 0 ? 1 : -1, f, col === '#fff' || col === '#ffffff' ? '#a9cdf0' : col === '#e5e7eb' ? '#9dbbe0' : col, fade)) { if (f < 0.5) glowDot(x + Math.cos(cur) * R1, y + Math.sin(cur) * R1, 10, col, 1 - f * 2); return; }
+  if (efTajo(ctx, x, y, R1 * 1.04, cur, to - from, s.flip > 0 ? 1 : -1, f, col === '#fff' || col === '#ffffff' ? '#a9cdf0' : col === '#e5e7eb' ? '#9dbbe0' : col, fade * 0.8)) { alHilos(ctx, x, y, R0, R1, cur, to - from, s.flip > 0 ? 1 : -1, f, col === '#fff' || col === '#ffffff' ? '#a9cdf0' : col === '#e5e7eb' ? '#9dbbe0' : col, fade); if (f < 0.5) glowDot(x + Math.cos(cur) * R1, y + Math.sin(cur) * R1, 10, col, 1 - f * 2); return; }
   ctx.save(); ctx.globalAlpha = fade;
   const g = ctx.createRadialGradient(x, y, R0, x, y, R1); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.7, col + '55'); g.addColorStop(1, col + 'cc');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, R1, from, to); ctx.arc(x, y, R0, to, from, true); ctx.closePath(); ctx.fill();   // barrido del arma
