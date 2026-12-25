@@ -862,7 +862,8 @@ function dhWinTick(dt) {
   const W = DHX.win; if (!W) return; W.t += dt;
   // el deshielo final: una ola que derrite todo lo que queda, desde el castillo
   if (W.t > 1.2) { W.r += dt * 520; let n = 0; for (const c of DH_C) if (c.alive && Math.hypot(c.x - DH_CASTLE.x, c.y - DH_CASTLE.y) < W.r && n < 40) { n++; asP(me, () => dhBreak(c, DH_CASTLE.x, DH_CASTLE.y, true)); } }
-  if (W.t > 1.4 && !W.castle) { W.castle = 1; for (let q = 0; q < (dhFew() ? 30 : 90); q++) DHX.shards.length < 700 && dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 260, q % 2 ? DHV.cas.w0 : DHV.cas.w1); dhSnd('avalanche'); game.shake = 14; }
+  if (W.t > 1.4 && W.t < 3.2 && Math.random() < dt * (dhFew() ? 12 : 34)) { dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 240, DHV.cas.w0); game.shake = Math.max(game.shake || 0, 5); }
+  if (W.t > 1.4 && !W.castle) { W.castle = 1; for (let q = 0; q < (dhFew() ? 20 : 50); q++) DHX.shards.length < 700 && dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 260, q % 2 ? DHV.cas.w0 : DHV.cas.w1); dhSnd('avalanche'); game.shake = 14; }
   if (W.t > 6.5 && !DHS.done) { DHS.done = 1; DHS.boss = 2; DHX.boss = null; if (DHX.bossE) { DHX.bossE.dead = true; DHX.bossE._dhOff = 1; } dhSave(); dhShopUpdate(); dhEndCard(); }
 }
 
@@ -937,6 +938,31 @@ function dhBorde(k) {
   }
   return cv;
 }
+// El derrumbe: el castillo se agrieta en bloques, que se vencen de fuera adentro y se hunden en el lago (la torre central, la última)
+const DH_CAE = 4.1; let DH_TROZOS = null;
+function dhCasTrozos() {
+  if (DH_TROZOS && DH_TROZOS.spr === DH_CASTLE_SPR) return DH_TROZOS; const M = dhCasMed(), nx = 11, ny = 9, V = [], L = [], a = dhRng(41), dx = M[2] / nx, dy = M[3] / ny;
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) V.push([i * dx + (i && i < nx ? (a() - 0.5) * dx * 0.72 : 0), j * dy + (j && j < ny ? (a() - 0.5) * dy * 0.72 : 0)]);
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const n = j * (nx + 1) + i, P4 = [V[n], V[n + 1], V[n + nx + 2], V[n + nx + 1]], x = (P4[0][0] + P4[1][0] + P4[2][0] + P4[3][0]) / 4, y = (P4[0][1] + P4[1][1] + P4[2][1] + P4[3][1]) / 4, ex = (x - M[0]) / 172, ey = (y - M[1]) / 118, d = Math.hypot(ex, ey), pas = y > M[1] + 96 && Math.abs(x - M[0]) < 52;
+    const k = 1 - Math.min(1, d); if (d < 1.16 || pas) L.push({ p: P4, x, y, t0: 1.45 + (pas ? 0.1 + 0.5 * Math.min(1, (M[3] - y) / 130) : k * 1.35) + a() * 0.28, dur: 0.75 + k * 0.35, gi: (a() - 0.5) * 1.1, fx: ex * 14, fy: ey * 10, sd: i * 7 + j * 31 }); }
+  L.sort((p, q) => q.t0 - p.t0); L.spr = DH_CASTLE_SPR; return DH_TROZOS = L;
+}
+function dhCasCae(c, t, cx, cy) {
+  const M = dhCasMed(), L = dhCasTrozos(), few = dhFew(), ox = DH_CASTLE.x - M[0] - cx, oy = DH_CASTLE.y - M[1] - cy, est = (DH_FLOOR[DHV.floor.st] || { lake: ['#e6f8ff'] }).lake[0], poly = p => { c.beginPath(); for (const q of p) c.lineTo(q[0], q[1]); c.closePath(); };
+  // salpicaduras de los que ya han caído (por debajo de los que siguen en pie)
+  c.save(); c.translate(ox, oy); c.lineCap = 'round';
+  for (const T of L) { const v = (t - T.t0 - T.dur * 0.72) / 0.6; if (v <= 0 || v >= 1 || (few && T.sd % 2)) continue; const x = T.x + T.fx, y = T.y + T.fy, R = 12 + 34 * easeOut(v); c.globalAlpha = (1 - v) * 0.85; c.strokeStyle = est; c.lineWidth = 5 * (1 - v) + 0.6; for (let k = 0; k < 4; k++) { const a = srnd(T.sd, k) * TAU; c.beginPath(); c.arc(x, y, R * (0.8 + srnd(T.sd, k + 9) * 0.3), a, a + 0.9); c.stroke(); }
+    c.fillStyle = '#ffffff'; for (let k = 0; k < (few ? 3 : 6); k++) { const a = srnd(T.sd, k + 20) * TAU, q = R * (0.5 + srnd(T.sd, k + 30) * 0.8); c.beginPath(); c.arc(x + Math.cos(a) * q, y + Math.sin(a) * q - Math.sin(v * Math.PI) * 16, 2.8 * (1 - v) + 0.4, 0, TAU); c.fill(); } }
+  c.globalAlpha = 1;
+  for (const T of L) {   // los bloques: primero grieta y temblor, luego se vencen, se hunden y se apagan bajo el agua
+    const u = clamp((t - T.t0) / T.dur, 0, 1); if (u >= 1) continue; const g = clamp((t - 1.2) / 0.3, 0, 1), s = 1 - 0.42 * u * u, te = u > 0 ? 0 : g * 1.1; c.save(); c.globalAlpha = u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1;
+    c.translate(T.x + T.fx * u + Math.sin(t * 61 + T.sd) * te, T.y + T.fy * u + u * u * 9 + Math.cos(t * 53 + T.sd) * te); c.rotate(T.gi * u * u); c.scale(s, s); c.translate(-T.x, -T.y); poly(T.p); c.save(); c.clip(); c.drawImage(DH_CASTLE_SPR, 0, 0, M[2], M[3]); c.restore();
+    c.restore();
+  }
+  c.restore();
+  // polvo que levanta cada bloque al partirse
+  if (t < DH_CAE) for (const T of L) { if (T.sd % (few ? 5 : 2)) continue; const v = (t - T.t0) / 0.95; if (v > 0 && v < 1) efBocanada(c, ox + T.x + T.fx * 2 * v, oy + T.y + T.fy * 2 * v - v * 14, 24, v, DHV.cas.w0, 0.62 * (1 - v), T.sd); }
+}
 function dhFloor(cx, cy) {
   const c = ctx, t = DHX.t, x0 = Math.max(0, Math.floor(cx)), y0 = Math.max(0, Math.floor(cy)), w = Math.min(DHW - x0, Math.ceil(VW) + 2), h = Math.min(DHH - y0, Math.ceil(VH) + 2);
   c.fillStyle = '#0b1220'; c.fillRect(0, 0, VW, VH);
@@ -945,7 +971,7 @@ function dhFloor(cx, cy) {
   if (DHS.done) dhSpring(cx, cy, t);
   // el castillo (se derrumba al ganar)
   const W = DHX.win, B = DHX.boss;
-  if (!DHS.done && !(W && W.t > 2.6)) { const sh = B && B.intro > 0 ? rand(-3, 3) : 0, al = W ? clamp(1 - (W.t - 1.4) / 1.2, 0, 1) : 1; c.save(); c.globalAlpha = al; { const M = dhCasMed(); c.drawImage(DH_CASTLE_SPR, DH_CASTLE.x - M[0] - cx + sh, DH_CASTLE.y - M[1] - cy, M[2], M[3]); } c.restore(); }
+  if (!DHS.done && !(W && W.t > DH_CAE)) { if (W && W.t > 1.2) dhCasCae(c, W.t, cx, cy); else { const sh = B && B.intro > 0 ? rand(-3, 3) : W && W.t > 0.7 ? rand(-2, 2) : 0, M = dhCasMed(); c.drawImage(DH_CASTLE_SPR, DH_CASTLE.x - M[0] - cx + sh, DH_CASTLE.y - M[1] - cy, M[2], M[3]); } }
   // baldosas del hielo: las que han cambiado se rehacen (primero las que se ven; como mucho unas pocas por fotograma)
   let budget = dhFew() ? 3 : 6;
   for (const T of DH_TILES) { const vis = T.x < cx + VW && T.x + DH_TS > cx && T.y < cy + VH && T.y + DH_TS > cy; if (!vis) continue; if (T.dirty && budget > 0) { dhTileDraw(T); budget--; } c.drawImage(T.cv, T.x - cx, T.y - cy, DH_TS, DH_TS); }
@@ -1128,11 +1154,11 @@ function dhHud() {   // centro y derecha
   const c = ctx, t = DHX.t, cxm = VW / 2;
   c.save(); c.textBaseline = 'alphabetic';
   // progreso o vida del Rey Hielo
-  const B = DHX.boss, w = Math.min(440, VW - 620 > 200 ? VW - 620 : Math.max(200, VW - 300)), x = cxm - w / 2, y = 20;
+  const B = DHX.boss, est = hudEst(), w = est ? VW - 172 : Math.min(440, VW - 620 > 200 ? VW - 620 : Math.max(200, VW - 300)), x = est ? 16 : cxm - w / 2, y = est ? 86 : 20, xb = x + w / 2;   // en vertical, la barra y el plano van en una segunda fila
   const bAl = B && !DHS.done && !DHX.win ? hudTapa(B.x, B.y, 62, w) : 1; c.save(); c.globalAlpha = bAl; panel(x - 6, y - 6, w + 12, 44);   // si el jefe asoma por detrás, la barra se aclara y solo queda entero el nombre
   if (B && !DHS.done) { const f = B.intro > 0 ? 1 - B.intro / 3.2 : Math.max(0, B.hp / B.max); bar(x, y + 16, w, 14, f, `rgba(${DHV.boss.glow},${B.ph === 2 ? 1 : B.ph === 1 ? 0.8 : 0.6})`); c.fillStyle = 'rgba(255,255,255,.7)'; for (const m of [0.33, 0.66]) c.fillRect(x + w * m - 1, y + 16, 2, 14); c.restore();
-    c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.font = 'bold 13px Segoe UI, sans-serif'; if (bAl < 0.98) { c.lineJoin = 'round'; c.lineWidth = 3.4; c.strokeStyle = 'rgba(6,14,28,.92)'; c.strokeText(`${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, cxm, y + 11); } c.fillText(DHX.win ? '¡Derrotado!' : `${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, cxm, y + 11); }
-  else { c.restore(); const p = DHS.done ? 1 : dhProg(); bar(x, y + 16, w, 14, p, '#4ade80'); c.textAlign = 'center'; c.fillStyle = '#e2e8f0'; c.font = 'bold 13px Segoe UI, sans-serif'; const tx = DHS.done ? '¡Reino liberado!' : `${DHV.prog} · ${dhPct(p)}`; c.fillText(tx, cxm + 11, y + 11); dhIcon(c, DHS.done ? 'tulipan' : DHV.icon, cxm - c.measureText(tx).width / 2 - 4, y + 6, 22);
+    c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.font = 'bold 13px Segoe UI, sans-serif'; if (bAl < 0.98) { c.lineJoin = 'round'; c.lineWidth = 3.4; c.strokeStyle = 'rgba(6,14,28,.92)'; c.strokeText(`${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, xb, y + 11); } c.fillText(DHX.win ? '¡Derrotado!' : `${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, xb, y + 11); }
+  else { c.restore(); const p = DHS.done ? 1 : dhProg(); bar(x, y + 16, w, 14, p, '#4ade80'); c.textAlign = 'center'; c.fillStyle = '#e2e8f0'; c.font = 'bold 13px Segoe UI, sans-serif'; const tx = DHS.done ? '¡Reino liberado!' : `${DHV.prog} · ${dhPct(p)}`; c.fillText(tx, xb + 11, y + 11); dhIcon(c, DHS.done ? 'tulipan' : DHV.icon, xb - c.measureText(tx).width / 2 - 4, y + 6, 22);
     if (!DHS.done) { c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(x + w * DH_END - 1, y + 14, 2, 18); } }
   // combo
   if (DHX.combo >= 3 && !DHX.wPop) { const k = clamp(1 - (DHX.t - DHX.comboT) / 1.5, 0, 1), sz = 20 + Math.min(16, DHX.combo / 12); c.textAlign = 'center'; c.globalAlpha = 0.45 + 0.55 * k; c.font = `900 ${Math.round(sz)}px Segoe UI, sans-serif`; c.lineJoin = 'round'; c.strokeStyle = 'rgba(6,16,30,.9)'; c.lineWidth = 5;
@@ -1145,7 +1171,7 @@ function dhHud() {   // centro y derecha
     const k = T.l / T.L, a = k > 0.9 ? (1 - k) / 0.1 : k < 0.15 ? k / 0.15 : 1, lado = MOBILE || !!(DHX.boss || DHX.win), yy = y + (lado ? 104 : 112) + i * 50 - (1 - Math.min(1, (1 - k) / 0.1)) * 10; c.globalAlpha = a; c.font = 'bold 16px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(T.t).width, (c.font = '12.5px Segoe UI, sans-serif', c.measureText(T.sub || '').width)) + 34, xm = lado ? 14 + tw / 2 + (T.ic ? 14 : 0) : cxm;   // con un jefe en pantalla (o al vencerlo), los avisos se van a la izquierda, bajo las gotas
     panel(xm - tw / 2, yy - 16, tw, 44); c.fillStyle = T.c; c.fillRect(xm - tw / 2, yy - 16, 4, 44); if (T.ic) dhIcon(c, T.ic, xm - tw / 2, yy + 6, 46); c.textAlign = 'center'; c.font = 'bold 16px Segoe UI, sans-serif'; c.fillText(T.t, xm, yy + 3); c.font = '12.5px Segoe UI, sans-serif'; c.fillStyle = '#cbd5e1'; c.fillText(T.sub || '', xm, yy + 21); c.globalAlpha = 1; });
   // minimapa
-  if (DH_MINI) { const mw = MOBILE ? 116 : 160, mh = mw * DHH / DHW, mx = MOBILE ? cxm + w / 2 + 20 : VW - mw - 14, my = 14; panel(mx - 4, my - 4, mw + 8, mh + 8); c.save(); c.beginPath(); c.roundRect(mx, my, mw, mh, 7); c.clip(); c.imageSmoothingEnabled = !!DH_MINI.foto; c.drawImage(DH_MINI, mx, my, mw, mh); c.imageSmoothingEnabled = true; c.restore(); const sx = mw / DHW, sy = mh / DHH;
+  if (DH_MINI) { const mw = MOBILE ? 116 : 160, mh = mw * DHH / DHW, mx = est ? VW - mw - 14 : MOBILE ? cxm + w / 2 + 20 : VW - mw - 14, my = est ? 84 : 14; panel(mx - 4, my - 4, mw + 8, mh + 8); c.save(); c.beginPath(); c.roundRect(mx, my, mw, mh, 7); c.clip(); c.imageSmoothingEnabled = !!DH_MINI.foto; c.drawImage(DH_MINI, mx, my, mw, mh); c.imageSmoothingEnabled = true; c.restore(); const sx = mw / DHW, sy = mh / DHH;
     { const x0 = Math.max(mx, mx + cam.x * sx), y0 = Math.max(my, my + cam.y * sy), x1 = Math.min(mx + mw, mx + (cam.x + VW) * sx), y1 = Math.min(my + mh, my + (cam.y + VH) * sy); c.lineWidth = 3; c.strokeStyle = 'rgba(8,12,22,.55)'; c.beginPath(); c.roundRect(x0, y0, x1 - x0, y1 - y0, 4); c.stroke(); c.lineWidth = 1.4; c.strokeStyle = '#ffffff'; c.stroke(); }
     for (const h of DHX.hs) { c.fillStyle = '#4ade80'; c.strokeStyle = 'rgba(4,20,10,.8)'; c.lineWidth = 1; c.beginPath(); c.arc(mx + h.x * sx, my + h.y * sy, 2.2, 0, TAU); c.fill(); c.stroke(); }
     for (const p of DHX.peng) { c.fillStyle = '#e9d5ff'; c.beginPath(); c.arc(mx + p.x * sx, my + p.y * sy, 1.4, 0, TAU); c.fill(); }
@@ -1153,7 +1179,7 @@ function dhHud() {   // centro y derecha
     c.fillStyle = '#fde047'; c.strokeStyle = '#000'; c.beginPath(); c.arc(mx + me.x * sx, my + me.y * sy, 3.5, 0, TAU); c.fill(); c.stroke(); }
   // controles al empezar (abajo, entre los recuadros de habilidad y munición)
   if (DHX.intro > 0 && !DHX.wPop) { const a = Math.min(DHX.intro, clamp(DHX.t / 0.6, 0, 1)), l1 = MOBILE ? 'Joystick: moverte · Espadas (mantén): atacar' : 'WASD: moverte · Clic: atacar · Clic dcho.: habilidad', l2 = MOBILE ? 'Botones: habilidad, C y ulti · Carrito: tienda' : 'C: 2.ª habilidad · Q: ulti · Esc: pausa';
-    c.globalAlpha = a; c.font = 'bold 14px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(l1).width, c.measureText(l2).width) + 36, yy = MOBILE ? 104 : VH - 82; panel(cxm - tw / 2, yy, tw, 62); c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.fillText(l1, cxm, yy + 22); c.fillText(l2, cxm, yy + 42); c.font = '11.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText(`Rompe ${DHV.matA} y busca lo que esconde`, cxm, yy + 57); c.globalAlpha = 1; }
+    c.globalAlpha = a; c.font = 'bold 14px Segoe UI, sans-serif'; const tw = Math.max(c.measureText(l1).width, c.measureText(l2).width) + 36, yy = est ? 180 : MOBILE ? 104 : VH - 82; panel(cxm - tw / 2, yy, tw, 62); c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.fillText(l1, cxm, yy + 22); c.fillText(l2, cxm, yy + 42); c.font = '11.5px Segoe UI, sans-serif'; c.fillStyle = '#94a3b8'; c.fillText(`Rompe ${DHV.matA} y busca lo que esconde`, cxm, yy + 57); c.globalAlpha = 1; }
   if (DHX.frz > 0) { c.textAlign = 'center'; c.font = '900 22px Segoe UI, sans-serif'; c.lineWidth = 5; c.strokeStyle = '#0b1220'; c.lineJoin = 'round'; const s = 1 + Math.sin(t * 18) * 0.04; c.save(); c.translate(clamp(me.x - cam.x, 130, VW - 130), clamp(me.y - cam.y + 78, 60, VH - 150)); c.scale(s, s); c.strokeText('¡Pulsa para soltarte!', 0, 0); c.fillStyle = dhTrapCol(); c.fillText('¡Pulsa para soltarte!', 0, 0); c.restore(); }
   // rótulo del reino al llegar
   if (DHX.wPop) { const f = DHX.wPop.t / 3.6, el = DHX.wPop.t, a = f < 0.1 ? f / 0.1 : f > 0.8 ? (1 - f) / 0.2 : 1, k = Math.min(1, el / 0.3), col = DH_WT[DHS.world] || '#fff', b = efRGB(col), L = efLetra(DHV.name, col, true), z = Math.min((MOBILE ? 38 : 54) / 48, (VW - 90) / L.w), W = Math.min(VW * 0.94, Math.max(L.w * z, DHV.intro[1].length * 8.6) + 260) * (0.35 + 0.65 * (1 - Math.pow(1 - k, 3))), H = dhTro() ? 136 : 112;

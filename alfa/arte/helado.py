@@ -158,26 +158,26 @@ def pasos(A, B_, cols, sd, w=26, m=None):   # sendero de losas sueltas entre dos
 def prado():
     PIED = ['#a9a294', '#918a7c', '#c0baac', '#7f796c']; ag = charcos(13, water('charco', '#1c6a94', '#6cc4de', '#eafaff', scale=2.2), 'agua', PIED); seco = TODO.difference(ag.buffer(6)); L_ = pasos((IX, IY), (CX, CY+205), ['#c8bfa8', '#b4aa92', '#d8d0ba'], 4); sit = hueco(112); cam = L_.buffer(9); shapely.prepare(L_)
     # neveros: lo último que queda por deshelar, con la tierra mojada alrededor
-    NVL = []
-    for i, (x, y) in enumerate(dispersa(TODO.difference(ag.buffer(60)).difference(L_.buffer(90)).difference(sit), 11, 330, 21)):   # alargados por el viento, con lenguas y algún resto suelto
-        g_ = .42+RNG.gauss(0, .2); L0 = RNG.uniform(50, 150)
-        for k in range(RNG.randint(3, 6)): u, v = RNG.uniform(-1, 1)*L0*.7, RNG.gauss(0, 26); L1 = L0*RNG.uniform(.2, .6); a_ = g_+RNG.gauss(0, .14); X0, Y0 = x+u*math.cos(g_)-v*math.sin(g_), y+u*math.sin(g_)+v*math.cos(g_); NVL.append(irreg(LineString([(X0-math.cos(a_)*L1, Y0-math.sin(a_)*L1), (X0+math.cos(a_)*L1, Y0+math.sin(a_)*L1)]).buffer(RNG.uniform(13, 34)), -9, 9, 400+i*9+k, 26, 8))
-    NVR = unary_union(NVL).buffer(7).buffer(-7).difference(ag.buffer(14)); shapely.prepare(NVR)
+    NVL, HUE = [], []; qn = random.Random(77)
+    for i, (x, y) in enumerate(dispersa(TODO.difference(ag.buffer(60)).difference(L_.buffer(90)).difference(sit), 11, 330, 21)):   # manchas redondeadas que se deshacen: corro grande, lóbulos, restos sueltos y calvas por las que ya asoma la hierba
+        r0 = qn.uniform(58, 104); a0 = qn.uniform(0, 6.28); est = qn.uniform(1.1, 1.7); pt = lambda d, a: (x+math.cos(a0)*math.cos(a)*d*est-math.sin(a0)*math.sin(a)*d, y+math.sin(a0)*math.cos(a)*d*est+math.cos(a0)*math.sin(a)*d)
+        NVL += [Point(x, y).buffer(r0*.8)]+[Point(*pt(r0*qn.uniform(.5, .95), qn.uniform(0, 6.28))).buffer(r0*qn.uniform(.26, .55)) for _ in range(6)]+[Point(*pt(r0*qn.uniform(1.35, 1.9), qn.uniform(0, 6.28))).buffer(qn.uniform(7, 19)) for _ in range(5)]; HUE += [Point(*pt(r0*qn.uniform(.2, 1), qn.uniform(0, 6.28))).buffer(qn.uniform(7, 17)) for _ in range(3)]
+    NVR = unary_union([irreg(g, -11, 9, 400+i, 15, 6) for i, g in enumerate(polys(unary_union(NVL)))]).difference(unary_union([irreg(g, -4, 5, 500+i, 10, 3) for i, g in enumerate(HUE)])).buffer(-3).buffer(3).difference(ag.buffer(14)); shapely.prepare(NVR)
     dn = lambda X, Y: shapely.distance(NVR, shapely.points(X, Y)); dentro = lambda X, Y: np.where(shapely.contains_xy(NVR, X, Y), shapely.distance(NVR.boundary, shapely.points(X, Y)), 0); hf0 = M.hf; M.hf = lambda X, Y: hf0(X, Y)+9*np.sqrt(np.clip(dentro(X, Y)/20, 0, 1))+3*fnoise(X, Y, .03, 4, 2)*np.clip(dentro(X, Y)/20, 0, 1)
     def tierra(X, Y): return np.clip((27+10*wob(X, Y, .05, 7)-shapely.distance(L_, shapely.points(X, Y)))/11, 0, 1)
     PRA = lambda X, Y: .5+.62*fnoise(X, Y, .0028, 31, 3)   # 0 vaguada verde oscura … 1 loma soleada
     def cs(X, Y, Z):
         h = ramp(PRA(X, Y)+NR.normal(0, .05, np.shape(X)), [(0, '#2c6436'), (.35, '#44863a'), (.65, '#74a544'), (1, '#a9b558')]); k = tierra(X, Y)[..., None]; h = h*(1-k)+ramp(.5+.4*wob(X, Y, .03, 9)+NR.normal(0, .12, np.shape(X)), [(0, '#54402a'), (.5, '#6e5638'), (1, '#8a6f4c')])*k
-        d = dn(X, Y); w = np.clip(1-d/26, 0, 1)[..., None]*.8; h = h*(1-w)+lin('#4c4a30')*w; s = np.clip(dentro(X, Y)/5, 0, 1)[..., None]; e = np.clip(dentro(X, Y)/34, 0, 1)[..., None]; return h*(1-s)+(lin('#a8c6e2')*(1-e)+lin('#e8f1f8')*e)*s
+        d = dn(X, Y); w = np.clip(1-d/26, 0, 1)[..., None]*.8; h = h*(1-w)+lin('#4c4a30')*w; s = np.clip((dentro(X, Y)-2-4*fnoise(X, Y, .09, 17, 3))/7, 0, 1)[..., None]; e = np.clip(dentro(X, Y)/30+.3*fnoise(X, Y, .03, 23, 3), 0, 1)[..., None]; return h*(1-s)+(lin('#a9c2d6')*(1-e)+lin('#dfe9f1')*e)*s
     suelo(cs, 3); lib = seco.difference(NVR.buffer(3)); shapely.prepare(lib)
-    bor = irreg(L_.buffer(24), -7, 7, 77, 16, 4); hierba = lib.difference(bor); shapely.prepare(hierba)
+    bor = irreg(L_.buffer(24), -7, 7, 77, 16, 4); hierba = seco.difference(NVR.buffer(-4)).difference(bor); shapely.prepare(hierba)
     for q0, q1, c, dens in ((-9, .38, ('#2f6e38', '#4f9442', '#245a30'), .1), (.38, .66, ('#437f34', '#79b04a', '#2f6a2c'), .1), (.66, 9, ('#7c9a3c', '#c0c463', '#5c8434'), .085)):   # tres hierbas según el sitio
         n = int(W*H*dens*(.45)); X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); v = PRA(X, Y)+NR.normal(0, .06, n); o = (v > q0) & (v <= q1) & shapely.contains_xy(hierba, X, Y); briz_en(X[o], Y[o], c, (6, 14))
     briznas(bor.difference(L_.buffer(8)).difference(NVR.buffer(2)), .035, ('#3c7a32', '#7fb653', '#2a5f28'), (5, 10))
     HO = ['#2f7a34', '#4fa045', '#8fce5c']
     for sd, um, n, pet, s in ((5, .4, 20000, ['#e8432e', '#f26a3a', '#d42a2a'], (6, 11)), (23, .4, 22000, ['#8a6ae0', '#b08af0', '#6a50c8'], (6, 11)), (47, .42, 18000, ['#ffe14a', '#ffc72e', '#fff3b0'], (5, 9)), (61, .34, 15000, ['#ffffff', '#fbe4f0', '#fff6d8'], (4, 8))):   # mareas de amapolas, lavanda, botones de oro y margaritas
         X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); o = shapely.contains_xy(hierba, X, Y) & (fnoise(X, Y, .0052, sd, 2)+NR.normal(0, .06, n) > um); matas(X[o], Y[o], NR.uniform(*s, o.sum()), HO, pet, k=5, kp=6, alto=1.25)
-    X, Y = pts_in(NVR.buffer(20).difference(NVR.buffer(2)).intersection(lib), 520); matas(X, Y, 8, HO, ['#a78bfa', '#ffffff', '#c4b5fd'], k=4, kp=6, alto=1.3)   # azafranes al borde de la nieve
+    X, Y = pts_in(NVR.buffer(22).difference(NVR.buffer(1)).intersection(lib), 520); matas(X, Y, 8, HO, ['#a78bfa', '#ffffff', '#c4b5fd'], k=4, kp=6, alto=1.3)   # azafranes al borde de la nieve
     for x, y in dispersa(lib.buffer(-30).difference(cam.buffer(16)).difference(sit), 84, 104, 6): k = RNG.random(); (rocas([(x+RNG.gauss(0, 13), y+RNG.gauss(0, 13), RNG.uniform(8, 24)) for _ in range(3)], PIED) if k < .42 else bush(x, y, RNG.uniform(18, 34), -4, cols=('#1f5a2a', '#2f7a34', '#5fae48', '#b8e878'), leafs=4.6, flowers=(['#fff', '#ffd84a', '#ff9ac8'], .06)) if k < .84 else [(B(stone(), True).add(tr(cyl(r*.36, r*.9, 12, 1), x+a, y+b, 0), '#f4e6c8'), B(gloss(), True).add(tr(ball(r, 18, True), x+a, y+b, r*.8), '#e0483f'), [el(x+a+math.cos(q)*r*.55, y+b+math.sin(q)*r*.55, r*1.52, r*.17, r*.17, r*.12, '#fff6ea', n=8) for q in range(5)]) for a, b, r in ((0, 0, 13), (20, 9, 8), (-13, 15, 7))])
     def pasarela(L):
         for s in (-1, 1): B(wood(), True).add(tube([(-L/2-6, s*17, 3), (L/2+6, s*17, 3)], 5, 8), '#6a4626')
@@ -245,11 +245,12 @@ def brasas():
     PB = ['#8a5038', '#7a4430', '#9a5e42', '#6c3a2a']; PO = ['#3a302e', '#2c2422', '#4a3e3a', '#221a1a']; mz = lava('lavas', 1.5, 1.1, mid='#c4360c'); ag = charcos(12, mz, 'lava', PO, r=(30, 74), sd=6); slab(TODO.difference(ag), -20, -9, '#ffffff', lava('grietas', .55, .8, crust='#1c0a06', mid='#6a1a06', core='#ffa040'), 0); fu = ag.buffer(8); shapely.prepare(fu)
     BA = manchas(8, 5, TODO.difference(fu)); slab(BA.buffer(-2), -9, -2, '#1c1514', soil(), 0); cobbles(TODO.difference(fu).difference(BA), 74, -1, 9, PB, gap=5, b=3.4, uneven=3)
     cobbles(BA.buffer(-2), 46, -3, 13, ['#4e413f', '#3e3331', '#5c4c48', '#352b2a'], gap=2.6, b=4, uneven=6)   # coladas de basalto ya frías
-    for x, y in dispersa(TODO.buffer(-30).difference(fu.buffer(18)).difference(hueco(118)), 130, 92, 4):
+    def resto(x, y):   # brasas, piedras o respiradero
         k = RNG.random()
         if k < .5: [B(stone()).add(tr(aguja(RNG.uniform(16, 40), RNG.uniform(6, 13), 6, .5), x+RNG.gauss(0, 11), y+RNG.gauss(0, 11), -4, tilt=('X', RNG.uniform(-.3, .3)), rot=RNG.uniform(0, 6)), pick(PO)) for _ in range(5)]
         elif k < .8: rocas([(x+RNG.gauss(0, 12), y+RNG.gauss(0, 12), RNG.uniform(7, 19)) for _ in range(3)], PO)
         else: B(stone(), True).add(tr(lathe([(26, -4), (17, 9), (12, 15), (9, 15), (7, 9)], 18), x, y, 0), '#3a2c28'); B(glow(5), True).add(tr(cyl(8, 2, 18, .4), x, y, 8), '#ff8a2a')   # respiradero
+    for x, y in dispersa(TODO.buffer(-30).difference(fu.buffer(18)).difference(hueco(118)).difference(BA.boundary.buffer(30)), 130, 92, 4): grupo(lambda: resto(x, y), 0, 0, 9 if BA.contains(Point(x, y)) else 0, 0)   # el basalto queda más alto
     [el(RNG.uniform(0, W), RNG.uniform(0, H), RNG.uniform(0, 4), 1.5, 1.5, 1.5, RNG.choice(['#ff9a3a', '#ffd86a']), glow(5), n=6) for _ in range(900)]
     def lajas(L): [B(stone()).add(tr(prism(irreg(Point(0, 0).buffer(21), -4, 4, int(x+500), 13, 3).simplify(1), -6, 9, 3), x, RNG.gauss(0, 4), 0), pick(PO)) for x in np.linspace(-L/2, L/2, 4)]
     cruces(lajas)

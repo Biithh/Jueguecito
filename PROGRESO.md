@@ -6,6 +6,19 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## 25-12-2026: la beta pasa a ser el juego principal y se actualiza sola
 - La raíz carga el juego de `beta/`. Programa de Windows con actualización desde el menú (probado con Electron en Linux y un servidor que falla a propósito; en Windows, sin probar). Release única preparada en `herramientas/exe/release.yml`; falta que el usuario la active desde la web.
 
+## Alfa · Ronda 31 del evaluador: nota 9,77, ningún fallo grave, y su lista corregida (25-12-2026)
+- **Deshielo, los cinco reinos rehechos en Blender**: glaciares nuevos; suelos con lago, tres arroyos con pasarela y cosas que el hielo guardaba (esqueletos, barca, tronco, grimorio, yunque, dónut, columnas, menhires); **cinco castillos distintos**: corona de hielo, tarta de tres pisos con torres de cucurucho, fortaleza en la boca de un volcán, bastión de la luna con alas y rosetón, y templo del copo. El choque del castillo pasa de rectángulo a óvalo para seguir la planta nueva.
+- **Al vencer al jefe el castillo se derrumba**: se agrieta, cae por bloques de fuera adentro, salpica y se hunde en su lago (antes se volvía transparente).
+- **Jefes**: si se ponen detrás de su barra, esta se aclara y el nombre sigue legible; los carteles de fase y victoria bajan para no taparlos.
+- **Contorno de luz** del personaje cuando la horda lo rodea.
+- **Final de la partida**: versión vertical propia para el móvil y portal de vuelta a la base al salirse.
+- **Prados del oeste de la base**: colmenar con lavanda y abejas que salen a libar (duermen de noche y con nieve), y rincón con hamaca, libro y limonada; en Navidad la nieve cuaja a parches encima. Iconos de mejora rehechos como objetos (velocímetro, cargador, catalejo, flechas, gota).
+- **Móvil en vertical**: el juego entero se puede usar de pie. Tiempo, bajas y monedas en columna a la derecha (antes tapaban la vida), barra del jefe entera, avisos fuera de los botones, las tres mejoras de nivel a la vez, y vestuario, mapas, sinergias, pausa y Deshielo recolocados.
+- **Explosiones** con volutas y color pleno (`arte/brasa.py`).
+- **Destrucción**: cuatro ruinas distintas (casa, aula, tienda y cafetería). La puerta temporal de la oficina ya no pisa el rótulo del mostrador.
+- **Base nevada**: el fuerte sale de debajo del árbol.
+- Solo aspecto: daños, recargas y precios, iguales.
+
 ## Alfa · Ronda 30 del evaluador: nota 9,75 y sus arreglos (25-12-2026)
 - **Hordas legibles**: al pintar (`efTextos`), críticos y golpes grandes primero, más aire cuantas más cifras haya, tope de cifras y nada encima del personaje; un solo multiplicador de racha a la vez. No cambia ningún daño.
 - **Jefes**: rótulo de fase bajo la barra (también en móvil), barra que se aclara si el jefe está detrás, cámara que sube un poco cuando lo tienes justo encima, y destello de golpe corto: con fuego seguido ya no se quedan en blanco.

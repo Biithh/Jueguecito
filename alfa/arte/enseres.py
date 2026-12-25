@@ -201,7 +201,36 @@ def ic_copias():
     for x, y, z, c, k in ((-27, 2, 0, '#3a68c8', .82), (27, 2, 0, '#3a68c8', .82), (0, 10, 16, '#7fc0ff', 1)):
         P([(x+a*k, y+b*k) for a, b in ((-25, 38), (-25, 16), (-15, 1), (15, 1), (25, 16), (25, 38))], z, z+16, c, gloss(), 7); E(x, y-17*k, z+13, 16*k, 16*k, 13*k, c, gloss(), n=30)
 def ic_estrella(): P(estrella_(60, 32)[::-1], 0, 12, '#e07a10', gloss(), 4); P(estrella_(51, 27)[::-1], 10, 25, '#ffc42a', gloss(), 9); E(-13, -12, 24, 7, 4, 2.4, '#fff6d0', gloss(), rot=-.7)
-ICONOS = [ic_espada, ic_estallido, ic_diana, ic_rapido, ic_recarga, ic_balas, ic_bota, ic_corazon, ic_corazon_mas, iman, ic_rayo, lambda: grupo(bomba, -3, 4, 0, 0, .98), ic_copo, ic_gota, ic_perfora, ic_varios, escudo_, ic_libro, ic_reloj, ic_llama, ic_alcance, ic_copias, ic_estrella, moneda_]
+def ic_veloc():   # velocímetro con la aguja a tope
+    P(circle(0, 2, 59), 0, 12, '#5a6478', acero(), 5); P(circle(0, 2, 51), 11, 15, '#141a2c', gloss(), 1.4); A0, A1 = 2.45, 6.98; COL = ['#2fd06a', '#7fdc4a', '#ffd23a', '#ff9a2a', '#f0342e']
+    for i, c in enumerate(COL):
+        a, b = A0+(A1-A0)*i/5+.03, A0+(A1-A0)*(i+1)/5-.03; q = np.linspace(a, b, 9); P([(math.cos(w)*46, 2+math.sin(w)*46) for w in q]+[(math.cos(w)*33, 2+math.sin(w)*33) for w in q[::-1]], 14, 20, c, gloss(), 1.6)
+    [P([(math.cos(w)*r-math.sin(w)*s*1.5, 2+math.sin(w)*r+math.cos(w)*s*1.5) for r, s in ((29, -1), (29, 1), (23, 1), (23, -1))], 14, 18, '#e8eef8', gloss(), .4) for w in np.linspace(A0+.05, A1-.05, 7)]
+    P(rota([(-13, -5), (-13, 5), (41, 1.2), (41, -1.2)], 6.5-TAU), 21, 28, '#ff4a3a', gloss(), 1.6); E(0, 2, 26, 10, 10, 8, '#ffc02a', gloss(), n=26); P([(-15, 30), (15, 30), (15, 41), (-15, 41)], 14, 19, '#ffd86a', glow(1.2), 1.4)
+def ic_cargador():   # un cargador entre dos flechas que giran
+    for g in (0, math.pi):
+        q = np.linspace(-1.02, 1.12, 26)+g-math.pi/2; P([(math.cos(w)*57, math.sin(w)*57) for w in q]+[(math.cos(w)*44, math.sin(w)*44) for w in q[::-1]], 0, 13, '#2aa8f0', gloss(), 3.6); w = 1.1+g-math.pi/2; P([(math.cos(w)*r+math.cos(w+1.571)*u, math.sin(w)*r+math.sin(w+1.571)*u) for r, u in ((36, -3), (65, -3), (49, 24))], 0, 15, '#8fe0ff', gloss(), 3.4)
+    def carg():
+        P([(-15, -16), (15, -16), (18, 32), (-12, 34)], 6, 26, '#3a4358', acero(), 3.4); [P([(-12+k*.06*20, y), (13+k*.06*20, y-1), (13+k*.06*20, y+3), (-12+k*.06*20, y+4)], 25, 28.6, '#6f7c96', acero(), .8) for k, y in enumerate((-6, 4, 14))]; P([(-14, 27), (19.5, 25), (20.5, 34), (-14.5, 37)], 6, 30, '#ffb02a', gloss(), 2.4)
+        [(T([(x, -13, 16), (x, -23, 16)], 6, '#ffc83a', gloss(), n=16), E(x, -25, 16, 5.8, 10, 5.8, '#e8703a', gloss(), n=18)) for x in (-7, 7)]
+    grupo(carg, 0, -2, 0, .22, .98)
+def ic_catalejo():   # catalejo de latón con la lente encendida
+    def cat():
+        la, ne = '#f0a824', '#5a2f1c'; T([(-56, 0, 22), (-20, 0, 22)], 12.5, ne, wood(), n=26); T([(-22, 0, 22), (14, 0, 22)], 17.5, '#7a3d20', wood(), n=30); T([(12, 0, 22), (50, 0, 22)], 23, '#96502a', wood(), n=34)
+        for x, r, l in ((-56, 14.6, 6), (-22, 19.6, 6), (12, 25, 7), (48, 26, 8)): T([(x-l/2, 0, 22), (x+l/2, 0, 22)], r, la, gloss(), n=34)
+        P([(52, -20), (56, -20), (58, 0), (56, 20), (52, 20)], 10, 40, '#7fe6ff', glow(1.5), 3)
+    grupo(cat, -4, 6, 0, -.62, .94); P(rota(estrella_(17, 5, 4), .2) and [(x+46, y-42) for x, y in rota(estrella_(17, 5, 4), .2)], 44, 50, '#ffffff', glow(2.2), 1)
+def ic_flechas():   # tres flechas en abanico
+    def fl():
+        T([(-30, 0, 10), (62, 0, 10)], 3.7, '#b8743a', wood(), n=12); P([(58, -11), (86, 0), (58, 11), (64, 0)], 4, 17, '#dfe9f6', acero(), 2.6); [P([(-34, s*3), (-24, s*15), (4, s*15), (-6, s*3)], 6, 13, '#ff4a3a', gloss(), 1.6) for s in (-1, 1)]; T([(-6, 0, 10), (0, 0, 10)], 5, '#ffc02a', gloss(), n=12); T([(50, 0, 10), (58, 0, 10)], 5, '#ffc02a', gloss(), n=12)
+    for a, z in ((-.62, 0), (.62, 0), (0, 13)): grupo(fl, -30, 0, z, a, .98 if a else 1.03)
+def ic_sangre():   # gota espesa con brillo y una gotita que salta
+    from shapely.geometry import Polygon as Pg_
+    def go(k, x, y, z):
+        A = np.linspace(-.35, math.pi+.35, 34); q = Pg_([(0, -60)]+[(math.cos(a)*38, 14+math.sin(a)*38) for a in A]).buffer(-3).buffer(3); pt = lambda g: [(u*k+x, v*k+y) for u, v in list(g.exterior.coords)[:-1]]
+        P(pt(q), z, z+13*k, '#8a0c22', gloss(), 4*k); P(pt(q.buffer(-6)), z+11*k, z+25*k, '#ea2440', gloss(), 5*k); P(pt(q.buffer(-14)), z+24*k, z+29*k, '#ff4a5e', gloss(), 2.4*k)
+    go(1, -7, 4, 0); T([(-27, 14, 29), (-29, 24, 29), (-23, 35, 28)], 3.4, '#ffd6dc', gloss(), n=12); E(-14, -10, 29, 3, 6.5, 2.4, '#ffe2e6', gloss(), rot=.3); go(.36, 43, -26, 0)
+ICONOS = [ic_espada, ic_estallido, ic_diana, ic_veloc, ic_cargador, ic_balas, ic_bota, ic_corazon, ic_corazon_mas, iman, ic_rayo, lambda: grupo(bomba, -3, 4, 0, 0, .98), ic_copo, ic_sangre, ic_perfora, ic_flechas, escudo_, ic_libro, ic_reloj, ic_llama, ic_catalejo, ic_copias, ic_estrella, moneda_]
 def puno():   # puño cerrado en blanco (el juego lo tiñe del color de cada uno): dorso, cuatro dedos doblados y el pulgar cruzado
     m = cloth(); w = '#ffffff'; E(-16, 0, 40, 62, 56, 38, w, m, n=44); E(-70, 0, 36, 34, 38, 30, w, m, n=36)
     for i in range(4): y = -45+i*30; T([(-10, y*.9, 66), (34, y, 70), (66, y, 50), (62, y, 22)], 17.5, w, m, 15, 20); E(36, y, 72, 17, 16.5, 15, w, m, n=24)
