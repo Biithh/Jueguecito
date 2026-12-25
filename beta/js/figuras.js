@@ -1154,6 +1154,7 @@ const Figuras=(()=>{
   if(!o.noShadow)el(x+2,y+c.r*.52+(o.suelo||0),c.r*1.12,c.r*.62,'rgba(2,7,19,.35)',null);
   ctx.save();ctx.translate(x,y);ctx.rotate(ang-Math.PI/2);ctx.lineJoin=ctx.lineCap='round';
   if(o.blink)ctx.globalAlpha*=.8;
+  if(!o.a6&&!o.trueForm&&!(id==='gunter'&&o.orga)){ctx.save();ctx.scale(sz,sz);Andares.piernas(c,o,t,ang);ctx.restore()}
   if(Nuevas.FIG[c.skin]){
    ctx.scale(sz,sz);Nuevas.FIG[c.skin](c,o,t)   // skins con ficha propia (nuevas-4.js)
   }else if(id==='tirano'&&!c.skin){
@@ -1175,10 +1176,10 @@ const Figuras=(()=>{
    if(o.superForm){A=gold;B=cream}
    o={...o,soft:!o.a6&&!alloy.has(id)&&!['drone','car','metal','mech','block','wood'].includes(kind)&&!o.trueForm};
    if(o.soft&&id==='paragon')A='#c93238';
-   o.look=c.skin;if(o.soft&&!paws[id]&&kind!=='drone'&&id!=='come')Arsenal.legs(id,bare.has(id)?'#4a3b5c':A,B,o,t,ang);back(kind,id,A,B,o,t);if(c.skin)Detalles.vapor(c.skin,o,t);
+   o.look=c.skin;const hom=Andares.hombros(o,t);ctx.save();ctx.rotate(hom);back(kind,id,A,B,o,t);if(c.skin)Detalles.vapor(c.skin,o,t);
    if(o.soft||id==='verdugo')Bocas.arma(c,o,A,B);
    if(cruzada(id,o))guitarra(id,A,B,o,t);
-   if(kind!=='drone'&&kind!=='car'&&id!=='come')pair(s=>arm(kind,item,s,A,B,o,t,id));
+   if(kind!=='drone'&&kind!=='car'&&id!=='come')pair(s=>arm(kind,item,s,A,B,o,t,id));ctx.restore();
    if(id==='aura'){ln('M-18 5 Q0 26 18 5',ink,4);ln('M-18 5 Q0 26 18 5',gold,2);ball(0,15,2.6,gold)}
    if(id==='miku')tr('M-4 6L4 6L2 17L0 20L-3 17Z',B);
    ctx.save();ctx.translate(0,-.35+(o.recoil||0)*.8);

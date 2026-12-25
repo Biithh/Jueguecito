@@ -146,7 +146,7 @@
         if(is('itachi'))P('M5 -14 Q3 -20 9 -18 Q14 -23 16 -17 Q21 -14 15 -12 L8 -12 Q13 -16 9 -14Z','#df2139',W,.8);
         if(is('zenitsu'))P('M7 -14 L10 -18 L12 -14Z M14 -15 L16 -19 L19 -15Z M16 -9 L19 -13 L20 -8Z',W,null)
       }
-      E(8,-10+Andares.pie(o,t,s)*6,5,7,is('toji','buu')?W:cloth,K,1.3,s*.08);
+      if(!o.moving)E(8,-10+Andares.pie(o,t,s)*6,5,7,is('toji','buu')?W:cloth,K,1.3,s*.08);
     });
     E(0,0,is('buu')?20:17,15,is('ace','inosuke','buu')?skin:cloth,K,1.6);
     if(is('buu')){stroke('M-16 -9 Q0 -15 16 -9',K,5);E(0,-14,6,3.8,Y);L('M-3 -12 L-3 -16 L0 -13 L3 -16 L3 -12',K,1.2)}
@@ -423,7 +423,7 @@
     if(is('fern')){E(0,-14,9,7,'#70428b');M(()=>P('M0 -15 Q9 -22 8 -14 L4 -10Z','#92bbeb'))}
     if(is('yor','nezuko','power'))M(()=>P('M3 0 Q1 -15 12 -23 L11 -17 L19 -20 L14 -9 L22 -13 L15 4Z',is('power')?'#f7b997':is('nezuko')?G('#ea6527','#110f1c'):dark));
     M(s=>{
-      E(8,-11+Andares.pie(o,t,s)*6,5,6.7,is('saitama')?red:aot?steel:cloth,K,1.3);
+      if(!o.moving)E(8,-10+Andares.pie(o,t,s)*6,5,6.7,is('saitama')?red:aot?steel:cloth,K,1.3);
       if(is('saitama','bruja','loki','nvlokit','jinwoo','fern','ichigo','yor','nezuko','levi')){
         const cape=is('saitama')?W:is('levi')?'#426040':is('nezuko')?'#4d302c':is('yor')?'#8b1028':main;
         P('M0 4 L0 -18 Q9 -22 19 -20 L16 -15 L21 -16 L18 -6 L15 5Z',cape);
@@ -872,7 +872,7 @@
         for(let j=0;j<6;j++){const x=[2,4,5,4,2,1][j];E(x,-3-j*3.6,3.14,3.96,'#1595df',K,.82,j%2?.6:-.6)}
         L('M0 -22 H4 M0 -5 L6 -4',Y,1.86)
       });
-      E(8,-10+Andares.pie(o,t,s)*6,5,6.5,is('omniman','flash')?red:cloth,K,1.35);
+      if(!o.moving)E(8,-10+Andares.pie(o,t,s)*6,5,6.5,is('omniman','flash')?red:cloth,K,1.35);
       if(is('winston','cyborg')){P('M6 -5 L9 -17 L17 -18 L22 -6 L16 4Z',metal);L('M11 -14 L16 -15 L18 -10',is('winston')?cyan:'#fd4448',2)}
     });
     E(0,0,is('winston','omniman','vi')?19:16,15,cloth,K,1.5);
@@ -1308,7 +1308,7 @@
       })
     }
     M(s=>{
-      E(small?6:8,-10+Andares.pie(o,t,s)*6,5,6.6,is('dk')?oak:is('bowser')?gold:is('tails','knuckles')?red:cloth,K,1.28);
+      if(!o.moving)E(small?6:8,-10+Andares.pie(o,t,s)*6,5,6.6,is('dk')?oak:is('bowser')?gold:is('tails','knuckles')?red:cloth,K,1.28);
       if(is('tails'))at(1,-6,1,.24+s*.12*walk,()=>{
         P('M0 5 Q-4 -21 19 -33 Q15 -21 22 -14 Q24 2 0 5Z',gold);
         P('M5 -21 L12 -17 L13 -22 L22 -14 Q15 -21 19 -33Z',W,K,.72);
@@ -1661,7 +1661,7 @@
         P('M10 -17 L31 -14 L31 -10 L10 -13Z','#9050b8');
         L('M18 -16 L20 -13 M24 -15 L26 -12 M29 -14 L31 -11',W,1.69);D(32,-10,2.15,s>0?'#62fe5e':red)
       }
-      E(8,-10+Andares.pie(o,t,s)*6,5,6.6,is('homer')?'#3764ba':is('papyrus')?red:is('po')?'#97612c':is('shrek')?'#ebd9b8':cloth,K,1.27)
+      if(!o.moving)E(8,-10+Andares.pie(o,t,s)*6,5,6.6,is('homer')?'#3764ba':is('papyrus')?red:is('po')?'#97612c':is('shrek')?'#ebd9b8':cloth,K,1.27)
     });
     E(0,0,wide?19:tiny?13.5:16,15,is('po','homer','jack','papyrus')?W:is('perry')?skin:cloth,K,1.4);
     if(is('freddy','papyrus','jack','buzz','korra','gumball','yoda','leon','shrek','zuko','toph','zagreus')){
@@ -2093,7 +2093,7 @@
         if(id==='ghostface')P('M11 -6 L22 -12 L19 0 L24 -4 L17 11Z',dark);
         if(id==='neo')L('M3 -13 L13 -18 M16 -9 L18 -11','#329364',1.15)
       }
-      E(8,-10+Andares.pie(o,t,s)*6,5,6.6,cloth,K,1.31)
+      if(!o.moving)E(8,-10+Andares.pie(o,t,s)*6,5,6.6,cloth,K,1.31)
     });
     E(0,0,wide?19:16,15,metal?steel:cloth,K,1.4);
     if(id==='harry'){
