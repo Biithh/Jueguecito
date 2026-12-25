@@ -534,7 +534,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        const m=l*(seed(i+9)-.5)*.36;
        efFisura(ctx,efQuiebra([[14,0],[l*.36,m*.5],[l*.54,-m*.38],[l*.77,m*.32],[l,m]],i*9+k),r*(n>9?.04:.075),sat(o*1.25),i*9+k,efRGB(efTono(c)),sat(1.3-f*1.9));
        ctx.translate(l*.83,-m);ctx.rotate(i+f*5);w=r*.055*(1-f*.65);
-       if(!efPiedra(ctx,0,0,w*(1.1+.7*seed(i+k+4))*sat(o*3.2),i+k,i*2.1+f*4,1)){path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
+       if(artGet('fx-cantos'))cantos.push([ctx.getTransform(),w*(1.1+.7*seed(i+k+4))*sat(o*3.2),i+k,i*2.1+f*4]);else{path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
      }
      ctx.globalCompositeOperation='lighter';break;
    case 'F': // pétalos girando y flores de cinco hojas
@@ -1429,7 +1429,10 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
  }
 
 
+ const cantos=[];   // las piedras que saltan se pintan al final: debajo de la luz salían lechosas
+ function sueltaCantos(){for(const[m,w,s,a]of cantos){ctx.save();ctx.setTransform(m);efPiedra(ctx,0,0,w,s,a,1);ctx.restore()}cantos.length=0}
  function stage(cx,cy){
+   cantos.length=0;
    const ligera=!enabled();if(ligera){
      let resto=false;for(let i=events.length-1;i>=0;i--){const e=events[i],f=(game.t-e.t)/e.life;if(f>=1||f<-.03){events.splice(i,1);continue}
        if(!EF_FRENTE[e.id]){resto=true;continue}
@@ -1470,7 +1473,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      if(e.s!==3||!artGet('fx-boca'))drawInk(e,f,o);specialCast(e,f,o);   // en el básico el dibujo a línea medía 20 px y parecía un garabato
      ctx.restore()
    }
-   if(ligera){ctx.restore();pasa=false;return}
+   if(ligera){ctx.restore();if(cantos.length)sueltaCantos();pasa=false;return}
    specials(cx,cy);
    for(const q of players){
      if(q.dead||!q.c)continue;
@@ -1486,7 +1489,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      glow(0,0,rad*2.35,c,.86);star(0,0,rad*.85,h,.92,t*2);
      oval(0,0,rad*.56,rad,0,h,1.5,power);ctx.restore()
    }
-   ctx.restore()
+   ctx.restore();if(cantos.length)sueltaCantos()
  }
  function over(cx,cy){
    if(!enabled())return;
