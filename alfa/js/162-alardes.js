@@ -118,3 +118,17 @@ aiReg('mh', { air(o, f, x, y, g) {
   for (let i = 0, n = low ? 6 : 14; i < n; i++) { const w = clamp((t - 0.16 - (i % 2 ? 0.44 : 0) - 0.02 * i) / 0.5, 0, 1); if (w <= 0 || w >= 1) continue; const b = i * 2.4, d = (i % 2 ? 24 : 16) + 46 * rkOut(w), px = (i % 2 ? X : bx) + Math.cos(b) * d, py = (i % 2 ? Y : by) + Math.sin(b) * d; efEstrella5(g, px, py, 7 * Math.sin(Math.PI * w), b + w * 4, 1); }
   g.restore();
 } });
+
+// ---------------------------------------------------------------- piezas comunes: la cola curva de algo que gira y el filo recto de una estocada
+function alCola(g, x, y, r, a, barre, w, col, al) {   // media luna muy fina: punta deshecha atrás y cuerpo junto a lo que se mueve; cuerpo oscuro, color y nervio claro
+  const n = 14, cap = (k, c, q) => { const A = [], B = []; for (let i = 0; i <= n; i++) { const u = i / n, b = a - barre * (1 - u), h = w * k * u * u * (u > 0.93 ? (1 - u) / 0.07 : 1); A.push([x + Math.cos(b) * (r + h), y + Math.sin(b) * (r + h)]); B.push([x + Math.cos(b) * (r - h), y + Math.sin(b) * (r - h)]); } g.globalAlpha = al * q; g.fillStyle = c; g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (const p of B.reverse()) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); };
+  g.save(); g.globalCompositeOperation = 'source-over'; cap(1.5, shade(col, -0.6), 0.4); cap(1, col, 0.8); cap(0.36, '#ffffff', 0.9); g.restore();
+}
+function alFilo(g, x0, y0, x1, y1, w, col, u, sem) {   // tajo recto de lado a lado: entra de golpe, se afina y al final se parte en astillas de luz
+  const L = Math.hypot(x1 - x0, y1 - y0) || 1, a = Math.atan2(y1 - y0, x1 - x0), en = Math.min(1, u * 7), al = Math.min(1, (1 - u) * 1.8), k = w * (1 - 0.75 * u) * en, n = 18;
+  g.save(); g.translate(x0, y0); g.rotate(a);
+  const hoja = (h, d, q, c, i0, i1) => { g.globalAlpha = al * q; g.fillStyle = c; g.beginPath(); for (let i = 0; i <= n; i++) { const v = i / n; g.lineTo(L * (i0 + (i1 - i0) * v), d - h * Math.pow(Math.sin(Math.PI * v), 0.7) * (0.55 + 0.45 * v) * (0.86 + 0.14 * srnd(i, sem))); } for (let i = n; i >= 0; i--) { const v = i / n; g.lineTo(L * (i0 + (i1 - i0) * v), d + h * 0.8 * Math.pow(Math.sin(Math.PI * v), 0.7) * (0.55 + 0.45 * v)); } g.closePath(); g.fill(); };
+  hoja(k * 1.45, 1.5, 0.45, shade(col, -0.65), -0.04, 1.06); hoja(k, 0, 0.95, col, 0, 1.03); hoja(k * 0.42, 0, 1, '#ffffff', 0.05, 1);
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 4 : 9); i++) { const v = srnd(i, sem + 1), s = srnd(i, sem + 2) < 0.5 ? -1 : 1, d = s * (w * 0.8 + 30 * rkOut(u) * srnd(i, sem + 3)), l = (14 + 34 * srnd(i, sem + 4)) * (1 - u); g.globalAlpha = al; g.strokeStyle = i % 3 ? col : '#ffffff'; g.lineWidth = 3.2 * (1 - u); efPua(g, L * v + 40 * u + l, d, L * v + 40 * u - l, d * 0.8); }
+  g.restore();
+}

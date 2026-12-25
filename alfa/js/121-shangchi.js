@@ -191,10 +191,11 @@ function sqAir(Q, cx, cy) {
   if (Q.sqWhip > 0) {   // los diez anillos encadenados barren el arco
     const p = 1 - Q.sqWhip / SQ_WHIP_T, arc = 1.15, L = Q.sqWL || 235, a0 = Q.sqWA !== undefined ? Q.sqWA : Q.angle;
     const e = rkOut(Math.min(1, p * 1.25)), a = a0 - arc + 2 * arc * e, ext = Math.min(1, p * 4) * (p > 0.8 ? 1 - (p - 0.8) * 2.5 : 1);
-    if (ext > 0.05) { const L1 = L * ext + 12, b = Math.min(1.7, a - a0 + arc); efTajo(g, x, y, L1, a - 0.3, Math.max(0.5, b), 1, 0.1, `rgb(${SQ_B})`, 0.85 * ext); efTajo(g, x, y, L1 * 0.72, a - 0.2, Math.max(0.4, b * 0.7), 1, 0.2, `rgb(${SQ_BL})`, 0.5 * ext); }   // aire que corta el látigo, con la cola deshecha
+    const cola = p > 0.55 ? 1 - (p - 0.55) / 0.45 : 1;   // cada anillo deja su propia estela, más larga cuanto más lejos de la mano
     // la cadena: 10 anillos con un hilo de energía, un poco curvada por la inercia
     const pts = [];
     for (let k = 0; k < 10; k++) { const q = (k + 1) / 10, lag = -q * q * 0.32 * (p < 0.85 ? 1 : 0), aa = a + lag; pts.push([x + Math.cos(aa) * (18 + (L - 18) * q * ext), y + Math.sin(aa) * (18 + (L - 18) * q * ext)]); }
+    if (ext > 0.05) for (let k = OPT.fx === 'bajo' ? 5 : 2; k < 10; k++) { const q = (k + 1) / 10, aa = a - q * q * 0.32 * (p < 0.85 ? 1 : 0), b = Math.min(1.55, aa - a0 + arc) * (0.45 + 0.55 * q) * cola; if (b > 0.06) alCola(g, x, y, 18 + (L - 18) * q * ext, aa, b, k === 9 ? 9 : 3 + k * 0.35, k === 9 ? '#5fb4ff' : k % 2 ? '#ffc65a' : '#79c4ff', (k === 9 ? 1 : 0.7) * ext); }
     g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${SQ_BL},.9)`; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x + Math.cos(a) * 14, y + Math.sin(a) * 14); for (const [px, py] of pts) g.lineTo(px, py); g.stroke();
     g.strokeStyle = `rgba(${SQ_B},.45)`; g.lineWidth = 7; g.stroke(); g.restore();
     pts.forEach(([px, py], k) => { g.save(); g.translate(px, py); sqRing(g, 8 + k * 0.35, 0.8, game.t * 20 + k); g.restore(); });
