@@ -3,6 +3,11 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## 25-12-2026 · Cómo se mueve cada personaje (alfa)
+- **Nadie se hincha ni se deforma al andar**, y cada uno se mueve a su manera: Superman, Goku o Iron Man vuelan sobre su sombra con las piernas detrás; Claude, el Lich o el Rey Hielo flotan; Bugs y Duo van a botes; Gunter se bambolea; Hulk y Thanos pesan; Lúcio patina. Los pies van con la distancia recorrida, así que no patinan. Al disparar en vuelo bajan un poco para que el tiro salga de la mano. Tabla en `alfa/js/131-vida.js` (`VD_ST`).
+- **Jake**: el puñetazo empuja con ondas hacia delante en vez de un aro. **Mundo de cubos**: el volcán echa una columna de humo de bloques. **Lobby**: los pétalos se levantan a los lados del personaje, no encima.
+- Comprobado: los 138 personajes sin errores en solitario y también en línea (simulado en la misma máquina). Sin comprobar: móvil y gráfica reales, sonido de oído y conexión real.
+
 ## Estado actual
 - [x] Reglas de calidad añadidas a CLAUDE.md.
 - [x] GIF de referencia comprobado (`referencia/ulti_rey_hielo.gif`, 78 fotogramas a 150 ms).
