@@ -1,7 +1,7 @@
 """La base nevada (Navidad): parte de la foto de la ciudadela y posa la nieve donde cuajaría.
    python nevada.py   → ../img/arte/ciudadela-nieve{,-m,-s}.webp y navidad-copas.webp (`python nevada.py islotes` → navidad-islotes.webp)
 Césped, setos y flores quedan cubiertos con briznas asomando; los caminos están barridos, con montones en los bordes y nieve en las juntas; tejados, almenas, bancos y rocas, espolvoreados."""
-import numpy as np
+import os, numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, distance_transform_edt as DT, zoom, map_coordinates
 R = np.random.default_rng(12); D = '../img/arte/'
@@ -20,7 +20,7 @@ def posa(rgb, al, som, rel):   # nieve de cantidad `al` (0-1) con la sombra `som
     t = np.clip((luz - .45) / .5, 0, 1); col = (fria * (1 - t) + cal * t) * (.30 + .66 * luz) * (1 + rel[..., None])
     a = al[..., None]; return rgb * (1 - a) + np.clip(col, 0, 1) * a
 def ciudadela():
-    im = Image.open(D + 'ciudadela.webp'); alfa = im.getchannel('A'); a = np.asarray(im.convert('RGB'), np.float32) / 255; h, w = a.shape[:2]; k = w / 1500
+    im = Image.open(os.environ.get('BASE') or D + 'ciudadela.webp'); alfa = im.getchannel('A'); a = np.asarray(im.convert('RGB'), np.float32) / 255; h, w = a.shape[:2]; k = w / 1500
     H, S, V = hsv(a); L = a @ np.array([.3, .55, .15], np.float32); Y, X = np.mgrid[0:h, 0:w].astype(np.float32); Y /= k; X /= k
     def caja(x0, y0, x1, y1, f=2): return esc(x0 - f, x0, X) * esc(x1 + f, x1, X) * esc(y0 - f, y0, Y) * esc(y1 + f, y1, Y)
     def disco(x, y, r, f=1.5): return esc(r + f, r - f, np.hypot(X - x, Y - y))

@@ -1,6 +1,6 @@
 """La base: una ciudadela flotante. python ciudadela.py <salida.png> [escala] [muestras] [x0,y0,x1,y1]
 Todo en píxeles del juego. Las posiciones de estaciones, árboles, setos y farolas están también en js/134-ciudadela.js."""
-import sys; from kit import *; import kit
+import sys, os; from kit import *; import kit
 W, H, M = 2600, 1700, 300; CX, CY = 1040, 860
 RUNA = '/usr/share/fonts/truetype/freefont/FreeMono.ttf'; FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
 ST = {'start': (1040, 232), 'chars': (240, 250), 'maps': (228, 860), 'syn': (262, 1478), 'opts': (660, 1478), 'ach': (1040, 1470), 'gacha': (1470, 1494), 'net': (1500, 264), 'chamber': (1700, 264), 'hielo': (2170, 1430), 'ult': (2460, 1075), 'perks': (2070, 1065)}
@@ -191,7 +191,7 @@ def main():
     for tx, ty, tr_, c, s in TREES: tree(tx, ty, tr_, s)
     for px, py, a_ in [(1935, 660, 0), (1935, 1060, 0), (560, 742+15, math.pi/2)][:2]: bench(px, py, a_)
     for px, py in [(1360, 770), (1500, 770), (1360, 950), (1500, 950), (580, 770), (440, 770), (580, 950), (440, 950)]: bench(px+70, py+(12 if py < 860 else -12), math.pi/2)
-    banners(); jardines(unary_union(JAR))
+    banners(); None if os.environ.get('SIN_JUEGOS') else jardines(unary_union(JAR))
     import json; json.dump(HEDGES, open(out+'.setos.json', 'w')); shoot(out, *crop, k, smp, alpha=True, expo=.0)
 
 # ---------------------------------------------------------------- mobiliario

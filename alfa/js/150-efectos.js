@@ -2,6 +2,7 @@
 // =============================================================== Efectos de combate en volumen: explosiones, ondas de choque y chispas
 // Las hojas salen de arte/efectos.py (humo y fuego calculados en 3D). Solo dibuja: no toca daños ni posiciones. Las usan `rings`, `particles` y `explosionAt`, o sea, casi todas las habilidades. Prefijo: ef
 const EF_JABON = '#bfe9fe';   // color reservado a las pompas: su reventón moja en vez de quemar
+const EF_PIXEL = '#9b72f6';   // color reservado al plátano de Gemini: estalla en píxeles (98-gemini.js), sin humo
 const EF_PINTA = '#22d3ef';   // color reservado al globo de pintura: salpica y deja mancha
 const EF_BOOM = 0.33;   // vida de la onda que deja explosionAt: así el invitado en línea también sabe que ahí ha estallado algo
 const efT = new Map(), efB = [], efS = [];   // tintes guardados, estallidos y quemaduras del suelo
@@ -67,6 +68,7 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
       for (let k = 0; k < N; k++) { const a = k * TAU / N + E.k * 6 + srnd(k, 4301) * 0.3, d = E.R * (0.3 + 0.75 * v * (0.6 + 0.4 * srnd(k, 4302))), l = E.R * 0.2 * (1 - u) + 2, w = Math.max(0.8, E.R * 0.035 * (1 - u * 0.6)); g.save(); g.rotate(a); g.beginPath(); g.moveTo(d - l, 0); g.quadraticCurveTo(d, -w * 1.6, d + w, 0); g.quadraticCurveTo(d, w * 1.6, d - l, 0); g.fill(); g.restore(); }
       for (let k = 0; k < N / 3; k++) { const a = k * 2.39996 + E.k * 9, d = E.R * 0.8 * v * (0.4 + 0.6 * srnd(k, 4303)); if (u < 0.6 + 0.35 * srnd(k, 4304)) efPompa(g, Math.cos(a) * d, Math.sin(a) * d - 14 * u, E.R * (0.09 + 0.1 * srnd(k, 4305)), 1, k + E.k); } g.restore(); g.globalAlpha = 1; continue;
     }
+    if (E.col === EF_PIXEL) continue;
     if (E.col === EF_PINTA) {   // globo de pintura: corona de goterones que vuela y cae; la mancha se queda en el suelo (efSuelo)
       const v = 1 - Math.pow(1 - u, 2.4), N = OPT.fx === 'bajo' ? 9 : 24, al = 1 - Math.pow(u, 4); g.save(); for (const [dx, dy, c, z] of [[3, 7, '#08333d', 1], [0, 0, '#17b3cf', 1], [-1, -1, '#8df4ff', 0.42]]) { g.fillStyle = c; for (let k = 0; k < N; k++) { const a = k * TAU / N + E.k * 6 + srnd(k, 4311) * 0.3, q = srnd(k, 4312), d = E.R * (0.2 + 0.95 * v * (0.55 + 0.45 * q)), h = Math.sin(Math.PI * Math.min(1, u * 1.15)) * 26 * q, s = E.R * (0.045 + 0.075 * srnd(k, 4313)) * (1 - 0.55 * u) * z, L = s * (1 + 2.6 * (1 - u)); g.globalAlpha = al * (c === '#08333d' ? 0.35 : 1); g.save(); g.translate(x + Math.cos(a) * d + dx, y + Math.sin(a) * d - (c === '#08333d' ? 0 : h) + dy); g.rotate(a); g.beginPath(); g.moveTo(s, 0); g.bezierCurveTo(s, s, -s * 0.6, s * 0.9, -L, 0); g.bezierCurveTo(-s * 0.6, -s * 0.9, s, -s, s, 0); g.fill(); g.restore(); } }
       if (u < 0.45) efSalpicon(g, x, y, E.R * (0.4 + 0.5 * v), '#1fc4e0', 1 - u / 0.45, E.k); g.restore(); g.globalAlpha = 1; continue;
@@ -95,6 +97,7 @@ function efSuelo(g, cx, cy) {   // quemadura que deja cada explosión y se borra
   for (const Q of players) if (((Q.rush && Q.rush.water) || Q._agH) && !(Q.rush ? Q.rush.dragon : Q._agD)) efCorriente(g, Q, cx, cy);
   for (let i = efS.length - 1; i >= 0; i--) { const E = efS[i], u = (game.t - E.t0) / 5; if (u >= 1 || u < 0) { efS.splice(i, 1); continue; } const s = E.R * 0.62, x = E.x - cx, y = E.y - cy; if (x + s < 0 || y + s < 0 || x - s > VW || y - s > VH) continue; if (E.col === EF_JABON) {   // suelo mojado con espumita, no quemado
       efEspumon(g, x, y, E.R * 0.5, u, E.k); continue; }
+    if (E.col === EF_PIXEL) continue;
     if (E.col === EF_PINTA) { efPintura(g, x, y, E.R * 0.62, '#16b4d2', E.k * 7, Math.min(1, (1 - u) * 2.6) * 0.95, Math.min(1, u * 26)); continue; }
     const im = artGet('fx-quemado'); if (!im) return; if (E.R > 165) { g.globalAlpha = Math.min(1, u * 40, (1 - u) * 2.2); efCrater(g, x, y, Math.min(1.25, E.R * 0.46 / 106), E.k * 9); } g.save(); g.globalAlpha = Math.min(1, u * 40) * (1 - u) * 0.8; g.translate(x, y); g.rotate(E.k * TAU); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
   g.globalAlpha = 1;
