@@ -2838,6 +2838,7 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - **Disparos**: limón de Mega Man, proyectiles pequeños rehechos (jeringas, estrellas, ki, cristal) y notificación de Duo más grande. En línea, el invitado veía una tarjeta normal en vez de la notificación: corregido.
 - **Base**: nieve amontonada bajo el banco de mejoras (antes una hilera de dientes de sombra) y dirigible nevado en Navidad.
 - **Agencia del Tiempo**: charcos con agua transparente en el patio medieval y canales del futuro con agua en vez de rayos. Puertas temporales y portales ya no salen bajo un árbol ni pegados a un objeto.
+- **Oficina de la Agencia**: moqueta tejida con relojes de arena, pasillos hasta SALIDAS y recepción, rosetones de marquetería bajo los relojes de péndulo y la luz de una vidriera redonda sobre el suelo. **Destrucción**: brocal de piedra rota alrededor del reloj y lava con costra en los cráteres.
 - **Vestuario**: el título de la ficha sigue el aspecto elegido de Godzilla; icono nuevo de Kai; títulos en una línea en móvil.
 - Repaso general antes de estos cambios: 138 personajes sin errores, solos y en línea simulada.
 

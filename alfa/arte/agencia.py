@@ -118,6 +118,22 @@ def of_salas():
     for x, y in ((92, 905), (1508, 695)): B(plas(), True).add(tr(cbox(30, 30, 46, 5), x, y), '#e8dcc4'); B(glass('#9fdcf4')).add(tr(cyl(12, 26, 24, 5), x, y, 46), '#9fdcf4'); sol(x, y, 17)
     for x in (640, 960): B(wood()).add(tr(cbox(74, 32, 40, 3), x, 1530), '#7a4726'); B(metal(), True).add(tr(cbox(34, 24, 30, 5), x-14, 1530, 40), '#c8551e'); B(glow(3)).add(tr(cbox(14, 1.4, 3, .4), x-14, 1543, 60), '#8affa0'); [B(gloss(), True).add(tr(cyl(4, 8, 12, 1), x+14+q*10, 1530+(q % 2)*8-4, 40), '#f4ecd8') for q in range(3)]; solcaja(x, 1530, 74, 32)
     for i in range(6): x, y = [(470, 470), (1130, 470), (470, 1130), (1130, 1130), (800, 480), (800, 1130)][i]; luz(x, y, 210, '255,196,120', .03); lamp(x, y, 210, '#ffc27a', 26, 40)
+def of_tejido():   # la moqueta se teje con relojes de arena y rombos, y sale en pasillo hacia la puerta y el mostrador
+    seed(8802); T_, O_, V_, G_ = '#f3cf86', '#e0762e', '#2f5a52', '#7c2a12'
+    def rel(x, y, a, s, z): c, q = math.cos(a), math.sin(a); R = lambda P: Polygon([(x+u*c-v*q, y+u*q+v*c) for u, v in P]); [slab(R([(-.62*s, k*s), (.62*s, k*s), (0, 0)]), z, z+.8, T_, cloth(), .1) for k in (-1, 1)]; [slab(R([(-.78*s, k*s*.98), (.78*s, k*s*.98), (.78*s, k*s*1.22), (-.78*s, k*s*1.22)]), z, z+.9, O_, cloth(), .1) for k in (-1, 1)]; slab(R([(-.3*s, .88*s), (.3*s, .88*s), (0, .42*s)]), z+.5, z+1.1, O_, cloth(), .1)
+    def rom(x, y, a, s, z): R = lambda k: affinity.rotate(Polygon([(x-k*.7, y), (x, y-k), (x+k*.7, y), (x, y+k)]), math.degrees(a), origin=(x, y)); slab(R(s), z, z+.6, V_, cloth(), .1); slab(R(s*.52), z+.3, z+1, T_, cloth(), .1)
+    def cinta(L, z, s, paso):
+        n = round(L.length/paso/2)*2
+        for k in range(n): d = (k+.5)*L.length/n; p, q = L.interpolate(d), L.interpolate(d+1); a = math.atan2(q.y-p.y, q.x-p.x); (rel if k % 2 else rom)(p.x, p.y, a, s, z)
+    cinta(LineString(rrect(361.5, 361.5, 1238.5, 1238.5, 54).exterior.coords), 2.1, 7.6, 27)
+    L = LineString(rrect(336, 336, 1264, 1264, 56).exterior.coords); n = round(L.length/13); [slab(affinity.rotate(sbox(p.x-3.2, p.y-1.8, p.x+3.2, p.y+1.8), 0 if min(abs(p.y-336), abs(p.y-1264)) < 4 else 90, origin=(p.x, p.y)), 2.1, 2.8, G_, cloth(), .1) for p in (L.interpolate(k*L.length/n) for k in range(n)) if max(abs(p.x-C), abs(p.y-C)) > 462 and min(abs(p.x-C), abs(p.y-C)) < 405]
+    for y0, y1, e in ((66, 331, 66), (1269, 1398, 1398)):   # pasillos: hacia SALIDAS y hacia recepción
+        slab(sbox(752, y0, 848, y1), 0, 2, '#a8431c', cloth(), .8); [slab(sbox(x, y0+2, x+4, y1), 1.9, 2.8, '#f0b45a', cloth(), .2) for x in (760, 836)]; cinta(LineString([(800, y0+4), (800, y1-2)]), 1.9, 11, 38)
+        [B(cloth()).add(tr(cbox(1.6, RNG.uniform(7, 10), 1, .2), 754+k*4, e+(-4 if e < C else 4), .4, rot=RNG.gauss(0, .12)), T_) for k in range(24)]
+    for sx in (-1, 1):   # rosetón de marquetería bajo cada reloj de péndulo
+        for sy in (-1, 1):
+            x, y = C+sx*300, C+sy*300; slab(circle(x, y, 66, 64), -1, .7, '#3a2214', wood(), .2); slab(circle(x, y, 64, 64).difference(circle(x, y, 61, 64)), .3, 1.6, '#c99638', gold(), .3)
+            for k in range(24): a = k*TAU/24; g = Polygon([(x+math.cos(a-.12)*36, y+math.sin(a-.12)*36), (x+math.cos(a)*(59 if k % 2 else 52), y+math.sin(a)*(59 if k % 2 else 52)), (x+math.cos(a+.12)*36, y+math.sin(a+.12)*36)]); slab(g, .4, 1.3, ['#e2c595', '#a8582a'][k % 2], wood(), .2)
 def monstera(x, y, z, r):
     for i in range(13):
         a = i*2.4; q = r*(.45+.55*((i*7) % 5)/4); c = pick(['#2f7a3f', '#3f9a4a', '#256a38']); P_ = [(x+math.cos(a)*q*t, y+math.sin(a)*q*t, z+18*math.sin(t*2.2)) for t in np.linspace(0, 1, 6)]; B(leaf(), True).add(tube(P_, .9, 5), '#2a5a30'); ho = Polygon([(0, 0), (6, 7), (15, 9), (12, 4.5), (19, 5.6), (17, 1.6), (24, 0), (17, -1.6), (19, -5.6), (12, -4.5), (15, -9), (6, -7)]); B(leaf()).add(tr(tr(prism(shapely.affinity.scale(ho, r/34, r/34, origin=(0, 0)), 0, 1, .3), tilt=('Y', .3)), *P_[3][:2], P_[3][2], rot=a), c)
@@ -1098,7 +1114,7 @@ def de_todo():
 def onda(k, s, sd): return lambda X, Y: k*fnoise(X, Y, s, sd, 3)*llano(X, Y)
 SOL = dict(sun=3.3, elev=48, az=-128, warm=(1, .88, .72), sky=(.5, .62, .88), skyk=.86, soft=2.4)
 EPOCAS = {
-    'oficina': (None, dict(sun=2.3, elev=58, warm=(1, .88, .7), sky=(.95, .82, .68), skyk=.78, soft=7), [of_reloj, of_archivo, of_puestos, of_reunion, of_salas, of_vida, of_suelo]),
+    'oficina': (None, dict(sun=2.3, elev=58, warm=(1, .88, .7), sky=(.95, .82, .68), skyk=.78, soft=7), [of_reloj, of_archivo, of_puestos, of_reunion, of_salas, of_vida, of_suelo, of_tejido]),
     'prehistoria': (onda(13, .004, 44), dict(), [pr_reloj, pr_todo, pr_vida, pr_suelo]),
     'vikinga': (lambda X, Y: onda(10, .004, 54)(X, Y)+9*nevado(X, Y), dict(sun=2.9, elev=40, warm=(1, .86, .72), sky=(.52, .64, .9)), [vi_reloj, vi_todo, vi_fragua, vi_suelo]),
     'medieval': (None, dict(), [me_reloj, me_muralla, me_todo, me_suelo, me_vida]),
