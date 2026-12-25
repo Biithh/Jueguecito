@@ -77,7 +77,7 @@ function dyYellFx(s, x, y, f) {
     s._dy = true; game.shake = Math.max(game.shake, 6);
     rkGlow(s.x + Math.cos(a) * 20, s.y + Math.sin(a) * 20, 90, 0.3, DY_G);
     for (let w = 0; w < 4; w++) { const o = rfx({ k: 'dywave', x: s.x, y: s.y, a, half, R, life: 0.6 }); o.t = -w * 0.09; }
-    for (let i = 0; i < 3; i++) { const o = rfx({ k: 'dynotif', x: s.x, y: s.y, a: a + (i - 1) * half * 0.85, d: R * (i === 1 ? 0.42 : 0.32), life: 1.05, txt: DY_NOTIF[(i + Math.floor(game.t)) % DY_NOTIF.length] }); o.t = -i * 0.07; }
+    for (let i = 0; i < 2; i++) { const o = rfx({ k: 'dynotif', x: s.x, y: s.y, a: a + (i ? 1 : -1) * (half + 0.42), d: R * 0.36, life: 0.75, txt: DY_NOTIF[(i + Math.floor(game.t)) % DY_NOTIF.length] }); o.t = -i * 0.12; }   // a los lados del grito, sin tapar a los que lo oyen
     for (let i = 0; i < 4; i++) rfx({ k: 'dyexcl', x: s.x, y: s.y, a: a + (i % 2 ? 1 : -1) * rand(half * 0.6, half * 1.05), d: R * rand(0.55, 0.95), life: 0.8, s: rand(0.8, 1.3) });
     for (const e of enemies) {   // los que oyen el grito: campanita que suena sobre la cabeza mientras están parados
       if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (R + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - a; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > half + 0.1) continue;
