@@ -5,3 +5,4 @@
 - Las grietas ya no se pintan por encima de casas, muros ni agua.
 - Laberinto amarillo más grande y con cuatro zonas nuevas.
 - Puerta temporal nueva.
+- Godzilla se ve entero en mitad de su explosión atómica.

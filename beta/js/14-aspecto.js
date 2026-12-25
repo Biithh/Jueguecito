@@ -2343,7 +2343,8 @@ function render() {
   // peligros, impactos de enemigos y marcadores utilizan sus propias capas.
   const libre=me&&!me.dead&&OPT.fx!=='bajo'&&!me.burrow&&!me.stealth&&
     (me.breath||me.overflow>0||me.auraInf>0||me.trueForm>0||game.flash>0||Pulsos.visible(me));
-  if(libre){
+  const sobre=libre&&me.c.id==='kaiju'&&!me.breath;   // Godzilla asoma entero por encima del humo: con el hueco redondo parecía una cabeza suelta
+  if(libre&&!sobre){
     ctx.save();ctx.beginPath();ctx.rect(-120,-120,VW+240,VH+240);
     const d=me.c.id==='kaiju'?me.r*.53:me.r*.16;
     ctx.moveTo(me.x-cx+Math.cos(me.angle)*d+me.r,me.y-cy+Math.sin(me.angle)*d);
@@ -2352,6 +2353,7 @@ function render() {
   }
   drawRockAir(cx, cy);   // Rockera: notas, chispas, confeti
   drawKaijuAir(cx, cy);   // Kaiju: polvo, bola de fuego y hongo
+  if(sobre)withPlayer(me,()=>drawPlayer(cx,cy));
   drawMechaAir(cx, cy);   // Mecha-Kaiju: humo de misiles, placas del escudo, taladro
   drawAventAir(cx, cy);   // Aventurero: hojas, estrellitas y objetos de la mochila
   drawJakeAir(cx, cy);   // Perro mágico: estrellas de cómic, nubes, tirones
@@ -2425,7 +2427,7 @@ function render() {
   drawEstrellaAir(cx, cy);   // Capitán Estrella: estrellas, ¡CLANG!, escudo en alto
   drawBolaAir(cx, cy);   // Bola Demoledora: garfio, ¡BONK!
   drawThanosAir(cx, cy);   // Thanos: poderes de las gemas, ceniza del chasquido
-  if(libre)ctx.restore();
+  if(libre&&!sobre)ctx.restore();
   drawIceFxAir(cx, cy);   // trozos de hielo, polvo de nieve y destellos
   for (const z of zones) if (z.type === 'ragestorm') drawRageSky(z, cx, cy);   // nube, rayos y destellos por encima de todo
   for (const m of markers) {   // cosas que caen del cielo y la columna de fuego
