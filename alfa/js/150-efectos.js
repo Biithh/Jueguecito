@@ -44,7 +44,7 @@ function efEstela(g, x, y, a, L, t, al = 0.8) {   // estela de quien nada o nave
 function efRings(g, cx, cy) {
   const low = OPT.fx === 'bajo'; for (const r of rings) {
     const u = clamp(r.t / r.life, 0, 1); if (!r._ef) { r._ef = 1; if (Math.abs(r.life - EF_BOOM) < 0.004 && efB.length < (low ? 14 : 44)) { const E = { x: r.x, y: r.y, R: r.max, t0: game.t, col: r.color, k: srnd(Math.round(r.x * 3 + r.y * 7), 2801) }; E.seg = efB.some(o => E.t0 - o.t0 < 1.1 && d2(o.x, o.y, E.x, E.y) < (E.R * 1.3) ** 2); efB.push(E);   // explosiones seguidas en el mismo sitio: más pequeñas y con menos humo, para que se vea a quién das
-      if (!low) { efS.push(E); if (efS.length > 26) efS.shift(); } } }
+      if (!low || E.R > 165) { efS.push(E); if (efS.length > (low ? 4 : 26)) efS.shift(); } } }
     if (r.x + r.max < cx || r.y + r.max < cy || r.x - r.max > cx + VW || r.y - r.max > cy + VH || r.r < 2) continue;
     const f = 1 - u; if (!efOnda(g, r.x - cx, r.y - cy, r.r, u, r.color, Math.min(1, f * 1.5), low)) { g.globalAlpha = f; g.strokeStyle = r.color; g.lineWidth = 3 + 5 * f; circle(r.x - cx, r.y - cy, r.r); g.stroke(); }
     if (r.max < 420) { const s = r.r * 1.05; g.globalAlpha = f * f * 0.3; const q = efHoja('fx-halo', r.color, 64, 64); if (q) g.drawImage(q, r.x - cx - s, r.y - cy - s, s * 2, s * 2); }
@@ -888,8 +888,11 @@ function efSuperestrella(g, P, x, y, al) {   // superestrella: cinta de arcoíri
     for (let k = 0; k < 6; k++) { const c = efRGB(EF_IRIS[k]), G = g.createLinearGradient(G0[0], G0[1], G1[0] + 0.01, G1[1]); G.addColorStop(0, `rgba(${c},0)`); G.addColorStop(0.45, `rgba(${c},.8)`); G.addColorStop(1, `rgba(${c},.95)`); g.fillStyle = G; banda(-1 + k / 3, -1 + (k + 1.06) / 3); g.fill(); }
     if (!low) { g.globalCompositeOperation = 'lighter'; g.fillStyle = D; g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.6; g.beginPath(); for (let i = n >> 1; i < n; i++) g.lineTo(Q[i][0] + N[i][0] * w(i) * -0.8, Q[i][1] + N[i][1] * w(i) * -0.8); g.stroke(); g.globalCompositeOperation = 'source-over'; } }
   for (const [X, Y, t0, n] of E) { const u = (t - t0) / 0.75, a = n * 2.4, d = 20 * (1 - (1 - u) ** 2); efEstrella5(g, X + dx + Math.cos(a) * d, Y + dy + Math.sin(a) * d - Math.sin(u * Math.PI) * 9, 8.5 * (1 - u * u) + 1, n + u * 5, al * Math.min(1, (1 - u) * 2.5)); }
-  g.restore(); efIris(g, x, y, P.r + 15, al, t);
-  for (let i = 0; i < (low ? 3 : 5); i++) { const a = t * 3.2 + i * TAU / (low ? 3 : 5), R = P.r + 19 + 3 * Math.sin(t * 5 + i * 2); efEstrella5(g, x + Math.cos(a) * R, y + Math.sin(a) * R, 6.4 + 1.4 * Math.sin(t * 9 + i * 1.7), t * 4 + i, al); }
+  g.restore();
+  const F = rkSpr('superrayos', 320, (q, N) => { q.translate(N / 2, N / 2); for (let i = 0; i < 12; i++) { const c = efRGB(EF_IRIS[i % 6]), G = q.createRadialGradient(0, 0, N * 0.06, 0, 0, N * 0.49); G.addColorStop(0, 'rgba(255,255,255,.95)'); G.addColorStop(0.25, `rgba(${c},.95)`); G.addColorStop(0.7, `rgba(${c},.5)`); G.addColorStop(1, `rgba(${c},0)`); q.fillStyle = G; q.save(); q.rotate(i * TAU / 12); q.beginPath(); q.moveTo(0, 0); q.lineTo(N * (i % 2 ? 0.42 : 0.5), -N * 0.062); q.lineTo(N * (i % 2 ? 0.42 : 0.5), N * 0.062); q.closePath(); q.fill(); q.restore(); } });
+  { const R = (P.r + 44) * (1 + 0.07 * Math.sin(t * 8)), so = 0.5 + 0.5 * Math.sin(t * 16); g.save(); g.translate(x, y); g.save(); g.rotate(t * 1.3); g.globalAlpha = 0.72 * al; g.drawImage(F, -R, -R, R * 2, R * 2); g.restore(); efEstrella5(g, 0, 0, P.r + 19 + so * 2, Math.sin(t * 2.2) * 0.22, al); g.restore(); }   // rayos de feria y la gran estrella que lleva detrás
+  efIris(g, x, y, P.r + 15, al * 0.8, t);
+  for (let i = 0; i < (low ? 3 : 5); i++) { const a = t * 3.2 + i * TAU / (low ? 3 : 5), R = P.r + 33 + 4 * Math.sin(t * 5 + i * 2); efEstrella5(g, x + Math.cos(a) * R, y + Math.sin(a) * R, 7.6 + 1.6 * Math.sin(t * 9 + i * 1.7), t * 4 + i, al); }
 }
 function efEstrellazo(g, o, cx, cy) {   // golpe de la superestrella: una estrella que crece y se abre, con otras pequeñas que saltan
   const u = o.t / o.life, x = o.x - cx, y = o.y - cy, e = 1 - (1 - u) ** 3, al = Math.min(1, (1 - u) * 2.2); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 * (1 - u); g.drawImage(cdSoft('255,226,120'), x - 44, y - 44, 88, 88); g.restore();
