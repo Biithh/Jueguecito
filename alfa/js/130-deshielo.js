@@ -217,6 +217,7 @@ function dhNoise(seed) {   // ruido de valor suave
   const at = (x, y) => v[((y & (S - 1)) * S) + (x & (S - 1))], sm = t => t * t * (3 - 2 * t);
   return (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = sm(x - xi), fy = sm(y - yi); const a = at(xi, yi), b = at(xi + 1, yi), c = at(xi, yi + 1), d = at(xi + 1, yi + 1); return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy; };
 }
+const dhCasMed = () => DH_FOTO ? [230, 180, 460, 400] : [170, 120, 340, 240];   // centro y tamaño del castillo: el modelado (arte/helado.py castillo) trae pasarela y sobresale más
 function dhInCastle(x, y) { return Math.abs(x - DH_CASTLE.x) < 165 && Math.abs(y - DH_CASTLE.y) < 108; }
 function dhBuild() {
   if (DHX.built) return; DHX.built = true;
@@ -435,7 +436,7 @@ function dhChunkAt(x, y) {   // el trozo que hay en ese punto (el sitio más cer
   return best;
 }
 function dhIceAt(x, y) { const c = dhChunkAt(x, y); return !!(c && c.alive); }
-function dhSolid(x, y) { return x < 6 || y < 6 || x > DHW - 6 || y > DHH - 6 || (!DHS.done && dhInCastle(x, y) && Math.abs(x - DH_CASTLE.x) < 140 && Math.abs(y - DH_CASTLE.y) < 82) || dhIceAt(x, y); }
+function dhSolid(x, y) { return x < 6 || y < 6 || x > DHW - 6 || y > DHH - 6 || (!DHS.done && dhInCastle(x, y) && ((x - DH_CASTLE.x) / 158) ** 2 + ((y - DH_CASTLE.y) / 102) ** 2 < 1) || dhIceAt(x, y); }
 function dhFree(x, y, r) { if (dhSolid(x, y)) return false; for (let k = 0; k < 8; k++) { const a = k * TAU / 8; if (dhSolid(x + Math.cos(a) * r, y + Math.sin(a) * r)) return false; } return true; }
 function dhMove(o, dx, dy, r) {   // se mueve resbalando por el borde del hielo
   if (!dx && !dy) return; const st = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
@@ -944,7 +945,7 @@ function dhFloor(cx, cy) {
   if (DHS.done) dhSpring(cx, cy, t);
   // el castillo (se derrumba al ganar)
   const W = DHX.win, B = DHX.boss;
-  if (!DHS.done && !(W && W.t > 2.6)) { const sh = B && B.intro > 0 ? rand(-3, 3) : 0, al = W ? clamp(1 - (W.t - 1.4) / 1.2, 0, 1) : 1; c.save(); c.globalAlpha = al; c.drawImage(DH_CASTLE_SPR, DH_CASTLE.x - 170 - cx + sh, DH_CASTLE.y - 120 - cy, 340, 240); c.restore(); }
+  if (!DHS.done && !(W && W.t > 2.6)) { const sh = B && B.intro > 0 ? rand(-3, 3) : 0, al = W ? clamp(1 - (W.t - 1.4) / 1.2, 0, 1) : 1; c.save(); c.globalAlpha = al; { const M = dhCasMed(); c.drawImage(DH_CASTLE_SPR, DH_CASTLE.x - M[0] - cx + sh, DH_CASTLE.y - M[1] - cy, M[2], M[3]); } c.restore(); }
   // baldosas del hielo: las que han cambiado se rehacen (primero las que se ven; como mucho unas pocas por fotograma)
   let budget = dhFew() ? 3 : 6;
   for (const T of DH_TILES) { const vis = T.x < cx + VW && T.x + DH_TS > cx && T.y < cy + VH && T.y + DH_TS > cy; if (!vis) continue; if (T.dirty && budget > 0) { dhTileDraw(T); budget--; } c.drawImage(T.cv, T.x - cx, T.y - cy, DH_TS, DH_TS); }
@@ -1104,7 +1105,7 @@ function dhMiniAll() {   // plano del reino: el suelo en pequeño y, encima, el 
   const W = Math.round(DHW * DH_MS), H = Math.round(DHH * DH_MS), su = dhCv(W, H), q = su.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(s, 0, 0, W, H); q.fillStyle = 'rgba(255,255,255,.1)'; q.fillRect(0, 0, W, H);
   DH_MINI = dhCv(W, H); const g = DH_MINI.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(su, 0, 0); g.save(); g.beginPath(); for (const c of DH_C) if (c.alive && !c.castle) dhMiniPoly(g, c); g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 4; g.shadowOffsetY = 2; g.fillStyle = `rgb(${DHV.ice.mini[0]})`; g.fill(); g.restore(); g.clip(); g.drawImage(h, 0, 0, W, H); { const M = DHV.ice.mini, G = g.createRadialGradient(DH_START.x * DH_MS, DH_START.y * DH_MS, 20, DH_START.x * DH_MS, DH_START.y * DH_MS, W * 0.8); G.addColorStop(0, `rgba(${M[0]},.55)`); G.addColorStop(1, `rgba(${M[1]},.62)`); g.fillStyle = G; g.fillRect(0, 0, W, H); } g.restore();
   for (const c of DH_C) if (c.alive && c.sp) { const x = c.x * DH_MS, y = c.y * DH_MS; g.fillStyle = 'rgba(8,12,22,.65)'; g.beginPath(); g.arc(x, y, 3.6, 0, TAU); g.fill(); g.fillStyle = c.sp === 1 ? `rgb(${DHV.ice.bomb})` : '#ffc93a'; g.beginPath(); g.arc(x, y, 2.5, 0, TAU); g.fill(); }
-  g.drawImage(DH_CASTLE_SPR, (DH_CASTLE.x - 170) * DH_MS, (DH_CASTLE.y - 120) * DH_MS, 340 * DH_MS, 240 * DH_MS); DH_MINI.foto = g.createPattern(su, 'no-repeat');
+  { const M = dhCasMed(); g.drawImage(DH_CASTLE_SPR, (DH_CASTLE.x - M[0]) * DH_MS, (DH_CASTLE.y - M[1]) * DH_MS, M[2] * DH_MS, M[3] * DH_MS); } DH_MINI.foto = g.createPattern(su, 'no-repeat');
 }
 function dhDropIcon(c, x, y, s) {
   c.save(); c.translate(x, y); c.scale(s, s); c.beginPath(); c.moveTo(0, -10); c.bezierCurveTo(6, -2, 8, 3, 0, 8); c.bezierCurveTo(-8, 3, -6, -2, 0, -10); c.closePath();
