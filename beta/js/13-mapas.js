@@ -2154,6 +2154,16 @@ function bichoListo(tip, r) {   // al ver un tipo de enemigo por primera vez, su
   const R = Math.round(r), k = tip + '|' + R, t = performance.now(); if (t - (bichosListos.get(k) || -1e9) < 40000) return; bichosListos.set(k, t); let i = 0;
   Fogon.cola('bicho' + k, () => { if (i === 10) { if (Pulido.trozos) Pulido.trozos(tip, r); return; } enemySprite(tip, r, false, i); enemySprite(tip, r, true, i); i += OPT.fx === 'bajo' ? 2 : 1; return false; });
 }
+// Qué trozo de la casilla ocupa un enemigo, en píxeles de su sombra. Se mira UNA vez por tipo y tamaño en un lienzo pequeño que vive en la memoria del procesador
+// (willReadFrequently). Nunca leer un lienzo normal con getImageData mientras se juega: la tarjeta gráfica tiene que terminar todo lo pendiente y el juego se para
+const enemyCajas = new Map(); let enemyLee = null;
+function enemyCaja(type, r, S, n, pinta) {
+  const clave = type + '|' + r; let C = enemyCajas.get(clave); if (C !== undefined) return C; if (enemyCajas.size > 400) enemyCajas.clear(); if (!enemyLee) enemyLee = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const m = Math.min(n, 96), h = enemyLee, c = h.canvas; c.width = c.height = m; h.scale(m / S, m / S); Horda.sinLuz = true; try { for (const f of [0, 0.2, 0.4, 0.6, 0.8]) pinta(h, f); } finally { Horda.sinLuz = false; }
+  const D = h.getImageData(0, 0, m, m).data; let x0 = m, y0 = m, x1 = -1, y1 = -1; for (let i = 3, y = 0; y < m; y++) for (let x = 0; x < m; x++, i += 4) if (D[i] > 1) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < x0) C = null; else { const k = n / m; x0 = Math.max(0, Math.floor(x0 * k) - 2); y0 = Math.max(0, Math.floor(y0 * k) - 2); x1 = Math.min(n, Math.ceil((x1 + 1) * k) + 2); y1 = Math.min(n, Math.ceil((y1 + 1) * k) + 2); C = [x0, y0, x1 - x0, y1 - y0]; }
+  enemyCajas.set(clave, C); return C;
+}
 let spriteBudget = 99;   // dibujos nuevos que caben en este fotograma (render lo repone): así una oleada nueva no da tirones
 function ENEMY_LUZ() { const s = (BIOMES[curBiome] || {}).grade || '', x = /^#(..)(..)(..)(..)$/.exec(s), m = x ? [0, ...x.slice(1, 4).map(v => parseInt(v, 16)), 0.3] : /([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(s); return m ? `rgba(${m[1]},${m[2]},${m[3]},${Math.min(0.2, m[4] * 0.45).toFixed(3)})` : ''; }
 function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de andar (Horda.frame)
@@ -2171,13 +2181,12 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
     g.drawImage(enemySprite(type, r, false, fr).cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,250,240,.9)'; g.fillRect(0, 0, S * 2, S * 2);
   } else {
     g.scale(2, 2); spriteBudget--;
-    const pinta = h => Horda.paint(h, type, S / 2, S / 2, R, t.body || t.color, t.dark, false, fr / 10 * TAU);
+    const pinta = (h, f = fr / 10) => Horda.paint(h, type, S / 2, S / 2, R, t.body || t.color, t.dark, false, f * TAU);
     if (type !== 'jefe') {   // su silueta: un filo finísimo del tono oscuro del bicho y, aparte, la sombra que deja en el suelo
       const m = enemySprite.m || (enemySprite.m = document.createElement('canvas')); m.width = m.height = S * 2; const h = m.getContext('2d'); h.scale(2, 2); Horda.sinLuz = true; pinta(h); Horda.sinLuz = false;
       h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = Horda.tinta(type, t.dark); h.fillRect(0, 0, S * 2, S * 2); g.globalAlpha = 0.6; for (let k = 0; k < 6; k++) g.drawImage(m, Math.cos(k * TAU / 6) * 0.6, Math.sin(k * TAU / 6) * 0.6, S, S); g.globalAlpha = 1;
       so = document.createElement('canvas'); so.width = so.height = Math.ceil(S / 2); const q = so.getContext('2d'); q.globalAlpha = 0.2; for (let k = 0; k < 9; k++) q.drawImage(m, (k % 3 - 1) * 1.1, (Math.floor(k / 3) - 1) * 1.1, so.width, so.width); q.globalCompositeOperation = 'source-in'; q.globalAlpha = 1; q.fillStyle = '#080510'; q.fillRect(0, 0, so.width, so.width);
-      const n = so.width, D = q.getImageData(0, 0, n, n).data; let x0 = n, y0 = n, x1 = 0, y1 = 0; for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) if (D[(yy * n + xx) * 4 + 3] > 1) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (yy < y0) y0 = yy; if (yy > y1) y1 = yy; }
-      if (x1 > x0) { x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(n - 1, x1 + 1); y1 = Math.min(n - 1, y1 + 1); const w = x1 - x0 + 1, h2 = y1 - y0 + 1, k = S / n, c2 = document.createElement('canvas'); c2.width = w; c2.height = h2; c2.getContext('2d').drawImage(so, -x0, -y0); so = { cv: c2, x: x0 * k - S / 2, y: y0 * k - S / 2, w: w * k, h: h2 * k }; } else so = null;   // solo el trozo que tiene algo: así cuesta la mitad
+      const n = so.width, C = enemyCaja(type, r, S, n, pinta); if (C) { const [x0, y0, w, h2] = C, k = S / n, c2 = document.createElement('canvas'); c2.width = w; c2.height = h2; c2.getContext('2d').drawImage(so, -x0, -y0); so = { cv: c2, x: x0 * k - S / 2, y: y0 * k - S / 2, w: w * k, h: h2 * k }; } else so = null;   // solo el trozo que tiene algo: así cuesta la mitad
     }
     pinta(g);
     const luz = type !== 'jefe' && ENEMY_LUZ(); if (luz) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = luz; g.fillRect(0, 0, S * 2, S * 2); }   // un velo con la luz del mapa: están dentro de él

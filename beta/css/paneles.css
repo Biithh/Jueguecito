@@ -136,3 +136,11 @@
 #gachaPanel .gbtn:not(:disabled){background:var(--pa)!important;color:var(--po)!important}
 #gachaPanel .gtile.no{opacity:1;filter:none}#gachaPanel .gtile.no canvas{filter:brightness(.55) saturate(.6)}#gachaPanel .gtile.no b{color:#c5bfe2!important}
 @media (max-height:520px){#menu #nxSearch span{display:none}}
+/* medidor de fluidez (js/rendimiento.js) */
+#medidor{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:60;pointer-events:none;padding:3px 10px;border-radius:9px;background:rgba(8,12,22,.72);color:#dbe4f3;font:600 11px/1.35 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+#medidor[hidden],#medidor canvas[hidden]{display:none}
+#medidor b{color:var(--c);font-size:14px;font-weight:800}
+#medidor.todo{left:12px;top:auto;bottom:96px;transform:none;padding:8px 11px;width:252px;box-sizing:border-box}
+#medidor.todo b{font-size:20px}#medidor i{float:right;font-style:normal;opacity:.8;line-height:26px}#medidor p{margin:1px 0;overflow:hidden;text-overflow:ellipsis;opacity:.86;font-weight:500}
+#medidor canvas{display:block;width:100%;height:46px;margin-top:6px;border-radius:5px;background:rgba(255,255,255,.05)}
+#options .inf{margin:2px 0 4px;font-size:12px;opacity:.75;text-align:left}#btnInforme{grid-column:1/-1}

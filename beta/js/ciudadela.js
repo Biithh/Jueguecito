@@ -43,7 +43,7 @@ function cdPide(k, sc) {   // carga una baldosa y la deja al tamaño justo de la
   const o = { b: null, al: 0, u: CD.n }, url = 'img/arte/ciudadela/' + k + '.webp', op = sc < 1.98 ? { resizeWidth: Math.round(CDT.w * sc), resizeHeight: Math.round(CDT.h * sc), resizeQuality: 'high' } : undefined; CDT.T.set(k, o); CDT.van++;
   const listo = b => { CDT.van--; if (CDT.T.get(k) === o) o.b = b; else if (b && b.close) b.close(); };
   const imagen = () => { const im = new Image(); im.onload = () => { if (window.createImageBitmap) createImageBitmap(im, op).then(listo, () => listo(im)); else listo(im); }; im.onerror = () => { CDT.van--; }; im.src = url; };
-  if (window.createImageBitmap && window.fetch && location.protocol.startsWith('http')) fetch(url).then(r => { if (!r.ok) throw 0; return r.blob(); }).then(b => createImageBitmap(b, op)).then(listo, imagen); else imagen();
+  if (PUEDE_BLOB) bajaBlob(url).then(b => createImageBitmap(b, op)).then(listo, imagen); else imagen();
 }
 function cdTira(k) { const o = CDT.T.get(k); CDT.T.delete(k); if (o && o.b && o.b.close) o.b.close(); }
 function cdSoltar() {   // al salir de la base se suelta todo lo pesado; queda la miniatura para volver sin esperar

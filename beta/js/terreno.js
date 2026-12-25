@@ -62,7 +62,8 @@ const Terreno = (() => {
     if (o.k === 'plfissure') cola.push([game.t + 1.6, { k: 1, x: o.x, y: o.y, r: o.R * 1.1, a: o.a, s: o.seed }]);
     else if (o.k === 'crack' && o.life >= 2.4) cola.push([game.t + .5, { k: 2, x: o.x, y: o.y, r: o.r1 * 1.05, a: 0, s: o.x, c: o.c, r0: o.r0, r1: o.r1 }]);
   }
-  let cola = [];
+  let cola = [], rtT = 0, rtU = 0;
+  const manda = () => { if (!game.rt || !(game.t - rtT < 1.2 || game.t - rtU > 2 || game.t < rtU)) return null; rtU = game.t; return game.rt; };   // lo roto no va en todas las instantáneas: al cambiar y cada 2 s
   function nueva(q) {
     if (!vale() || q.x < 0 || q.y < 0 || q.x > WORLD.w || q.y > WORLD.h || enAgua(q.x, q.y)) return; const M = mio(); if (M.L.some(o => o.k === q.k && hypot(o.x - q.x, o.y - q.y) < max(26, .5 * max(o.r, q.r)) && o.r > q.r * .72)) return;
     if (q.k === 2 && M.L.some(o => o.k === 0 && hypot(o.x - q.x, o.y - q.y) < o.r * .7)) return; if (M.L.length >= 220) return; q.t0 = game.t; q.P = camino(q.x, q.y, q.r * 1.3); M.L.push(q); if (q.k === 0 && q.r >= 58) destroza(M, q); return true;
@@ -124,12 +125,12 @@ const Terreno = (() => {
   const quita = p => { props = props.filter(o => o !== p); solids = solids.filter(o => o !== p); buildSolidGrid(); S = null; };
   function rompe(M, p, avisa) {
     const k = round(p.x) + '_' + round(p.y); if (M.rotos.has(k)) return; M.rotos.add(k); quita(p); const q = { x: p.x, y: p.y, r: max(12, p.solid), s: abs(p.x * 7 + p.y) % 97, t0: game.t }; (M.rot = M.rot || []).push(q);
-    if (avisa) { burst(p.x, p.y, '#b08a5a', 9, 190, 3); burst(p.x, p.y, '#6d5238', 6, 130, 4); sfx('crujido'); game.rt = M.k + ':' + [...M.rotos].join(' '); }
+    if (avisa) { burst(p.x, p.y, '#b08a5a', 9, 190, 3); burst(p.x, p.y, '#6d5238', 6, 130, 4); sfx('crujido'); game.rt = M.k + ':' + [...M.rotos].join(' '); rtT = game.t; }
   }
   function red(s) { if (!s || !game) return; const [k, L] = s.split(':'); if (k !== clave()) return; const M = mio(); if (M.leido === s) return; M.leido = s; for (const c of L.split(' ')) if (!M.rotos.has(c)) { const p = solids.find(o => !o.low && round(o.x) + '_' + round(o.y) === c); if (p) { rompe(M, p); burst(p.x, p.y, '#b08a5a', 9, 190, 3); } } }
   // ---------------------------------------------------------------- cada fotograma
   function abre(cx, cy) {
-    on = piso = false; if (!vale()) return; const M0 = clave(); if (game.t < tAnt - 2 || gen !== game.gen0) { if (game.t < tAnt - 2) { mapas.clear(); Suelo.soltar(); } gen = game.gen0; vistos.clear(); cola = []; } tAnt = game.t; if (quien !== M0) { quien = M0; if (TIERRA[M0]) for (let i = 0; i < 3; i++) Fogon.cola('tierra' + M0 + i, () => tierra(TIERRA[M0], i)); vistos.clear(); cola = []; S = null; const M = mapas.get(M0); if (M && M.rotos.size) for (const k of M.rotos) { const p = solids.find(o => !o.low && round(o.x) + '_' + round(o.y) === k); if (p) quita(p); } }
+    on = piso = false; if (!vale()) return; const M0 = clave(); if (game.t < tAnt - 2 || gen !== game.gen0) { if (game.t < tAnt - 2) { mapas.clear(); Suelo.soltar(); } gen = game.gen0; vistos.clear(); cola = []; } tAnt = game.t; if (quien !== M0) { quien = M0; if (TIERRA[M0]) for (let i = 0; i < 3; i++) Fogon.cola('tierra' + M0 + i, () => tierra(TIERRA[M0], i)); vistos.clear(); cola = []; S = null; const M = mapas.get(M0); if (M && M.rotos.size) for (const k of M.rotos) { const p = solids.find(o => !o.low && round(o.x) + '_' + round(o.y) === k); if (p) quita(p); } if (net.role !== 'guest') { game.rt = M && M.rotos.size ? M0 + ':' + [...M.rotos].join(' ') : null; rtT = game.t; } }
     B = ctx.getTransform(); CX = cx; CY = cy; on = piso = true; mira(); if (cola.length) cola = cola.filter(([t, q]) => game.t < t || void nueva(q)); const M = mapas.get(M0); if (!M) return; const g = ctx, fijo = hornos();
     g.save(); g.translate(-cx, -cy); let v = 0;
     for (const q of M.L) { if (q.h) continue; const f = sat((game.t - q.t0) / .4); if (fijo && f >= 1) { q.h = 1; graba(q.x, q.y, q.r * 1.3, k => dibuja(k, q, 1)); } if (cdSee(q.x, q.y, q.r * 1.2) && v++ < 26) dibuja(g, q, sua(f)); }
@@ -158,5 +159,5 @@ const Terreno = (() => {
       ctx.save(); ponClip(o._cl); puesto = dentro = true; if (sabe === undefined) { ult = o; cuenta = 0; viejo = {}; for (const k of OPS) { const q = mainCtx[k]; viejo[k] = Object.prototype.hasOwnProperty.call(mainCtx, k) ? q : null; mainCtx[k] = function (...a) { cuenta++; return q.apply(this, a); }; } } return R;
     } };
   };
-  return { grieta, NADA, abre, finPiso, cierra, crater, charco, ponClip, caido, hornea, kfxNueva, red, camino, nueva: q => nueva(Object.assign({ k: 0, a: 0, s: 1 }, q)), get M() { return mapas; }, get rt() { return game && game.rt; } };
+  return { grieta, NADA, manda, abre, finPiso, cierra, crater, charco, ponClip, caido, hornea, kfxNueva, red, camino, nueva: q => nueva(Object.assign({ k: 0, a: 0, s: 1 }, q)), get M() { return mapas; }, get rt() { return game && game.rt; } };
 })();

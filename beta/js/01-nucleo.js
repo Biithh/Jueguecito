@@ -27,6 +27,9 @@ const TAU = Math.PI * 2;
 const IMG_FILES = [];   // solo se piden las que estén aquí (como sonidos/lista.js): una que falte daría un error 404
 const IMGS = {};
 function imgGet(name) { if (!IMG_FILES.includes(name)) return null; let im = IMGS[name]; if (!im) { im = IMGS[name] = new Image(); im.onerror = () => { im.bad = true; }; im.src = 'img/' + name + '.png'; } return im.complete && !im.bad && im.naturalWidth ? im : null; }
+// Un archivo del juego como Blob, para abrir la imagen fuera del hilo principal. Desde el disco (file://) solo puede el programa de escritorio; si no se puede, null
+const PUEDE_BLOB = !!(window.createImageBitmap && window.fetch && (location.protocol.startsWith('http') || window.ASEDIO_PC));
+function bajaBlob(url) { if (location.protocol.startsWith('http')) return fetch(url).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }); return new Promise((si, no) => { const x = new XMLHttpRequest(); x.open('GET', url); x.responseType = 'blob'; x.onload = () => x.response && x.response.size ? si(x.response) : no(Error('vacío')); x.onerror = () => no(Error('no se puede leer')); x.send(); }); }
 const FRETS = ['#22c55e', '#ef4444', '#facc15', '#3b82f6', '#f97316'];
 const rand = (a, b) => a + Math.random() * (b - a);
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

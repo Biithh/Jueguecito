@@ -1,7 +1,7 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
-- El juego se actualiza desde dentro: aviso en el menú principal y botón en Ajustes.
-- La página principal ya es la beta.
-- Mapas y base mucho más nítidos, sin verse mal al llegar.
-- «Rompe el glaciar» rehecho: un modo incremental por capas, con árbol de mejoras y era glacial.
-- La nave de rescate recoge a los dos jugadores y os lleva a otro mapa.
-- Números de daño juntos por enemigo, con su ajuste.
+- Mucho más fluido: el juego ya no se queda esperando a la tarjeta gráfica cada vez que aparecen enemigos.
+- Medidor de fluidez: en Ajustes o con la tecla F3. También puedes copiar un informe para saber qué frena el juego.
+- El suelo se rompe de verdad: las grietas y los cráteres se quedan, levantan la hierba, tumban árboles y rompen cajas y barriles.
+- Las grietas ya no se pintan por encima de casas, muros ni agua.
+- Laberinto amarillo más grande y con cuatro zonas nuevas.
+- Puerta temporal nueva.

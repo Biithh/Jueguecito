@@ -400,7 +400,7 @@ function netSnapshot(g, F) {
     mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), ec: +(game.ecl || 0).toFixed(2), gf: +(game.gateF || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
       jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
-    vs: game.vs ? pack(game.vs) : null, cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, hb: game.hb && game.t - (game.hbT || 0) < 2.5 ? game.hb : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null, mcs: Compa.manda(), rt: game.rt || null,
+    vs: game.vs ? pack(game.vs) : null, cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, hb: game.hb && game.t - (game.hbT || 0) < 2.5 ? game.hb : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null, mcs: Compa.manda(), rt: Terreno.manda(),
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to, game.portal.tva ? 1 : 0, game.portal.era || ''] : null,
     pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full, g) })),
@@ -842,14 +842,14 @@ function drawJoystick() {
 let panelN = 0;
 // Si el equipo no llega, lo primero es dibujar menos partículas: la imagen sigue igual de nítida. Solo si va mal de verdad (menos de 36 o de 29 fotogramas por segundo
 // durante un rato) se dibujan menos píxeles, y poco, porque se nota borroso. Cuando sobra tiempo vuelve todo a lo de siempre.
-const NZ_MAX = 1.5, NZ_PC = !!window.ASEDIO_PC;   // «Máxima»: se dibuja con más píxeles de los que tiene la pantalla y se reduce. En el programa de escritorio se empieza por ahí
+const NZ_MAX = 1.5, NZ_PC = !!window.ASEDIO_PC;   // «Máxima»: se dibuja con más píxeles de los que tiene la pantalla y se reduce. En el programa de escritorio se sube ahí sola si va sobrado
 const NZ = { i: 0, m: 1 / 60, espera: 2, bien: 0, tarda: 15, sube: -99, antes: 0, ultimo: 0, mal: 0, t: 0 }, NZ_NIVEL = [[1, 0], [1, 1], [.9, 1], [.8, 1]], NZ_TOPE = [.0215, .0275, .0345, 9], NZ_FIJA = { maxima: NZ_MAX, alta: 1, media: .7, baja: .55 }, NZ_VUELVE = [0, 0, 1, 2];
-if (NZ_PC) { NZ_NIVEL.unshift([NZ_MAX, 0]); NZ_TOPE.unshift(.0195); NZ_VUELVE.splice(0, 4, 0, 0, 1, 2, 3); nitidezPon(NZ_MAX, 0); }
+if (NZ_PC) { NZ_NIVEL.unshift([NZ_MAX, 0]); NZ_TOPE.unshift(.0195); NZ_VUELVE.splice(0, 4, 0, 0, 1, 2, 3); NZ.i = 1; }
 function nitidezPon(v, fx) { const D = Math.min(window.devicePixelRatio || 1, 2); fxAuto = fx ? 'normal' : null; v = Math.min(Math.max(v, Math.min(1, .7 / D)), Math.max(1, 2 / D)); if (v !== NITIDEZ) { NITIDEZ = v; resize(); } }
 function nitidezNivel(i) { NZ.ultimo = NZ.m; NZ.i = i; NZ.espera = 1.2; NZ.prueba = i > 1 + NZ_PC ? 1.5 : 0; NZ.bien = 0; nitidezPon(...NZ_NIVEL[i]); }
 function nitidezAuto(s) {   // s: segundos de verdad desde el fotograma anterior
   if (OPT.res && OPT.res !== 'auto') { NZ.i = 0; NZ.fija = 1; nitidezPon(NZ_FIJA[OPT.res] || 1, 0); return; }
-  if (NZ.fija) { NZ.fija = 0; nitidezNivel(0); }
+  if (NZ.fija) { NZ.fija = 0; nitidezNivel(NZ_PC ? 1 : 0); }
   if (s > .25 || !(game && (state === 'playing' || state === 'netguest')) || (game.lobby && lobbyPanel)) return;
   NZ.t += s; NZ.m += (s - NZ.m) * Math.min(.3, s * 3.2); NZ.espera -= s;
   if (NZ.espera > 0) return;
@@ -859,6 +859,7 @@ function nitidezAuto(s) {   // s: segundos de verdad desde el fotograma anterior
     NZ.mal = 0; if (NZ.t - NZ.sube < 8) NZ.tarda = Math.min(240, NZ.tarda * 2.5); nitidezNivel(NZ.i + 1);
   } else if ((NZ.mal = 0, NZ.m < .0178) && NZ.i > 0) { NZ.bien += s; if (NZ.bien > NZ.tarda) { NZ.sube = NZ.t; nitidezNivel(NZ_VUELVE[NZ.i]); } } else NZ.bien = 0;
 }
+let antesT = 0;
 function frame(now, manual) {
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)), enMenu = !manual && typeof Menu !== 'undefined' && Menu.on;
   if (enMenu) { let solo = true; try { solo = Menu.cuadro(dt); } catch (err) { console.error(err); Menu.on = false; document.body.classList.remove('enmenu'); $('mp').hidden = true; } Fogon.paso(4); if (solo) { lastT = now; requestAnimationFrame(frame); return; } }   // menú principal: el juego de debajo espera
@@ -866,6 +867,7 @@ function frame(now, manual) {
   lastT = now;
   // si el ordenador va justo un buen rato, se dibujan menos partículas (y se vuelve a lo normal cuando va bien)
   if (!manual && (state === 'playing' || state === 'netguest')) { frameAvg = frameAvg * 0.97 + dt * 0.03; if (frameAvg > 0.026) autoFew = true; else if (frameAvg < 0.019) autoFew = false; }
+  const r0 = performance.now(), hace = (now - antesT) / 1000; antesT = now; let r1 = r0;
   try {
     if (!manual) mobileTick();
     Baldosas.tic(dt); Rescate.paso(dt); if (state === 'playing') { if (!Rescate.para()) update(dt); }
@@ -876,12 +878,12 @@ function frame(now, manual) {
       if (game.deathT <= 0) showGameOver();
     }
     if (net.role === 'host' && game && state !== 'menu' && state !== 'gameover') netHostTick(dt);
-    if (P) { if (manual || !(game && game.lobby && lobbyPanel) || (lobbyPanel !== 'mjPanel' && !(panelN++ % 4))) { net.pinta = true; try { render(); } finally { net.pinta = false; } drawJoystick(); } } else renderMenuBg(dt);   // con un panel delante, la base se repinta a un cuarto de velocidad
+    r1 = performance.now(); if (P) { if (manual || !(game && game.lobby && lobbyPanel) || (lobbyPanel !== 'mjPanel' && !(panelN++ % 4))) { net.pinta = true; try { render(); } finally { net.pinta = false; } drawJoystick(); } } else renderMenuBg(dt);   // con un panel delante, la base se repinta a un cuarto de velocidad
   } catch (err) {
     console.error(err);
   }
   Fogon.paso(manual || dt < .02 ? 3 : 1.5);   // dibujos que se preparan a ratos (fogon.js)
-  if (!manual) requestAnimationFrame(frame);
+  if (!manual) { Rendimiento.cuadro(hace, r1 - r0, performance.now() - r1); requestAnimationFrame(frame); }
 }
 
 // acceso para pruebas desde la consola

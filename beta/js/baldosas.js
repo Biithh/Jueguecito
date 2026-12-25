@@ -6,7 +6,7 @@
 //   · Baldosas.lista(x, y, w, h)  ¿está ya todo lo de ese recuadro?   Baldosas.trae(mapa)  ve trayendo ese mapa (el del portal, el siguiente…)
 //   · el telón: si se llega a un sitio cuya foto no está, unas nubes lo tapan y se abren cuando se ve bien (telon, abajo)
 const Baldosas = (() => {
-  const { min, max, floor, ceil, abs, round, hypot, sin, cos, PI } = Math, L = 640, B = 8, web = !!(window.createImageBitmap && window.fetch && location.protocol.startsWith('http'));
+  const { min, max, floor, ceil, abs, round, hypot, sin, cos, PI } = Math, L = 640, B = 8, web = PUEDE_BLOB;
   const T = new Map(), datos = new Map();   // clave «foto/ij» → { b: imagen abierta, est, u } · archivos ya descargados
   let cola = [], abriendo = 0, bajando = 0, n = 0;
   const mide = k => { const Z = BIOMES[k] || {}, z = Z.size || 3200; return [Z.sizeW || z, z]; }, caja = k => { const [w, h] = mide(k); return (FT_DATA[k] && FT_DATA[k].caja) || [0, 0, w, h]; };
@@ -14,7 +14,7 @@ const Baldosas = (() => {
   const url = q => 'img/arte/mapas/' + q + '.webp', tope = () => MOBILE ? 14 : 30;
   function anota(q, p) { let o = T.get(q); if (!o) { o = { b: null, est: 0, u: n, p }; T.set(q, o); cola.push(q); } o.u = n; if (p < o.p) o.p = p; return o; }
   function cierra(q) { const o = T.get(q); T.delete(q); if (o && o.b && o.b.close) o.b.close(); }
-  function baja(q) { let p = datos.get(q); if (!p) { p = fetch(url(q)).then(r => { if (!r.ok) throw Error(r.status); return r.blob(); }); datos.set(q, p); p.catch(() => datos.delete(q)); } return p; }
+  function baja(q) { let p = datos.get(q); if (!p) { p = bajaBlob(url(q)); datos.set(q, p); p.catch(() => datos.delete(q)); } return p; }
   function abre(q) {
     const o = T.get(q), s = esc(); if (!o || o.est) return; o.est = 1; abriendo++; const fin = b => { abriendo--; if (T.get(q) === o) { o.b = b; o.s = s; o.est = 2; if (!b) o.mal = performance.now(); } else if (b && b.close) b.close(); paso(); };
     const como = (w, h) => s < 1.98 ? { resizeWidth: round(w * s / 2), resizeHeight: round(h * s / 2), resizeQuality: 'high' } : undefined;

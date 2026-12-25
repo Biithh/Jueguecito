@@ -157,11 +157,13 @@
     <label>Dificultad <select id="optDiff"><option value="facil">Fácil (×0,7 monedas)</option><option value="normal">Normal</option><option value="dificil">Difícil (×1,5 monedas)</option></select></label>
     <label>Efectos (partículas) <select id="optFx"><option value="alto">Todos</option><option value="bajo">Reducidos (va más fluido)</option></select></label>
     <label>Nitidez <select id="optRes"><option value="auto">Automática (se ajusta a tu equipo)</option><option value="maxima">Máxima (la más nítida; pide un buen equipo)</option><option value="alta">Alta siempre</option><option value="media">Media</option><option value="baja">Baja (lo más fluido)</option></select></label>
+    <label>Medidor de fluidez <select id="optMed"><option value="no">Apagado</option><option value="fps">Fotogramas por segundo</option><option value="todo">Completo</option></select></label>
     <label>Oscuridad del mapa <select id="optDark"><option value="1">Normal</option><option value="0.5">Suave</option><option value="0">Sin oscuridad</option></select></label>
   </div>
   <div class="btns" style="margin-top:6px">
     <button class="btn" id="btnExport">⬇ Exportar mi partida</button>
     <button class="btn" id="btnImport">⬆ Importar partida</button>
+    <button class="btn" id="btnInforme">Copiar informe</button>
     <button class="btn" id="btnTuto">🎓 Repetir tutorial</button>
     <button class="btn" id="btnAMenu">⏏ Menú principal</button>
     <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
@@ -396,6 +398,7 @@
 <script src="js/kits-vistas.js"></script>
 <script src="js/entornos.js"></script>
 <script src="js/suelos.js"></script>
+<script src="js/terreno.js"></script>
 <script src="js/mapas-ayudas.js"></script>
 <script src="js/145-mapas-datos.js"></script>
 <script src="js/mapas-propios-datos.js"></script>
@@ -474,6 +477,7 @@
 <script src="js/eco-datos.js"></script><script src="js/eco.js"></script>
 <script src="js/marcador.js"></script><script src="js/caida.js"></script><script src="js/rescate.js"></script>
 <script src="js/enlace.js"></script>
+<script src="js/rendimiento.js"></script>
 <script src="js/15-online.js"></script>
 <script src="js/nexo.js"></script>
 <script src="js/portada.js"></script>

@@ -110,7 +110,7 @@ const Marcador = (() => {
   }
   function copa(g, x, y, r) { g.save(); g.translate(x, y); g.scale(r / 10, r / 10); g.lineJoin = 'round'; g.strokeStyle = '#0a0816'; g.fillStyle = '#fff3c4'; g.lineWidth = 2.4; g.beginPath(); g.arc(-6.5, -4, 3.4, 0, TAU); g.moveTo(9.9, -4); g.arc(6.5, -4, 3.4, 0, TAU); g.stroke(); const p = new Path2D('M-7 -9H7Q7 2 2 4V6H5V9H-5V6H-2V4Q-7 2 -7 -9Z'); g.stroke(p); g.fill(p); g.fillStyle = '#e0a21a'; g.fill(new Path2D('M2 -9H7Q7 2 2 4V6H5V9H1Z')); g.restore(); }
   function logro(a) { avisa({ col: '#ffc93a', sub: `LOGRO · +${a.c} MONEDAS`, tit: a.name, L: 4 }); }
-  function bestia(k) { let im = foto.get(k); if (!im) { im = new Image(); im.src = bestiaryIcon(k); foto.set(k, im); } avisa({ g: 'b', col: k.startsWith('jefe:') ? '#ff6a5a' : '#7fd66a', sub: 'NUEVO EN EL BESTIARIO', tit: bestiaryName(k), cv: im, varios: n => `${n} enemigos nuevos`, L: 2.8 }); }
+  function bestia(k) { let im = foto.get(k); if (!im) foto.set(k, im = bestiaryIcon(k, true)); avisa({ g: 'b', col: k.startsWith('jefe:') ? '#ff6a5a' : '#7fd66a', sub: 'NUEVO EN EL BESTIARIO', tit: bestiaryName(k), cv: im, varios: n => `${n} enemigos nuevos`, L: 2.8 }); }
   // ------------------------------------------------------------------ mejoras que llevas: abajo a la izquierda
   const ancho = () => MOBILE ? max(26, VW - 560) : max(120, VW / 2 - 230), filas = n => n ? Math.ceil(n / max(1, Math.floor((ancho() + 4) / 30))) : 0;
   function mejoras() {

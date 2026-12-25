@@ -16,7 +16,7 @@ const Caida = (() => {
   // el personaje y su arma en dos hojas: figuras.js y arsenal.js avisan con Caida.arma cada vez que dibujan un arma
   function hojas(Q) { if (hoja) return; for (Z = DE; Z > .6; Z *= .72) { saca(Q); const d = hoja.getContext('2d').getImageData(0, 0, N, N).data; let toca = false; for (let i = 0; i < N * 4 && !toca; i += 4) toca = d[i + 3] > 40 || d[(N - 1) * N * 4 + i + 3] > 40 || d[i * N + 3] > 40 || d[i * N + N * 4 - 1] > 40; if (!toca) return; } }   // si no cabe, se saca más pequeño
   function saca(Q) {
-    const lienzo = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; }; hoja = lienzo(); arma = lienzo(); capa = arma.getContext('2d'); capa.usada = false;
+    const lienzo = () => { const c = document.createElement('canvas'); c.width = c.height = N; c.getContext('2d', { willReadFrequently: true }); return c; }; hoja = lienzo(); arma = lienzo(); capa = arma.getContext('2d'); capa.usada = false;
     try { asP(Q, () => withCtx(hoja.getContext('2d'), () => { ctx.save(); ctx.translate(N / 2, N / 2); ctx.scale(Z, Z); piernas(Q.c); drawAvatar(Q.c, 0, 0, PI / 2, { t: 0, noShadow: true, scale: VIS_SCALE }); ctx.restore(); })); } finally { if (!capa.usada) arma = null; capa = null; }
   }
   function piernas(c) {   // flojas, una más doblada que la otra

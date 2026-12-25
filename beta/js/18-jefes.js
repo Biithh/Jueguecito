@@ -113,7 +113,7 @@ function bestiaryAdd(e) {
   if (B[k] === 1) Marcador.bestia(k);
 }
 function bestiaryName(k) { if (k.startsWith('jefe:')) { const b = BOSS_KINDS.find(q => q.kind === k.slice(5)); return b ? b.name : 'Jefe'; } return (ETYPES[k] && ETYPES[k].name) || k; }
-function bestiaryIcon(k) {   // retrato del enemigo o del jefe, mirando hacia ti
+function bestiaryIcon(k, lienzo) {   // retrato del enemigo o del jefe, mirando hacia ti
   const cv = document.createElement('canvas'); cv.width = cv.height = 176; const g = cv.getContext('2d');
   try {
     if (k.startsWith('jefe:')) {
@@ -125,7 +125,7 @@ function bestiaryIcon(k) {   // retrato del enemigo o del jefe, mirando hacia ti
       g.translate(88, 86); g.rotate(Math.PI / 2); Horda.paint(g, k, 0, 0, z, t.body || t.color, t.dark, false, .7);
     }
   } catch (err) { g.fillStyle = '#64748b'; g.beginPath(); g.arc(88, 88, 50, 0, TAU); g.fill(); }
-  return cv.toDataURL();
+  return lienzo ? cv : cv.toDataURL();
 }
 function buildBestiary() {
   const B = bestiaryGet(), keys = Object.keys(BESTIARY), seen = keys.filter(k => B[k]).length;
