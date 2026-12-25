@@ -266,6 +266,7 @@ tails|¡He revisado el avión tres veces!|¡Ha funcionado! Quiero decir… ¡cla
 spyro|¡Huele a oveja asada!|¡Más gemas para el dragón!
 ratchet|Clank, ¿llave o lanzacohetes?|Pernos. ¡Muchos pernos!
 jefemaestro|Necesito un arma.|Termino la pelea.
+yo|He venido a probar una cosa del juego. No os mováis.|Ese jefe estaba demasiado fácil. Luego lo arreglo.
 lara|Donde hay trampas, hay algo que vale la pena.|Esto va directo a la mansión.
 geralt|Hm. Contrato es contrato.|Aire. Lluvia. Monstruo muerto. Hm.
 dante|¿Empezamos la fiesta?|¡Jackpot!

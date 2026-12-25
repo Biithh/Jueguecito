@@ -2749,3 +2749,10 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Encontrado de paso: los retratos de jefe del bestiario salían vacíos desde que los jefes caen del cielo. Arreglado.
 - El Laberinto cambia algo su trazado: ya no salen tabiques dobles ni trocitos sueltos. No cambian daños ni recargas.
 - Sin probar: gráfica y móvil de verdad, sonido de oído y conexión real.
+
+## Beta · versus, repaso de personajes y el personaje del usuario (25-12-2026)
+- Versus: duelo al mejor de tres contra la máquina o en línea. Unos 370 duelos automáticos sin errores. Sin probar: que el rival se vaya a mitad y una conexión real.
+- Repaso visual: guantelete de Thanos y unas 25 piezas mal puestas más.
+- Fuerza (**cambia el equilibrio, pedido por el usuario**): subidos Kirby, Tracer, Lúcio, Escarcha, Spider-Man, David, Bugs, Duo, Johnny, Cuphead, Mono, Jett y Hanzo; bajados Alien X, Speed Blaster, Anakin, EVA-01, Sun Wukong y Ant-Man.
+- Personaje del usuario (`yo`): tres armas, Smints y ulti provisional. Probado con ataque, técnicas, C y ulti, en línea simulado, móvil y versus; los 328 personajes, sin errores.
+- Pendiente del usuario: nombre y ulti de su personaje.

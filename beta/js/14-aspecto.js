@@ -3116,7 +3116,7 @@ function drawAbilityBox() {
   ctx.strokeText(label, cxx, cyy + 5); ctx.fillText(label, cxx, cyy + 5);
   ctx.textAlign = 'left';
   ctx.fillStyle = c.color; ctx.font = 'bold 16px Segoe UI, sans-serif';
-  hudCabe(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : Escena.mode(P)?.ab || c.ability.name, x + 76, y + 30, 168, 16, 'bold ');
+  hudCabe(c.id === 'thanos' ? (activeStone() ? STONES[activeStone()].ab : 'Rayo del guantelete') : Escena.mode(P)?.ab || AIX[c.id]?.nombre?.(P) || c.ability.name, x + 76, y + 30, 168, 16, 'bold ');
   ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif';
   let st = 'Clic derecho o Espacio';
   if (P.breath) st = P.breath.phase === 'charge' ? '¡Cargando el rayo!' : 'Mueve el ratón para apuntarlo';

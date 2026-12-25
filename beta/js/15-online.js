@@ -264,7 +264,7 @@ function netHostData(m, g) {
       else if (m.e === 'tsel') { P.toolSelI = clamp(m.i | 0, 0, SILK_TOOLS.length - 1); addText(P.x, P.y - 44, 'Herramienta: ' + SILK_TOOLS[P.toolSelI].n, '#fecaca', 15, true, 0.9); }
       else if (m.e === 'door') toggleDoorNear();
       else if (m.e === 'lobult') { if (game.lobby) giveLobbyUlt(P); }
-      else if (m.e === 'rl') startReload();
+      else if (m.e === 'rl') startReload(m.n);
       else if (m.e === 'fuse') tryFuse();
       else if (m.e === 'lvl') { if (P.pendingUps > 0) game.wantLevel = true; }
       else if (m.e === 'emo') { P.emote = { i: clamp(m.i | 0, 0, EMOTES.length - 1), t: 2.6 }; sfx('pickup'); }
@@ -681,6 +681,7 @@ function guestKey(e) {
   else if (e.code === 'KeyQ') { if (hasAltUlt(me)) me.qHeld = performance.now(); else guestEv('ult'); }
   else if (e.code === 'KeyC') { if (me && me.c.id === 'espina') toolWheel = { x: VW / 2, y: VH / 2, t0: performance.now() }; else guestEv('sec'); }
   else if (e.code === 'KeyR') guestEv('rl');
+  else if (num !== undefined && me && AIX[me.c.id]?.recarga) guestEv('rl', { n: num });
   else if (e.code === 'KeyV') guestEv('lvl');
   else if (e.code === 'KeyG') guestEv('fuse');
   else if (e.code === 'KeyE') { if (game.lobby) lobbyInteract(); else guestEv('door'); }
@@ -752,11 +753,12 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   if (!MOBILE || !playing || !me) return;
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
   $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
+  $('tbArma').classList.toggle('off', !AIX[me.c.id]?.recarga);
   if (!me.autoAim) me.autoAim = true;
   const Q = me; let tg = null;
   if (P === Q) tg = autoTarget();
   if (game.mode === 'hielo') { mouse.down = !!DHX.atk; if (DHX.atk) { mouse.tap = 0.25; if (Q.c.kind === 'strum') { mouse.strumTap = true; mouse.tapTime = game.t; } } return; }   // Reino Helado: solo ataca si mantienes el botón ⚔ (130-deshielo.js)
-  const c = Q.c, reach = c.kind === 'melee' || c.kind === 'spin' ? (c.reach || 70) * (Q.reachMult || 1) + 80 : c.kind === 'strum' ? 260 : Math.min(c.range || 620, 650);
+  const c = Q.c, reach = AIX[c.id]?.alcance ? AIX[c.id].alcance(Q) : c.kind === 'melee' || c.kind === 'spin' ? (c.reach || 70) * (Q.reachMult || 1) + 80 : c.kind === 'strum' ? 260 : Math.min(c.range || 620, 650);
   const inRange = tg && Math.hypot(tg.x - Q.x, tg.y - Q.y) < reach + (tg.r || 0);
   if (inRange) { mouse.down = true; mouse.tap = 0.25; if (c.kind === 'strum') { mouse.strumTap = true; mouse.tapTime = game.t; } } else mouse.down = false;
 }

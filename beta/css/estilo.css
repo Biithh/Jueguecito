@@ -17,6 +17,7 @@
   #tbAb{width:84px;height:84px;right:calc(26px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom));font-size:14px}
   #tbUlt{width:66px;height:66px;right:calc(124px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom))}
   #tbSec{width:58px;height:58px;right:calc(120px + env(safe-area-inset-right));bottom:calc(104px + env(safe-area-inset-bottom))}
+  #tbArma{width:54px;height:54px;font-size:12px;right:calc(192px + env(safe-area-inset-right));bottom:calc(92px + env(safe-area-inset-bottom))}
   #tbUse{width:54px;height:54px;right:calc(40px + env(safe-area-inset-right));bottom:calc(130px + env(safe-area-inset-bottom))}
   #tbPause{width:42px;height:42px;left:calc(12px + env(safe-area-inset-left));top:calc(64px + env(safe-area-inset-top));border-radius:10px}
   .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;

@@ -1,6 +1,7 @@
 'use strict';
 // =============================================================== ataques principales
-function startReload() {
+function startReload(n) {   // n: qué arma (los que llevan varias, AIX[id].recarga)
+  if (P && AIX[P.c.id]?.recarga) { AIX[P.c.id].recarga(n); return; }
   if (!P || P.c.kind !== 'gun' || !(P.c.mag > 0) || P.reloading || P.ammo >= magSize()) return;
   P.reloading = true;
   P.reloadTotal = P.reloadT = reloadTime();

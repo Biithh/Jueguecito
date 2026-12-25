@@ -164,7 +164,7 @@ const Versus = (() => {
     const I = Q.inp, M = I.mouse, K = I.keys, D = dif(), T = rival(Q), m = Q._ia || (Q._ia = { h: [], s: 1, d: -1, dt: 0, nh: 1.2, nc: 2.5, nu: .8, st: 0 }), t = game.t; if (!T || Q.dead) { K.clear(); M.down = false; return; }
     if (m.ronda !== V().r) { m.ronda = V().r; m.h = []; m.nh = 1; m.nc = 2; m.lx = T.x; m.ly = T.y; m.hold = 0; }
     m.h.push([t, T.x, T.y]); while (m.h.length > 2 && t - m.h[1][0] > D.re) m.h.shift(); const [t0, hx, hy] = m.h[0], oculto = T.stealth > 0 || T.submerged || T.burrow || T.tunnel; if (!oculto) { m.lx = hx; m.ly = hy; }
-    const c = Q.c, al = (c.range || 520) * (Q.rangeMult || 1), cuerpo = c.kind === 'melee' || c.kind === 'spin' || al < 175, reach = cuerpo ? max(58, (c.reach || min(al, 90)) * (Q.reachMult || 1)) : min(al, 470), dx = m.lx - Q.x, dy = m.ly - Q.y, d = hypot(dx, dy) || 1, tapado = losBlocked(Q.x, Q.y, m.lx, m.ly);
+    const c = Q.c, al = (AIX[c.id]?.alcance?.(Q) || c.range || 520) * (Q.rangeMult || 1), cuerpo = c.kind === 'melee' || c.kind === 'spin' || al < 175, reach = cuerpo ? max(58, (c.reach || min(al, 90)) * (Q.reachMult || 1)) : min(al, 470), dx = m.lx - Q.x, dy = m.ly - Q.y, d = hypot(dx, dy) || 1, tapado = losBlocked(Q.x, Q.y, m.lx, m.ly);
     // apunta con retraso, un poco por delante de donde vas y con pulso humano
     const pr = cuerpo ? 0 : min(.6, d / 820) * (1 - D.err * 1.6), k = 1 / max(.05, t - t0), vx = oculto ? 0 : clamp((T.x - hx) * k, -420, 420), vy = oculto ? 0 : clamp((T.y - hy) * k, -420, 420), ax = m.lx + vx * (pr + D.re * .7), ay = m.ly + vy * (pr + D.re * .7), a = atan2(ay - Q.y, ax - Q.x) + D.err * (.65 * sin(t * 1.31 + Q.idx) + .35 * sin(t * 3.7)), da = max(60, hypot(ax - Q.x, ay - Q.y)); I.aimX = Q.x + cos(a) * da; I.aimY = Q.y + sin(a) * da;
     // hacia dónde anda: 16 direcciones con nota
@@ -174,6 +174,7 @@ const Versus = (() => {
         const h = hypot(x - A.x, y - A.y); if (h > A.r - 70) n -= (h - A.r + 70) / 22; for (const o of Bs) { const s = o.vx * o.vx + o.vy * o.vy || 1, q = clamp(((x - o.x) * o.vx + (y - o.y) * o.vy) / s, 0, .6), e = hypot(o.x + o.vx * q - x, o.y + o.vy * q - y); if (e < Q.r + (o.r || 6) + 14) n -= 1.5 * D.esq; } for (const o of mk) if (hypot(o.x - x, o.y - y) < (o.r || 60) + Q.r) n -= 2.2 * D.esq; if (i === m.d) n += .16; if (n > nota) { nota = n; mejor = i; } }
       m.d = mejor; const v = hypot(Q.x - (m.px ?? Q.x), Q.y - (m.py ?? Q.y)); m.px = Q.x; m.py = Q.y; if (m.d >= 0 && v < 4) { if (++m.st > 5) { m.st = 0; m.s = -m.s; m.d = floor(Math.random() * 8); m.dt = .4; } } else m.st = 0; }
     K.clear(); if (m.d >= 0) { const b = m.d * TAU / 8, u = cos(b), v = sin(b); if (u > .3) K.add('KeyD'); if (u < -.3) K.add('KeyA'); if (v > .3) K.add('KeyS'); if (v < -.3) K.add('KeyW'); }
+    if (AIX[c.id]?.recarga && t > (m.armaT || 0)) { m.armaT = t + 2.5 + 3 * Math.random(); asP(Q, () => AIX[c.id].recarga(d < 130 ? 2 : Q.yoW ? 0 : 1)); }   // la máquina también cambia de arma
     M.down = !oculto && !tapado && d < reach + T.r + (cuerpo ? 6 : 20); if (M.down && c.kind === 'strum') { M.strumTap = true; M.tapTime = t; }
     // técnicas
     m.nh -= dt; m.nc -= dt; const cd = c.ability && c.ability.cd || c.abCd; const haz = fn => { try { withPlayer(Q, fn); } catch (er) { console.error(er); } };
