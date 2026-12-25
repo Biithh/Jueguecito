@@ -75,7 +75,7 @@ AIB.hqball = {
   },
   hit(b, e) {
     rkSparks(b.x, b.y, b.ace ? 10 : 4, b.ace ? 320 : 220, b.ace ? HQ_G : HQ_S);
-    if (b.ace) { rkRing(b.x, b.y, 4, 46, 0.25, 3, HQ_G, 0); rfx({ k: 'hqword', x: b.x, y: b.y - 26, w: '¡REACH!', life: 0.6, rot: rand(-0.2, 0.2) }); }
+    if (b.ace) { rkRing(b.x, b.y, 4, 46, 0.25, 3, HQ_G, 0); if (!RFX.some(o => o.k === 'hqword' && o.t < 0.45 && Math.abs(o.x - b.x) < 110 && Math.abs(o.y - b.y) < 60)) rfx({ k: 'hqword', x: b.x, y: b.y - 26, w: '¡REACH!', life: 0.6, rot: rand(-0.2, 0.2) }); }
   },
 };
 

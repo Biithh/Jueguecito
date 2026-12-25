@@ -33,7 +33,7 @@ let HC_AROS = null; function hcAro() {   // aro de virutas incandescentes, dibuj
   return c;
 }
 function hcVentana(g, x, y, R, wx, wy) {   // trozo de la foto del mapa alrededor de (wx, wy)
-  if (!ftOn(curBiome)) return; const im = artGet(ftNom(curBiome)) || artGet(ftNom(curBiome) + '-m'); if (!im) return; const C = FT_DATA[curBiome].caja || [0, 0, WORLD.w, WORLD.h], K = im.naturalWidth / (C[2] - C[0]), r = R * 1.25; g.drawImage(im, (wx - r - C[0]) * K, (wy - r - C[1]) * K, r * 2 * K, r * 2 * K, x - R, y - R, R * 2, R * 2);
+  if (!ftOn(curBiome)) return; const im = artGet(ftNom(curBiome)) || artGet(ftNom(curBiome) + '-m'); if (!im) return; const C = FT_DATA[curBiome].caja || [0, 0, WORLD.w, WORLD.h], K = im.naturalWidth / (C[2] - C[0]), r = R * 2.6; g.imageSmoothingQuality = 'high'; g.drawImage(im, (wx - r - C[0]) * K, (wy - r - C[1]) * K, r * 2 * K, r * 2 * K, x - R, y - R, R * 2, R * 2);
 }
 function drawHcPortal(z, x, y) {
   const g = ctx, op = rkBack(Math.min(1, z.t / 0.3)), cl = Math.min(1, (z.life - z.t) / 0.4), R = (z.r + 6) * op * (0.3 + 0.7 * cl), t = z.t;
@@ -42,7 +42,7 @@ function drawHcPortal(z, x, y) {
   g.save(); g.globalAlpha = 0.5 * cl; g.drawImage(cdSoft('6,3,12'), x - R * 1.25 + 3, y - R * 1.25 + 6, R * 2.5, R * 2.5);   // sombra
   g.globalAlpha = cl; g.save(); g.beginPath(); g.arc(x, y, R - 1, 0, TAU); g.clip(); g.fillStyle = '#120a1c'; g.fillRect(x - R, y - R, R * 2, R * 2);
   if (W) hcVentana(g, x, y, R, W.x, W.y);   // dentro se ve el suelo del otro portal
-  const G = g.createRadialGradient(x, y, R * 0.12, x, y, R); G.addColorStop(0, 'rgba(16,6,34,.78)'); G.addColorStop(0.45, 'rgba(16,6,32,.66)'); G.addColorStop(0.8, 'rgba(18,5,14,.84)'); G.addColorStop(1, 'rgba(120,42,8,.96)'); g.fillStyle = G; g.fillRect(x - R, y - R, R * 2, R * 2);   // se hunde hacia el borde: es un hueco, no una bola del color del suelo
+  const G = g.createRadialGradient(x, y, R * 0.12, x, y, R); G.addColorStop(0, W ? 'rgba(16,6,34,.1)' : 'rgba(16,6,34,.78)'); G.addColorStop(0.5, W ? 'rgba(16,6,32,.22)' : 'rgba(16,6,32,.66)'); G.addColorStop(0.82, 'rgba(18,5,14,.74)'); G.addColorStop(1, 'rgba(120,42,8,.96)'); g.fillStyle = G; g.fillRect(x - R, y - R, R * 2, R * 2);   // se hunde hacia el borde: es un hueco, no una bola del color del suelo
   g.globalCompositeOperation = 'suma'; g.lineCap = 'round'; for (let i = 0; i < (low ? 5 : 11); i++) { const f = (t * 0.7 + srnd(i, 647)) % 1, d = R * (1 - f * 0.86), a = srnd(i, 648) * TAU + t * 2.6 + f * 3.4; g.globalAlpha = 0.5 * cl * Math.sin(f * Math.PI); g.strokeStyle = i % 3 ? 'rgb(255,150,60)' : 'rgb(255,226,160)'; g.lineWidth = 0.8 + 2.2 * (1 - f); g.beginPath(); for (let k = 0; k <= 6; k++) { const q = a - k * 0.13, r = d + k * R * 0.016; g[k ? 'lineTo' : 'moveTo'](x + Math.cos(q) * r, y + Math.sin(q) * r); } g.stroke(); } g.restore();   // virutas que caen en espiral hacia dentro
   // el aro: tres vueltas de virutas al rojo que giran a distinto paso, y chispas que salen por la tangente
   const A = hcAro(); g.translate(x, y); g.save(); if (dp < 1) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, R * 2, t * 7, t * 7 + dp * TAU); g.closePath(); g.clip(); }
