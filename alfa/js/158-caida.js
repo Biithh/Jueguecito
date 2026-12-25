@@ -7,9 +7,9 @@ const CAE_VUELO = 0.16, CAE_SUELO = 0.66;
 function caeT(Q) { if (!Q.dead) { if (Q._caeT0) Q._vuelve = performance.now(); Q._caeT0 = 0; Q._caeS = null; return -1; } if (!Q._caeT0) { Q._caeT0 = performance.now(); Q._caeA = Q.angle || 0; } return (performance.now() - Q._caeT0) / 1000; }
 function caeUltimo() { return me && me.dead && (state === 'dead' || state === 'gameover'); }
 function caeHoja(Q) {   // el personaje tal y como iba (con su ropa), en una hoja aparte para poder volcarlo
-  if (Q._caeS) return Q._caeS; const suelta = !CAE_ENTERO.has(Q.c.id) && !Q.c.skin && HEROES[Q.c.hero || Q.c.id] ? 1 : 0, N = 320, c = document.createElement('canvas'); c.width = c.height = N;
+  if (Q._caeS) return Q._caeS; const suelta = !CAE_ENTERO.has(Q.c.id) && HEROES[Q.c.hero || Q.c.id] ? 1 : 0, N = 320, c = document.createElement('canvas'); c.width = c.height = N;
   asP(Q, () => withCtx(c.getContext('2d'), () => { ctx.save(); try { if (suelta) caeMiembros(Q.c, N / 2, Q.c.r * 2.2); drawAvatar(Q.c, N / 2, N / 2, 0, { t: 1.3, scale: 2.2, noShadow: true, tend: suelta }); } catch (e) { } ctx.restore(); }));
-  const w = document.createElement('canvas'); w.width = w.height = N; const arma = suelta && CAE_ARMA.has(Q.c.id); if (arma) asP(Q, () => withCtx(w.getContext('2d'), () => { ctx.save(); ctx.translate(N / 2, N / 2); ctx.scale(2.2, 2.2); try { drawHero(Q.c, 0, 0, 0, { t: 1.3, tend: 2 }); } catch (e) { } ctx.restore(); }));   // el arma, suelta
+  const w = document.createElement('canvas'); w.width = w.height = N; const arma = suelta && (CAE_ARMA.has(Q.c.id) || Q.c.skin === 'mqsni'); if (arma) asP(Q, () => withCtx(w.getContext('2d'), () => { ctx.save(); ctx.translate(N / 2, N / 2); ctx.scale(2.2, 2.2); try { drawHero(Q.c, 0, 0, 0, { t: 1.3, tend: 2 }); } catch (e) { } ctx.restore(); }));   // el arma, suelta
   const b = document.createElement('canvas'); b.width = b.height = N; const g = b.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); return Q._caeS = { c, b, w: arma ? w : null, suelta };
 }
 const CAE_ENTERO = new Set(['kaiju', 'mechakaiju', 'furia', 'tusk', 'gyro', 'bola', 'impostor', 'gloton', 'golem', 'coloso', 'duo', 'jardinero', 'motosierra']);   // los que no tienen brazos y piernas que soltar (coches, monstruos, bolas): se vuelcan tal cual

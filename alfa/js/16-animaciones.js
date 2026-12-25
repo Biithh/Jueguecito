@@ -89,14 +89,15 @@ function animBody(Q) {
 // ---------- colores de brazos y manos: los mismos que lleva el personaje (guantes, traje, piel...)
 const HAND_C = {};
 function animSkin(c) {
-  if (HAND_C[c.id]) return HAND_C[c.id];
-  let col = HAND_OV[c.id] || null; const H = HEROES[c.id];
+  const k = c.hero || c.id;   // cada aspecto tiene su mano
+  if (HAND_C[k]) return HAND_C[k];
+  let col = HAND_OV[k] || null; const H = HEROES[k];
   if (!col && H && typeof H.fist === 'string') col = H.fist;   // el color de la mano que se dibuja en la ficha manda
   if (!col && H && H.weapon) { const mm = /hhand\([^,]+,[^,]+,\s*([^,)]+)/.exec(H.weapon.toString()); if (mm) try { col = Function('SKIN', 'return ' + mm[1])(SKIN); } catch (e) { col = null; } }
   if (typeof col !== 'string' || col[0] !== '#') col = (H && H.fist) || fistColor(c) || '#fcd34d';
-  return HAND_C[c.id] = col;
+  return HAND_C[k] = col;
 }
-function animSuit(c) { const H = HEROES[c.id]; return (H && H.suit) || c.body || c.color; }
+function animSuit(c) { const H = HEROES[c.hero || c.id]; return (H && H.suit) || c.body || c.color; }
 function drawPalm(x, y, ang, sz, col) {   // mano abierta vista desde arriba
   if (col === '#78716d') return drawFist(x, y, ang, sz * 0.9, col);
   { const T = efHoja('fx-palma', efPiel(col), 208, 208); if (T) { const s = sz * 1.32; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const N = efHoja('fx-palma', '#0c0810', 208, 208), a0 = ctx.globalAlpha; ctx.save(); ctx.translate(sz * 0.14, sz * 0.28); ctx.rotate(ang); ctx.globalAlpha = a0 * 0.3; ctx.drawImage(N, -s, -s, s * 2, s * 2); ctx.restore(); ctx.rotate(ang); ctx.globalAlpha = a0 * 0.7; const e = s + Math.max(0.8, sz * 0.07); ctx.drawImage(N, -e, -e, e * 2, e * 2); ctx.globalAlpha = a0; } else ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(T, -s, -s, s * 2, s * 2); ctx.restore(); return; } }   // mano modelada (arte/enseres.py palma)

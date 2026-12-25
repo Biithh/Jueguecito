@@ -17,9 +17,9 @@ const VD_ST = {
   ninja: { z: 96, gi: 0.02, la: 0.3, br: 0.3, pie: 1.15 }, rayo: { z: 96, gi: 0.015, la: 0.2, br: 0.25, pie: 1.2 }, pato: { z: 84, gi: 0.15, la: 1.4, br: 0.5, pie: 0.7 }, bote: { z: 150, hop: 15, pie: 0.5, dos: 1 },
   saltito: { z: 92, gi: 0.05, la: 0.5, hop: 5, pie: 0.9 }, brinco: { z: 150, gi: 0.085, la: 1.3, hop: 8, br: 1.2 }, galope: { z: 130, hop: 5, br: 1.5, dos: 1 }, trote: { z: 122, gi: 0.02, hop: 5, br: 0.5, pie: 0.9 },
   patina: { z: 250, gi: 0.18, la: 6, pie: 1.1 }, rueda: { z: 40, pie: 0, br: 0 }, flota: { z: 120, pie: 0, br: 0, alt: 1 }, vuela: { z: 108, gi: 0.03, la: 0.5, br: 0.6, alt: 2 } }, VD_DE = {};
-for (const [s, ids] of Object.entries({ sereno: 'tirano infinito embaucador sonrisa frieren doom dio anima enten shangchi segador', pesado: 'kaiju golem verde thanos broly hermano espartano tronador verdugo paladin cole demonio', robot: 'coloso mechakaiju mecamaru taladro pilota minero voltio',
+for (const [s, ids] of Object.entries({ sereno: 'tirano infinito embaucador sonrisa frieren doom dio anima enten shangchi segador', pesado: 'kaiju golem verde thanos broly hermano espartano tronador verdugo paladin cole demonio', robot: 'coloso mechakaiju mecamaru taladro pilota minero voltio bola',
   ninja: 'shinobi genji glacial kai jay zane', rayo: 'centella caos velocista blaster proyector', pato: 'gunter doraemon jardinero chef isaac impostor', bote: 'conejo triplet duo', saltito: 'esponja gloton saltarin tinta gema mancha perrito huesos madeline', brinco: 'joker miku mono aventurero aang balatro',
-  galope: 'lobo acechador remolino mapache topo', trote: 'tusk gyro', patina: 'ritmo', rueda: 'rayo bola come', flota: 'claude chatgpt grok gemini copilot perplexity metaai lich reyhielo', vuela: 'paragon titan angel armadura forjadora guerrero vegeta piccolo hechicero furia' })) for (const i of ids.split(' ')) VD_DE[i] = VD_ST[s];
+  galope: 'lobo acechador remolino mapache topo', trote: 'tusk gyro', patina: 'ritmo', rueda: 'rayo come', flota: 'claude chatgpt grok gemini copilot perplexity metaai lich reyhielo', vuela: 'paragon titan angel armadura forjadora guerrero vegeta piccolo hechicero furia' })) for (const i of ids.split(' ')) VD_DE[i] = VD_ST[s];
 const vdStyle = c => VD_DE[c.id] || VD_ST.paso;
 function vdTick(Q) {   // una vez por fotograma y jugador
   const t = game.t; let V = Q._vd;
@@ -52,7 +52,7 @@ function vdAtk(V) { const u = V.atk / 0.24; return u < 1 ? (1 - u) * (1 - u) : 0
 // desplazamiento, estirón y dirección del estirón del dibujo entero
 // cuánto se separa del suelo (la sombra se queda abajo) y cuánto gira el cuerpo en cada paso
 function vdOnda(V) { const s = Math.sin(V.ph); return V.S && V.S.seco ? clamp(s * 2.4, -1, 1) : s; }
-function vdAlto(V, t) { const S = V.S; if (!S) return 0; const q = 1 - 0.75 * V.oc; return (S.hop ? S.hop * Math.abs(Math.sin(V.ph)) * V.m * q : 0) + (V.h > 0.02 ? V.h * (10 + 1.8 * Math.sin(t * 2.3) * q) : 0); }
+function vdAlto(V, t) { const S = V.S; if (!S) return 0; const q = 1 - 0.75 * V.oc; return (S.hop ? S.hop * Math.abs(Math.sin(V.ph)) * V.m * q : 0) + (V.h > 0.02 ? V.h * (14 + 2 * Math.sin(t * 2.3) * q) : 0); }
 function vdGiro(V) { return V.S && V.S.gi ? V.S.gi * vdOnda(V) * V.m * (1 - 0.7 * V.oc) : 0; }
 function vdBody(Q, V) {
   const busy = Q.anim || Q.breath || Q.windup || Q.kiCharge ? 0 : 1, a = Q.angle, k = vdAtk(V) * busy, push = k * 5.5 - V.kick * 2.4 * busy, R = VD_B;

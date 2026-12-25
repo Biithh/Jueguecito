@@ -458,8 +458,8 @@ function useSecond() {
   if (state === 'playing' && P && P.fusKind) { fusionC(); return; }
   if (state === 'playing' && P && P.c.id === 'espina') { useSilkTool(P.toolSelI || 0); return; }
   if (state === 'playing' && P && P.c.id === 'paragon') {   // aliento helado
-    if (P.secCd > 0) { addText(P.x, P.y - 40, `Aliento helado: ${Math.ceil(P.secCd)} s`, '#94a3b8', 13, true, 0.6); return; }
-    Fulgor.cast(P,1); P.secCd = 8 * (P.cdMult || 1); P.iceBreath = 1.6; addText(P.x, P.y - 48, 'Aliento helado', '#bae6fd', 15, true, 0.8); sfx('frost'); return; }
+    if (P.secCd > 0) { addText(P.x, P.y - 40, `Soplido helado: ${Math.ceil(P.secCd)} s`, '#94a3b8', 13, true, 0.6); return; }
+    Fulgor.cast(P,1); P.secCd = 8 * (P.cdMult || 1); P.iceBreath = 1.6; addText(P.x, P.y - 48, 'Soplido helado', '#bae6fd', 15, true, 0.8); sfx('frost'); return; }
   if (state === 'playing' && P && P.c.id === 'thanos') { Fulgor.cast(P,1); thanosCycle(); return; }
   if (state !== 'playing' || !P || !P.evoSec) return;
   const ev = EVO[P.c.id]; if (!ev || !ev.sec) return;

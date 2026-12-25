@@ -548,8 +548,9 @@ function pauseGame() {
 }
 function fichaHtml(id) {   // ficha del personaje en la pausa y al final: retrato, nombre, arma, nivel y sus tres acciones
   const c = P.c, el = $(id + 'Ficha'), n = Object.values(P.upgrades).reduce((s, u) => s + (u.n || 1), 0); el.style.setProperty('--pc', c.color);
-  el.innerHTML = `<canvas class="cara" width="300" height="300"></canvas><div class="fn">${c.name}</div><div class="fa">${c.weapon}</div><div class="fl"><span>Nivel <b>${P.level}</b></span><span><b>${n}</b> mejora${n === 1 ? '' : 's'}</span></div><div class="fh"><div><canvas width="132" height="132"></canvas><em>${c.ability.name}</em></div><div><canvas width="132" height="132"></canvas><em>${c.ult.name}</em></div></div>`;
-  const [a, b, d] = el.querySelectorAll('canvas'); a.getContext('2d').drawImage(hudCara(c, 300, 1), 0, 0); b.getContext('2d').drawImage(Fulgor.icono(P, 0), 0, 0); d.getContext('2d').drawImage(Fulgor.icono(P, 2), 0, 0);
+  const S2 = c.id === 'paragon' ? 'Soplido helado' : P.evoSec && EVO[c.id] && EVO[c.id].sec ? EVO[c.id].sec[0] : '';
+  el.innerHTML = `<canvas class="cara" width="300" height="300"></canvas><div class="fn">${c.name}</div><div class="fa">${c.weapon}</div><div class="fl"><span>Nivel <b>${P.level}</b></span><span><b>${n}</b> mejora${n === 1 ? '' : 's'}</span></div><div class="fh"><div><canvas width="132" height="132"></canvas><em>${c.ability.name}</em></div>${S2 ? `<div><canvas width="132" height="132"></canvas><em>${S2}</em></div>` : ''}<div><canvas width="132" height="132"></canvas><em>${c.ult.name}</em></div></div>`;
+  const [a, ...L] = el.querySelectorAll('canvas'); a.getContext('2d').drawImage(hudCara(c, 300, 1), 0, 0); L.forEach((q, i) => q.getContext('2d').drawImage(Fulgor.icono(P, L.length === 3 ? i : i * 2), 0, 0));
 }
 function cuentaHasta(el, v, fmt, ms = 900) {   // las cifras del final suben hasta su valor
   const t0 = performance.now(), paso = now => { const u = Math.min(1, (now - t0) / ms); el.textContent = fmt(v * (1 - Math.pow(1 - u, 3))); if (u < 1 && el.isConnected) requestAnimationFrame(paso); }; paso(t0);

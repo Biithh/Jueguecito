@@ -216,7 +216,7 @@ const CHARS = [
     ability: { name: 'Excavar', cd: 0.8, desc: 'Entra o sale de la tierra.' },
     ult: { name: 'Terremoto', desc: 'Sale de golpe y hace temblar la tierra 4 s: ondas que dañan y aturden a todos los enemigos de alrededor.' } },
   { id: 'paragon', name: 'Superman', weapon: 'Superfuerza', kind: 'melee', style: 'punch', color: '#3b82f6', body: '#1d4ed8', sound: 'claw',
-    desc: 'Superhéroe que vuela con una capa azul. Puñetazos brutales y rayos de calor por los ojos.',
+    desc: 'Superhéroe que vuela con una capa roja. Puñetazos brutales y rayos de calor por los ojos.',
     bars: [0.92, 0.9, 0.92, 0.4], hp: 150, speed: 250, r: 16, dmg: 26, fireRate: 2.6, reach: 90, arc: 1.3, knock: 36,
     ability: { name: 'Visión térmica', cd: 9, desc: 'Lanza dos rayos de calor rojos por los ojos durante 2 s. Mueve el ratón para apuntarlos.' },
     ult: { name: 'Vuelo supersónico', desc: '4 s volando a toda velocidad hacia el ratón: arrolla a todo lo que toca y no le hacen daño.' } },
