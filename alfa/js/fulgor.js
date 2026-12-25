@@ -388,7 +388,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    ctx.drawImage(im,(sx-s/2)*q,(sy-s/2)*q,s*q,s*q,-s*z/2,-s*z/2,s*z,s*z);ctx.restore();ctx.globalCompositeOperation=was;return true
  }
  let round=null,events=[],impacts=[],last=new WeakMap(),tracks=new WeakMap(),remotes=new WeakMap(),few=false,quota=0,light=0;
- let pasa=false;const BAJA_UL=new Set('rayo come madeline cibernetico remolino esponja saltarin mercenario velocista cazadora shinobi explorador mago espina mapache segador'.split(' '));   // ultis que sin su motivo casi no se ven: en baja lo conservan en versión ligera
+ let pasa=false;const BAJA_UL=new Set('rayo come madeline cibernetico remolino esponja saltarin mercenario velocista cazadora shinobi explorador mago espina mapache segador aventurero bola'.split(' '));   // ultis que sin su motivo casi no se ven: en baja lo conservan en versión ligera
  const enBaja=id=>EF_FRENTE[id]||BAJA_UL.has(id);
  function enabled(){return (pasa||OPT.fx!=='bajo')&&!reduce.matches&&!!game&&!(typeof Taller!=='undefined'&&Taller.original)}
  function baja(){return OPT.fx==='bajo'&&!reduce.matches&&!!game&&!(typeof Taller!=='undefined'&&Taller.original)}   // calidad baja: de todo Fulgor solo queda el frente de fuego de las ultis, que cuesta 15 estampas
