@@ -464,7 +464,7 @@ function dhNearIce(x, y, rmax, skip) {   // el trozo vivo más cercano (en anill
 
 // ---------------------------------------------------------------- efectos propios (en coordenadas del mundo)
 function dhP(x, y, vx, vy, life, r, r1, col, add, o) { if (DHX.parts.length > (dhFew() ? 260 : 800)) return; DHX.parts.push(Object.assign({ x, y, vx, vy, l: life, L: life, r, r1, c: col, add, drag: 1.5 }, o || {})); }
-function dhText(x, y, s, col, size, life) { if (DHX.texts.length > 40) DHX.texts.shift(); DHX.texts.push({ x, y, s, c: col || '#e0f2fe', z: size || 15, l: life || 1.1, L: life || 1.1 }); }
+function dhText(x, y, s, col, size, life) { if (DHX.ola) return; if (DHX.texts.length > 40) DHX.texts.shift(); DHX.texts.push({ x, y, s, c: col || '#e0f2fe', z: size || 15, l: life || 1.1, L: life || 1.1 }); }
 function dhRing(x, y, r0, r1, life, col, w) { if (DHX.rings.length < 120) DHX.rings.push({ x, y, r0, r1, l: life, L: life, c: col, w: w || 3 }); }
 function dhSteam(x, y, n) { for (let i = 0; i < n; i++) dhP(x + rand(-14, 14), y + rand(-8, 8), rand(-18, 18), rand(-50, -20), rand(0.8, 1.5), rand(8, 14), rand(22, 34), 'steam', false, { drag: 1 }); }
 function dhFire(x, y, n, spd, rgb, size) { for (let i = 0; i < n; i++) { const a = rand(0, TAU), s = rand(0.3, 1) * spd; dhP(x, y, Math.cos(a) * s, Math.sin(a) * s - 20, rand(0.3, 0.6), (size || 10) * rand(0.6, 1.2), (size || 10) * 0.3, rgb || '255,150,40', true, { drag: 3 }); } }
@@ -501,7 +501,7 @@ function dhSnd(kind, n) {
 DHX.dropT = 0;
 const dhAl = n => (/^Noche/.test(n) ? 'a la ' : 'al ') + n;   // «al Reino de Dulce», «a la Nocheósfera»
 const dhCalla = () => !!DHX.wPop || !!(DHX.boss && DHX.boss.intro > 0);   // mientras se lee el título del reino o sale el jefe, los avisos esperan
-function dhToast(t, sub, col, ic) { DHX.toasts.push({ t, sub, ic, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > (MOBILE ? 2 : 4)) DHX.toasts.shift(); }
+function dhToast(t, sub, col, ic) { if (DHX.ola) return; DHX.toasts.push({ t, sub, ic, c: col || '#e0f2fe', l: 3.2, L: 3.2 }); if (DHX.toasts.length > (MOBILE ? 2 : 4)) DHX.toasts.shift(); }
 
 function dhGrietas(g, c) {   // grietas talladas: surco oscuro que se afila hacia la punta, con su canto iluminado y ramas; cuanto más dañado, más y más anchas
   const I = DHV.ice; g.save(); g.beginPath(); c.poly.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.clip();
@@ -547,18 +547,18 @@ function dhBreak(c, sx, sy, byH) {
   if (c.e) { c.e.dead = true; c.e._dhOff = 1; DHX.act.delete(c.id); c.e = null; }
   dhWetStain(DH_MEADOW.getContext('2d'), c);
   const few = dhFew() || DHX.brkF > 14, n = c.poly.length, ha = Math.atan2(c.y - sy, c.x - sx), pw = Math.min(1.6, 0.8 + c.rank);
-  DHX.brkF++;
+  DHX.brkF++; const ola = DHX.ola; if (ola) DHX.brkF = Math.max(DHX.brkF, 15);
   // pedazos: el bloque se parte en triángulos desde el centro
   if (DHX.shards.length < (dhFew() ? 160 : 520)) for (let k = 0; k < n; k += few ? 2 : 1) { const a = c.poly[k], b = c.poly[(k + 1) % n], gx = (c.x + a[0] + b[0]) / 3, gy = (c.y + a[1] + b[1]) / 3, oa = Math.atan2(gy - c.y, gx - c.x);
     const sp = rand(90, 220) * pw, dir = oa * 0.65 + ha * 0.35 + (Math.abs(oa - ha) > Math.PI ? Math.PI * 0.35 : 0);
     DHX.shards.push({ x: gx, y: gy, ox: gx, oy: gy, z: c.h, vx: Math.cos(dir) * sp + Math.cos(ha) * 60, vy: Math.sin(dir) * sp + Math.sin(ha) * 60, vz: rand(140, 320) * pw, rot: 0, vr: rand(-9, 9), pts: [[c.x - gx, c.y - gy], [a[0] - gx, a[1] - gy], [b[0] - gx, b[1] - gy]], col: c.fcol[k], hl: c.lit[k] > 0.2, l: rand(0.85, 1.25), L: 1.25, b: 0 }); }
   dhChips(c.x, c.y, few ? 2 : 6, ha, 220 * pw);
-  DHX.flashes.push({ c, t: 0, T: 0.13 });
+  if (!ola) DHX.flashes.push({ c, t: 0, T: 0.13 });   // en la ola final la luz la pone el frente (dhOlaDraw)
   if (!few) { dhSpark(c.x + rand(-8, 8), c.y + rand(-8, 8), 1 + c.rank * 0.6); if (Math.random() < 0.5) dhP(c.x, c.y, rand(-15, 15), rand(-30, -10), rand(0.6, 1), 10, 26, 'mist', false, { drag: 1.2 }); }
-  if (!few || Math.random() < 0.3) dhRing(c.x, c.y, c.r * 0.4, c.r * 1.5, 0.22, 'rgba(240,250,255,.9)', 2.5);
+  if (!ola && (!few || Math.random() < 0.3)) dhRing(c.x, c.y, c.r * 0.4, c.r * 1.5, 0.22, 'rgba(240,250,255,.9)', 2.5);
   // gotas: lo que valía el trozo (más con el combo y los pingüinos)
   const player = !byH; if (player) { DHX.combo = DHX.t - DHX.comboT < 1.5 ? DHX.combo + 1 : 1; DHX.comboT = DHX.t; if (DHX.combo > DHX.comboBest) DHX.comboBest = DHX.combo; if (DHX.combo > (DHS.best || 0)) DHS.best = DHX.combo; dhComboMile(); }
-  const got = c.max * dhGotMul() * (player ? 1 + Math.min(1, DHX.combo / 100) : 1); DHS.gotas += got; DHS.total += got; DHX.acc += got; if (byH) DHX.hacc += got;
+  const got = c.max * dhGotMul() * (player ? 1 + Math.min(1, DHX.combo / 100) : 1); DHS.gotas += got; DHS.total += got; DHX.acc += got; if (byH) DHX.hacc += got; if (ola) DHX.win.got += got;
   if (DHX.drops.length < 36 && (player || Math.random() < 0.3)) { const [qx, qy] = [c.x - cam.x, c.y - cam.y]; if (qx > -40 && qy > -40 && qx < VW + 40 && qy < VH + 40) DHX.drops.push({ x0: qx, y0: qy, t: 0, T: rand(0.55, 0.8), bx: rand(-60, 60), by: rand(-90, -30) }); }
   // la ulti se carga rompiendo hielo (no mientras dura la ulti)
   if (player && P && !ultLocked(P)) { P.ult = Math.min(1, P.ult + 0.7 / (ULT_KILLS * (1 + 0.35 * P.ults)) * P.ultMult); if (P.ult >= 1 && !P.ultReadyShown) { P.ultReadyShown = true; addText(P.x, P.y - 56, MOBILE ? '¡Ulti lista!' : '¡Ulti lista! Pulsa Q', P.c.color, 19, true, 1.6); sfx('ready'); } }
@@ -568,14 +568,15 @@ function dhBreak(c, sx, sy, byH) {
   // la grieta salta a los trozos de al lado (más finos que él se rompen en cadena)
   if (!DHX.chain) { DHX.chain = 1; dhEach(c.x, c.y, c.r * 1.1, n => { if (n !== c && n.alive) dhChunkHit(n, c.max * 0.18, c.x, c.y, false, true); }); DHX.chain = 0; }
   // bloques especiales
-  if (c.sp === 1) { DHX.booms.push({ x: c.x, y: c.y, t: 0.08, pw: c.max * 3.2, pl: player }); c.sp = 0; }
+  if (ola) { if (c.sp === 2) dhGold(c); c.sp = 0; }
+  else if (c.sp === 1) { DHX.booms.push({ x: c.x, y: c.y, t: 0.08, pw: c.max * 3.2, pl: player }); c.sp = 0; }
   else if (c.sp === 2) { c.sp = 0; dhGold(c); }
   // ¿había algo debajo?
   for (let k = 0; k < DH_SEC.length; k++) if (DH_SEC[k].c === c.id && !dhFound(k)) dhReveal(k);
 }
 // veta de oro: un chorro de gotas (lo que valen 12 trozos como este)
 function dhGold(c) {
-  const n = Math.max(300 * DHV.K, c.max * dhGotMul() * 12); DHS.golds = (DHS.golds || 0) + 1; dhGive(n, c.x, c.y, 26); dhText(c.x, c.y - 70, '¡Veta de oro!', '#fde047', 20, 1.6); dhSnd('gold');
+  const n = Math.max(300 * DHV.K, c.max * dhGotMul() * 12); DHS.golds = (DHS.golds || 0) + 1; dhGive(n, c.x, c.y, 26); if (DHX.ola) return; dhText(c.x, c.y - 70, '¡Veta de oro!', '#fde047', 20, 1.6); dhSnd('gold');
   dhRing(c.x, c.y, 8, 90, 0.5, '#fde047', 4); for (let k = 0; k < (dhFew() ? 6 : 18); k++) { const a = rand(-Math.PI, 0), sp = rand(120, 300); dhP(c.x, c.y, Math.cos(a) * sp * 0.6, Math.sin(a) * sp, rand(0.5, 0.9), rand(4, 7), 1.5, Math.random() < 0.5 ? '253,224,71' : '255,255,255', true, { drag: 1.6 }); }
   for (let k = 0; k < (dhFew() ? 2 : 6); k++) dhSpark(c.x + rand(-24, 24), c.y + rand(-24, 24), rand(0.7, 1.2));
   dhChips(c.x, c.y, dhFew() ? 4 : 12, undefined, 200, '#fbbf24'); game.shake = Math.max(game.shake || 0, 4);
@@ -704,11 +705,12 @@ function dhFakeMob(ty, x, y) { const t = ETYPES[ty] || ETYPES.zombi; return { ty
 function dhReward(c, k) { return Math.max(400 * DHV.K, c.max * k, DHX.rate * 40); }
 function dhGive(n, x, y, many) {   // gotas de regalo con fuente de gotas que vuelan al marcador
   DHS.gotas += n; DHS.total += n;   // los regalos no cuentan para el ritmo (si no, cada cofre multiplicaría al siguiente)
+  if (DHX.ola) { DHX.win.got += n; return; }   // lo que suelta la ola se cuenta al final, en la tarjeta
   dhText(x, y - 46, `+${dhFmt(n)} gotas`, '#7dd3fc', 18, 1.6);
   const qx = x - cam.x, qy = y - cam.y; for (let k = 0; k < (many || 12); k++) if (DHX.drops.length < 60) DHX.drops.push({ x0: qx + rand(-10, 10), y0: qy + rand(-10, 10), t: -k * 0.04, T: rand(0.6, 0.95), bx: rand(-110, 110), by: rand(-160, -60) });
 }
 function dhReveal(k) {
-  const s = DH_SEC[k], c = DH_C[s.c]; dhSetFound(k); dhSnd('secret'); game.shake = Math.max(game.shake || 0, 4);
+  const s = DH_SEC[k], c = DH_C[s.c]; dhSetFound(k); if (DHX.ola) DHX.win.sec++; else { dhSnd('secret'); game.shake = Math.max(game.shake || 0, 4); }
   dhRing(s.x, s.y, 10, 90, 0.6, '#fef9c3', 4); dhRing(s.x, s.y, 6, 60, 0.45, '#ffffff', 2); for (let q = 0; q < (dhFew() ? 3 : 8); q++) dhSpark(s.x + rand(-26, 26), s.y + rand(-26, 26), rand(0.6, 1.1));
   DHX.revs.push({ k, s, t: 0 });
   const left = DH_SEC.filter((q, i) => q.type === s.type && !dhFound(i)).length, tot = DH_SEC.filter(q => q.type === s.type).length, got = tot - left;
@@ -853,7 +855,7 @@ function dhHazTick(dt) {   // carámbanos y púas
   if (pl) for (const h of DHX.hs) if (h.ice > 0 && Math.hypot(h.x - pl.x, h.y - pl.y) < 46) { h.ice = 0; h.cube = 0; dhIceBreakFx(h.x, h.y); dhText(h.x, h.y - 34, '¡Gracias!', '#bbf7d0', 14, 1); }
 }
 function dhBossWin() {
-  const B = DHX.boss; if (DHX.win) return; B.hp = 0; DHS.bossHp = 0; DHX.win = { t: 0, x: B.x, y: B.y, r: 0 };
+  const B = DHX.boss; if (DHX.win) return; B.hp = 0; DHS.bossHp = 0; DHX.win = { t: 0, x: B.x, y: B.y, r: 0, got: 0, sec: 0 };
   DHX.ishards.length = 0; DHX.spk.length = 0; DHX.toasts.length = 0; DHX.texts = DHX.texts.filter(T => T.f !== B); DHX.cmbPop = null; DHX.frz = 0; for (const h of DHX.hs) { h.ice = 0; h.cube = 0; }
   dhChips(B.x, B.y - 30, dhFew() ? 20 : 60, undefined, 380); dhRing(B.x, B.y - 30, 20, 320, 0.9, '#ffffff', 8); dhRing(B.x, B.y - 30, 10, 200, 0.6, `rgb(${DHV.boss.glow})`, 5);
   game.flash = 0.4; game.shake = 16; dhSnd('avalanche'); dhSnd('kaboom'); dhToast(DHV.boss.win[0], DHV.boss.win[1], '#fde68a');
@@ -861,10 +863,24 @@ function dhBossWin() {
 function dhWinTick(dt) {
   const W = DHX.win; if (!W) return; W.t += dt;
   // el deshielo final: una ola que derrite todo lo que queda, desde el castillo
-  if (W.t > 1.2) { W.r += dt * 520; let n = 0; for (const c of DH_C) if (c.alive && Math.hypot(c.x - DH_CASTLE.x, c.y - DH_CASTLE.y) < W.r && n < 40) { n++; asP(me, () => dhBreak(c, DH_CASTLE.x, DH_CASTLE.y, true)); } }
+  if (W.t > 1.2 && !DHS.done) { W.r += dt * (260 + 300 * clamp((W.t - 1.2) / 1.6, 0, 1.3)); let n = 0; DHX.ola = 1; dhOlaPolvo(W, dt); for (const c of DH_C) if (c.alive && Math.hypot(c.x - DH_CASTLE.x, c.y - DH_CASTLE.y) < W.r && n < 40) { n++; asP(me, () => dhBreak(c, DH_CASTLE.x, DH_CASTLE.y, true)); } DHX.ola = 0; }
   if (W.t > 1.4 && W.t < 3.2 && Math.random() < dt * (dhFew() ? 12 : 34)) { dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 240, DHV.cas.w0); game.shake = Math.max(game.shake || 0, 5); }
   if (W.t > 1.4 && !W.castle) { W.castle = 1; for (let q = 0; q < (dhFew() ? 20 : 50); q++) DHX.shards.length < 700 && dhChips(DH_CASTLE.x + rand(-140, 140), DH_CASTLE.y + rand(-80, 80), 1, undefined, 260, q % 2 ? DHV.cas.w0 : DHV.cas.w1); dhSnd('avalanche'); game.shake = 14; }
   if (W.t > 6.5 && !DHS.done) { DHS.done = 1; DHS.boss = 2; DHX.boss = null; if (DHX.bossE) { DHX.bossE.dead = true; DHX.bossE._dhOff = 1; } dhSave(); dhShopUpdate(); dhEndCard(); }
+}
+
+function dhFoco() {   // al caer el jefe, la cámara va al castillo, lo ve hundirse y vuelve contigo (0-1)
+  const W = DHX.win; if (!W || DHS.done || W.t > 6.4) return 0; const s = v => { v = clamp(v, 0, 1); return v * v * (3 - 2 * v); }; return s((W.t - 0.25) / 0.85) * (1 - s((W.t - 4.7) / 1.2));
+}
+function dhOlaPolvo(W, dt) {   // lo que levanta el frente de la ola: cristales y motas del color del reino
+  const n = dhFew() ? 1 : 3, g = DHV.boss.glow; for (let q = 0; q < n; q++) { const a = rand(0, TAU), x = DH_CASTLE.x + Math.cos(a) * W.r, y = DH_CASTLE.y + Math.sin(a) * W.r; if (x < cam.x - 60 || y < cam.y - 60 || x > cam.x + VW + 60 || y > cam.y + VH + 60 || x < 0 || y < 0 || x > DHW || y > DHH) continue; dhP(x, y, Math.cos(a) * rand(60, 190), Math.sin(a) * rand(60, 190) - 30, rand(0.5, 1), rand(5, 10), 2, q ? g : '255,255,255', true, { drag: 2 }); }
+}
+function dhOlaDraw(c, W, cx, cy) {   // frente de calor de la ola final: un velo del color del reino que se afila en un filo de luz
+  const R = W.r, x = DH_CASTLE.x - cx, y = DH_CASTLE.y - cy, g = DHV.boss.glow, al = 1 - clamp((W.t - 5.2) / 1.1, 0, 1), A = Math.min(R * 0.9, 190); if (R < 8 || al <= 0) return;
+  const G = c.createRadialGradient(x, y, Math.max(0, R - A), x, y, R + 26), f = q => clamp((q + A) / (A + 26), 0, 1); G.addColorStop(0, `rgba(${g},0)`); G.addColorStop(f(-A * 0.35), `rgba(${g},.2)`); G.addColorStop(f(-14), `rgba(${g},.62)`); G.addColorStop(f(-3), 'rgba(255,252,238,.95)'); G.addColorStop(f(5), `rgba(${g},.45)`); G.addColorStop(1, `rgba(${g},0)`);
+  c.save(); c.globalCompositeOperation = 'screen'; c.globalAlpha = al; c.fillStyle = G; c.beginPath(); c.arc(x, y, R + 26, 0, TAU); if (R > A) c.arc(x, y, R - A, 0, TAU, true); c.fill();
+  c.globalCompositeOperation = 'source-over'; c.strokeStyle = `rgba(${g},.8)`; c.lineCap = 'round'; const N = dhFew() ? 14 : 30; for (let k = 0; k < N; k++) { const a = k * TAU / N + srnd(k, 1301) * 0.2, l = 0.03 + 0.05 * srnd(k, 1302), q = R - 20 - 70 * srnd(k, 1303); if (q < 10) continue; c.globalAlpha = al * (0.25 + 0.4 * srnd(k, 1304)); c.lineWidth = 1.2 + 2 * srnd(k, 1305); c.beginPath(); c.arc(x, y, q, a, a + l * Math.min(1, 300 / R) * 2.4); c.stroke(); }
+  c.restore();
 }
 
 // ---------------------------------------------------------------- bucle del modo (al final de update)
@@ -907,7 +923,7 @@ function dhTick(dt) {
   // ayudantes, secretos, jefe
   for (const h of DHX.hs) dhHelperTick(h, dt);
   dhRevTick(dt); dhHazTick(dt); dhBossTick(dt); dhWinTick(dt);
-  if (DHX.pageQ !== undefined && DHX.pageQ !== null && !DHX.revs.some(r => r.s.type === 'page')) { const p = DHX.pageQ; DHX.pageQ = null; dhCard(`${dhIc('pagina')} ${DHV.diary} · página ${p + 1}`, `<i class="dh-page">${DHV.pages[p]}</i>`, [['Seguir', dhCardClose, 'primary']], 'dh-paper'); }
+  if (DHX.pageQ !== undefined && DHX.pageQ !== null && !(DHX.win && !DHS.done) && !dhCardOpen() && !DHX.revs.some(r => r.s.type === 'page')) { const p = DHX.pageQ; DHX.pageQ = null; dhCard(`${dhIc('pagina')} ${DHV.diary} · página ${p + 1}`, `<i class="dh-page">${DHV.pages[p]}</i>`, [['Seguir', dhCardClose, 'primary']], 'dh-paper'); }
   // combo
   if (DHX.combo && DHX.t - DHX.comboT > 1.5) { if (DHX.combo >= 10 && me) dhText(me.x, me.y - 60, `Combo ×${DHX.combo}`, '#fde68a', 16, 1.2); DHX.combo = 0; }
   // gotas por segundo (para el marcador y lo que se gana sin jugar)
@@ -978,6 +994,7 @@ function dhFloor(cx, cy) {
   if (budget > 0) for (const T of DH_TILES) { if (T.dirty && budget-- > 0) dhTileDraw(T); }
   DHX.tdirty = 0;
   if (DH_FOTO && (cx < 0 || cy < 0 || cx + VW > DHW || cy + VH > DHH)) for (let k = 0; k < 4; k++) { const [bx, by, bw, bh] = DH_LADO(k); if (bx - cx > VW || bx + bw < cx || by - cy > VH || by + bh < cy) continue; const im = dhBorde(k); c.drawImage(im, bx - cx, by - cy, bw, bh); }
+  if (W && W.t > 1.2) dhOlaDraw(c, W, cx, cy);
   // bloques especiales: el núcleo late y la veta de oro destella
   c.save(); c.globalCompositeOperation = 'lighter';
   for (const id of DH_SPC) { const ch = DH_C[id]; if (!ch.alive || !ch.sp) continue; const x = ch.x - cx, y = ch.y - cy; if (x < -60 || y < -60 || x > VW + 60 || y > VH + 60) continue;
@@ -1155,9 +1172,9 @@ function dhHud() {   // centro y derecha
   c.save(); c.textBaseline = 'alphabetic';
   // progreso o vida del Rey Hielo
   const B = DHX.boss, est = hudEst(), w = est ? VW - 172 : Math.min(440, VW - 620 > 200 ? VW - 620 : Math.max(200, VW - 300)), x = est ? 16 : cxm - w / 2, y = est ? 86 : 20, xb = x + w / 2;   // en vertical, la barra y el plano van en una segunda fila
-  const bAl = B && !DHS.done && !DHX.win ? hudTapa(B.x, B.y, 62, w) : 1; c.save(); c.globalAlpha = bAl; panel(x - 6, y - 6, w + 12, 44);   // si el jefe asoma por detrás, la barra se aclara y solo queda entero el nombre
+  const bAl = B && !DHS.done && !DHX.win ? hudTapa(B.x, B.y, 62, w) : DHX.win && !DHS.done ? clamp(1 - (DHX.win.t - 0.7) / 0.4, 0, 1) : 1; c.save(); c.globalAlpha = bAl; panel(x - 6, y - 6, w + 12, 44);   // si el jefe asoma por detrás, la barra se aclara y solo queda entero el nombre
   if (B && !DHS.done) { const f = B.intro > 0 ? 1 - B.intro / 3.2 : Math.max(0, B.hp / B.max); bar(x, y + 16, w, 14, f, `rgba(${DHV.boss.glow},${B.ph === 2 ? 1 : B.ph === 1 ? 0.8 : 0.6})`); c.fillStyle = 'rgba(255,255,255,.7)'; for (const m of [0.33, 0.66]) c.fillRect(x + w * m - 1, y + 16, 2, 14); c.restore();
-    c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.font = 'bold 13px Segoe UI, sans-serif'; if (bAl < 0.98) { c.lineJoin = 'round'; c.lineWidth = 3.4; c.strokeStyle = 'rgba(6,14,28,.92)'; c.strokeText(`${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, xb, y + 11); } c.fillText(DHX.win ? '¡Derrotado!' : `${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, xb, y + 11); }
+    if (DHX.win) c.globalAlpha = bAl; c.textAlign = 'center'; c.fillStyle = '#e0f2fe'; c.font = 'bold 13px Segoe UI, sans-serif'; if (bAl < 0.98) { c.lineJoin = 'round'; c.lineWidth = 3.4; c.strokeStyle = 'rgba(6,14,28,.92)'; c.strokeText(`${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, xb, y + 11); } c.fillText(DHX.win ? '¡Derrotado!' : `${DHV.boss.name} · ${dhFmt(Math.max(0, B.hp))}`, xb, y + 11); c.globalAlpha = 1; }
   else { c.restore(); const p = DHS.done ? 1 : dhProg(); bar(x, y + 16, w, 14, p, '#4ade80'); c.textAlign = 'center'; c.fillStyle = '#e2e8f0'; c.font = 'bold 13px Segoe UI, sans-serif'; const tx = DHS.done ? '¡Reino liberado!' : `${DHV.prog} · ${dhPct(p)}`; c.fillText(tx, xb + 11, y + 11); dhIcon(c, DHS.done ? 'tulipan' : DHV.icon, xb - c.measureText(tx).width / 2 - 4, y + 6, 22);
     if (!DHS.done) { c.fillStyle = 'rgba(255,255,255,.65)'; c.fillRect(x + w * DH_END - 1, y + 14, 2, 18); } }
   // combo
@@ -1243,7 +1260,7 @@ function dhLeave() {
 // empezar en otro reino: de cero (gotas, mejoras y ayudantes), pero con los trofeos de los reinos ya liberados
 function dhGoWorld(w, keep) {
   DHS = Object.assign(dhNew(w), keep); store('asedio_hielo', JSON.stringify(DHS)); dhCardClose();
-  dhSetWorld(w); DHX.built = false; DH_TILES = []; DHX.hs = []; DHX.peng = []; DHX.boss = null; DHX.bossE = null; DHX.win = null; DHX.combo = 0; DHX.rate = 0; DHX.botC = null; dhClearFx();
+  dhSetWorld(w); DHX.built = false; DH_TILES = []; DHX.hs = []; DHX.peng = []; DHX.boss = null; DHX.bossE = null; DHX.win = null; DHX.pageQ = null; DHX.combo = 0; DHX.rate = 0; DHX.botC = null; dhClearFx();
   dhBuild(); dhChunkReset(); dhMiniAll(); DHX.t = 0; dhRun(); dhShopBuild(); dhSave(); DHX.wPop = { t: 0 }; game.flash = 0.5; game.shake = 8;
   if (me) { dhRing(me.x, me.y, 10, 160, 0.8, '#ffffff', 6); for (let k = 0; k < 14; k++) dhSpark(me.x + rand(-60, 60), me.y + rand(-60, 60), rand(0.6, 1.2)); }
   dhSnd('travel');
@@ -1278,7 +1295,7 @@ function dhPause() {
     [['Seguir', dhCardClose, 'primary'], ...(DHS.done && nx ? [[`Viajar ${dhAl(nx.name)} ›`, dhTravel, 'primary']] : []), ['Cambiar de personaje', dhCharPick], ['Volver a la base', dhLeave]], 'dh-gala');
 }
 function dhEndCard() {
-  const nx = DH_WORLDS[DHS.world + 1], stats = `<div class="dh-datos">${dhDato(dhTime(DHS.play), 'de viaje', 'oro')}${dhDato(miles(DHS.hits), 'bloques rotos')}${dhDato(dhFmt(DHS.total), 'gotas')}${dhDato(DHS.sec.split('').filter(q => q === '1').length + '/' + DH_SEC.length, 'secretos')}${dhDato(DHS.booms || 0, 'explosiones')}${dhDato(DHS.golds || 0, 'vetas de oro')}</div>`;
+  const nx = DH_WORLDS[DHS.world + 1], stats = `<div class="dh-datos">${dhDato(dhTime(DHS.play), 'de viaje', 'oro')}${dhDato(miles(DHS.hits), 'bloques rotos')}${dhDato(dhFmt(DHS.total), 'gotas')}${dhDato(DHS.sec.split('').filter(q => q === '1').length + '/' + DH_SEC.length, 'secretos')}${dhDato(DHS.booms || 0, 'explosiones')}${dhDato(DHS.golds || 0, 'vetas de oro')}</div>${DHX.win && DHX.win.got ? `<div class="dh-ola">La última ola suelta <b>+${dhFmt(DHX.win.got)}</b> gotas${DHX.win.sec ? ` y destapa <b>${DHX.win.sec}</b> secreto${DHX.win.sec > 1 ? 's' : ''}` : ''}</div>` : ''}`;
   if (nx) dhCard(`${dhIc(DHV.icon)}<span>¡${DHV.name} liberado!</span>`, `${dhCaras(DHV.end, DHV.boss.id)}${stats}${dhWorldStrip()}<div class="dh-next"><span class="dh-premio">${dhIc(DHV.trophy[0])}</span><span>Trofeo: <b>${DHV.trophy[1]}</b>. Tu Fuerza ×1,25 para siempre.<br>Siguiente: <b>${nx.name}</b> · ${nx.intro[1]}. Empiezas de cero (gotas, mejoras y ayudantes).</span></div>`,
     [[`Viajar ${dhAl(nx.name)} ›`, dhTravel, 'primary'], ['Seguir paseando', dhCardClose], ['Volver a la base', dhLeave]], 'dh-gala fin');
   else dhCard(dhIc('tulipan') + '<span>¡Has derretido todo Ooo!</span>', `${dhCaras(DHV.end, DHV.boss.id)}${stats}<div class="dh-datos">${dhDato(dhTime((DHS.tplay || 0) + DHS.play), 'en los cinco reinos', 'oro')}${dhDato('×' + (DHS.best || 0), 'mejor combo')}</div>${dhWorldStrip()}`,
