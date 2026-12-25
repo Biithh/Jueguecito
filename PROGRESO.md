@@ -3,6 +3,16 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Alfa · Ronda 30 del evaluador: nota 9,75 y sus arreglos (25-12-2026)
+- **Hordas legibles**: al pintar (`efTextos`), críticos y golpes grandes primero, más aire cuantas más cifras haya, tope de cifras y nada encima del personaje; un solo multiplicador de racha a la vez. No cambia ningún daño.
+- **Jefes**: rótulo de fase bajo la barra (también en móvil), barra que se aclara si el jefe está detrás, cámara que sube un poco cuando lo tienes justo encima, y destello de golpe corto: con fuego seguido ya no se quedan en blanco.
+- **Explosiones de energía** (`fx-brasa.webp`, `arte/brasa.py`): la misma bola con volumen que la granada, teñida de cualquier color.
+- **Escena del final** (`js/161-final.js`): el sitio donde acabó la partida, el personaje tendido y quien lo derribó; con récord, sello de oro y papelillos; al salir, el personaje entero.
+- **Menús**: listas que se desvanecen con una flecha si siguen, pausa/final/opciones mayores en pantalla grande, ficha del HUD que se ensancha con nombres largos.
+- **Home run** de Tung Tung con pelota y estallido en el bate.
+- **Base nevada**: muñecos, trineo, fuerte, bola a medio rodar, pala, ángeles, huellas y rodadas (`arte/nieve_juegos.py` + `nevada.py`; `python nevada.py prueba` guarda el PNG en `SAL`). Solo en Navidad; muñecos, bola, trineo y fuerte chocan.
+- **Campamento**: huerta con seis cultivos (`arte/cultivos.py`, compartido con el claro).
+
 ## 25-12-2026 (tarde) · Épocas de la Agencia, tren y ultis con forma propia (alfa)
 Solo aspecto: ni daños ni recargas. Nota del agente evaluador en la ronda 27: **9,6** (la 26 fue 9,5).
 - **Agencia del Tiempo**: vikinga, glaciar, futuro, oeste, egipto, destrucción y medieval rehechas o enriquecidas (fragua, runas, oasis, catas, mosaico con águila, taller de asedio, puestos de alfombra…). La puerta temporal ya no aparece pegada al gran reloj.

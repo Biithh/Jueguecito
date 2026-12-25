@@ -1,6 +1,7 @@
 """La base nevada (Navidad): parte de la foto de la ciudadela y posa la nieve donde cuajaría.
    python nevada.py   → ../img/arte/ciudadela-nieve{,-m,-s}.webp y navidad-copas.webp (`python nevada.py islotes` → navidad-islotes.webp)
-Césped, setos y flores quedan cubiertos con briznas asomando; los caminos están barridos, con montones en los bordes y nieve en las juntas; tejados, almenas, bancos y rocas, espolvoreados."""
+Césped, setos y flores quedan cubiertos con briznas asomando; los caminos están barridos, con montones en los bordes y nieve en las juntas; tejados, almenas, bancos y rocas, espolvoreados.
+En los jardines, huellas, ángeles, rodadas y lo que ha modelado nieve_juegos.py (JUEGOS=nieve_juegos.png)."""
 import os, numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter as G, distance_transform_edt as DT, zoom, map_coordinates
@@ -19,6 +20,38 @@ def posa(rgb, al, som, rel):   # nieve de cantidad `al` (0-1) con la sombra `som
     luz = np.clip(som, .3, 1.12)[..., None]; fria = np.array([.80, .93, 1.14], np.float32); cal = np.array([1.0, .995, .985], np.float32)
     t = np.clip((luz - .45) / .5, 0, 1); col = (fria * (1 - t) + cal * t) * (.30 + .66 * luz) * (1 + rel[..., None])
     a = al[..., None]; return rgb * (1 - a) + np.clip(col, 0, 1) * a
+JUEGOS = [(0, 1424, 1262, 0), (1, 1496, 1292, .25), (2, 1955, 118, .22), (3, 655, 1262, 0), (4, 2140, 430, 0), (5, 1326, 1306, -.1)]   # pieza de nieve_juegos.py, x, y (mundo) y giro
+def pisadas(h, w, k):   # lo hundido (0-1) y lo levantado en la nieve de los jardines: huellas, ángeles, rodada de la bola, patines y bolazos. En coordenadas del mundo
+    from PIL import ImageDraw; q = w / 3200; a = Image.new('L', (w, h)); b = Image.new('L', (w, h)); A, B = ImageDraw.Draw(a), ImageDraw.Draw(b); r = np.random.default_rng(5); px = lambda P: [((x + 300) * q, (y + 300) * q) for x, y in P]
+    giro = lambda P, x, y, g, s=1: [(x + s * (u * np.cos(g) - v * np.sin(g)), y + s * (u * np.sin(g) + v * np.cos(g))) for u, v in P]; elip = lambda a_, b_, n=22: [(a_ * np.cos(i * 2 * np.pi / n), b_ * np.sin(i * 2 * np.pi / n)) for i in range(n)]
+    def curva(P, paso):
+        P = np.array(P, float); d = np.r_[0, np.cumsum(np.hypot(*np.diff(P, axis=0).T))]; u = np.arange(0, d[-1], 2.); from scipy.interpolate import make_interp_spline; c = make_interp_spline(d, P, k=min(3, len(P) - 1))(u); e = np.r_[0, np.cumsum(np.hypot(*np.diff(c, axis=0).T))]; v = np.arange(0, e[-1], paso); C = np.c_[np.interp(v, e, c[:, 0]), np.interp(v, e, c[:, 1])]; T = np.gradient(C, axis=0); return C, np.arctan2(T[:, 1], T[:, 0])
+    def pasos(P, s=1, paso=15):
+        C, G_ = curva(P, paso * s)
+        for i, ((x, y), g) in enumerate(zip(C, G_)):
+            m = 1 if i % 2 else -1; x += -np.sin(g) * 5 * m * s; y += np.cos(g) * 5 * m * s; g += .12 * m + r.normal(0, .07); A.polygon(px(giro(elip(5.4, 3.1), x + 1.6 * np.cos(g), y + 1.6 * np.sin(g), g, s)), 235); A.polygon(px(giro(elip(3, 2.5), x - 5.4 * s * np.cos(g), y - 5.4 * s * np.sin(g), g, s)), 215)
+    def angel(x, y, g, s):   # alguien se tumbó y movió brazos y piernas
+        B.polygon(px(giro(elip(31, 35), x, y, g, s)), 90)
+        for m in (-1, 1): A.polygon(px(giro([(0, -9)] + [((31 - 3 * (i % 3 == 0)) * np.cos(t), -9 + 31 * np.sin(t)) for i, t in enumerate(np.linspace(-.95, .75, 13) if m > 0 else np.pi - np.linspace(-.95, .75, 13))], x, y, g, s)), 215)
+        A.polygon(px(giro([(-7, 6), (7, 6)] + [(36 * np.sin(t), 2 + 34 * np.cos(t)) for t in np.linspace(.62, -.62, 13)], x, y, g, s)), 215); A.polygon(px(giro([(u, v - 1) for u, v in elip(9, 16)], x, y, g, s)), 235); A.polygon(px(giro([(u, v - 24) for u, v in elip(7.4, 8)], x, y, g, s)), 235)
+    angel(612, 448, -.14, .98); angel(690, 452, .2, .72); pasos([(540, 392), (556, 420), (580, 470)]); pasos([(640, 486), (668, 498), (700, 492)], .8); pasos([(720, 470), (735, 440), (728, 398)], .8)
+    C, G_ = curva([(2392, 400), (2340, 470), (2270, 488), (2215, 440), (2140, 432)], 1.5); n = len(C)   # la bola engorda mientras rueda: la rodada se ensancha
+    for i, ((x, y), g) in enumerate(zip(C, G_)): R_ = 6 + 19 * i / n; B.ellipse(px([(x - R_ - 4.5, y - R_ - 4.5), (x + R_ + 4.5, y + R_ + 4.5)])[0] + px([(x + R_ + 4.5, y + R_ + 4.5)])[0], 150)
+    for i, ((x, y), g) in enumerate(zip(C, G_)): R_ = 6 + 19 * i / n; A.ellipse(px([(x - R_, y - R_)])[0] + px([(x + R_, y + R_)])[0], int(150 + 40 * np.sin(i * .5)))
+    pasos([(2424, 410), (2368, 492), (2272, 520), (2206, 474), (2182, 470)])
+    for o in (-17, 17):   # patines del trineo, desde la loma
+        C, G_ = curva([(2290, 96), (2180, 132), (2080, 128), (1990, 124)], 3); A.line(px([(x - np.sin(g) * o, y + np.cos(g) * o) for (x, y), g in zip(C, G_)]), 205, max(2, int(4.2 * q)))
+    pasos([(2010, 160), (2090, 172), (2190, 176), (2300, 140)]); pasos([(1905, 92), (1860, 104), (1822, 150)])
+    pasos([(1360, 1225), (1384, 1262), (1410, 1300), (1456, 1312), (1490, 1326)]); pasos([(1540, 1222), (1512, 1240), (1462, 1236)], .8); pasos([(560, 1330), (590, 1312), (640, 1300), (668, 1304)]); pasos([(872, 1240), (850, 1262), (858, 1300)], .85)
+    for x, y in ((760, 1300), (800, 1316), (846, 1284), (722, 1318), (884, 1310), (836, 1326)): s = r.uniform(.8, 1.2); A.polygon(px(giro(elip(6, 5), x, y, 0, s)), 210); [A.polygon(px(giro(elip(3.4, 1.3), x + 10 * s * np.cos(t), y + 10 * s * np.sin(t), t)), 120) for t in r.uniform(-1.1, 1.1, 4)]   # bolazos del fuerte
+    for x, y, d in ((1424, 1262, 40), (1496, 1292, 30), (655, 1268, 62), (1326, 1306, 26)): [A.polygon(px(giro(elip(5.2, 3), x + np.cos(t) * d * z, y + np.sin(t) * d * z * .8, r.uniform(0, 6)))   , 150) for t, z in zip(r.uniform(0, 6.3, 12), r.uniform(.72, 1.15, 12))]   # nieve pisoteada alrededor
+    f = lambda i, s: G(np.asarray(i, np.float32) / 255, s * k); hu = f(a, .34); return hu, np.clip(f(b, .9) - hu, 0, 1)
+def posa_juegos(o, k):   # las piezas modeladas, con su sombra en la nieve (el sol viene de arriba a la izquierda)
+    p = Image.open(os.environ.get('JUEGOS') or 'nieve_juegos.png').convert('RGBA'); c = p.height; q = o.width / 3200; m = round(150 * q)
+    for i, x, y, g in JUEGOS:
+        e = p.crop((i * c, 0, i * c + c, c)).rotate(-np.degrees(g), 3).resize((m, m), 1); X, Y = int((x + 300) * q - m / 2), int((y + 300) * q - m / 2); A = np.asarray(e.getchannel('A'), np.float32) / 255; pad = 40; A = np.pad(A, pad); alto = {2: 9, 3: 11, 5: 6}.get(i, 24); s = np.zeros_like(A)
+        for j in range(1, 7): d = round(alto * q * j / 6); s = np.maximum(s, np.roll(A, (int(d * .75), d), (0, 1)) * (1 - .07 * j))
+        s = np.maximum(G(s, 2.4) * .5, G(A, 4) * .42); som = Image.new('RGBA', (m + 2 * pad,) * 2, (38, 66, 118, 0)); som.putalpha(Image.fromarray((np.clip(s, 0, 1) * 255).astype(np.uint8))); o.alpha_composite(som, (X - pad, Y - pad)); o.alpha_composite(e, (X, Y))
 def ciudadela():
     im = Image.open(os.environ.get('BASE') or D + 'ciudadela.webp'); alfa = im.getchannel('A'); a = np.asarray(im.convert('RGB'), np.float32) / 255; h, w = a.shape[:2]; k = w / 1500
     H, S, V = hsv(a); L = a @ np.array([.3, .55, .15], np.float32); Y, X = np.mgrid[0:h, 0:w].astype(np.float32); Y /= k; X /= k
@@ -57,11 +90,12 @@ def ciudadela():
     al = np.maximum(al, pa * libre * G(ar, 1 * k) * esc(.75, 1.7, n1 + .55 * n2 + 1.4 * det) * .86); al = np.maximum(al, pa * (1 - G(ar, .7 * k)) * esc(26, 8, bo) * esc(-.2, 1, .45 * n1 + .5 * n2 + 1.3 * det) * .8)
     # el patio helado no acaba en un corte: su nieve se derrama por las losas
     he = caja(978, 678, 1331, 908, 1) * ((L > .5) & ((H > 180) & (H < 250) | (S < .12))); he = G(he.astype(np.float32), 2 * k) > .55; dh = DT(~he) / k; al = np.maximum(al, (1 - pa) * esc(1012, 1002, X) * esc(19, 1, dh + 5 * n1 + 2.5 * n2) * caja(930, 672, 1331, 912, 14) * .96)
-    al = G(al, .8); sv = np.clip(.55 + (Lm - .235) * 2.6, .36, 1.0) * .6 + np.clip(.55 + (G(L, 4 * k) - .235) * 2.6, .36, .99) * .4; sp = np.clip(G(L, 2.2 * k) / .72 * .6 + G(L, 7 * k) / .7 * .4, .34, .98); pq = G(parque, 2); som = sv * pq + sp * (1 - pq)
-    alt = G(al, 2.4) * .8 + .35 * G(al, 7) + .9 * G(dn, 3) * al + .05 * G(n2, 1.5) * al; gy, gx = np.gradient(alt); rel = np.clip((gx + gy) * 2.0, -.17, .12)
+    hu, lev = pisadas(h, w, k); hu *= parque; lev *= parque; al = np.maximum(al, np.clip(hu * 1.3 + lev * 1.2 + G(hu, 5 * k) * .8, 0, 1) * .93)
+    al = G(al, .8); sv = np.clip(.55 + (Lm - .235) * 2.6, .36, 1.0) * .6 + np.clip(.55 + (G(L, 4 * k) - .235) * 2.6, .36, .99) * .4; sp = np.clip(G(L, 2.2 * k) / .72 * .6 + G(L, 7 * k) / .7 * .4, .34, .98); pq = G(parque, 2); som = (sv * pq + sp * (1 - pq)) * (1 - .34 * hu) + .05 * lev
+    alt = G(al, 2.4) * .8 + .35 * G(al, 7) + .9 * G(dn, 3) * al + .05 * G(n2, 1.5) * al - .55 * hu + .34 * lev; gy, gx = np.gradient(alt); rel = np.clip((gx + gy) * 2.0, -.17, .12)
     sombra = np.clip(np.roll(np.roll(G(al, 1.6), 4, 0), 4, 1) - al, 0, 1)   # el grosor de la nieve da sombra hacia abajo a la derecha
     a = a * (1 - .3 * sombra[..., None]); o = posa(a, al, som, rel); o = np.clip(o * np.array([.985, 1.0, 1.02], np.float32), 0, 1)
-    f = Image.fromarray((o * 255).astype(np.uint8)); f.putalpha(alfa); return f
+    f = Image.fromarray((o * 255).astype(np.uint8)); f.putalpha(alfa); posa_juegos(f, k); return f
 def copas():   # las copas de la hoja de piezas (tres verdes y tres cerezos), nevadas
     p = Image.open(D + 'ciudadela-piezas.webp').convert('RGBA'); K = p.width / 1040; p = p.crop((0, 0, int(780 * K), int(520 * K))); a = np.asarray(p, np.float32) / 255; rgb, A = a[..., :3], a[..., 3]; h, w = A.shape
     L = rgb @ np.array([.3, .55, .15], np.float32); n = ruido(h, w, [(46, 1), (18, .8), (6, .5)]); n = (n - n.mean()) / n.std(); lb = G(L * A, 9) / (G(A, 9) + .02); det = (L - lb) / (lb + .08)
@@ -90,5 +124,6 @@ if __name__ == '__main__':
     import sys
     if sys.argv[1:] == ['dirigible']: dirigible().save(D + 'navidad-dirigible.webp', quality=86, method=6); sys.exit()
     if sys.argv[1:] == ['islotes']: islotes().save(D + 'navidad-islotes.webp', quality=86, method=6); sys.exit()
-    if len(sys.argv) > 1: arbol(sys.argv[1]).save(D + 'navidad.webp', quality=88, method=6); sys.exit()   # python nevada.py navidad.png → ../img/arte/navidad.webp
+    if len(sys.argv) > 1 and sys.argv[1] != 'prueba': arbol(sys.argv[1]).save(D + 'navidad.webp', quality=88, method=6); sys.exit()   # python nevada.py navidad.png → ../img/arte/navidad.webp
+    if sys.argv[1:] == ['prueba']: ciudadela().save(os.environ['SAL']); sys.exit()
     f = ciudadela(); f.save(D + 'ciudadela-nieve.webp', quality=80, method=5); f.resize((2240, 1610), 1).save(D + 'ciudadela-nieve-m.webp', quality=82, method=5); f.resize((560, 402), 1).save(D + 'ciudadela-nieve-s.webp', quality=78, method=5); copas().save(D + 'navidad-copas.webp', quality=86, method=5)

@@ -48,6 +48,7 @@ function cdSolids() {   // [x, y, radio]
   S.push([630, 640, 52], [1460, 636, 46], [1534, 1056, 9], [1534, 1112, 9]);   // reloj de sol, conejo de seto y macetas
   S.push([1992, 1112, 14], [2524, 1118, 14]);
   if (NV.on) for (const [x, y, , k] of NV_REGALOS) S.push([x, y, 26 * k]);   // regalos (161-navidad.js)
+  if (NV.on) S.push([1424, 1260, 25], [1496, 1291, 18], [2140, 430, 27], [1940, 114, 18], [1970, 121, 18], ...[0, 1, 2, 3, 4, 5].map(i => { const a = Math.PI * (1.14 + 0.144 * i); return [646 + Math.cos(a) * 55, 1290 + Math.sin(a) * 50, 10]; }));   // muñecos, bola, trineo y fuerte de nieve (arte/nieve_juegos.py)
   for (const [x, y, r] of [[20, 20, 82], [2580, 20, 82], [2580, 1680, 82], [20, 1680, 82]]) S.push([x, y, r]);   // torres de las esquinas
   return S;
 }
