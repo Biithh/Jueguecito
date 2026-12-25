@@ -1,1 +1,16 @@
-{ "name": "asedio", "productName": "Asedio", "version": "2.0.0", "description": "Asedio", "author": "Asedio", "main": "main.js" }
+{
+  "name": "obra",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "electron-builder": "^26.18.0",
+    "resedit": "^2.0.3"
+  }
+}

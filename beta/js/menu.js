@@ -177,13 +177,14 @@ const Menu = (() => {
     raiz.hidden = false; raiz.classList.remove('fuera', 'sale', 'lista'); document.body.classList.add('enmenu'); cvm.style.opacity = directo ? 1 : 0; if (lobbyPanel) closePanel(); keys.clear(); mouse.down = false; if (!directo) { M.oye = true; sfx('mpsube'); }
   }
   // ---------------------------------------------------------------- botones, teclado y sonido
-  const bot = [$id('mpJugar'), $id('mpAjustes')], sel = i => { bot[(i + 2) % 2].focus({ preventScroll: true }); };
+  const bot = [$id('mpJugar'), $id('mpAjustes')], sel = i => { const L = bot.filter(b => !b.hidden); L[(i + L.length) % L.length].focus({ preventScroll: true }); };
   bot[0].onclick = jugar; bot[1].onclick = () => { if (M.dir) return; M.oye = true; sfx('pickup'); openPanel('options'); };
-  for (const b of bot) { b.onpointerenter = e => { if (e.pointerType === 'mouse') { b.focus({ preventScroll: true }); } }; b.onfocus = () => { if (M.oye) sfx('mpsel'); }; }
+  const viste = b => { b.onpointerenter = e => { if (e.pointerType === 'mouse') { b.focus({ preventScroll: true }); } }; b.onfocus = () => { if (M.oye) sfx('mpsel'); }; }; bot.forEach(viste);
+  M.suma = (b, fn) => { bot.push(b); viste(b); b.onclick = () => { if (M.dir) return; M.oye = true; fn(); }; };   // un botón más en el menú (js/actualiza.js)
   raiz.addEventListener('pointermove', e => { M.mx = e.clientX / innerWidth * 2 - 1; M.my = e.clientY / innerHeight * 2 - 1; }); raiz.addEventListener('pointerdown', () => { M.oye = true; if (M.ini < 1.5) M.ini = 1.5; }); raiz.addEventListener('contextmenu', e => e.preventDefault());
   addEventListener('keydown', e => {
     if (!M.on || lobbyPanel || document.querySelector('dialog[open]')) return; e.stopImmediatePropagation(); if (e.code === 'KeyM') { SFX.muted = !SFX.muted; store('asedio_mute', SFX.muted ? '1' : '0'); return; } if (/^F\d+$/.test(e.code) || e.ctrlKey || e.metaKey) return; if (e.code !== 'Tab') e.preventDefault(); if (e.repeat || M.dir) return; M.oye = true; const i = bot.indexOf(document.activeElement);
-    if (/ArrowDown|KeyS$/.test(e.code)) sel(i < 0 ? 0 : i + 1); else if (/ArrowUp|KeyW$/.test(e.code)) sel(i < 0 ? 0 : i + 1); else if (/Enter|Space/.test(e.code)) (i === 1 ? bot[1] : bot[0]).click(); else if (M.ini < 1.5) M.ini = 1.5;
+    if (/ArrowDown|KeyS$/.test(e.code)) sel(i < 0 ? 0 : i + 1); else if (/ArrowUp|KeyW$/.test(e.code)) sel(i < 0 ? 0 : i - 1); else if (/Enter|Space/.test(e.code)) (bot[i] || bot[0]).click(); else if (M.ini < 1.5) M.ini = 1.5;
   }, true);
   $id('btnTuto').addEventListener('click', () => { if (M.on) jugar(); });
   $id('btnAMenu').onclick = () => { closePanel(); abre(); };

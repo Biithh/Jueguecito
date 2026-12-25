@@ -1,10 +1,11 @@
 # Asedio
 
-Juego de acción para el navegador (HTML5 Canvas y JavaScript, sin instalar nada): elige entre 121 personajes y aguanta oleadas de enemigos y jefes, solo o con un amigo.
+Juego de acción para el navegador (HTML5 Canvas y JavaScript, sin instalar nada): elige entre más de 300 personajes y aguanta oleadas de enemigos y jefes, solo o con un amigo.
 
 ## Jugar
 
 - **Online:** https://biithh.github.io/Jueguecito/ (con GitHub Pages activado).
+- **Programa para Windows:** `Asedio.exe`, en la [página de descargas](https://github.com/Biithh/Jueguecito/releases). No hay que instalar nada y se actualiza desde su menú principal.
 - **En local:** descarga la carpeta entera y abre `index.html` con el navegador.
 
 El modo online (jugar con un amigo con un código) usa PeerJS y necesita conexión a internet.

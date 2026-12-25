@@ -1,8 +1,12 @@
-// prepara la carpeta del programa (sin instalar nada) a partir de Electron ya descargado
-const fs = require('fs'), path = require('path'); (async () => { const R = await import('resedit'), D = 'listo'; fs.rmSync(D, { recursive: true, force: true }); fs.cpSync('../win', D, { recursive: true }); fs.renameSync(D + '/electron.exe', D + '/Asedio.exe');
+// node monta.js: prepara la carpeta «listo» (Electron + el juego de beta/, según beta/version.json). Después: npx electron-builder --win portable --x64 --prepackaged listo -c constructor.json
+const fs = require('fs'), path = require('path'); (async () => { process.chdir(__dirname); const R = await import('resedit'), D = 'listo', B = path.join(__dirname, '../../beta'), VE = require('./constructor.json').electronVersion;
+  if (!fs.existsSync('electron-win/electron.exe')) { const z = await require('@electron/get').downloadArtifact({ version: VE, platform: 'win32', arch: 'x64', artifactName: 'electron' }); fs.mkdirSync('electron-win', { recursive: true }); require('child_process').execFileSync('unzip', ['-q', '-o', z, '-d', 'electron-win']); }
+  fs.rmSync(D, { recursive: true, force: true }); fs.cpSync('electron-win', D, { recursive: true }); fs.renameSync(D + '/electron.exe', D + '/Asedio.exe');
   for (const f of fs.readdirSync(D + '/locales')) if (!/^(es|es-419|en-US)\.pak$/.test(f)) fs.unlinkSync(D + '/locales/' + f);
-  fs.rmSync(D + '/resources/default_app.asar', { force: true }); fs.cpSync('app', D + '/resources/app', { recursive: true }); fs.copyFileSync('../../beta.html', D + '/resources/app/juego.html');
-  const exe = R.NtExecutable.from(fs.readFileSync(D + '/Asedio.exe')), res = R.NtExecutableResource.from(exe), ico = R.Data.IconFile.from(fs.readFileSync('build/icon.ico'));
+  fs.rmSync(D + '/resources/default_app.asar', { force: true }); fs.cpSync('app', D + '/resources/app', { recursive: true });
+  const J = D + '/resources/app/juego', V = JSON.parse(fs.readFileSync(B + '/version.json', 'utf8')), hu = b => require('crypto').createHash('sha256').update(b).digest('hex'); for (const r of Object.keys(V.archivos)) { fs.mkdirSync(path.dirname(J + '/' + r), { recursive: true }); const b = fs.readFileSync(B + '/' + r); if (hu(b) !== V.archivos[r][0]) throw Error('beta/version.json no está al día (node version.js guarda): ' + r); fs.writeFileSync(J + '/' + r, b); }
+  fs.writeFileSync(J + '/version.json', JSON.stringify(V));
+  const exe = R.NtExecutable.from(fs.readFileSync(D + '/Asedio.exe')), res = R.NtExecutableResource.from(exe), ico = R.Data.IconFile.from(fs.readFileSync('icon.ico'));
   const g = R.Resource.IconGroupEntry.fromEntries(res.entries)[0]; R.Resource.IconGroupEntry.replaceIconsForResource(res.entries, g ? g.id : 1, g ? g.lang : 1033, ico.icons.map(i => i.data));
   const v = R.Resource.VersionInfo.fromEntries(res.entries)[0]; for (const l of v.getAllLanguagesForStringValues()) v.setStringValues(l, { FileDescription: 'Asedio', ProductName: 'Asedio', CompanyName: 'Asedio', InternalName: 'Asedio', OriginalFilename: 'Asedio.exe', LegalCopyright: '' }); v.setFileVersion(2, 0, 0, 0); v.setProductVersion(2, 0, 0, 0); v.outputToResourceEntries(res.entries);
-  res.outputResource(exe); fs.writeFileSync(D + '/Asedio.exe', Buffer.from(exe.generate())); console.log('listo'); })();
+  res.outputResource(exe); fs.writeFileSync(D + '/Asedio.exe', Buffer.from(exe.generate())); console.log('listo', V.n, V.fecha, Object.keys(V.archivos).length + ' archivos'); })();

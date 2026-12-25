@@ -1,0 +1,40 @@
+# Monta Asedio.exe y lo deja en la única release del repositorio (etiqueta «juego»), sustituyendo al anterior.
+# Salta solo cuando cambia beta/version.json; también a mano desde Actions → Release → Run workflow.
+name: Release
+on:
+  push:
+    paths: ['beta/version.json', '.github/workflows/release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+  cancel-in-progress: true
+jobs:
+  exe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            beta
+            herramientas/exe
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Montar el programa
+        working-directory: herramientas/exe
+        run: |
+          npm ci --no-audit --no-fund
+          node monta.js
+          npx electron-builder --win portable --x64 --prepackaged listo -c constructor.json
+          node -e "const v=require('../../beta/version.json');console.log('Versión del '+v.fecha+'.\n\nDescarga **Asedio.exe** y ábrelo: no hay que instalar nada. Solo hace falta bajarlo una vez, porque el juego se actualiza desde su menú principal.\n\n'+v.notas.map(n=>'- '+n).join('\n'))" > notas.md
+      - name: Sustituir la release
+        working-directory: herramientas/exe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view juego >/dev/null 2>&1 || gh release create juego --target "$GITHUB_SHA" --title Asedio --notes-file notas.md
+          gh release upload juego salida/Asedio.exe --clobber
+          gh release edit juego --title Asedio --notes-file notas.md --latest

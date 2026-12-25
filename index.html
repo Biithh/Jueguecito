@@ -1,36 +1,40 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<!-- generado con herramientas/principal.sh a partir de beta/index.html: no editar a mano -->
+<base href="beta/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Asedio</title>
+<title>Asedio</title><link rel="stylesheet" href="css/nexo.css">
 <link rel="stylesheet" href="css/estilo.css">
-</head>
+<link rel="stylesheet" href="css/atlas.css">
+<link rel="stylesheet" href="css/minijuegos.css">
+<link rel="stylesheet" href="css/menu.css"><link rel="stylesheet" href="css/mejoras.css"><link rel="stylesheet" href="css/paneles.css">
+<link rel="stylesheet" href="css/glaciar.css"><link rel="stylesheet" href="css/final.css"></head>
 <body>
+<!-- menú principal (js/menu.js): va lo primero para que se vea mientras carga lo demás -->
+<div id="mp"><canvas id="mpLienzo" role="img" aria-label="Asedio"></canvas>
+  <nav aria-label="Menú principal">
+    <button id="mpJugar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5 21 12 5 21.5Z"/></svg>Jugar</button>
+    <button id="mpAjustes"><svg viewBox="0 0 24 26" aria-hidden="true"><path fill-rule="evenodd" d="M10 1h4l.6 3 1.9.8L19 3l2.9 2.900-1.700 2.600.8 1.900 3 .6v4l-3 .6-.8 1.900 1.700 2.600L19 23l-2.600-1.700-1.900.7L14 25h-4l-.6-3-1.900-.7L5 23l-2.900-2.900 1.700-2.600-.8-1.900-3-.6v-4l3-.6.8-1.900L2.100 5.900 5 3l2.600 1.800 1.900-.8zM12 8.200a4.800 4.800 0 1 0 0 9.600 4.800 4.800 0 0 0 0-9.600"/></svg>Ajustes</button>
+  </nav>
+</div>
 <canvas id="c"></canvas>
 <div id="touchUI">
   <div class="tb" id="tbAb" data-k="Space">Habi-<br>lidad</div>
   <div class="tb" id="tbUlt" data-k="KeyQ">ULTI</div>
   <div class="tb off" id="tbSec" data-k="KeyC">C</div>
+  <div class="tb off" id="tbArma" data-k="KeyR">Arma</div>
   <div class="tb" id="tbUse" data-k="KeyE">Usar</div>
+  <div class="tb off" id="tbMark" data-k="KeyT">Marcar</div>
   <div class="tb off" id="tbLvl" data-k="KeyV">⬆</div>
   <div class="tb" id="tbPause" data-k="Escape">❚❚</div>
   <div class="tb" id="tbAtk" data-k="DhAtk">⚔</div>
-  <div class="tb" id="tbShop" data-k="DhShop">🛒</div>
+  <div class="tb" id="tbShop" data-k="DhShop">▲</div>
   <div class="tb" id="tbMenu" data-k="DhMenu">❚❚</div>
 </div>
 
-<!-- modo incremental «Derretir el Reino Helado» (js/130-deshielo.js) -->
-<div id="dhShop">
-  <div class="dh-top"><button class="btn" id="dhBack">← Base</button><div id="dhGotas"></div></div>
-  <div id="dhDone">🌷 ¡Reino derretido!</div>
-  <div class="dh-h">PERSONAJE <small>con quién rompes el hielo</small></div>
-  <div id="dhChar"></div>
-  <div class="dh-h">MEJORAS <small>de tu personaje</small></div>
-  <div id="dhUps"></div>
-  <div class="dh-h">AYUDANTES <span id="dhQty"><button data-q="1">×1</button><button data-q="10">×10</button><button data-q="max">Máx</button></span></div>
-  <div id="dhHelpers"></div>
-</div>
+<!-- modo incremental «Rompe el glaciar» (js/glaciar*.js) -->
 <div id="dhCard"></div>
 <div class="overlay" id="menu">
   <div class="title" id="menuTitle">VESTUARIO</div>
@@ -45,19 +49,22 @@
   <div class="help">
     Moverse: <b>W</b><b>A</b><b>S</b><b>D</b> · Apuntar: ratón · Atacar: mantén <b>clic izquierdo</b>
     · Habilidad: <b>clic derecho</b> o <b>Espacio</b> · Ulti: <b>Q</b> (se carga eliminando enemigos; cada una cuesta un poco más) · Segunda habilidad: <b>C</b> (si la desbloqueas con una evolución)<br>
-    Recargar: <b>R</b> · Pausa: <b>Esc</b> · Sonido: <b>M</b> · Autoapuntado (para touchpad): <b>P</b>, y se dispara con <b>L</b> · Reacciones: mantén <b>F</b>
+    Recargar: <b>R</b> · Pausa: <b>Esc</b> · Sonido: <b>M</b> · Autoapuntado (para touchpad): <b>P</b>, y se dispara con <b>L</b> · Reacciones: mantén <b>F</b> · Con amigos: marcar con <b>T</b> o el <b>clic central</b>, y quédate junto a quien caiga para levantarlo
   </div>
   <div class="best" id="bestText"></div>
 </div>
 
 <div class="overlay" id="mapsPanel">
-  <h2 style="color:#38bdf8">Mesa de mapas</h2>
-  <div class="subtitle">Elige el modo de juego y dónde vais a jugar (Esc para cerrar)</div>
+  <h2>Mesa de mapas</h2>
   <div class="modes" id="modeButtons"></div>
-  <div class="modeDesc" id="modeDesc"></div>
-  <div class="maps" id="mapButtons" style="justify-content:center;max-width:820px"></div>
-  <button class="btn" id="btnInspect">Inspeccionar este mapa (sin enemigos, a toda velocidad)</button>
-  <button class="btn primary" id="btnMapsClose">Cerrar</button>
+  <div class="maps" id="mapButtons"></div>
+  <div class="mficha">
+    <div class="mfoto"><canvas id="mapaCv" width="760" height="560"></canvas><b id="mapaNom"></b></div>
+    <div class="modeDesc" id="modeDesc"></div>
+    <div class="mextra" id="mapExtra"></div>
+    <button class="btn" id="btnInspect">Pasear por este mapa, sin enemigos</button>
+    <button class="btn primary" id="btnMapsClose">Listo</button>
+  </div>
 </div>
 
 <div class="overlay" id="synPanel">
@@ -115,13 +122,16 @@
     <button class="btn" id="btnLeave">Volver a mi base</button>
   </div>
   <div id="netStatus" style="max-width:820px;color:var(--muted)">Genera un código y pásaselo a tus amigos, o escribe el de un amigo para ir a su base.</div>
+  <div style="font-size:13px;color:var(--muted)">Versión del juego: <b id="netVer" style="letter-spacing:2px;color:#e9d5ff"></b> · a los dos os tiene que salir la misma</div>
   <button class="btn" id="btnNetClose">Cerrar</button>
 </div>
 
 <div class="overlay" id="levelup">
   <h2 id="luTitle">¡Nivel 2!</h2>
-  <div class="subtitle" id="luSub">Elige una mejora (clic o teclas 1, 2, 3)</div>
+  <div class="subtitle" id="luSub"></div>
   <div class="cards" id="upCards"></div>
+  <div id="luMias"></div>
+  <div id="luPie"></div>
 </div>
 
 <div class="overlay" id="forge">
@@ -131,24 +141,33 @@
   <div class="help" id="forgeDesc" style="min-height:48px;font-size:16px;color:#e8ecf1"></div>
 </div>
 
+<div id="avisoRaton" hidden><b>Tu navegador se está quedando con el clic derecho</b><span>Son sus «gestos del ratón»: al mantener el botón derecho, la mira se para hasta que lo sueltas. Para quitarlos: en <b>Edge</b>, Configuración → Apariencia → Gestos del mouse; en <b>Opera</b>, Ajustes → Gestos del ratón. También puedes usar la <b>barra espaciadora</b>, que hace lo mismo que el clic derecho.</span><button class="btn primary" id="avisoRatonOk">Entendido</button></div>
+
 <div class="overlay" id="options">
   <h2>Opciones</h2>
   <div class="opts">
     <label>Volumen de los efectos <input type="range" id="optVol" min="0" max="100"></label>
+    <label>Sonido ambiente <input type="range" id="optAmb" min="0" max="100"></label>
+    <label>Estilo de sonido <select id="optSnd"><option value="nuevo">Nuevo</option><option value="clasico">Clásico</option></select></label>
     <label>Voces de los personajes <select id="optVoices"><option value="1">Sí</option><option value="0">No</option></select></label>
+    <label>Bocadillos de los personajes <select id="optHabla"><option value="si">Sí</option><option value="no">No</option></select></label>
     <label>Temblor de pantalla <select id="optShake"><option value="1">Sí</option><option value="0">No</option></select></label>
     <label>Números de daño <select id="optNums"><option value="all">Todos</option><option value="crit">Solo críticos</option><option value="none">Ninguno</option></select></label>
+    <label>Juntar los números <select id="optNumj"><option value="si">Sí: uno por enemigo que va sumando</option><option value="no">No: uno por golpe</option></select></label>
     <label>Dificultad <select id="optDiff"><option value="facil">Fácil (×0,7 monedas)</option><option value="normal">Normal</option><option value="dificil">Difícil (×1,5 monedas)</option></select></label>
     <label>Efectos (partículas) <select id="optFx"><option value="alto">Todos</option><option value="bajo">Reducidos (va más fluido)</option></select></label>
+    <label>Nitidez <select id="optRes"><option value="auto">Automática (se ajusta a tu equipo)</option><option value="maxima">Máxima (la más nítida; pide un buen equipo)</option><option value="alta">Alta siempre</option><option value="media">Media</option><option value="baja">Baja (lo más fluido)</option></select></label>
     <label>Oscuridad del mapa <select id="optDark"><option value="1">Normal</option><option value="0.5">Suave</option><option value="0">Sin oscuridad</option></select></label>
   </div>
   <div class="btns" style="margin-top:6px">
     <button class="btn" id="btnExport">⬇ Exportar mi partida</button>
     <button class="btn" id="btnImport">⬆ Importar partida</button>
     <button class="btn" id="btnTuto">🎓 Repetir tutorial</button>
+    <button class="btn" id="btnAMenu">⏏ Menú principal</button>
     <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
   </div>
   <div class="help" id="saveMsg" style="min-height:20px">Guarda tus monedas, personajes y logros en un archivo para llevarlos a otro navegador u ordenador.</div>
+  <div class="help creditos">Siluetas de los iconos de técnicas: game-icons.net (Lorc, Delapouite y colaboradores), licencia CC BY 3.0, con cambios.</div>
   <button class="btn primary" id="btnOptBack">Volver</button>
 </div>
 
@@ -172,9 +191,19 @@
   </div>
 </div>
 
-<script src="js/01-nucleo.js"></script>
+<script src="js/01-nucleo.js"></script><script src="js/fogon.js"></script>
+<script src="js/luces.js"></script>
+<script src="js/trazos.js"></script>
+<script src="js/crateres.js"></script>
+<script src="js/charcos.js"></script>
+<script src="js/cercos.js"></script>
+<script src="js/muralla.js"></script>
+<script src="js/circulos.js"></script>
+<script src="js/bocas.js"></script>
+<script src="js/posturas.js"></script>
 <script src="js/02-personajes.js"></script>
 <script src="js/03-mejoras.js"></script>
+<script src="js/emblemas-datos.js"></script>
 <script src="js/04-estado.js"></script>
 <script src="js/05-base.js"></script>
 <script src="js/06-combate.js"></script>
@@ -185,6 +214,8 @@
 <script src="js/11-bucle.js"></script>
 <script src="js/12-dibujo.js"></script>
 <script src="js/13-mapas.js"></script>
+<script src="js/estilo.js"></script>
+<script src="js/andares.js"></script>
 <script src="js/14-aspecto.js"></script>
 <script src="js/16-animaciones.js"></script>
 <script src="js/17-monumentos.js"></script>
@@ -195,6 +226,7 @@
 <script src="js/22-reyhielo.js"></script>
 <script src="js/23-laboratorio.js"></script>
 <script src="js/24-rockera.js"></script>
+<script src="js/surcos.js"></script>
 <script src="js/25-kaiju.js"></script>
 <script src="js/26-mechakaiju.js"></script>
 <script src="js/27-aventurero.js"></script>
@@ -208,7 +240,6 @@
 <script src="js/35-centella.js"></script>
 <script src="js/36-caballerito.js"></script>
 <script src="js/37-espina.js"></script>
-<script src="js/38-base.js"></script>
 <script src="js/39-proyector.js"></script>
 <script src="js/40-visor.js"></script>
 <script src="js/41-cazaespectros.js"></script>
@@ -299,9 +330,155 @@
 <script src="js/126-mrbeast.js"></script>
 <script src="js/127-bakugo.js"></script>
 <script src="js/128-piccolo.js"></script>
+<script src="js/128-deepseek.js"></script>
+<script src="js/128-siri.js"></script>
+<script src="js/128-alexa.js"></script>
+<script src="js/128-gatobotas.js"></script>
 <script src="js/129-rotulos.js"></script>
-<script src="js/130-deshielo.js"></script>
+<script src="js/glaciar-iconos.js"></script>
+<script src="js/glaciar-datos.js"></script>
+<script src="js/glaciar-reinos.js"></script>
+<script src="js/glaciar.js"></script>
+<script src="js/glaciar-vista.js"></script>
+<script src="js/glaciar-panel.js"></script>
+<script src="js/fieles.js"></script>
+<script src="js/escenarios.js"></script>
+<script src="js/mitos.js"></script>
+<script src="js/pixeles.js"></script>
+<script src="js/atlas.js"></script>
+<script src="js/elenco.js"></script>
+<script src="js/kits.js"></script>
+<script src="js/kits-anime.js"></script>
+<script src="js/kits-heroes.js"></script>
+<script src="js/kits-juegos.js"></script>
+<script src="js/kits-dibujos.js"></script>
+<script>
+ // Mitos y Atlas también añaden fichas. Conserva todos los índices previos.
+ (()=>{const i=CHARS.findIndex(c=>c.id==='deepseek');if(i>=0)CHARS.push(...CHARS.splice(i,4))})();
+</script>
+<script src="js/sentry-ficha.js"></script>
+<script src="js/giro.js"></script>
+<script src="js/fichas-tanda1.js"></script>
+<script src="js/fichas-tanda2.js"></script>
+<script src="js/fichas-tanda3.js"></script>
+<script src="js/fichas-tanda4.js"></script>
+<script src="js/fichas-tanda5.js"></script>
+<script src="js/fichas-tanda6.js"></script>
+<script src="js/fichas-tanda7.js"></script>
+<script src="js/fichas-tanda8.js"></script>
+<script src="js/fichas-tanda10.js"></script>
+<script src="js/fichas-fusiones.js"></script>
+<script src="js/sentry.js"></script>
+<script src="js/retos.js"></script>
+<script src="js/mirada.js"></script>
+<script src="js/taller.js"></script>
+<script src="js/retratos.js"></script>
+<script src="js/firma.js"></script>
+<script src="js/tecnicas.js"></script>
+<script src="js/pulsos.js"></script>
+<script src="js/multiverso-datos.js"></script>
+<script src="js/multiverso.js"></script>
+<script src="js/ciudadela.js"></script>
+<script src="js/minijuegos.js"></script>
+<script src="js/mj-festival.js"></script>
+<script src="js/mj-dino.js"></script>
+<script src="js/mj-hamburguesas.js"></script>
+<script src="js/mj-motos.js"></script>
+<script src="js/mj-quien.js"></script>
+<script src="js/mj-caza.js"></script>
+<script src="js/mj-luces.js"></script>
+<script src="js/horda.js"></script>
+<script src="js/fauna-vista.js"></script>
+<script src="js/choque.js"></script>
+<script src="js/fauna.js"></script>
+<script src="js/figuras.js"></script>
+<script src="js/elenco-caras.js"></script>
+<script src="js/kits-vistas.js"></script>
+<script src="js/entornos.js"></script>
+<script src="js/suelos.js"></script>
+<script src="js/mapas-ayudas.js"></script>
+<script src="js/145-mapas-datos.js"></script>
+<script src="js/mapas-propios-datos.js"></script>
+<script src="js/146-fotos.js"></script>
+<script src="js/baldosas.js"></script>
+<script src="js/147-epocas.js"></script>
+<script src="js/148-nave.js"></script>
+<script src="js/149-muros.js"></script>
+<script src="js/mapas-propios.js"></script>
+<script src="js/154-huellas.js"></script>
+<script src="js/escena.js"></script>
+<script src="js/pulido.js"></script>
+<script src="js/volumen-datos.js"></script>
+<script src="js/volumen.js"></script>
+<script src="js/mejoras-vista.js"></script><script src="js/capsula.js"></script><script src="js/umbral.js"></script>
+<script src="js/sellos.js"></script>
+<script src="js/estallidos.js"></script>
+<script src="js/nuevas.js"></script>
+<script src="js/materias.js"></script>
+<script src="js/soplos.js"></script>
+<script src="js/titanes.js"></script>
+<script src="js/nuevas-1.js"></script>
+<script src="js/nuevas-2.js"></script>
+<script src="js/nuevas-3.js"></script>
+<script src="js/nuevas-4.js"></script>
+<script src="js/nuevas-5.js"></script>
+<script src="js/nuevas-6.js"></script>
+<script src="js/nuevas-7.js"></script>
+<script src="js/nuevas-8.js"></script>
+<script src="js/proyectiles.js"></script>
+<script src="js/dioses.js"></script>
+<script src="js/dioses-1.js"></script>
+<script src="js/dioses-2.js"></script>
+<script src="js/dioses-3.js"></script>
+<script src="js/sentry-vistas.js"></script>
+<script src="js/variantes.js"></script>
+<script src="js/remates-datos.js"></script><script src="js/remates.js"></script>
+<script src="js/repaso.js"></script>
+<script src="js/alientos.js"></script>
+<script src="js/variantes-1.js"></script>
+<script src="js/variantes-2.js"></script>
+<script src="js/variantes-2b.js"></script>
+<script src="js/variantes-3.js"></script>
+<script src="js/tandas.js"></script>
+<script src="js/tanda-4a.js"></script>
+<script src="js/tanda-4b.js"></script>
+<script src="js/tanda-5a.js"></script>
+<script src="js/tanda-5b.js"></script>
+<script src="js/tanda-6a.js"></script>
+<script src="js/tanda-6b.js"></script>
+<script src="js/tanda-7a.js"></script>
+<script src="js/tanda-7b.js"></script>
+<script src="js/tanda-8a.js"></script>
+<script src="js/tanda-8b.js"></script>
+<script src="js/tanda-10a.js"></script>
+<script src="js/tanda-10b.js"></script>
+<script src="js/tanda-11.js"></script>
+<script src="js/nuevas-9.js"></script>
+<script src="js/nuevas-10.js"></script>
+<script src="js/nuevas-11.js"></script>
+<script src="js/nuevas-12.js"></script>
+<script src="js/nuevas-13.js"></script><script src="js/nuevas-14.js"></script><script src="js/mantos.js"></script>
+<script src="js/estelas.js"></script>
+<script src="js/colosos.js"></script><script src="js/jefes.js"></script><script src="js/jefes-vista.js"></script><script src="js/eventos.js"></script><script src="js/eventos-vista.js"></script><script src="js/eventos-mapas.js"></script><script src="js/zonas-vista.js"></script><script src="js/fusiones.js"></script>
+<script src="js/arsenal.js"></script>
+<script src="js/detalles.js"></script>
+<script src="js/propios.js"></script>
+<script src="js/rayos.js"></script>
 <script src="js/fulgor.js"></script>
+<script src="js/duos.js"></script><script src="js/duos-vista.js"></script><script src="js/duos-2.js"></script><script src="js/charlas-textos.js"></script><script src="js/charlas.js"></script><script src="js/compa.js"></script>
+<script src="js/versus-datos.js"></script><script src="js/versus.js"></script><script src="js/versus-vista.js"></script>
+<script src="js/armario.js"></script>
+<script src="js/sonido-materias.js"></script>
+<script src="js/156-sonido.js"></script>
+<script src="js/sonido-tecnicas.js"></script>
+<script src="js/eco-datos.js"></script><script src="js/eco.js"></script>
+<script src="js/marcador.js"></script><script src="js/caida.js"></script><script src="js/rescate.js"></script>
+<script src="js/enlace.js"></script>
 <script src="js/15-online.js"></script>
+<script src="js/nexo.js"></script>
+<script src="js/portada.js"></script>
+<script src="js/paneles.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/actualiza.js"></script>
 </body>
 </html>

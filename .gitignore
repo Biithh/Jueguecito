@@ -1,3 +1,9 @@
 progreso/**/rondas/
 node_modules/
 __pycache__/
+
+herramientas/exe/node_modules
+herramientas/exe/electron-win/
+herramientas/exe/listo/
+herramientas/exe/salida/
+herramientas/exe/notas.md

@@ -28,3 +28,8 @@ body.enmenu #btnAMenu{display:none}
 #mp #mpAjustes:is(:hover,:focus) svg{transform:rotate(90deg)}
 @media(max-height:520px) and (orientation:landscape){#mp nav{gap:9px}#mp button{height:50px;font-size:18px}#mp #mpJugar{height:62px;font-size:25px}}
 @media(prefers-reduced-motion:reduce){#mp button,#mp button:after{animation:none!important;transition-duration:.01s!important}}
+/* actualizar (js/actualiza.js, solo en el programa) */
+#mp #mpNueva[hidden]{display:none}#mp #mpNueva{color:#f2ffe9;transition-delay:.18s}#mp #mpNueva i{margin-left:auto;font:800 15px/1 "Segoe UI",Inter,system-ui,sans-serif;letter-spacing:0;color:#d5ffb8}
+#mp #mpNueva:before{background:linear-gradient(170deg,#d9ff8a,#3f9a2a)}#mp #mpNueva:after{background:linear-gradient(90deg,#4fbf35 calc(var(--v,0)*100%),transparent calc(var(--v,0)*100%)),linear-gradient(180deg,#2c7a2a,#134a1c)}#mp #mpNueva svg{width:25px;height:25px;margin:0 2px}
+.overs{grid-column:1/-1}.overs .pbarra{margin:2px 0 10px}.overs [hidden]{display:none!important}.overs .btn{flex:none;padding:10px 18px;font-size:13px}.overs>.btn{align-self:flex-start;margin:0 0 8px}.overs ul{margin:2px 0 10px;padding:0 0 0 18px;font:600 12.5px/1.5 var(--fu);color:var(--pg);text-align:left}
+body:after{content:"";position:fixed;inset:0;z-index:99;background:#070b14;opacity:0;pointer-events:none;transition:opacity .24s}body.recarga:after{opacity:1}
