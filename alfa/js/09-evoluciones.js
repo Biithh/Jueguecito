@@ -388,6 +388,7 @@ function useSilkTool(i) {
   if (i === 0) {   // hilo: tira de todos y los ata
     const list = enemies.filter(e => !e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 320 * 320).sort((p, q) => d2(p.x, p.y, P.x, P.y) - d2(q.x, q.y, P.x, P.y)).slice(0, 10), pts = [];
     for (const e of list) { const ox = e.x, oy = e.y; e.x += (P.x - e.x) * 0.7; e.y += (P.y - e.y) * 0.7; stun(e, 1); damageEnemy(e, 15 * P.wDmg); pts.push([Math.round(ox), Math.round(oy), Math.round(e.x), Math.round(e.y)]); }
+    if (list.length) P.esPull = { t: game.t, hilo: true };   // red bajo los pies y capullos (37-espina.js)
     silkThread(P.x, P.y, pts, 1); rings.push({ x: P.x, y: P.y, r: 320, max: 30, t: 0, life: 0.35, color: '#f8fafc' }); sfx('whistle');
   } else if (i === 1) {
     zones.push({ type: 'silktrap', x: aim.x, y: aim.y, r: 120, t: 0, life: 8, catchN: 0 }); silkThread(P.x, P.y, [[0, 0, Math.round(aim.x), Math.round(aim.y)]], 0.55); sfx('wall');

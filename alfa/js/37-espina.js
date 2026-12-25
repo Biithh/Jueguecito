@@ -37,12 +37,16 @@ function esPullFx(Q, cx, cy) {
   const p = Q.esPull, dt = game.t - p.t; if (!(dt >= 0 && dt < 1.2)) return;
   const st = Q._es || (Q._es = {}), g = ctx;
   if (st.pull !== p.t) { st.pull = p.t; st.list = enemies.filter(e => !e.dead && (e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 < 300 * 300).slice(0, 14); rkRing(Q.x, Q.y, 10, 80, 0.3, 4, ES_SILK, 0); rkGlow(Q.x, Q.y, 60, 0.2, ES_RED); }
-  const k = dt < 0.15 ? dt / 0.15 : 1 - Math.max(0, (dt - 0.9) / 0.3);
-  for (const e of st.list) {
-    if (e.dead) continue; const x0 = Q.x - cx, y0 = Q.y - cy, x1 = e.x - cx, y1 = e.y - cy, tx = x0 + (x1 - x0) * Math.min(1, dt / 0.12);
-    if (dt < 0.5) { g.globalAlpha = k; g.strokeStyle = `rgb(${ES_SILK})`; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x0, y0); g.lineTo(tx, y0 + (y1 - y0) * Math.min(1, dt / 0.12)); g.stroke(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * k; g.lineWidth = 4; g.stroke(); g.globalCompositeOperation = 'source-over'; }
-    if (dt > 0.12) { const c = Math.min(1, (dt - 0.12) / 0.2); g.globalAlpha = 0.9 * k; g.strokeStyle = '#f1f5f9'; g.lineWidth = 1.5; for (let i = 0; i < Math.ceil(c * 5); i++) { g.beginPath(); g.ellipse(x1, y1, e.r + 3, e.r * 0.5, i * 0.63 + 0.3, 0, TAU); g.stroke(); } }   // capullo
+  if (!st.ori || st.oriT !== p.t) { st.oriT = p.t; st.ori = st.list.map(e => [Math.atan2(e.y - Q.y, e.x - Q.x), Math.min(280, Math.hypot(e.x - Q.x, e.y - Q.y) * 4)]); }
+  const x0 = Q.x - cx, y0 = Q.y - cy, n = clamp(dt / 0.14, 0, 1), sol = clamp((dt - 0.16) / 0.3, 0, 1), al = 1 - clamp((dt - 0.85) / 0.35, 0, 1), low = OPT.fx === 'bajo'; g.save(); g.lineCap = 'round';
+  { const N = low ? 9 : 13, R = 118 * easeOut(clamp((dt - 0.05) / 0.25, 0, 1)); if (R > 4) { g.globalAlpha = 0.34 * al; g.drawImage(cdSoft('70,14,30'), x0 - R * 1.2, y0 - R * 1.2, R * 2.4, R * 2.4); g.strokeStyle = `rgb(${ES_SILK})`; g.lineWidth = 1.5; g.globalAlpha = 0.85 * al;   // la red que queda tejida bajo sus pies, con los hilos combados entre radios
+    const q = (i, r) => { const a = i / N * TAU + 0.21 + 0.1 * (srnd(i, 4341) - 0.5); return [x0 + Math.cos(a) * r, y0 + Math.sin(a) * r]; }; g.beginPath(); for (let i = 0; i < N; i++) { const a = q(i, R * (0.9 + 0.2 * srnd(i, 4342))); g.moveTo(x0, y0); g.lineTo(a[0], a[1]); } for (let r = 1; r <= (low ? 3 : 5); r++) for (let i = 0; i < N; i++) { const d = R * r / (low ? 3.3 : 5.4), a = q(i, d), b = q(i + 1, d), m = q(i + 0.5, d * 0.86); g.moveTo(a[0], a[1]); g.quadraticCurveTo(m[0], m[1], b[0], b[1]); } g.stroke(); } }
+  for (const [a, D] of p.hilo ? [] : st.ori) {   // los hilos salen tensos hasta donde estaba cada uno; al tirar se sueltan y ondean de vuelta
+    const L = D * n * (1 - easeOut(sol) * 0.72), w = 16 * Math.sin(Math.PI * sol), c = Math.cos(a), s = Math.sin(a); if (sol >= 1) continue; g.globalAlpha = 1 - sol * sol;
+    for (const [lw, col] of low ? [[2.2, `rgb(${ES_SILK})`]] : [[6, 'rgba(230,70,100,.28)'], [2.4, `rgb(${ES_SILK})`]]) { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.moveTo(x0, y0); for (let i = 1; i <= 10; i++) { const u = i / 10, o = Math.sin(u * 9 - dt * 30) * w * u; g.lineTo(x0 + c * L * u - s * o, y0 + s * L * u + c * o); } g.stroke(); }
+    if (n < 1 || sol < 0.5) { g.save(); g.translate(x0 + c * L, y0 + s * L); g.rotate(a); esNeedle(g, 1.1); g.restore(); }
   }
+  g.restore();
   g.globalAlpha = 1;
 }
 
@@ -66,8 +70,17 @@ function drawEspinaGround(cx, cy) {
   g.globalAlpha = 1;
   for (const Q of players) { if (Q.dead || Q.c.id !== 'espina') continue; if (Q.esPull) esPullFx(Q, cx, cy); if (Q.esRain !== undefined) esStormFx(Q, cx, cy); }
 }
+function esCapullos(Q, cx, cy) {   // capullos: van por encima de los atados, con vueltas de seda que se cruzan, volumen y brillo; al final revientan en hebras
+  const p = Q.esPull, st = Q._es, dt = p ? game.t - p.t : -1; if (!st || !st.list || st.pull !== p.t || dt < 0.12 || dt > 1.2) return; const g = ctx, c = clamp((dt - 0.12) / 0.24, 0, 1), f = clamp((dt - 0.84) / 0.36, 0, 1), low = OPT.fx === 'bajo'; g.save(); g.lineCap = 'round';
+  for (const [j, e] of st.list.entries()) { if (e.dead) continue; const x = e.x - cx, y = e.y - cy, R = e.r * 1.28 + 3, a0 = srnd(j, 4351) * TAU;
+    if (f < 1) { g.globalAlpha = 0.5 * c * (1 - f); const q = g.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R); q.addColorStop(0, 'rgba(255,255,255,.95)'); q.addColorStop(0.65, 'rgba(226,232,244,.75)'); q.addColorStop(1, 'rgba(150,120,150,.5)'); g.fillStyle = q; g.beginPath(); g.ellipse(x, y, R, R * 0.9, a0, 0, TAU); g.fill(); }
+    const N = low ? 4 : 7; for (let i = 0; i < N * c; i++) { const b = a0 + i * 2.4, h = R * (0.15 + 0.62 * srnd(i + j * 9, 4352)) * (i % 2 ? 1 : -1), s = 1 + f * (0.9 + 0.6 * srnd(i, 4353)); g.globalAlpha = 1 - f; for (const [lw, col, d] of [[3.2, 'rgba(96,40,70,.55)', 1.2], [1.9, '#fbfcff', 0]]) { g.strokeStyle = col; g.lineWidth = lw; g.save(); g.translate(x, y + d); g.rotate(b); g.beginPath(); g.moveTo(-R * s, h * s * 0.3); g.quadraticCurveTo(0, h * 1.5 * s, R * s, h * s * 0.3); g.stroke(); g.restore(); } }
+  }
+  g.restore();
+}
 function drawEspinaAir(cx, cy) {
   const g = ctx;
+  for (const Q of players) if (!Q.dead && Q.c.id === 'espina' && Q.esPull) esCapullos(Q, cx, cy);
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'esdrop') { const z = o.z; g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(o.x - cx, o.y - cy, 4, 1.6, 0, 0, TAU); g.fill(); g.globalAlpha = 1; g.save(); g.translate(o.x - cx, o.y - cy - z); g.rotate(o.a); esNeedle(g, 1.1); g.restore(); g.strokeStyle = 'rgba(248,250,252,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(o.x - cx, o.y - cy - z); g.lineTo(o.x - cx, o.y - cy - z - 40); g.stroke(); }
