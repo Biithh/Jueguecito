@@ -436,29 +436,39 @@ function applyChoice(Q, i) {
   }
 }
 // ---------- iconos de las mejoras
-const ICON_BY_NAME = { 'Ojo certero': 'crosshair', 'Golpe brutal': 'burst', 'Potencia': 'sword', 'Gatillo rápido': 'fast', 'Manos rápidas': 'reload',
+const ICON_BY_NAME = { 'Ojo certero': 'crosshair', 'Golpe brutal': 'puno', 'Potencia': 'sword', 'Gatillo rápido': 'fast', 'Manos rápidas': 'reload',
   'Cargador ampliado': 'ammo', 'Botas ligeras': 'boot', 'Corazón fuerte': 'heart', 'Regeneración': 'heartplus', 'Imán': 'magnet', 'Tormenta': 'bolt',
   'Pólvora': 'bomb', 'Escarcha': 'snow', 'Vampirismo': 'drop', 'Perforación': 'pierce', 'Multidisparo': 'multi', 'Armadura': 'shield',
-  'Sabiduría': 'book', 'Concentración': 'hourglass', 'Furia acumulada': 'flame',
-  'Subidón': 'fast', 'Segundo aire': 'heartplus', 'Espíritu de equipo': 'clones', 'Rebote': 'reload', 'Espinas': 'burst', 'Ejecutor': 'sword', 'Adrenalina': 'flame', 'Segunda oportunidad': 'heart' };
+  'Sabiduría': 'book', 'Concentración': 'hourglass', 'Furia acumulada': 'flame', 'Subidón': 'bateria', 'Segundo aire': 'ala', 'Última resistencia': 'casco',
+  'Espíritu de equipo': 'clones', 'Brazos largos': 'reach', 'Munición gruesa': 'bala', 'Rebote': 'rebote', 'Espinas': 'espinas', 'Ejecutor': 'hacha', 'Adrenalina': 'jeringa', 'Segunda oportunidad': 'fenix',
+  'Alto calibre': 'bala', 'Constructor veloz': 'f0+crono', 'Barricada con pinchos': 'f0+espinas', 'Karma': 'calavera', 'Archimago': 'corona', 'Orbe gigante': 'grande', 'Orbes veloces': 'fast', 'Orbe persistente': 'pierce',
+  'Tinta pegajosa': 'drop', 'Patada voladora': 'boot', 'Ojo que brilla': 'ojo', 'Racha de 365 días': 'corona', 'Protector de racha': 'shield', 'Meta diaria': 'crosshair', 'Comodín plano': 'corona', 'Baraja trucada': 'ojo', '20/20': 'ojo', 'Fichas extra': 'moneda', 'Multi +': 'bateria', 'Giro encadenado': 'tornado', 'Rey del subsuelo': 'corona', 'Puñado grande': 'doble',
+  'Cuchara doblada': 'magnet', 'Romper botellas': 'bomb', 'Sed de sangre': 'drop', 'Vampiro': 'drop', 'Muerte en vida': 'heart', 'Más bolas': 'doble', 'Doble bola': 'doble' };
+const ICON_REGLAS = [   // lo que cuenta la mejora → su símbolo: primero lo más concreto, después las familias
+  ['minigun|cañón triple|ametrallad', 'minigun'], ['tambor', 'tambor'], ['cargador|munici', 'ammo'], ['sobrecargad', 'bateria'], ['^barrido', 'barrido'], ['spinjitzu|tornado|torbellino|remolino|giro cortante', 'tornado'],
+  ['muro|barricada', 'shield'], ['moneda|dinero|botín', 'moneda'], ['experiencia', 'book'], ['karma|calavera|alma|muerte', 'calavera'],
+  ['^[^—]*(definitiv|desatad|desatado|perpetu|legendari|leyenda|maestro|maestra|monarca|señor|príncipe|campe[óo]n|infinit|eterno|eterna|réquiem|el más fuerte|world is mine|salvaje|despertad)[^—]*—', 'corona'],
+  ['veneno|envenen|ácid|corrosiv|babas|ipecac|radiactiv', 'veneno'], ['congel|hielo|escarcha|frío', 'snow'], ['fuego|quem|llama|infierno|brasas', 'flame'], ['rayo|trueno|eléctr', 'bolt'], ['explo|bomba|granada', 'bomb'],
+  ['pinch|espin|púa', 'espinas'], ['rebot', 'rebote'], ['onda|estallido sónico', 'onda'], ['calibre|escopeta|pistola mejorada|cañones de fusión', 'bala'], ['puñet|puños|golpe a', 'puno'],
+  ['suelta 1 proyectil más|dobles?( |$)[^—]*—|dos |a la vez|1 [a-zñáéíóú]{3,} más( |\\.)(cada|en|$)|más [a-z]+ —', 'doble'],
+  ['clon|ejército|brotes|golemitas|súbdit|compañer', 'clones'], ['menos de daño|menos por golpe|piel dura|blindaje|menos daño', 'casco'], ['escudo|barrera|invencible|burbuja|intocable', 'shield'],
+  ['vida máxima', 'heart'], ['regresar|revi[vr]|regeneras', 'fenix'], ['cura', 'botiquin'], ['vida', 'heartplus'], ['recarga (un|el|al)|se recarga|a menudo|recargas', 'crono'],
+  ['máquina|trucad|motor|repulsores|cañón|torre|torreta|varita|mochila|visor', 'engranaje'], ['instinto|sentido|ojo|ventana', 'ojo'], ['velocidad de movimiento|pies|correr|vas un|muelle', 'boot'], ['velocidad de ataque|cadencia|rápid|veloz|ráfaga', 'fast'],
+  ['más grande|más ancho|gigante|enorme|área|radio|círculo', 'grande'], ['alcance|largo|lejos|brazos', 'reach'], ['orbe|proyectil|lanzas|dardo|bumer|cuchillo|misil|runa|gota|bala', 'multi'],
+  ['crít|probabilidad|acert|punter|apunt', 'crosshair'], ['daño|fuerte|potente|pesado|filo|afilad|golpe|tajo|espada|corte|garra|mordis', 'sword'], ['velocidad|salt|parpade|embest|rodar|vuel|desliz|camina', 'boot'], ['protec|resist|defen|aguant', 'shield'],
+  ['dura|segundos|\\d s\\b|tiempo|cada vez menos', 'hourglass'], ['atrae|recoge|absor|consigues', 'magnet'], ['atravies|perfora', 'pierce'], ['dos|doble|tres|cuatro|veces|más|otro|otra', 'clones']].map(([a, k]) => [new RegExp(a), k]);
+function iconFamilia(d) { for (const [re, k] of ICON_REGLAS) if (re.test(d)) return k; return 'star'; }
 function iconFor(name, desc) {
   if (ICON_BY_NAME[name]) return ICON_BY_NAME[name];
-  const d = (name + ' ' + (desc || '')).toLowerCase(); if (/con la tecla/.test(d) && /nueva habilidad/.test(d)) return 'f1';   // f0, f1 y f2: el icono propio de la habilidad, la C y la ulti (Fulgor.icono)
+  const d = (name + ' ' + (desc || '')).toLowerCase(), d0 = (name + ' — ' + (desc || '')).toLowerCase(); if (/con la tecla/.test(d) && /nueva habilidad/.test(d)) return 'f1';   // f0, f1 y f2: el icono propio de la habilidad, la C y la ulti (Fulgor.icono)
   if (/mejora la ulti/.test(d)) return 'f2'; if (/mejora «/.test(d)) return 'f0';
-  { const c = P && P.c, ev = c && typeof EVO !== 'undefined' && EVO[c.id]; if (c) for (const [k, n] of [['f2', c.ult && c.ult.name], ['f1', ev && ev.sec && ev.sec[0]], ['f0', c.ability && c.ability.name]]) if (n && n.length > 3 && n.toLowerCase().split(' / ').some(q => d.includes(q.replace(/[¡!¿?]/g, '')))) return k; }   // habla de una técnica suya: lleva su emblema
-  const rules = [['congel|hielo|escarcha|frío', 'snow'], ['fuego|quem|llama|infierno', 'flame'], ['rayo|trueno|eléctr', 'bolt'], ['explo|bomba|granada', 'bomb'],
-    ['veneno|ácido|acido|sangre', 'drop'], ['clon|ejército|brotes', 'clones'], ['escudo|barrera|invencible|burbuja|intocable', 'shield'],
-    ['cura|vida', 'heart'], ['tiempo de espera|a menudo|recarg', 'hourglass'], ['velocidad de ataque|cadencia|rápid|veloz|ráfaga', 'fast'],
-    ['alcance|largo|lejos|brazos', 'reach'], ['orbe|proyectil|lanzas|dardo|bumer|cuchillo|misil|runa|onda|puño|gota|bala', 'multi'],
-    ['crít', 'crosshair'], ['daño|fuerte|potente|pesado|filo|afilad', 'sword'], ['velocidad|pies|correr', 'boot']];
-  rules.unshift(['cargador|munici', 'ammo'], ['muro|barricada', 'shield'], ['moneda|dinero|botín', 'moneda'], ['experiencia', 'book']);
-  for (const [re, k] of rules) if (new RegExp(re).test(d)) return k;
-  for (const [re, k] of [['probabilidad|acert|punter|apunt', 'crosshair'], ['golpe|puñet|tajo|espada|corte|garra|mordis|pinch', 'sword'], ['protec|resist|defen|aguant', 'shield'], ['salt|parpade|embest|rodar|vuel|desliz|camina', 'boot'], ['dura|segundos|\\d s\\b|tiempo', 'hourglass'], ['grande|radio|área|ancho|tamaño|cerca', 'burst'], ['atrae|recoge|absor', 'magnet'], ['atravies|perfora', 'pierce'], ['dos|doble|tres|cuatro|veces|más|otro|otra', 'clones']]) if (new RegExp(re).test(d)) return k;
-  return 'star';
+  { const c = P && P.c, ev = c && typeof EVO !== 'undefined' && EVO[c.id]; if (c) for (const [k, n] of [['f2', c.ult && c.ult.name], ['f1', ev && ev.sec && ev.sec[0]], ['f0', c.ability && c.ability.name]]) if (n && n.length > 3) for (const q of n.toLowerCase().split(' / ').map(q => q.replace(/[¡!¿?]/g, ''))) if (d.includes(q)) { const f = iconFamilia(d0.split(q).join('')); return f === 'star' ? k : k + '+' + f; } }   // habla de una técnica suya: lleva su emblema y, en la esquina, qué le mejora
+  return iconFamilia(d0);
 }
 const ICON_COLOR = { sword: '#f87171', burst: '#f87171', crosshair: '#f87171', bomb: '#fb923c', flame: '#fb923c', bolt: '#facc15', pierce: '#f87171', multi: '#f87171',
   heart: '#4ade80', heartplus: '#4ade80', drop: '#a3e635', boot: '#38bdf8', fast: '#38bdf8', reach: '#38bdf8', hourglass: '#c084fc', book: '#c084fc',
-  star: '#facc15', magnet: '#c084fc', snow: '#7dd3fc', shield: '#93c5fd', clones: '#c084fc', reload: '#c084fc', ammo: '#fde68a' };
+  star: '#facc15', magnet: '#c084fc', snow: '#7dd3fc', shield: '#93c5fd', clones: '#c084fc', reload: '#c084fc', ammo: '#fde68a', tambor: '#fde68a', minigun: '#fbbf24', bala: '#fb923c', puno: '#f87171', hacha: '#f87171', espinas: '#94a3b8', rebote: '#38bdf8', ala: '#7dd3fc', fenix: '#fb923c', jeringa: '#fb923c',
+  doble: '#60a5fa', onda: '#38bdf8', grande: '#4ade80', barrido: '#60a5fa', bateria: '#a3e635', tornado: '#2dd4bf', crono: '#c084fc', corona: '#facc15', calavera: '#e879f9', veneno: '#a3e635', casco: '#93c5fd', engranaje: '#94a3b8', ojo: '#c084fc', botiquin: '#f87171' };
 function drawIconShape(k, s) {   // dibuja el símbolo centrado en (0,0) con tamaño s
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   const L = (pts, close) => { ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x * s, y * s) : ctx.moveTo(x * s, y * s)); if (close) ctx.closePath(); };
@@ -490,12 +500,16 @@ function drawIconShape(k, s) {   // dibuja el símbolo centrado en (0,0) con tam
   }
 }
 const iconCache = new Map();
-// símbolos modelados (arte/enseres.py, hoja «iconos»): 8 columnas x 3 filas de 128
-const EF_ICONO = ['sword', 'burst', 'crosshair', 'fast', 'reload', 'ammo', 'boot', 'heart', 'heartplus', 'magnet', 'bolt', 'bomb', 'snow', 'drop', 'pierce', 'multi', 'shield', 'book', 'hourglass', 'flame', 'reach', 'clones', 'star', 'moneda'];
-function iconHtml(k, col, gold, cls = '') { if (/^f[012]$/.test(k)) return `<canvas class="icf ${cls}" data-s="${k[1]}" width="132" height="132"></canvas>`; if (k === 'gem') return `<i class="ic3 gema ${cls}" style="--c:${col}"></i>`; const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22); return `<i class="ic3 ${cls}${gold ? ' oro' : ''}" style="--c:${col};--px:${(i % 8) / 7 * 100}%;--py:${Math.floor(i / 8) / 2 * 100}%"></i>`; }
-function iconPinta(el) { for (const c of el.querySelectorAll('canvas.icf')) c.getContext('2d').drawImage(Fulgor.icono(me || P, +c.dataset.s), 0, 0); }   // pinta los iconos de acción que deja iconHtml
+// símbolos modelados (arte/enseres.py, hoja «iconos»): 8 columnas x 6 filas de 128
+const EF_ICONO = ['sword', 'burst', 'crosshair', 'fast', 'reload', 'ammo', 'boot', 'heart', 'heartplus', 'magnet', 'bolt', 'bomb', 'snow', 'drop', 'pierce', 'multi', 'shield', 'book', 'hourglass', 'flame', 'reach', 'clones', 'star', 'moneda', 'tambor', 'minigun', 'bala', 'puno', 'hacha', 'espinas', 'rebote', 'ala', 'fenix', 'jeringa', 'doble', 'onda', 'grande', 'barrido', 'bateria', 'tornado', 'crono', 'corona', 'calavera', 'veneno', 'casco', 'engranaje', 'ojo', 'botiquin'];
+function iconHtml(k, col, gold, cls = '') { if (/^f[012]/.test(k)) return `<canvas class="icf ${cls}" data-s="${k[1]}"${k[2] ? ` data-c="${k.slice(3)}"` : ''} width="132" height="132"></canvas>`; if (k === 'gem') return `<i class="ic3 gema ${cls}" style="--c:${col}"></i>`; const i = Math.max(0, EF_ICONO.includes(k) ? EF_ICONO.indexOf(k) : 22); return `<i class="ic3 ${cls}${gold ? ' oro' : ''}" style="--c:${col};--px:${(i % 8) / 7 * 100}%;--py:${Math.floor(i / 8) / 5 * 100}%"></i>`; }
+function iconPinta(el) { for (const c of el.querySelectorAll('canvas.icf')) { const g = c.getContext('2d'); g.clearRect(0, 0, 132, 132); g.drawImage(Fulgor.icono(me || P, +c.dataset.s), 0, 0); if (c.dataset.c) iconChapa(g, c.dataset.c, 132); } }   // pinta los iconos de acción que deja iconHtml
+function iconChapa(g, k, S) { const q = iconCanvas(k, ICON_COLOR[k] || '#facc15', false), s = S * .47; g.imageSmoothingQuality = 'high'; g.drawImage(q, S - s, S - s, s, s); }   // chapa en la esquina: qué le mejora a esa técnica
 function iconCanvas(k, col, gold) {
-  if (/^f[012]$/.test(k)) return Fulgor.icono(P, +k[1]);
+  if (/^f[012]/.test(k)) {
+    const b = Fulgor.icono(P, +k[1]); if (!k[2]) return b;
+    if (b._ch && b._ch[k]) return b._ch[k]; const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const g = c.getContext('2d'); g.drawImage(b, 0, 0); iconChapa(g, k.slice(3), b.width); if (artGet('fx-iconos')) (b._ch = b._ch || {})[k] = c; return c;
+  }
   const gem = k === 'gem', im = artGet(gem ? 'fx-gemas' : 'fx-iconos'), key = k + col + (gold ? 'g' : '') + (im ? 'm' : '');
   if (iconCache.has(key)) return iconCache.get(key);
   const c = document.createElement('canvas'); c.width = c.height = 96;
@@ -522,6 +536,7 @@ function paintCardIcon(el, k, col, gold) { const cvs = el.querySelector('canvas.
 function drawUpgradeRow() {
   const list = Object.entries(P.upgrades);
   if (!list.length) return;
+  if (VW < 760) return;   // en una ventana estrecha no cabe entre los paneles: está en la pausa
   const sz = 26, gap = 4, maxW = Math.max(sz, VW - 560), perRow = Math.max(1, Math.floor((maxW + gap) / (sz + gap)));
   const rows = Math.ceil(list.length / perRow);
   list.forEach(([name, u], i) => {

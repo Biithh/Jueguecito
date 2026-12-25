@@ -6,6 +6,16 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## 25-12-2026: la beta pasa a ser el juego principal y se actualiza sola
 - La raíz carga el juego de `beta/`. Programa de Windows con actualización desde el menú (probado con Electron en Linux y un servidor que falla a propósito; en Windows, sin probar). Release única preparada en `herramientas/exe/release.yml`; falta que el usuario la active desde la web.
 
+## Alfa · Ronda 32 del evaluador: nota 9,78 y su lista corregida (25-12-2026)
+- **Fallo grave corregido**: el Vestuario en móvil vertical se tapaba con las monedas.
+- **Reino de Fuego**: suelo nuevo. Las placas cambian de tamaño y color según lo cerca que estén de la lava; hay ceniza, árboles abrasados, obsidiana y respiraderos. El puente del castillo acaba en tierra firme.
+- **Restos propios en cada reino**: dragón y espada de gigante (Fuego), mano con anillo (Nocheósfera), ballena (Glaciar) y costillar (Helado). Antes era el mismo esqueleto.
+- **Mejoras**: 24 iconos nuevos (48 en total). Las que cambian una técnica llevan su emblema con una chapa que dice qué mejora.
+- **Base**: el desagüe del estanque entra en la muralla por una bóveda de piedra con reja, también nevada.
+- **Combate**: explosiones de color calculadas en volumen, chorro de tinta líquido de Cuphead, vuelo de Desdentao con sombra, robots de Mechamaru y victoria del Reino Helado con cámara y ola.
+- **Móvil vertical**: las tarjetas de pausa y final del Reino Helado caben enteras y con los botones siempre a la vista. En ventanas estrechas de ordenador la fila de mejoras ya no cae en columna por el centro.
+- **Sin probar**: gráfica y móvil reales, sonido de oído y conexión real.
+
 ## Alfa · Tras la ronda 31: detalles con historia (25-12-2026)
 - **Mapas**: medallón de bronce con laurel y gladios en el centro del Coliseo (antes una bola lisa) y plazoleta con un copo de hielo en el cruce de senderos de la Nieve. Las dos son llanas: no cambian el trazado ni los choques.
 - **Base**: prado con colmenar, abejas y hamaca.
