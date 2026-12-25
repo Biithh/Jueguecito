@@ -168,7 +168,7 @@ const EVO = {
     ult: ['Espada del Crisol', 'La furia empieza con un tajo rojo enorme alrededor.', () => H.nova(260, 250, '#ef4444', 1)] },
   huesos: { sec: ['Cañón calavera', 7, 'Un rayo blanco enorme que lo atraviesa todo.', () => snCannon()],
     ab: ['Alma azul', 'Los huesos del suelo dejan a los cercanos sin poder moverse 1,5 s.', () => H.stun(250, 1.5, '#3b82f6')],
-    ult: ['Karma', 'El mal rato lanza 20 huesos en todas direcciones.', () => H.ring(20, 40, '#f8fafc', 'bone')] },
+    ult: ['Osario', 'El mal rato lanza 20 huesos en todas direcciones.', () => H.ring(20, 40, '#f8fafc', 'bone')] },
   karateka: { sec: ['Puño del dragón', 6, 'Un gancho ascendente de fuego que golpea alrededor.', () => { H.nova(110, 90, '#f97316', 0.6); rfx({ k: 'gdragon', x: P.x, y: P.y, q: P, a: P.angle, R: 110, life: 0.85 }); }],
     ab: ['Bola de energía extra', 'Las técnicas vienen con una bola de energía.', () => H.volley(1, 90, '#60a5fa', 'hadou', 0, 560, { r: 14, hitsLeft: 2 })],
     ult: ['Espíritu del guerrero', 'La onda definitiva te da +50 % de daño 8 s.', () => H.buff('Dmg', 8, 'Espíritu del guerrero')] },
@@ -480,6 +480,8 @@ for (const c of CHARS) {
   if (ev.ult) PERKS[c.id].push({ id: 'evo_ult', tier: EVO_TIER[c.id + 'ult'], max: 1, kind: ev.ult[3] ? 'Segunda ulti' : 'Ulti', name: ev.ult[0], desc: ev.ult[3] ? `Segunda ulti: ${ev.ult[1]} <b>Mantén Q</b> para cambiar entre «${c.ult.name}» y esta.` : `Mejora la ulti «${c.ult.name}»: ${ev.ult[1]}`, apply: () => { P.evoUlt = true; if (ev.ult[3]) P.ultAlt = 1; } });
 }
 
+// «El doble de citas», «Fusil doble», «Disparo doble»: concuerda sea cual sea el arma
+function dobleDe(w) { if (/ y | e /.test(w)) return 'Disparo doble'; if (/^\S*s( |$)/.test(w)) { const q = w.replace(/ dobles?\b/, ''); return `El doble de ${/^[A-ZÁÉÍÓÚ]{2}/.test(q) ? q : q[0].toLowerCase() + q.slice(1)}`; } return `${w} doble`; }
 // si aún le faltan mejoras propias, una más según su arma; y se ordenan: únicas, evoluciones y la legendaria al final
 for (const c of CHARS) {
   const list = PERKS[c.id], own = list.filter(q => q.tier !== 3 && q.tier !== 4).length, wl = c.weapon[0].toLowerCase() + c.weapon.slice(1);
@@ -487,9 +489,9 @@ for (const c of CHARS) {
   if (c.id === 'escarcha') list.push({ id: 'x_toque', tier: 2, name: 'Toque helado', max: 2, desc: 'Tus fragmentos tienen un 15 % más de probabilidad de congelar del todo.', apply: () => { P.freeze = Math.min(1, P.freeze + 0.15); } });
   if (c.id === 'thanos') list.push({ id: 'x_titan', tier: 2, name: 'Armadura del titán', max: 2, desc: '+60 de vida máxima y 1 de armadura.', apply: () => { P.maxHp += 60; heal(60); P.armor += 1; } });
   if (list.filter(q => q.tier !== 3 && q.tier !== 4).length < 6 && !list.some(q => q.id === 'x_doble')) {
-    if (c.kind === 'gun' && !NO_MULTI.has(c.id) && !sinMulti(c) && c.skin !== 'mqsni' && c.pellets) list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} doble`, max: 1, desc: `Cada disparo de ${wl} suelta 1 proyectil más y atraviesa a 1 enemigo más.`, apply: () => { P.extraProj += 1; P.pierce += 1; } });
-    else if (c.kind === 'melee') list.push({ id: 'x_doble', tier: 2, name: `Barrido de ${wl}`, max: 2, desc: `Los golpes de ${wl} llegan un 15 % más lejos y son un 10 % más rápidos.`, apply: () => { P.reachMult += 0.15; P.rateMult += 0.1; } });
-    else list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} sobrecargado`, max: 2, desc: `Tu ataque básico (${wl}) hace un 15 % más de daño y es un 10 % más rápido.`, apply: () => { P.wDmg += 0.15; P.rateMult += 0.1; } });
+    if (c.kind === 'gun' && !NO_MULTI.has(c.id) && !sinMulti(c) && c.skin !== 'mqsni' && c.pellets) list.push({ id: 'x_doble', tier: 2, name: dobleDe(c.weapon), max: 1, desc: `Cada disparo de ${wl} suelta 1 proyectil más y atraviesa a 1 enemigo más.`, apply: () => { P.extraProj += 1; P.pierce += 1; } });
+    else if (c.kind === 'melee') list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} de largo alcance`, max: 2, desc: `Tu ataque básico (${wl}) llega un 15 % más lejos y es un 10 % más rápido.`, apply: () => { P.reachMult += 0.15; P.rateMult += 0.1; } });
+    else list.push({ id: 'x_doble', tier: 2, name: `${c.weapon} al máximo`, max: 2, desc: `Tu ataque básico (${wl}) hace un 15 % más de daño y es un 10 % más rápido.`, apply: () => { P.wDmg += 0.15; P.rateMult += 0.1; } });
   }
   list.sort((x, y) => (x.tier === 3 ? 9 : x.tier === 4 ? 5 : 1) - (y.tier === 3 ? 9 : y.tier === 4 ? 5 : 1));
 }

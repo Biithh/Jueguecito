@@ -2999,14 +2999,14 @@ function drawHud() {
     panel(hx - 6, by - 4, 252, 30);
     bar(hx, by, 240, 20, P.overflow > 0 ? 1 : (P.emo || 0) / 100, P.overflow > 0 ? (Math.floor(game.t * 8) % 2 ? '#f0abfc' : '#a855f7') : '#c084fc');
     ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-    ctx.fillText(P.overflow > 0 ? `¡¿¿???%!! ${P.overflow.toFixed(1)} s` : `Emoción ${Math.floor(P.emo || 0)} %`, hx + 120, by + 15);
+    hudBarra(P.overflow > 0 ? `¡¿¿???%!! ${P.overflow.toFixed(1)} s` : `Emoción ${Math.floor(P.emo || 0)} %`, hx + 120, by + 15, 226);
     ctx.textAlign = 'left'; by += 34;
   }
   if (c.id === 'infinito') {   // energía de la barrera
     panel(hx - 6, by - 4, 252, 30);
     bar(hx, by, 240, 20, P.infDown > 0 ? 1 - P.infDown / 4 : P.inf / (P.infMax || 100), P.infDown > 0 ? '#64748b' : '#93c5fd');
     ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
-    ctx.fillText(P.infDown > 0 ? `¡Barrera rota! Vuelve en ${P.infDown.toFixed(1)} s` : `Barrera ${Math.round(P.inf)}`, hx + 120, by + 15);
+    hudBarra(P.infDown > 0 ? `¡Barrera rota! Vuelve en ${P.infDown.toFixed(1)} s` : `Barrera ${Math.round(P.inf)}`, hx + 120, by + 15, 226);
     ctx.textAlign = 'left'; by += 34;
   }
   if ((AIX[c.id] && AIX[c.id].bar) || (skOf(P) && skOf(P).bar) || c.id === 'taladro' || c.id === 'remolino' || c.id === 'espartano' || c.id === 'come' || c.id === 'omni' || c.id === 'verde' || c.id === 'sonrisa' || c.id === 'aura' || c.id === 'tusk' || c.id === 'blaster' || c.id === 'proyector' || c.id === 'thanos' || (c.id === 'isaac' && P.ibrim) || c.id === 'impostor' || c.id === 'angel' || c.id === 'medico' || c.id === 'ingeniero' || c.id === 'ritmo' || c.id === 'bola' || c.id === 'escudera' || c.id === 'estrella' || c.id === 'subaru' || c.id === 'enten' || ['reyhielo', 'gunter', 'tron', 'dio', 'capitan', 'claude', 'chatgpt', 'duo', 'vegeta', 'mecamaru', 'broly', 'balatro', 'madeline', 'miku', 'embaucador', 'kai', 'cole', 'jay', 'zane'].includes(c.id)) {
@@ -3042,7 +3042,7 @@ function drawHud() {
     if (c.id === 'ritmo') { f = P.amp > 0 ? P.amp / 6 : 1; col = P.song === 1 ? '#facc15' : '#4ade80'; tx = (P.song === 1 ? '♪ Canción: velocidad' : '♪ Canción: curación') + (P.amp > 0 ? ` · ¡AMPLIFICADA! ${P.amp.toFixed(1)} s` : ' · Espacio para cambiar'); }
     if (c.id === 'bola') { f = P.hball > 0 ? P.hball / (6 + (P.rollLong || 0)) : 0; col = '#94a3b8'; tx = P.hball > 0 ? `Rodando ${P.hball.toFixed(1)} s` : 'Modo robot'; }
     if (c.id === 'escudera') { f = P.rally > 0 ? P.rally / 10 : 0; col = '#fbbf24'; tx = P.rally > 0 ? `¡Reagrupaos! ${P.rally.toFixed(1)} s` : 'Tus golpes curan a los de alrededor'; }
-    if (c.id === 'estrella') { const out = bullets.some(b => b.boomer && b.o === P); f = P.capUlt > 0 ? P.capUlt / (8 + (P.capLong || 0)) : out ? 0 : 1; col = P.capUlt > 0 ? '#ef4444' : '#3b82f6'; tx = P.capUlt > 0 ? `¡Vengadores! ${P.capUlt.toFixed(1)} s` : out ? 'Escudo lanzado' : 'Escudo en mano: bloquea disparos de frente'; }
+    if (c.id === 'estrella') { const out = bullets.some(b => b.boomer && b.o === P); f = P.capUlt > 0 ? P.capUlt / (8 + (P.capLong || 0)) : out ? 0 : 1; col = P.capUlt > 0 ? '#ef4444' : '#3b82f6'; tx = P.capUlt > 0 ? `¡Vengadores! ${P.capUlt.toFixed(1)} s` : out ? 'Escudo lanzado' : 'Escudo en mano: para los disparos'; }
     if (c.id === 'angel') { const T = P.beamIdx >= 0 ? players.find(o => o.idx === P.beamIdx) : P; f = P.valk > 0 ? P.valk / (10 + (P.valkLong || 0)) : T ? T.hp / T.maxHp : 0; col = P.valk > 0 ? '#fde047' : P.beamDmgMode ? '#60a5fa' : '#facc15'; tx = P.valk > 0 ? `Valquiria ${P.valk.toFixed(1)} s` : (T === P || !T ? 'Rayo: a ti misma' : 'Rayo: ' + playerName(T)) + (P.beamDmgMode ? ' · +50 % de daño' : ' · curando'); }
     if (c.id === 'medico') { const T = P.beamIdx >= 0 ? players.find(o => o.idx === P.beamIdx) : P; f = P.uber > 0 ? P.uber / 8 : T ? T.hp / T.maxHp : 0; col = P.uber > 0 ? '#fde68a' : '#ef4444'; tx = P.uber > 0 ? `¡SUPERCARGA! ${P.uber.toFixed(1)} s` : (T === P || !T ? 'Rayo: a ti mismo' : 'Rayo: ' + playerName(T)) + (P.beamDmgMode ? ' · +50 % de daño' : ' · curando'); }
     if (c.id === 'impostor') { f = P.sabotage > 0 ? P.sabotage / (8 + (P.sabLong || 0)) : P.stealth > 0 ? 1 : 0; col = P.sabotage > 0 ? '#ef4444' : '#94a3b8'; tx = P.sabotage > 0 ? `Sabotaje ${P.sabotage.toFixed(1)} s` : P.stealth > 0 ? 'Invisible · el próximo golpe hace el triple' : 'Visible'; }
@@ -3054,7 +3054,7 @@ function drawHud() {
     if (c.id === 'verde') { f = (P.ira || 0) / 100; col = f > 0.7 ? '#dc2626' : '#22c55e'; tx = `Enfado ${Math.round(P.ira || 0)} % · +${Math.round((P.ira || 0) * (P.iraPow || 1))} % de daño`; }
     if (c.id === 'come') { f = P.pill > 0 ? P.pill / (8 * (P.pillLong || 1)) : ((P.dotsEaten || 0) % 25) / 25; col = P.pill > 0 ? '#3b82f6' : '#facc15'; tx = P.pill > 0 ? `¡Superpastilla! ${P.pill.toFixed(1)} s` : `Puntos comidos: ${P.dotsEaten || 0}`; }
     bar(hx, by, 240, 20, f, col);
-    ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(tx, hx + 120, by + 15);
+    ctx.font = 'bold 12px Segoe UI, sans-serif'; hudBarra(tx, hx + 120, by + 15, 226);
     ctx.textAlign = 'left'; by += 34;
   }
   if (c.id === 'minero') {   // mochila de bloques y pico
@@ -3159,7 +3159,7 @@ function drawHud() {
     ctx.textAlign = 'left';
     panel(VW - 170, y0, 156, 46);
     ctx.fillStyle = hudClaro(mate.c.color); ctx.font = 'bold 13px Segoe UI, sans-serif';
-    ctx.fillText(`${playerName(mate)} · ${mate.c.name}`, VW - 162, y0 + 17);
+    hudCabe(`${playerName(mate)} · ${mate.c.name}`, VW - 162, y0 + 17, 140);
     if (mate.dead) { ctx.fillStyle = '#fca5a5'; ctx.fillText(`Reaparece en ${Math.max(1, Math.ceil(mate.respawnT))} s`, VW - 162, y0 + 38); }
     else bar(VW - 164, y0 + 25, 144, 14, mate.hp / mate.maxHp, '#22c55e');
   });
@@ -3318,6 +3318,10 @@ function abilityTxt(left) {   // qué está haciendo o cómo se usa la habilidad
 const HUD_PA = { y: 0, t: 0, px: -1 }; function hudPausa(by) {   // en el móvil, el botón de pausa va debajo de la última barra; baja al momento y solo sube cuando llevan un rato sin salir barras
   if (by >= HUD_PA.y || game.t < HUD_PA.t - 9) { HUD_PA.y = by; HUD_PA.t = game.t; } else if (game.t - HUD_PA.t > 4) { HUD_PA.y = by; HUD_PA.t = game.t; }
   if (by >= HUD_PA.y) HUD_PA.t = game.t; const px = Math.round((HUD_PA.y + 2) * innerHeight / VH); if (px !== HUD_PA.px) { HUD_PA.px = px; $('tbPause').style.setProperty('--py', px + 'px'); }
+}
+function hudBarra(tx, x, y, w) {   // letrero centrado sobre una barra: con borde oscuro (se lee sobre cualquier color de relleno), encogido si no cabe y con el nombre del botón en el móvil
+  if (MOBILE) tx = tx.replace(/clic derecho/i, 'Habilidad'); tx = esTxt(tx); ctx.save(); let z = 12; ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; const m = ctx.measureText(tx).width; if (m > w) { z = Math.max(8.5, 12 * w / m); ctx.font = `bold ${z.toFixed(1)}px Segoe UI, sans-serif`; }
+  ctx.lineJoin = 'round'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,11,20,.82)'; ctx.strokeText(tx, x, y - (12 - z) * 0.4); ctx.fillStyle = '#fff'; ctx.fillText(tx, x, y - (12 - z) * 0.4); ctx.restore();
 }
 function hudCabe(s, x, y, w) {   // escribe con la letra puesta y, si no cabe en w, la encoge lo justo
   s = esTxt(String(s)).replace(/(\d) (?=[A-Za-zÁ-ú])/g, '$1\u00a0\u2009'); const f = ctx.font, n = ctx.measureText(s).width; if (n > w) { const m = /(\d+(?:\.\d+)?)px/.exec(f), z = +m[1]; ctx.font = f.replace(m[0], Math.max(z * 0.62, z * w / n - 0.05).toFixed(2) + 'px'); } ctx.fillText(s, x, y, w); ctx.font = f;

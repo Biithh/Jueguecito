@@ -241,10 +241,10 @@ def ic_minigun():   # seis cañones de frente con la boca encendida
     P(circle(0, 0, 59), 0, 10, '#39425a', acero(), 4); T([(math.cos(a)*53, math.sin(a)*53, 12) for a in np.linspace(0, TAU, 50)], 5, '#ffb02a', gloss(), n=12)
     for i in range(6): a = i*TAU/6+.26; x, y = math.cos(a)*30, math.sin(a)*30; P(circle(x, y, 14.6), 8, 34, '#8492ac', acero(), 3.4); P(circle(x, y, 8.4), 33.6, 34.6, '#1a1020', gloss(), .2); (E(x, y, 34, 6.4, 6.4, 5, '#ff9a2a', glow(2.2), n=16) if i % 2 else None)
     P(circle(0, 0, 12), 8, 38, '#ffd24a', gloss(), 3); P(rota(estrella_(7.6, 6.6, 6), 0), 37, 41, '#c87a14', gloss(), 1)
-def ic_bala():   # un solo proyectil enorme, con estrías y dos trazos de vuelo
+def ic_bala():   # un solo proyectil enorme, con estrías
     def b():
         P([(-46, -21), (10, -21), (10, 21), (-46, 21)], 0, 30, '#ffc02a', gloss(), 9); (T([(6, 0, 15), (22, 0, 15), (32, 0, 15)], 20, '#e4572e', gloss(), 18.4, 34), E(31, 0, 15, 31, 18.4, 16, '#e4572e', gloss(), n=40)); P([(-54, -24), (-44, -24), (-44, 24), (-54, 24)], 0, 32, '#c87a14', gloss(), 4); P([(4, -22), (10, -22), (10, 22), (4, 22)], 4, 33, '#c87a14', gloss(), 3); E(-16, -9, 29, 21, 3.4, 2, '#fff2c0', gloss()); E(28, -8, 27, 9, 2.6, 2, '#ffd0b8', gloss(), rot=.24)
-    grupo(b, 3, -3, 0, -.72, 1.02); [T([(x-24, y+24, 6), (x, y, 6)], .8, '#ffe9a8', glow(1.4), 3.2, 10) for x, y in ((-46, 14), (-18, 42))]
+    grupo(b, 4, -4, 0, -.72, 1.16)
 def ic_puno():   # puño visto de frente con las ondas del golpe
     r = '#e23a3a'; o = '#ffcf9a'
     P(estrella_(62, 45, 9), -4, 3, '#ffb02a', gloss(), 2); P(estrella_(50, 38, 9), 2, 8, '#fff0b0', glow(.8), 1.4)
@@ -267,7 +267,11 @@ def ic_rebote():   # una bola que rebota en una pared y sigue con más fuerza
     T([(-52, -46, 8), (-28, -12, 10), (-8, 22, 12)], 2.6, '#2aa8f0', gloss(), 6.6, 14); T([(-4, 22, 12), (12, -4, 14), (24, -22, 16)], 7.4, '#8fe0ff', gloss(), 7.4, 14)
     P([(p+34, q-38) for p, q in rota([(-14, -20), (22, 0), (-14, 20)], -.98)], 6, 24, '#8fe0ff', gloss(), 5); E(-6, 16, 22, 17, 17, 16, '#ff5a3a', gloss(), n=34); E(-11, 10, 36, 4.6, 3.4, 2, '#ffe0d4', gloss(), rot=-.7)
     [P([(p-6, q+33) for p, q in rota([(20, -2), (36, 0), (20, 2.6)], a)], 23, 27, '#fff0b0', glow(1.6), .8) for a in (-.35, -2.79)]
-def ic_ala(): grupo(ala_, -13, -9, 0, -.3, 1.22)
+def ic_ala():   # segundo aire: tres ráfagas de viento que se enroscan en la punta
+    def racha(x0, x1, y, r, s, w, c, z):   # recta y rizo de vuelta y tres cuartos, más fina donde empieza
+        n = 30; q = [(x1+math.sin(t*4.3)*r*(1-t*.42), y+s*(r-math.cos(t*4.3)*r*(1-t*.42)-r*.0), z+t*5) for t in np.linspace(0, 1, n)]
+        T([(x0+(x1-x0)*t, y+math.sin(t*3.1)*s*-3, z) for t in np.linspace(0, 1, 9)]+q[1:], w*.34, c, gloss(), w, 18); E(q[-1][0], q[-1][1], q[-1][2], w*1.12, w*1.12, w*1.05, c, gloss(), n=24)
+    racha(-54, 16, -8, 19, -1, 8.2, '#e9f6ff', 14); racha(-40, 30, 12, 17, 1, 8.6, '#59c4f4', 12); racha(-30, -6, 32, 12, 1, 7, '#bfe6ff', 14)
 def ala_():   # ala blanca: segundo aire
     for i, (a, L, w) in enumerate(((-1.36, 60, 13), (-1.02, 76, 14), (-.68, 84, 14.4), (-.34, 80, 14), (0, 68, 13), (.32, 52, 12))): grupo(lambda: (P(suav_([(0, -w*.5), (L*.55, -w*.72), (L*.9, -w*.5), (L, w*.12), (L*.86, w*.6), (L*.4, w*.6), (0, w*.5)], 3), 0, 12, ['#cfe6ff', '#e4f1ff'][i % 2], gloss(), 3.6), T([(6, 0, 12.4), (L*.8, 0, 12.4)], 1.1, '#9cc4ee', gloss(), n=6)), -34, 34, (5-i)*3.4, a)
     for i, (a, L) in enumerate(((-1.2, 34), (-.75, 40), (-.3, 38), (.1, 30))): grupo(lambda: P(suav_([(0, -7), (L*.7, -8), (L, 0), (L*.7, 8), (0, 7)], 3), 0, 11, '#ffffff', gloss(), 3.6), -34, 34, 20+(3-i)*2.6, a)
@@ -334,7 +338,7 @@ def ic_ojo():   # el ojo que todo lo ve
     for i in range(5): a = -math.pi/2+(i-2)*.42; P([(p, q) for p, q in rota([(47-abs(i-2)*1.5, -3.6), (64-abs(i-2)*3, 0), (47-abs(i-2)*1.5, 3.6)], a)], 2, 13, '#ffc02a', gloss(), 2.4)
 def ic_botiquin():
     T([(-18, -34, 14), (-18, -48, 14), (18, -48, 14), (18, -34, 14)], 5.4, '#c8d4e8', acero(), n=16); P(suav_([(-54, -36), (54, -36), (54, 44), (-54, 44)], 9), 0, 26, '#f4f7fc', gloss(), 7); P([(-55, 26), (55, 26), (52, 45), (-52, 45)], 3, 28, '#d2dcec', gloss(), 4); P([(-9, -24), (9, -24), (9, -5), (28, -5), (28, 13), (9, 13), (9, 32), (-9, 32), (-9, 13), (-28, 13), (-28, -5), (-9, -5)], 26, 35, '#f0344a', gloss(), 3.4); [P([(x-6, -38), (x+6, -38), (x+6, -26), (x-6, -26)], 24, 32, '#ffb02a', gloss(), 2) for x in (-36, 36)]
-ICONOS = [ic_espada, ic_estallido, ic_diana, ic_veloc, ic_cargador, ic_balas, ic_bota, ic_corazon, ic_corazon_mas, iman, ic_rayo, lambda: grupo(bomba, -3, 4, 0, 0, .98), ic_copo, ic_sangre, ic_perfora, ic_flechas, escudo_, ic_libro, ic_reloj, ic_llama, ic_catalejo, ic_copias, ic_estrella, moneda_, ic_tambor, ic_minigun, ic_bala, ic_puno, ic_hacha, ic_espinas, ic_rebote, ic_ala, ic_fenix, ic_jeringa, ic_doble, ic_onda, ic_grande, ic_barrido, ic_bateria, ic_tornado, ic_crono, ic_corona, ic_calavera, ic_veneno, ic_casco, ic_engranaje, ic_ojo, ic_botiquin]
+ICONOS = [ic_espada, ic_estallido, ic_diana, ic_veloc, ic_cargador, ic_balas, ic_bota, ic_corazon, ic_corazon_mas, iman, ic_rayo, lambda: grupo(bomba, -3, 4, 0, 0, .98), ic_copo, ic_sangre, ic_perfora, ic_flechas, escudo_, ic_libro, ic_reloj, ic_llama, ic_catalejo, ic_copias, ic_estrella, moneda_, ic_tambor, ic_minigun, ic_bala, ic_puno, ic_hacha, ic_espinas, ic_rebote, ic_ala, ic_fenix, ic_jeringa, ic_doble, ic_onda, ic_grande, ic_barrido, ic_bateria, lambda: grupo(ic_tornado, 0, 4, 0, 0, .9), ic_crono, ic_corona, ic_calavera, ic_veneno, ic_casco, ic_engranaje, ic_ojo, ic_botiquin]
 def espejo(fase):   # espejo oval antiguo tumbado: 0 entero, 1 agrietado con luz por dentro, 2 roto con los dientes de cristal en el marco
     from shapely.geometry import Polygon as Pg_, Point as Pt_; from shapely.ops import voronoi_diagram; from shapely.geometry import MultiPoint
     br, br2, vi = '#b98a4a', '#6a4526', '#8a4ff0'; ov = lambda a, b, n=72: [(a*math.cos(i*TAU/n), b*math.sin(i*TAU/n)) for i in range(n)]; aro = lambda a, b, z, n=73: [(a*math.cos(i*TAU/(n-1)), b*math.sin(i*TAU/(n-1)), z) for i in range(n)]
