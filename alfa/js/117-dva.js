@@ -115,29 +115,32 @@ function dvTick(dt) {
     rfx({ k: 'dvhex', x: b.x, y: b.y, life: 0.3, a: Math.random() * TAU });
   }
 }
-function dvHexSpr() {   // rejilla de hexágonos pre-dibujada, en rosa claro
-  return skSpr('dvhex', 128, (g, S) => {
-    g.strokeStyle = '#f9a8d4'; g.lineWidth = 1.4; const r = 9, w = r * Math.sqrt(3);
-    for (let row = -1; row * r * 1.5 < S + r; row++) for (let col = -1; col * w < S + w; col++) {
-      const cx = col * w + (row % 2 ? w / 2 : 0), cy = row * r * 1.5; g.beginPath();
-      for (let k = 0; k < 6; k++) { const aa = Math.PI / 6 + k * TAU / 6; g.lineTo(cx + Math.cos(aa) * r, cy + Math.sin(aa) * r); } g.closePath(); g.stroke();
+function dvPanal(n) {   // la pared de luz: placas hexagonales en abanico. n = -1, todas; 0-2, un tercio de ellas encendidas (se turnan)
+  return skSpr('dvpanal' + n, 290, (g, S) => {
+    const r = 12.5, w = r * Math.sqrt(3), oy = S / 2; g.lineJoin = 'round';
+    const hex = (cx, cy, q) => { g.beginPath(); for (let k = 0; k < 6; k++) { const aa = Math.PI / 6 + k * TAU / 6; g.lineTo(cx + Math.cos(aa) * q, cy + Math.sin(aa) * q); } g.closePath(); };
+    for (let row = -7; row <= 7; row++) for (let col = 0; col < 13; col++) {
+      const x = col * w + (row & 1 ? w / 2 : 0) + 8, y = row * r * 1.5, d = Math.hypot(x, y), a = Math.abs(Math.atan2(y, x)), id = col * 17 + row * 31 + 400; if (d < 20 || d > DV_MX_R - 6 || a > DV_MX_ARC + 0.02) continue;
+      const lejos = clamp((d - 20) / (DV_MX_R - 60), 0, 1), borde = d > DV_MX_R - 32 ? 1 : 0, s = srnd(id, 1171), X = 10 + x, Y = oy + y;
+      if (n >= 0) { if (Math.floor(srnd(id, 1172) * 3) !== n) continue; hex(X, Y, r - 2.4); g.fillStyle = `rgba(255,190,226,${(0.1 + 0.3 * lejos).toFixed(3)})`; g.fill(); continue; }
+      const al = 0.1 + 0.3 * lejos + 0.1 * s + borde * 0.16, q = g.createLinearGradient(X - r, Y - r, X + r, Y + r); q.addColorStop(0, `rgba(255,150,208,${al.toFixed(3)})`); q.addColorStop(0.5, `rgba(226,58,142,${al.toFixed(3)})`); q.addColorStop(1, `rgba(150,28,112,${al.toFixed(3)})`);
+      hex(X, Y, r - 1.3); g.fillStyle = q; g.fill(); g.strokeStyle = `rgba(255,206,234,${(0.18 + 0.5 * lejos + borde * 0.25).toFixed(3)})`; g.lineWidth = borde ? 2 : 1.1; g.stroke();
+      g.strokeStyle = `rgba(255,255,255,${(0.1 + 0.4 * lejos).toFixed(3)})`; g.lineWidth = 1.2; g.beginPath(); for (let k = 3; k <= 5; k++) { const aa = Math.PI / 6 + k * TAU / 6 - TAU / 6; g.lineTo(X + Math.cos(aa) * (r - 3.2), Y + Math.sin(aa) * (r - 3.2)); } g.stroke();   // canto que da a la luz
     }
   });
 }
 function dvDrawMatrix(Q, x, y, a, t) {
-  const left = Q.dvMx, k = Math.min(1, (DV_MX_T - left) / 0.12, left / 0.2), R = (Q.mechOn ? DV_MX_R : DV_MX_R * 0.6) * (0.4 + 0.6 * Math.min(1, (DV_MX_T - left) / 0.15));
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.translate(20, 0);
-  ctx.beginPath(); ctx.moveTo(0, -6); ctx.arc(0, 0, R, -DV_MX_ARC, DV_MX_ARC); ctx.lineTo(0, 6); ctx.closePath();
-  ctx.save(); ctx.clip();
-  ctx.globalAlpha = 0.22 * k; ctx.fillStyle = `rgb(${DV_P})`; ctx.fillRect(0, -R, R, R * 2);   // velo rosa (normal: con aditivo se lavaba a gris sobre la hierba)
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * k; const H = dvHexSpr(), off = (t * 40) % 128; for (let xx = -off; xx < R; xx += 128) for (let yy = -R; yy < R; yy += 128) ctx.drawImage(H, xx, yy);   // rejilla que avanza
-  ctx.globalAlpha = 0.35 * k; ctx.strokeStyle = `rgb(${DV_PL})`; ctx.lineWidth = 2;   // líneas de barrido
-  for (let i = 0; i < 3; i++) { const rr = ((t * 260 + i * R / 3) % R); efCurvo(ctx, 0, 0, rr, -DV_MX_ARC, DV_MX_ARC); }
-  ctx.restore();
-  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.85 * k; ctx.strokeStyle = `rgb(${DV_PL})`; ctx.lineWidth = 2.2;   // borde
-  efCurvo(ctx, 0, 0, R, -DV_MX_ARC, DV_MX_ARC);
-  ctx.globalAlpha = 0.5 * k; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(Math.cos(-DV_MX_ARC) * R, Math.sin(-DV_MX_ARC) * R); ctx.moveTo(0, 6); ctx.lineTo(Math.cos(DV_MX_ARC) * R, Math.sin(DV_MX_ARC) * R); ctx.stroke();
-  ctx.globalAlpha = k; ctx.drawImage(rkGlowSpr(DV_P), -14, -14, 28, 28);   // emisor
+  const left = Q.dvMx, k = Math.min(1, (DV_MX_T - left) / 0.12, left / 0.2), R = (Q.mechOn ? DV_MX_R : DV_MX_R * 0.6) * (0.4 + 0.6 * Math.min(1, (DV_MX_T - left) / 0.15)), e = R / DV_MX_R, low = OPT.fx === 'bajo';
+  const pon = (n, al) => { const q = dvPanal(n); ctx.globalAlpha = al * k; ctx.drawImage(q, -10 * e, -145 * e, 290 * e, 290 * e); };
+  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.translate(20, 0); pon(-1, 1);
+  ctx.globalCompositeOperation = 'lighter'; if (!low) for (let n = 0; n < 3; n++) pon(n, 0.12 + 0.55 * Math.pow(Math.max(0, Math.sin(t * 5.2 + n * TAU / 3)), 3));
+  for (let i = 0; i < (low ? 1 : 2); i++) {   // el barrido: una franja de placas que se enciende al pasar hacia fuera
+    const u = (t * 0.95 + i / 2) % 1, r1 = 24 + u * (R - 24), r0 = Math.max(0, r1 - 40 * e); ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r1, -0.7, 0.7); ctx.arc(0, 0, r0, 0.7, -0.7, true); ctx.closePath(); ctx.clip(); pon(-1, 0.75 * Math.sin(u * Math.PI)); ctx.restore();
+  }
+  for (const s of [-1, 1]) {   // los dos haces que tensan la pared, desde los emisores del mecha
+    const c = Math.cos(DV_MX_ARC) * R, d = Math.sin(DV_MX_ARC) * R * s, q = ctx.createLinearGradient(0, 0, c, d); q.addColorStop(0, `rgba(${DV_PL},.95)`); q.addColorStop(0.5, `rgba(${DV_P},.4)`); q.addColorStop(1, `rgba(${DV_PL},.75)`); ctx.globalAlpha = k; ctx.fillStyle = q; ctx.beginPath(); ctx.moveTo(-2, 5 * s); ctx.lineTo(c, d - 1.6 * s); ctx.lineTo(c + 1, d + 1.2 * s); ctx.lineTo(-2, 8.5 * s); ctx.fill();
+    ctx.drawImage(rkGlowSpr(DV_P), -13, 6 * s - 13, 26, 26); ctx.globalAlpha = 0.8 * k; ctx.drawImage(rkGlowSpr(DV_P), c - 11, d - 11, 22, 22);
+  }
   ctx.restore();
 }
 

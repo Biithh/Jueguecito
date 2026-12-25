@@ -11,7 +11,7 @@ function tlDrill(g, x0, L, W, spin, glow) {
   const hw = W / 2, im = artGet('fx-taladro');
   g.save();
   if (im) {   // cono de acero modelado (arte/enseres.py taladro): seis fotogramas de media vuelta que casan
-    const K = im.naturalWidth / 900, i = Math.floor((((spin * 0.36) % 1) + 1) % 1 * 6), sx = L / 400, sy = hw / 84; g.drawImage(im, (2 + (i % 2) * 450) * K, (i >> 1) * 220 * K, 440 * K, 220 * K, x0 - 33 * sx, -110 * sy, 440 * sx, 220 * sy);
+    const K = im.naturalWidth / 900, i = Math.floor((((spin * 0.36) % 1) + 1) % 1 * 6), sx = L / 400, sy = hw / 84; if (hw > 20) { const q = g.createLinearGradient(0, -hw * 0.72, 0, hw * 0.72); q.addColorStop(0, '#8b97a8'); q.addColorStop(0.3, '#566173'); q.addColorStop(0.7, '#2a3140'); q.addColorStop(1, '#12161f'); g.fillStyle = q; g.beginPath(); g.moveTo(x0, -hw * 0.7); g.lineTo(x0 + L * 0.97, 0); g.lineTo(x0, hw * 0.7); g.fill(); } g.drawImage(im, (2 + (i % 2) * 450) * K, (i >> 1) * 220 * K, 440 * K, 220 * K, x0 - 33 * sx, -110 * sy, 440 * sx, 220 * sy);
   } else {
   g.beginPath(); g.moveTo(x0, -hw); g.lineTo(x0 + L, 0); g.lineTo(x0, hw); g.closePath();
   const gr = g.createLinearGradient(0, -hw, 0, hw); gr.addColorStop(0, '#f8fafc'); gr.addColorStop(0.28, '#cbd5e1'); gr.addColorStop(0.62, '#64748b'); gr.addColorStop(1, '#1e293b');
@@ -131,7 +131,8 @@ function tlGigaDraw(Q, x, y) {
   const g = ctx, [L, W] = tlGigaSize(Q), st = Q._tl || {}, el = game.t - (st.gT0 || game.t), grow = rkBack(Math.min(1, el / 0.3)), Ld = L * grow, Wd = W * Math.min(1, el / 0.2 + 0.2);
   const spin = game.t * 14;
   g.save(); g.translate(x, y); g.rotate(Q.angle);
-  g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(14, -Wd / 2 + 10); g.lineTo(Ld + 12, 10); g.lineTo(14, Wd / 2 + 10); g.closePath(); g.fill();   // sombra
+  const som = artGet('fx-taladro') && efHoja('fx-taladro', '#05070c', 900, 660);   // sombra con la silueta de la broca, siempre hacia abajo a la derecha
+  if (som) { const K = som.width / 900, i = Math.floor((((spin * 0.36) % 1) + 1) % 1 * 6), sx = Ld / 400, sy = Wd / 168, ca = Math.cos(Q.angle), sa = Math.sin(Q.angle), ox = 9, oy = 15; g.globalAlpha = 0.34; g.drawImage(som, (2 + (i % 2) * 450) * K, (i >> 1) * 220 * K, 440 * K, 220 * K, 10 - 33 * sx + ox * ca + oy * sa, -110 * sy - ox * sa + oy * ca, 440 * sx, 220 * sy); g.globalAlpha = 1; }
   g.globalCompositeOperation = 'lighter';   // halo espiral alrededor
   g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(TL_G), -Wd * 0.3, -Wd * 1.1, Ld + Wd * 0.6, Wd * 2.2);
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';

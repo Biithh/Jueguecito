@@ -51,7 +51,7 @@ AIB.mtheart = {
 // ---------------------------------------------------------------- C: Gafas inteligentes (foto con flash)
 function mtPhoto() {
   const hit = coneHit(320, 1.2, 20 * P.wDmg, 20, false); for (const e of hit) stun(e, 1.5);
-  rfx({ k: 'mtflash', x: P.x, y: P.y, a: P.angle, life: 0.55 }); game.flash = Math.max(game.flash || 0, 0.12); game.shake = Math.max(game.shake, 3); sfx('zap');
+  rfx({ k: 'mtflash', x: P.x, y: P.y, a: P.angle, life: 1.7 }); game.flash = Math.max(game.flash || 0, 0.12); game.shake = Math.max(game.shake, 3); sfx('zap');
 }
 
 // ---------------------------------------------------------------- ulti: Metaverso
@@ -96,6 +96,19 @@ function mtAir(Q, cx, cy) {
   }
 }
 
+function mtInstantanea(g, x, y) {   // lo que había delante en el momento del flash, copiado de la propia pantalla
+  const m = g.getTransform(), k = Math.hypot(m.a, m.b), c = document.createElement('canvas'), w = 180, h = 132; c.width = w; c.height = h; const q = c.getContext('2d'); q.fillStyle = '#1a2033'; q.fillRect(0, 0, w, h);
+  try { q.drawImage(g.canvas, m.a * x + m.c * y + m.e - w / 2 * k, m.b * x + m.d * y + m.f - h / 2 * k, w * k, h * k, 0, 0, w, h); } catch (err) { return null; } return c;
+}
+function mtRevelado(g, o, x, y) {   // la copia en papel: sale de golpe, se revela, se balancea y se va flotando
+  if (!o._foto || o.t < 0.16) return; const t = o.t - 0.16, u = clamp(t / 0.24, 0, 1), s = 0.86 * (1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2), al = clamp((o.life - o.t) * 3.5, 0, 1), w = 118, h = 87, Y = y - 58 - 22 * (1 - (1 - Math.min(1, t / 1.4)) ** 2);
+  g.save(); g.globalCompositeOperation = 'source-over'; g.translate(x, Y); g.rotate(-0.13 + 0.05 * Math.sin(t * 3.2)); g.scale(s, s); g.globalAlpha = 0.5 * al; g.drawImage(cdSoft('4,6,16'), -w * 0.78 + 8, -h * 0.85 + 16, w * 1.56, h * 1.8); g.globalAlpha = al;
+  const p = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2 + 20); p.addColorStop(0, '#ffffff'); p.addColorStop(0.6, '#f1f1ee'); p.addColorStop(1, '#d9dade'); g.fillStyle = p; aiRR(g, -w / 2 - 7, -h / 2 - 7, w + 14, h + 32, 3); g.fill(); g.drawImage(o._foto, -w / 2, -h / 2, w, h);
+  const v = clamp(t / 0.7, 0, 1); g.globalAlpha = al * (1 - v) ** 1.4; g.fillStyle = '#fdf6e6'; g.fillRect(-w / 2, -h / 2, w, h); g.globalAlpha = al * 0.5; g.strokeStyle = '#20263a'; g.lineWidth = 1; g.strokeRect(-w / 2 + 0.5, -h / 2 + 0.5, w - 1, h - 1);
+  g.globalAlpha = al * 0.28; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(-w / 2, -h / 2); g.lineTo(-w / 2 + 46, -h / 2); g.lineTo(-w / 2 + 8, h / 2); g.lineTo(-w / 2, h / 2); g.fill();   // brillo del papel
+  g.globalAlpha = al; g.translate(0, h / 2 + 13); mtHeart(g, -w / 2 + 10, 0, 6 * (1 + 0.25 * Math.max(0, Math.sin(t * 9)))); g.fillStyle = '#f43f5e'; g.fill(); g.fillStyle = '#c3c7d2'; g.fillRect(-w / 2 + 24, -3, 50, 2.6); g.fillRect(-w / 2 + 24, 2.4, 30, 2.6); g.restore();
+}
+
 // ---------------------------------------------------------------- efectos sueltos (RFX)
 aiReg('mt', {
   air(o, f, x, y, g) {
@@ -104,11 +117,11 @@ aiReg('mt', {
     else if (k === 'mtrise') { const yy = y - rkOut(f) * 60, xx = x + o.drift * o.t, s = 8 * (f < 0.2 ? rkBack(f / 0.2) : 1); g.globalAlpha = Math.min(1, (1 - f) * 2.5); if (o.kind) { mtHeart(g, xx, yy, s); g.fillStyle = '#f43f5e'; g.fill(); } else { g.fillStyle = '#0866ff'; g.beginPath(); g.arc(xx, yy, s, 0, TAU); g.fill(); mtHeart(g, xx, yy + 0.5, s * 0.5); g.fillStyle = '#fff'; g.fill(); } }
     else if (k === 'mtpop') { const s = 9 * (1 + rkOut(f) * 0.8); g.globalAlpha = 1 - f; if (o.kind) { mtHeart(g, x, y - f * 20, s); g.strokeStyle = '#fb7185'; g.lineWidth = 2.5; g.stroke(); } else { g.strokeStyle = '#3b82f6'; g.lineWidth = 2.5; efCirc(g, x, y - f * 20, s); } }
     else if (k === 'mtflash') {   // foto: abanico de flash blanco y el visor de la cámara con «REC»
-      g.save(); g.translate(x, y); g.rotate(o.a); const al = 1 - f, R = 320;
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = (f < 0.12 ? 0.9 : 0.9 * Math.pow(1 - (f - 0.12) / 0.88, 2)); { const q = g.globalAlpha, L = R * rkOut(Math.min(1, f * 4)); efFoco(g, 10, 0, L, 0, 175, '226,236,255', q); efFoco(g, 10, 0, L * 0.9, 0, 90, '196,181,253', q * 0.8); g.globalAlpha = q; g.drawImage(cdSoft('255,255,255'), -44, -70, 140, 140); }
-      g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; g.strokeStyle = '#fff'; g.lineWidth = 3; const cx = R * 0.6, w = 80, h = 60;
-      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(cx + sx * w, sy * h + -sy * 18); g.lineTo(cx + sx * w, sy * h); g.lineTo(cx + sx * w - sx * 18, sy * h); g.stroke(); }
-      g.rotate(-o.a); const tx = Math.cos(o.a) * cx, ty = Math.sin(o.a) * cx; g.font = '800 11px Segoe UI, sans-serif'; g.textAlign = 'left'; g.fillStyle = '#ef4444'; g.beginPath(); g.arc(tx - 34, ty - 46, 4, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.fillText('REC', tx - 27, ty - 42);
+      if (o._foto === undefined) o._foto = mtInstantanea(g, x + Math.cos(o.a) * 190, y + Math.sin(o.a) * 190); mtRevelado(g, o, x + Math.cos(o.a) * 190, y + Math.sin(o.a) * 190); f = o.t / 0.55; if (f >= 1) return; g.save(); g.translate(x, y); g.rotate(o.a); const al = 1 - f, R = 320;
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = (f < 0.12 ? 0.9 : 0.9 * Math.pow(1 - (f - 0.12) / 0.88, 2)); { const q = g.globalAlpha, L = R * rkOut(Math.min(1, f * 4)); for (let k2 = 0; k2 < 2; k2++) efFoco(g, 10, 0, L, 0, 175, '226,236,255', q); efFoco(g, 10, 0, L * 0.9, 0, 90, '196,181,253', q); g.globalAlpha = q; g.drawImage(cdSoft('255,255,255'), -44, -70, 140, 140); }
+      g.globalCompositeOperation = 'source-over'; g.globalAlpha = Math.min(1, al * 1.8); const cx = R * 0.6, w = 80, h = 60; g.lineCap = 'round';
+      for (const [sx, sy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { g.beginPath(); g.moveTo(cx + sx * w, sy * h + -sy * 18); g.lineTo(cx + sx * w, sy * h); g.lineTo(cx + sx * w - sx * 18, sy * h); g.strokeStyle = 'rgba(16,24,48,.85)'; g.lineWidth = 7; g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 3.2; g.stroke(); }
+      g.rotate(-o.a); const tx = Math.cos(o.a) * cx, ty = Math.sin(o.a) * cx; g.font = '800 11px Segoe UI, sans-serif'; g.textAlign = 'left'; g.fillStyle = 'rgba(16,24,48,.85)'; g.beginPath(); g.roundRect(tx - 43, ty - 55, 46, 18, 9); g.fill(); g.fillStyle = '#ff4646'; g.beginPath(); g.arc(tx - 34, ty - 46, 4, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.fillText('REC', tx - 27, ty - 42);
       g.restore();
     } else if (k === 'mtwelcome') {   // cartel de bienvenida al metaverso
       const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y - 58, sc = rkBack(Math.min(1, f * 6)), al = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1, txt = 'Bienvenido al metaverso';

@@ -159,8 +159,8 @@ function drawGojoAir(cx, cy) {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = 'rgba(191,219,254,.8)'; g.beginPath(); g.moveTo(0, -o.s); g.lineTo(o.s * 0.7, o.s * 0.6); g.lineTo(-o.s * 0.6, o.s * 0.4); g.closePath(); g.fill(); g.restore();
     } else if (o.k === 'gjkanji' || o.k === 'gjtxt') {   // 無量空処 enorme y translúcido al abrir el dominio / nombre del Púrpura
       const big = o.k === 'gjkanji', al = Math.min(1, f * 6) * (f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1), sc = 1 + f * 0.12;
-      g.save(); g.translate(x, y - (big ? 0 : f * 14)); g.scale(sc, sc); g.globalAlpha = al * (big ? 0.55 : 1); g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `900 ${big ? 64 : 20}px "Noto Serif JP", "Yu Mincho", serif`; g.lineWidth = big ? 3 : 5; g.strokeStyle = '#0b1026'; g.strokeText(big ? '無量空処' : o.txt, 0, 0); g.fillStyle = big ? '#e0f2fe' : '#f5d0fe'; g.fillText(big ? '無量空処' : o.txt, 0, 0); g.restore();
+      g.save(); g.translate(x, y - (big ? 128 : f * 14)); g.scale(sc, sc); g.globalAlpha = al * (big ? 0.92 : 1); g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = `900 ${big ? 46 : 20}px "Noto Serif JP", "Yu Mincho", serif`; g.lineWidth = big ? 6 : 5; g.lineJoin = 'round'; if (big) { const a0 = g.globalAlpha; g.globalAlpha = a0 * 0.7; g.drawImage(cdSoft('90,150,255'), -150, -46, 300, 92); g.globalAlpha = a0; } g.strokeStyle = '#0b1026'; g.strokeText(big ? '無量空処' : o.txt, 0, 0); if (big) { const G = g.createLinearGradient(0, -22, 0, 24); G.addColorStop(0, '#ffffff'); G.addColorStop(0.55, '#cfe6ff'); G.addColorStop(1, '#7fb2ff'); g.fillStyle = G; } else g.fillStyle = '#f5d0fe'; g.fillText(big ? '無量空処' : o.txt, 0, 0); g.restore();
     }
   }
   g.globalAlpha = 1;

@@ -408,7 +408,7 @@ function drawMinero(c, x, y, a, o) {
   // hombros (camiseta cian y brazos)
   for (const s2 of [-1, 1]) hrect(-8, s2 * r * 0.85 - 5, 12, 10, hurt ? '#fca5a5' : '#0891b2', '#164e63', 1.5);
   // brazo con pico
-  const arq = o.pl && RFX.find(q => q.k === 'arquero' && q.q === o.pl); if (arq) { for (const s of [-1, 1]) { ctx.save(); ctx.translate(6, s * r * 0.75); ctx.rotate(-s * (s > 0 ? 0.55 : 0.3)); hrect(0, -3, s > 0 ? 15 : 24, 6, '#c08457', '#7c4a2d', 1); ctx.restore(); } efPieza(ctx, 4, r * 1.5 - 4 * Math.max(0, 1 - arq.t * 9), 0, 58, 0, 1, 0.4); }
+  const arq = o.pl && RFX.find(q => q.k === 'arquero' && q.q === o.pl); if (arq) { for (const s of [-1, 1]) { ctx.save(); ctx.translate(6, s * r * 0.75); ctx.rotate(-s * (s > 0 ? 0.55 : 0.3)); hrect(0, -3, s > 0 ? 15 : 24, 6, '#c08457', '#7c4a2d', 1); ctx.restore(); } o.pl.c.id === 'minero' ? mnArco(ctx, r * 1.5, 0, 3.4, Math.max(0, 1 - arq.t * 9)) : efPieza(ctx, 4, r * 1.5 - 4 * Math.max(0, 1 - arq.t * 9), 0, 58, 0, 1, 0.4); }
   ctx.save(); ctx.translate(6, r * 0.7); ctx.rotate(-0.6 + sw * 1.1); if (arq) ctx.globalAlpha = 0;
   hrect(0, -3, 12, 6, '#c08457', '#7c4a2d', 1);
   hrect(10, -2, 24, 4, '#7c4a2d');
@@ -1861,8 +1861,8 @@ function drawBullet(b, cx, cy) {
       if (P && P.c.id === 'mapache') { drawRigbyFist(b, x, y); break; }
       if (P && P.c.id === 'forjadora') { drawGlFist(b, x, y); break; }
       if (P && P.c.id === 'escudera') { drawBrWhip(b, x, y); break; }
-      if (P && P.c.id === 'triplet') { ctx.save(); efArco(ctx, x - Math.cos(a) * 46, y - Math.sin(a) * 46, 62, 0.62, '#ffe3b0', 0.95, a, 1.5); ctx.restore(); break; }   // el golpe del bate: un frente de aire en media luna
-      if (P && artGet('fx-puno')) { const om = P.c.id === 'omni', col = om ? b.color : fistColor(P.c), s = om ? b.r : Math.max(9, b.r * 1.7), d = om ? 0 : srnd(Math.round(a * 997), 6101) * 46 - 30, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(X, Y); ctx.rotate(a); ctx.globalAlpha = 0.5; ctx.drawImage(cdSoft('255,246,224'), -s * 4.2, -s * 0.8, s * 5, s * 1.6); ctx.restore(); drawFist(X, Y, a, s, col); break; }   // puñetazo de aire: el puño de quien lo lanza, con su guante o su piel
+      if (P && P.c.id === 'triplet') { efBatazo(ctx, b, x, y, a); break; }   // el golpe del bate: un frente de aire en media luna
+      if (P && artGet('fx-puno')) { const om = P.c.id === 'omni', col = om ? b.color : P.c.id === 'anima' ? '#a583ee' : fistColor(P.c), s = om ? b.r : Math.max(9, b.r * 1.7), d = om ? 0 : srnd(Math.round(a * 997), 6101) * 46 - 30, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.translate(X, Y); ctx.rotate(a); ctx.globalAlpha = 0.5; ctx.drawImage(cdSoft('255,246,224'), -s * 4.2, -s * 0.8, s * 5, s * 1.6); ctx.restore(); drawFist(X, Y, a, s, col); break; }   // puñetazo de aire: el puño de quien lo lanza, con su guante o su piel
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#4ade80'; circle(0, 0, b.r * 1.7); ctx.fill(); ctx.globalAlpha = 1;
       ctx.fillStyle = '#86efac'; ctx.strokeStyle = '#16a34a'; ctx.lineWidth = 2;
@@ -1877,7 +1877,8 @@ function drawBullet(b, cx, cy) {
       if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
       if (P && P.c.id === 'forjadora') { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
       if (P && P.c.id === 'vegeta' && b.style === 'ki') { drawVgKi(b, x, y, a); break; }   // 88-vegeta.js
-      if (efProy(ctx, b, x, y, a, b.r * 1.2, b.color)) break;
+      if (P && P.c.id === 'blaster' && b.r > 12) { efBalaCombo(ctx, b, x, y, a); break; }
+      if (efProy(ctx, b, x, y, a, b.r * 1.2 * (P && P.c.id === 'cazadora' && b.r < 9 ? 1.45 : 1), b.color)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
@@ -1898,7 +1899,7 @@ function drawBullet(b, cx, cy) {
       const g = ctx.createRadialGradient(x, y, 1, x, y, b.r * 1.6); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#c4b5fd'); g.addColorStop(0.7, 'rgba(96,165,250,.7)'); g.addColorStop(1, 'rgba(139,92,246,0)'); ctx.fillStyle = g; circle(x, y, b.r * 1.6); ctx.fill();
       ctx.restore(); break;
     }
-    case 'gem': drawMlGem(b, x, y, a); break;   // cristal de Madeline (86-madeline.js)
+    case 'gem': if (P && P.c.id === 'omni') { efDiamante(ctx, b, x, y, a); break; } drawMlGem(b, x, y, a); break;   // cristal de Madeline (86-madeline.js)
     case 'laser': {
       if (P && (P.c.id === 'armadura' && b.r > 12 || P.c.id === 'visor' && b.r === 8)) break;   // el Unirrayo ya se dibuja entero, del pecho a la punta
       if (P && P.c.id === 'omni') { drawOmLaser(b, x, y, a, b.r > 6); break; }   // Circuito y Alien X (89-omni.js)
@@ -1908,7 +1909,7 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = '#fecaca'; ctx.lineWidth = b.r; ctx.stroke(); ctx.restore(); break;
     }
     case 'carrot': {
-      if (efArma(ctx, 'zanahoria', x, y, 30, a + Math.sin(game.t * 20 + b.x) * 0.2)) break;
+      if (efArma(ctx, 'zanahoria', x, y, 38, a + Math.sin(game.t * 20 + b.x) * 0.2)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.sin(game.t * 20 + b.x) * 0.3);
       ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-8, -4.5); ctx.lineTo(-8, 4.5); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 1; for (const k of [-3, 1, 5]) { ctx.beginPath(); ctx.moveTo(k, -3 + k * 0.1); ctx.lineTo(k - 2, 0); ctx.stroke(); }
@@ -2035,7 +2036,7 @@ function drawBullet(b, cx, cy) {
       ctx.restore(); break;
     case 'hammer': drawTdHammer(b, x, y); break;   // Mjolnir (82-thor.js)
     case 'arrowp': case 'chain':
-      if (b.style === 'arrowp' && P && P.c.id === 'minero' && Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI);
+      if (b.style === 'arrowp' && P && P.c.id === 'minero') { if (Math.random() < 0.7) mnCrit(b.x, b.y, 1, a + Math.PI); mnFlecha(ctx, x, y, a, 4, game.t); break; }
       if (b.style === 'arrowp') { ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.75; ctx.drawImage(cdSoft('150,255,190'), -92, -6, 104, 12); ctx.drawImage(cdSoft('255,250,205'), -58, -2.5, 74, 5); ctx.restore(); }   // estela de viento
       if (!efArma(ctx, b.style === 'chain' ? 'arpon' : 'flecha', x, y, b.style === 'chain' ? 36 : 44, a)) {
       ctx.save(); ctx.translate(x, y); ctx.rotate(a);
@@ -2045,7 +2046,7 @@ function drawBullet(b, cx, cy) {
       if (b.style === 'chain' && P && !efCadena(ctx, P.x - (b.x - x) + Math.cos(a) * 16, P.y - (b.y - y) + Math.sin(a) * 16, x - Math.cos(a) * 15, y - Math.sin(a) * 15, 9, game.t, 0.45)) { ctx.strokeStyle = 'rgba(156,163,175,.8)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(P.x - (b.x - x), P.y - (b.y - y)); ctx.lineTo(x, y); ctx.stroke(); ctx.setLineDash([]); }
       break;
     case 'sphere':
-      if (efProy(ctx, b, x, y, a, b.r, '#9b7bff', 0.6)) break;
+      efAspas(ctx, x, y, b.r * 1.95, game.t * 15, '#8f6bff', a); if (efProy(ctx, b, x, y, a, b.r, '#9b7bff', 0.6)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.35; ctx.fillStyle = '#a78bfa'; circle(x, y, b.r * 1.3); ctx.fill();
       ctx.globalAlpha = 0.9; ctx.strokeStyle = '#ede9fe'; ctx.lineWidth = 3;
@@ -2146,7 +2147,7 @@ function drawBullet(b, cx, cy) {
     case 'wbshot': drawWbShot(b, x, y); break;   // cañones de la Bola Demoledora (75-bola.js)   // Cañón ultra de Mechamaru (68-mecamaru.js)   // pistola de Ángel (65-angel.js)
     case 'syringe': {   // jeringa: tubo con líquido y aguja
       if (b.r >= 8) { drawMdBigSyringe(b, x, y, a); break; }   // jeringa explosiva (66-medico.js)
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a); hrect(-7, -2.2, 11, 4.4, 'rgba(226,232,240,.9)', '#64748b', 0.8, 1); hrect(-6, -1.4, 7, 2.8, '#38bdf8'); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(10, 0); ctx.stroke(); hrect(-9, -3, 2, 6, '#64748b'); ctx.restore(); break;
+efJeringa(ctx, x, y, a, 34, b); break;
     }
     case 'silkblade': {   // cuchilla bumerán blanca con hilo
       if (P) efHebra(ctx, P.x - (b.x - x), P.y - (b.y - y), x, y, 1.6, game.t, 0.85);

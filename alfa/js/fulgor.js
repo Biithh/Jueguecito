@@ -384,11 +384,13 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      const H=artGet('fx-hielo');if(H){const q=H.naturalWidth/520,z=L/200,was=ctx.globalCompositeOperation;ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=sat(o);if(i%2)ctx.scale(1,-1);ctx.drawImage(H,(i&1)*260*q,(i>>1&1)*160*q,260*q,160*q,-130*z,-80*z,260*z,160*z);ctx.restore();ctx.globalCompositeOperation=was;return true}k='hielo'}
    const im=artGet('fx-trozos');if(!im)return false;
    const q=im.naturalWidth/1040,[sx,sy,s,b]=k==='roca'?[[200,60],[270,50],[340,46],[410,36],[480,60]].map(v=>[v[0],320,v[1],v[1]*.8])[i%5]:k==='corona'?[395,130,230,190]:[[685,320,66,54],[745,320,60,46],[805,320,54,42]][i%3],z=L/b;
-   const was=ctx.globalCompositeOperation;ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';ctx.globalAlpha=sat(o);
+   const was=ctx.globalCompositeOperation;ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.globalCompositeOperation='source-over';if(k==='roca'){o=sat(o*2.6);ctx.save();ctx.rotate(-rot);ctx.globalAlpha=o*.5;ctx.drawImage(cdSoft('0,0,0'),-L*.62+L*.12,-L*.5+L*.2,L*1.3,L*1.1);ctx.restore()}ctx.globalAlpha=sat(o);
    ctx.drawImage(im,(sx-s/2)*q,(sy-s/2)*q,s*q,s*q,-s*z/2,-s*z/2,s*z,s*z);ctx.restore();ctx.globalCompositeOperation=was;return true
  }
  let round=null,events=[],impacts=[],last=new WeakMap(),tracks=new WeakMap(),remotes=new WeakMap(),few=false,quota=0,light=0;
- function enabled(){return OPT.fx!=='bajo'&&!reduce.matches&&!!game&&!(typeof Taller!=='undefined'&&Taller.original)}
+ let pasa=false;const BAJA_UL=new Set('rayo come madeline cibernetico remolino esponja saltarin mercenario velocista cazadora shinobi explorador mago espina mapache segador aventurero bola'.split(' '));   // ultis que sin su motivo casi no se ven: en baja lo conservan en versión ligera
+ const enBaja=id=>EF_FRENTE[id]||BAJA_UL.has(id);
+ function enabled(){return (pasa||OPT.fx!=='bajo')&&!reduce.matches&&!!game&&!(typeof Taller!=='undefined'&&Taller.original)}
  function baja(){return OPT.fx==='bajo'&&!reduce.matches&&!!game&&!(typeof Taller!=='undefined'&&Taller.original)}   // calidad baja: de todo Fulgor solo queda el frente de fuego de las ultis, que cuesta 15 estampas
  function sync(){
    if(game!==round){
@@ -396,7 +398,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    }
  }
  function cast(q,s){
-   if(!q?.c||q.dead||!enabled()&&!(baja()&&s===2&&EF_FRENTE[q.c.id]))return;
+   if(!q?.c||q.dead||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';
    const p=palette(q,s); if(s===1)q._fcC=game.t;
@@ -425,7 +427,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  function begin(){
    quota=0;light=0;sync();
    few=!!autoFew||OPT.fx!=='alto'||MOBILE;
-   if(!enabled()){impacts.length=0;if(!baja()){events.length=0;return}events=events.filter(e=>e.s===2&&EF_FRENTE[e.id])}
+   if(!enabled()){impacts.length=0;if(!baja()){events.length=0;return}events=events.filter(e=>e.s===2&&enBaja(e.id))}
    // Los invitados leen los cambios que ya viajan en la instantánea del anfitrión.
    if(state==='netguest')for(const q of players){
      const old=remotes.get(q);
@@ -532,7 +534,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        const m=l*(seed(i+9)-.5)*.36;
        efFisura(ctx,efQuiebra([[14,0],[l*.36,m*.5],[l*.54,-m*.38],[l*.77,m*.32],[l,m]],i*9+k),r*(n>9?.04:.075),sat(o*1.25),i*9+k,efRGB(efTono(c)),sat(1.3-f*1.9));
        ctx.translate(l*.83,-m);ctx.rotate(i+f*5);w=r*.055*(1-f*.65);
-       if(!efPiedra(ctx,0,0,w*(1.1+.7*seed(i+k+4))*sat(o*3.2),i+k,i*2.1+f*4,1)){path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
+       if(artGet('fx-cantos'))cantos.push([ctx.getTransform(),w*(1.1+.7*seed(i+k+4))*sat(o*3.2),i+k,i*2.1+f*4]);else{path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
      }
      ctx.globalCompositeOperation='lighter';break;
    case 'F': // pétalos girando y flores de cinco hojas
@@ -1427,15 +1429,20 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
  }
 
 
+ const cantos=[];   // las piedras que saltan se pintan al final: debajo de la luz salían lechosas
+ function sueltaCantos(){for(const[m,w,s,a]of cantos){ctx.save();ctx.setTransform(m);efPiedra(ctx,0,0,w,s,a,1);ctx.restore()}cantos.length=0}
  function stage(cx,cy){
-   if(!enabled()){
-     for(let i=events.length-1;i>=0;i--){const e=events[i],f=(game.t-e.t)/e.life;if(f>=1||f<-.03){events.splice(i,1);continue}
+   cantos.length=0;
+   const ligera=!enabled();if(ligera){
+     let resto=false;for(let i=events.length-1;i>=0;i--){const e=events[i],f=(game.t-e.t)/e.life;if(f>=1||f<-.03){events.splice(i,1);continue}
+       if(!EF_FRENTE[e.id]){resto=true;continue}
        if(f>0&&cdSee(e.x,e.y,320))efFrente(ctx,TONO_UL[e.id]||tonoLL(e.p[0]),e.x-cx,e.y-cy,e.r*1.12,sat(f*1.25),e.t+e.salt*.1,min(1,(1-f)*4.5),e.id,Math.floor(e.salt),true)}
-     return}
+     if(!resto)return;pasa=true}
    ctx.save();ctx.translate(-cx,-cy);ctx.globalCompositeOperation='lighter';ctx.lineJoin='round';
    for(let i=events.length-1;i>=0;i--){
      const e=events[i],f=(game.t-e.t)/e.life;
      if(f>=1||f<-.03){events.splice(i,1);continue}
+     if(ligera&&EF_FRENTE[e.id])continue;
      if(f<0||abs(e.x-cx-VW/2)>VW/2+310||abs(e.y-cy-VH/2)>VH/2+420)continue;
      const [c,h]=e.p,o=sat((1-f)*1.75),r=e.r;
      at(e.x,e.y,0);
@@ -1466,6 +1473,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      if(e.s!==3||!artGet('fx-boca'))drawInk(e,f,o);specialCast(e,f,o);   // en el básico el dibujo a línea medía 20 px y parecía un garabato
      ctx.restore()
    }
+   if(ligera){ctx.restore();if(cantos.length)sueltaCantos();pasa=false;return}
    specials(cx,cy);
    for(const q of players){
      if(q.dead||!q.c)continue;
@@ -1481,7 +1489,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      glow(0,0,rad*2.35,c,.86);star(0,0,rad*.85,h,.92,t*2);
      oval(0,0,rad*.56,rad,0,h,1.5,power);ctx.restore()
    }
-   ctx.restore()
+   ctx.restore();if(cantos.length)sueltaCantos()
  }
  function over(cx,cy){
    if(!enabled())return;

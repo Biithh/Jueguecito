@@ -105,7 +105,7 @@ function bkApShot() {
 function bkStun() {
   const R = 175;
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { stun(e, 1.3); damageEnemy(e, 30 * P.wDmg); }
-  rfx({ k: 'bkflash', x: P.x, y: P.y, life: 0.45, R });
+  rfx({ k: 'bkflash', x: P.x, y: P.y, life: 0.62, R });
   rkRing(P.x, P.y, 20, R, 0.35, 6, '255,255,255', 0); rkGlow(P.x, P.y, R * 0.7, 0.18, '255,255,255'); rkSparks(P.x, P.y, 14, 420, BK_Y);
   game.flash = Math.max(game.flash || 0, 0.12); game.shake = Math.max(game.shake, 5); sfx('boom'); sfx('zap');
 }
@@ -158,11 +158,12 @@ aiReg('bk', {
       for (let s = 0; s <= L; s += 6) { const o2 = Math.sin(s * 0.09 - o.t * 60) * 15 * w; g.lineTo(x + ux * s + nx * o2, y + uy * s + ny * o2); } g.stroke();
       g.drawImage(rkGlowSpr(BK_Y), x - 26, y - 26, 52, 52);
       g.restore();
-    } else if (o.k === 'bkflash') {   // fogonazo de la granada aturdidora
-      const R = o.R, al = 1 - f;
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * al * 0.8; g.drawImage(rkGlowSpr('255,255,255'), x - R * 0.9, y - R * 0.9, R * 1.8, R * 1.8);
-      g.globalAlpha = al * 0.9; g.strokeStyle = '#fff'; g.lineWidth = 3;
-      for (let i = 0; i < 12; i++) { const a = i / 12 * TAU + 0.2, r0 = R * (0.15 + f * 0.5), r1 = R * (0.45 + f * 0.7); efPua(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * r1, y + Math.sin(a) * r1); }
+    } else if (o.k === 'bkflash') {   // fogonazo de la granada aturdidora: anillo de picos de luz con contorno, corazón blanco, lenguas naranjas y pavesas que caen dando chispazos
+      const R = o.R, low = OPT.fx === 'bajo', u = rkOut(Math.min(1, f * 2.2)), hu = f < 0.26 ? 0 : R * 0.95 * rkOut((f - 0.26) / 0.74), al = f < 0.35 ? 1 : 1 - (f - 0.35) / 0.65, n = 18, h = (i, s) => srnd(i, s + 1270); g.save(); g.translate(x, y); g.lineJoin = 'round';
+      const pico = (k, e, c, bo) => { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = i * TAU / (n * 2) + 0.12, r = R * u * k * (i % 2 ? 0.56 + 0.08 * h(i, 3) : 0.82 + 0.3 * h(i, 2)) + e; i ? g.lineTo(Math.cos(a) * r, Math.sin(a) * r) : g.moveTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); if (bo) { g.strokeStyle = bo; g.lineWidth = 6; g.stroke(); } g.fillStyle = c; g.fill(); };
+      g.save(); if (hu) { g.beginPath(); g.rect(-R * 2, -R * 2, R * 4, R * 4); for (let i = 0; i <= 36; i++) { const a = -i * TAU / 36, q = hu * (1 + 0.16 * Math.sin(i * 5.1) + 0.08 * Math.sin(i * 2.3)); i ? g.lineTo(Math.cos(a) * q, Math.sin(a) * q) : g.moveTo(q, 0); } g.closePath(); g.clip('evenodd'); }   // se vacía por el centro
+      g.globalAlpha = al * 0.9; pico(1, 0, '#ff8a1e', '#7a2306'); pico(0.84, 0, '#ffd34a'); g.globalAlpha = al; pico(0.66, 0, '#fffdf0'); g.restore(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.9 - f * 2.4); g.drawImage(rkGlowSpr('255,250,225'), -R * 1.2, -R * 1.2, R * 2.4, R * 2.4); g.globalCompositeOperation = 'source-over';
+      if (f > 0.16) { const q = clamp((f - 0.16) / 0.6, 0, 1); g.globalAlpha = al * 0.9; for (let i = 0; i < (low ? 8 : 16); i++) { const a = i * TAU / 16 + h(i, 5) * 0.4, d = R * (0.5 + 0.7 * rkOut(q)) * (0.8 + 0.3 * h(i, 6)), s = (8 + 10 * h(i, 7)) * (1 - q * 0.6); g.strokeStyle = i % 3 ? '#fff3c0' : '#ff9a2e'; g.lineWidth = 3.2 * (1 - q) + 0.6; g.beginPath(); g.moveTo(Math.cos(a) * (d - s * 1.6), Math.sin(a) * (d - s * 1.6)); g.lineTo(Math.cos(a + 0.09) * d, Math.sin(a + 0.09) * d); g.lineTo(Math.cos(a - 0.04) * (d + s * 0.4), Math.sin(a - 0.04) * (d + s * 0.4)); g.lineTo(Math.cos(a + 0.05) * (d + s * 1.5), Math.sin(a + 0.05) * (d + s * 1.5)); g.stroke(); } }
       g.restore();
     } else if (o.k === 'bkmush') {   // hongo de humo y fuego del Howitzer Impact (determinista)
       const R = o.R, sp = rkOut(Math.min(1, f * 1.8)), low = OPT.fx === 'bajo'; g.save();

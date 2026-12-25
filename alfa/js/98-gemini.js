@@ -53,8 +53,23 @@ function gnTwin() {   // evolución «Gemelos»: deja una gemela que estalla al 
 
 // ---------------------------------------------------------------- C: Nano Banana
 function gnBanana() {
-  const a = P.angle; bulletOut(P.x + Math.cos(a) * 20, P.y + Math.sin(a) * 20, a, 520, 80 * P.wDmg, { style: 'gnbanana', r: 10, life: 0.8, hitsLeft: 1, color: '#facc15', knock: 20, boom: { r: 140, k: 1, col: '#9b72f5' } });
+  const a = P.angle; bulletOut(P.x + Math.cos(a) * 20, P.y + Math.sin(a) * 20, a, 520, 80 * P.wDmg, { style: 'gnbanana', r: 10, life: 0.8, hitsLeft: 1, color: '#facc15', knock: 20, boom: { r: 140, k: 1, col: EF_PIXEL } });
   rfx({ k: 'gnprompt', x: P.x, y: P.y, o: P, life: 0.9 }); sfx('throw');
+}
+function gnPlatano(g, o, x, y) {   // la imagen del plátano se agranda, se pixela y salta en baldosas hasta el borde de la explosión (140)
+  const low = OPT.fx === 'bajo', N = low ? 10 : 15, PL = artGet('fx-platano'); if (!PL) return; const M = efEstHoja('gnpx' + N, N, (q, H) => { q.imageSmoothingQuality = 'high'; const h = PL.height; q.drawImage(PL, h * 1.06, h * 0.06, h * 0.88, h * 0.88, -H, -H, H * 2, H * 2); });
+  const f = o.t / o.life, sube = Math.min(1, o.t / 0.1), v = clamp((o.t - 0.26) / (o.life - 0.26), 0, 1), D = 176 * rkBack(sube), w = D / N, e = 1 - (1 - v) ** 3; g.save(); g.translate(x, y);
+  if (f < 0.4) { g.globalCompositeOperation = 'lighter'; const s = 60 + 190 * rkOut(f / 0.4); g.globalAlpha = 0.3 * (1 - f / 0.4); g.drawImage(cdSoft('255,214,70'), -s, -s, s * 2, s * 2); g.globalCompositeOperation = 'source-over'; }
+  g.rotate(o.rot || 0); g.imageSmoothingEnabled = false;
+  for (let c = 0; c < 2; c++) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {   // primero las sombras, luego las baldosas
+    const X = (i + 0.5) / N - 0.5, Y = (j + 0.5) / N - 0.5, d = Math.hypot(X, Y); if (d > 0.56) continue; const r1 = srnd(i * 31 + j, 9811), r2 = srnd(i * 17 + j, 9812), al = Math.min(1, (1 - v) * (1.6 + 2 * r2)), a = Math.atan2(Y, X) + (r1 - 0.5) * 0.9, k = (30 + 96 * r2) * e, z = w * (1 + 0.55 * Math.sin(Math.PI * Math.min(1, v * 1.1)) * r1) * (1 - 0.45 * v), px = X * D + Math.cos(a) * k, py = Y * D + Math.sin(a) * k;
+    g.save(); g.translate(px, py); if (v > 0) g.rotate((r1 - 0.5) * 7 * e); if (!c) { if (low) { g.restore(); continue; } g.globalAlpha = 0.3 * al; g.globalCompositeOperation = 'source-over'; g.drawImage(efHojaNegra(M, N), i, j, 1, 1, -z / 2 + 3, -z / 2 + 6 + 10 * Math.sin(Math.PI * v), z, z); } else { g.globalAlpha = al; g.drawImage(M, i, j, 1, 1, -z * 0.47, -z * 0.47, z * 0.94, z * 0.94); } g.restore();
+  }
+  if (v > 0) for (let i = 0; i < (low ? 10 : 26); i++) { const a = i * 2.399 + (o.s || 0) * 6, k = (24 + 118 * srnd(i, 9813)) * e, z = (6 + 8 * srnd(i, 9814)) * (1 - v * 0.6); g.save(); g.translate(Math.cos(a) * k, Math.sin(a) * k); g.rotate(e * 5 * (srnd(i, 9815) - 0.5)); g.globalAlpha = Math.min(1, (1 - v) * 2.4); g.fillStyle = 'rgba(20,16,34,.55)'; g.fillRect(-z / 2 - 1, -z / 2 - 1, z + 2, z + 2); g.fillStyle = ['#4b8df8', '#ef5a5a', '#8f6cf0', '#3fbf74'][i % 4]; g.fillRect(-z / 2, -z / 2, z, z); g.fillStyle = 'rgba(255,255,255,.4)'; g.fillRect(-z / 2, -z / 2, z, z * 0.28); g.restore(); }   // píxeles de los colores de la chispa
+  g.restore();
+}
+function efHojaNegra(M, N) {   // la misma hoja en negro, para la sombra
+  return efEstHoja('gnpxn' + N, N, (q, H) => { q.drawImage(M, -H, -H, H * 2, H * 2); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#1a1208'; q.fillRect(-H, -H, H * 2, H * 2); });
 }
 AIB.gnbanana = {
   draw(b, x, y, a) {
@@ -70,8 +85,8 @@ AIB.gnbanana = {
     if (Math.random() < 0.5) rfx({ k: 'gntw', x: b.x + rand(-6, 6), y: b.y + rand(-6, 6), life: 0.4, s: rand(3, 5) });
   },
   hit(b, e) {   // la imagen «generada» estalla en píxeles de colores
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const px = e.x - 45 + i * 30 + 15, py = e.y - 45 + j * 30 + 15, a = Math.atan2(py - e.y, px - e.x); rfx({ k: 'gnpix', x: px, y: py, vx: Math.cos(a) * rand(160, 300), vy: Math.sin(a) * rand(160, 300), drag: 0.1, life: rand(0.5, 0.8), vr: rand(-8, 8), c: (i + j) % 4 }); }
-    rfx({ k: 'gnspark', x: e.x, y: e.y, life: 0.5, R: 120, rot: 0 }); rkGlow(e.x, e.y, 150, 0.3, '250,204,21'); game.shake = Math.max(game.shake, 7);
+rfx({ k: 'gnplat', x: b.x, y: b.y, rot: Math.atan2(b.vy, b.vx) + 0.6, life: 1.15, s: srnd(Math.round(b.x + b.y), 9801) });
+    rfx({ k: 'gnspark', x: e.x, y: e.y, life: 0.3, R: 70, rot: 0 }); game.shake = Math.max(game.shake, 7);
   },
 };
 
@@ -168,6 +183,7 @@ aiReg('gn', {
       g.globalAlpha = 1; gnStar(g, x, y, R, f * 6); g.fillStyle = gnGrad(g, x, y, R); g.fill();
       g.strokeStyle = `rgba(${GN_P},${0.6 * f})`; g.lineWidth = 2; efCirc(g, x, y, 120 * (1 - f) + 20);
     } else if (k === 'gntw') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; gnStar(g, x, y, o.s * (1 - f * 0.5), f * 3); g.fillStyle = '#fef08a'; g.fill(); }
+    else if (k === 'gnplat') gnPlatano(g, o, x, y);
     else if (k === 'gnpix') {   // píxeles de la imagen generada
       g.save(); g.translate(x, y); g.rotate(o.vr * o.t); g.globalAlpha = 1 - f; const s = 11 * (1 - f * 0.4); efTesela(g, s, ['#facc15', `rgb(${GN_B})`, `rgb(${GN_V})`, `rgb(${GN_P})`][o.c]); g.restore();
     } else if (k === 'gnprompt') {   // cajita de «prompt» sobre Gemini

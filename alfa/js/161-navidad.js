@@ -15,6 +15,9 @@ function nvSuelo(g) {   // regalos al pie del árbol
 function nvArbol(g, x, y, r, t) {   // el árbol; sus luces, aparte (nvArbolLuz)
   nvPieza(g, 160, 160, 312, 312, x + Math.sin(t * 0.8) * 1.6, y + Math.cos(t * 0.7) * 1.2, r / 100 * (1 + 0.006 * Math.sin(t * 1.1)), 0);
 }
+function nvIslote(g, u, v, w, h, x, y, k) {   // los islotes de alrededor, nevados (arte/nevada.py islotes): recorte de la hoja `aire` desde x = 395
+  const im = artGet('navidad-islotes'); if (!im) return false; const q = im.naturalWidth / 611; g.drawImage(im, (u - w / 2 - 395) * q, 0, w * q, h * q, x - w / 2 * k, y - h / 2 * k, w * k, h * k); return true;
+}
 function nvCopa(g, u, v, x, y, k, rot) {   // las copas del jardín, con la nieve encima (arte/nevada.py)
   const im = artGet('navidad-copas'); if (!im) return false; const q = im.naturalWidth / 780; g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(im, (2 + u * 260) * q, (2 + v * 260) * q, 256 * q, 256 * q, -128 * k, -128 * k, 256 * k, 256 * k); g.restore(); return true;
 }

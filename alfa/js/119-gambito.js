@@ -64,10 +64,13 @@ HEROES.gambito = { head: SKIN.claro, suit: '#6b4423', line: '#2a1a0e', fist: '#1
 // ---------------------------------------------------------------- cartas cinéticas (disparo y C)
 AIB.rlcard = {
   draw(b, x, y) {
-    const g = ctx; g.save(); g.translate(x, y); g.rotate(game.t * 22 + b.rot);
-    rlCard(g, 9, 13, '', 0.7 + 0.3 * Math.sin(game.t * 40 + b.x), b.suit !== 1);
-    g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${RL_P})`; g.lineWidth = 1.2; g.globalAlpha = 0.8;   // chispazos de la carga
-    g.beginPath(); for (let k = 0; k < 4; k++) { const aa = k * 1.6 + Math.floor(game.t * 30) * 0.9; g.moveTo(0, 0); g.lineTo(Math.cos(aa) * 10, Math.sin(aa) * 10); } g.stroke();
+    const g = ctx, a = Math.atan2(b.vy, b.vx), low = OPT.fx === 'bajo', H = b.big ? 34 : 25, lat = 0.8 + 0.2 * Math.sin(game.t * 34 + b.x * 0.05); g.save(); g.translate(x, y);
+    g.save(); g.rotate(a); g.globalCompositeOperation = 'lighter'; const L = low ? 34 : 58;   // estela cinética que se afila hacia atrás
+    for (const [w, c, al, l] of [[H * 0.5, RL_P, 0.4, 1], [H * 0.24, RL_PL, 0.75, 0.74], [H * 0.08, '255,255,255', 0.9, 0.5]]) { g.globalAlpha = al * lat; g.fillStyle = `rgb(${c})`; g.beginPath(); g.moveTo(4, -w); g.quadraticCurveTo(-L * l * 0.4, -w * 0.5, -L * l, 0); g.quadraticCurveTo(-L * l * 0.4, w * 0.5, 4, w); g.closePath(); g.fill(); }
+    g.globalAlpha = 0.6 * lat; g.drawImage(rkGlowSpr(RL_P), -H, -H, H * 2, H * 2); g.restore();
+    g.rotate(game.t * 15 + b.rot); rlCard(g, H * 0.68, H, '', 0.7 + 0.3 * lat, b.suit !== 1);
+    if (!low) { g.globalCompositeOperation = 'lighter'; g.lineJoin = 'round'; const s = Math.floor(game.t * 24);   // chispazos de la carga: saltan del canto en zigzag
+      for (let k = 0; k < 3; k++) { const q = srnd(s + k * 7, 8101) * TAU, u = Math.cos(q), v = Math.sin(q), n = 0.5 - srnd(s + k, 8102); g.beginPath(); g.moveTo(u * H * 0.3, v * H * 0.3); g.lineTo(u * H * 0.52 - v * n * 11, v * H * 0.52 + u * n * 11); g.lineTo(u * H * 0.62 + v * n * 9, v * H * 0.62 - u * n * 9); g.lineTo(u * H * 0.92, v * H * 0.92); g.globalAlpha = 0.8; g.strokeStyle = `rgb(${RL_P})`; g.lineWidth = 3; g.stroke(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.1; g.stroke(); } }
     g.restore();
   },
   hit(b, e) {   // la carga cinética estalla: salpica a los de alrededor

@@ -63,6 +63,7 @@ HEROES.piccolo = { head: '#4ade80', suit: '#6d28d9', line: '#1e1b4b', fist: '#4a
 AIB.pcki = {
   draw(b, x, y) {
     const g = ctx, sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp;
+    if (efProy(g, b, x, y, Math.atan2(uy, ux), Math.max(9.5, b.r * 1.35), '#f2c230')) return;
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     g.globalAlpha = 0.5; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 7; g.beginPath(); g.moveTo(x - ux * 20, y - uy * 20); g.lineTo(x, y); g.stroke();
     g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(PC_K), x - 13, y - 13, 26, 26);
@@ -207,6 +208,13 @@ aiReg('pc', {
 if (o.k === 'pccrater') { const k = Math.min(1, (1 - f) * 2.5), q = artGet('fx-quemado'), R = o.R * 1.25; g.save(); if (q) { g.globalAlpha = 0.85 * k; g.drawImage(q, x - R, y - R, R * 2, R * 2); } g.globalAlpha = k; efCrater(g, x, y, o.R / 150, o.a || 0); g.restore(); }
   },
 });
+function pcBrazo(g, L, on) {   // brazo de goma: hombro ancho, tramo fino en medio, antebrazo marcado y muñequera; ondea mientras se estira
+  const n = Math.max(8, Math.ceil(L / 7)), gr = q => 7 + 3.2 * Math.pow(1 - q, 6) + 2.6 * Math.exp(-(((q - 0.86) * L / 26) ** 2)) - 1.1 * Math.sin(Math.PI * q), ej = q => Math.sin(q * L * 0.05 - game.t * 34) * on * 9 * Math.sin(Math.PI * q);
+  const traza = (k, d) => { g.beginPath(); for (let i = 0; i <= n; i++) { const q = i / n; g.lineTo(q * L, ej(q) - gr(q) * k + d); } for (let i = n; i >= 0; i--) { const q = i / n; g.lineTo(q * L, ej(q) + gr(q) * k + d); } g.closePath(); };
+  traza(1, 0); g.lineJoin = 'round'; g.strokeStyle = '#0f3d22'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#2f8f4a'; g.fill(); traza(0.8, -0.9); g.fillStyle = '#4cc46c'; g.fill(); traza(0.24, -3.2); g.fillStyle = 'rgba(190,255,200,.55)'; g.fill();
+  const m = Math.max(1, Math.floor((L - 34) / 30)); for (let i = 0; i < m; i++) { const x = 20 + i * 30, q = x / L, r = gr(q), y = ej(q); g.fillStyle = '#b85f7e'; g.beginPath(); g.ellipse(x, y + 0.6, 9, r * 0.66, 0, 0, TAU); g.fill(); g.fillStyle = '#ee9ab4'; g.beginPath(); g.ellipse(x, y - 0.3, 8, r * 0.54, 0, 0, TAU); g.fill(); g.strokeStyle = '#c56f8d'; g.lineWidth = 1; g.beginPath(); for (const d of [-3.4, 0, 3.4]) { g.moveTo(x + d, y - r * 0.42); g.quadraticCurveTo(x + d + 1.4, y, x + d, y + r * 0.36); } g.stroke(); }
+  if (L > 34) { const x = L - 15, q = x / L, r = gr(q) + 1.4, y = ej(q); g.fillStyle = '#7a1f2c'; g.beginPath(); g.roundRect(x - 5, y - r, 10, r * 2, 3); g.fill(); g.fillStyle = '#c93a4c'; g.beginPath(); g.roundRect(x - 4, y - r + 1, 8, r * 1.5, 2.5); g.fill(); }
+}
 function pcAir(Q, cx, cy) {
   const g = ctx;
   if (Q.pcCh > 0) {   // carga del Makankosappo: chispas en espiral en los dedos
@@ -221,8 +229,8 @@ function pcAir(Q, cx, cy) {
     const sx = Q.x - cx + Math.cos(Q.angle) * 6 - Math.sin(Q.angle) * 10, sy = Q.y - cy + Math.sin(Q.angle) * 6 + Math.cos(Q.angle) * 10;
     const out = Q.pcArm > 0.32 ? rkOut((0.5 - Q.pcArm) / 0.18) : Q.pcArm / 0.32, tx = sx + (Q.pcAX - cx - sx) * out, ty = sy + (Q.pcAY - cy - sy) * out;
     if (artGet('fx-brazo')) {   // brazo y mano modelados, con sus manchas rosas
-      const L = Math.hypot(tx - sx, ty - sy), a = Math.atan2(ty - sy, tx - sx); if (L > 8) { animArm(sx, sy, tx, ty, 13, '#3fae5c', '#4cc46c'); g.save(); g.translate(sx, sy); g.rotate(a); for (let s = 20, i = 0; s < L - 12; s += 24, i++) { g.globalAlpha = 0.75; g.fillStyle = '#e58aa8'; g.beginPath(); g.ellipse(s, i % 2 ? 1 : -1, 5.5, 3.1, 0, 0, TAU); g.fill(); g.globalAlpha = 0.4; g.fillStyle = '#ffd9e4'; g.beginPath(); g.ellipse(s - 1, (i % 2 ? 1 : -1) - 1, 2.6, 1.1, 0, 0, TAU); g.fill(); } g.restore(); }
-      if (Q.pcArm > 0.32) drawPalm(tx, ty, a, 13, '#4cc46c'); else drawFist(tx, ty, a, 12, '#4cc46c');
+      const L = Math.hypot(tx - sx, ty - sy), a = Math.atan2(ty - sy, tx - sx); if (L > 8) { g.save(); g.translate(sx, sy); g.rotate(a); pcBrazo(g, L, Q.pcArm > 0.32 ? 1 - out : 0); g.restore(); }
+      if (Q.pcArm > 0.32) drawPalm(tx, ty, a, 16, '#4cc46c'); else drawFist(tx, ty, a, 14.5, '#4cc46c');
     } else { g.save(); g.lineCap = 'round'; g.strokeStyle = '#14532d'; g.lineWidth = 8; g.beginPath(); g.moveTo(sx, sy); g.lineTo(tx, ty); g.stroke();
     g.strokeStyle = '#4ade80'; g.lineWidth = 5.5; g.stroke();
     const L = Math.hypot(tx - sx, ty - sy); for (let s = 18; s < L - 10; s += 26) { const q = s / (L || 1); hcirc(sx + (tx - sx) * q, sy + (ty - sy) * q, 1.6, '#f9a8d4'); }

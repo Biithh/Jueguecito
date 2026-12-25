@@ -18,7 +18,7 @@ function skMake(base, id) {   // copia del personaje con los cambios de la skin
   const o = d.c || {};
   return Object.assign({}, base, o, { skin: id, ability: Object.assign({}, base.ability, o.ability || {}), ult: Object.assign({}, base.ult, o.ult || {}) });
 }
-function skView(c) { return SKINS[c.id] ? skMake(c, skChosen(c.id)) : c; }   // lo que se ve en el vestuario
+function skView(c) { if (c.id === 'kaiju') return Object.assign({}, c, { name: GZ_STYLES.find(q => q[0] === gzStyle())[1] }); return SKINS[c.id] ? skMake(c, skChosen(c.id)) : c; }   // lo que se ve en el vestuario
 function skPerks(base, d) {
   const L = (d.perks || []).map(q => Object.assign({ tier: 2 }, q)), c = skMake(base, d.id), E = d.evo || {};
   if (E.ab) L.push({ id: 'evo_ab', tier: 2, max: 1, kind: 'Habilidad', name: E.ab[0], desc: `Mejora «${c.ability.name}»: ${E.ab[1]}`, apply: () => { P.evoAb = true; } });

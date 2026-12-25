@@ -37,7 +37,7 @@ function lvSummon(x, y) {
   rfx({ k: 'lvspot', x, y, life: 0.9 }); rkGlow(x, y, 60, 0.3, LV_Y);
   for (let i = 0; i < 10; i++) { const a = i * TAU / 10, d = rand(40, 60); rfx({ k: 'lvdot', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: -Math.cos(a) * d * 2.2, vy: -Math.sin(a) * d * 2.2, drag: 0.05, life: 0.4 }); }
 }
-function lvGolden(Q) { rfx({ k: 'lvting', o: Q, x: Q.x, y: Q.y, life: 0.55 }); rkRing(Q.x, Q.y, Q.r, 90, 0.4, 5, LV_G, 0); for (let i = 0; i < 14; i++) { const a = i * TAU / 14; rfx({ k: 'lvdot', x: Q.x, y: Q.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, drag: 0.04, life: 0.5, big: 1 }); } }
+function lvGolden(Q) { rfx({ k: 'lvoro', x: Q.x, y: Q.y, life: 1.5 }); rfx({ k: 'lvting', o: Q, x: Q.x, y: Q.y, life: 0.55 }); rkRing(Q.x, Q.y, Q.r, 90, 0.4, 5, LV_G, 0); for (let i = 0; i < 14; i++) { const a = i * TAU / 14; rfx({ k: 'lvdot', x: Q.x, y: Q.y, vx: Math.cos(a) * 200, vy: Math.sin(a) * 200, drag: 0.04, life: 0.5, big: 1 }); } }
 
 // ---------------------------------------------------------------- Forma verdadera
 function lvRevealStart(Q) {
@@ -78,6 +78,7 @@ function drawVerityGround(cx, cy) {
     if (o.k === 'lvspot') {   // foco desde arriba y carita pintada en el suelo
       const x = o.x - cx, y = o.y - cy, up = f < 0.2 ? rkOut(f / 0.2) : 1 - (f - 0.2) / 0.8;
       g.save(); g.globalAlpha = up * 0.8; g.drawImage(lvSmileSpr(), x - 22, y - 22, 44, 44); g.globalCompositeOperation = 'lighter'; g.globalAlpha = up * 0.6; g.drawImage(rkGlowSpr(LV_W), x - 46, y - 46, 92, 92); g.restore();
+    } else if (o.k === 'lvoro') { lvOro(g, o.x - cx, o.y - cy, f);
     } else if (o.k === 'lvwave') {   // onda de miedo: aro oscuro con borde rojo
       const x = o.x - cx, y = o.y - cy, R = o.R * rkOut(f), al = 1 - f;
       g.save(); g.globalAlpha = al * 0.55; g.strokeStyle = '#1c0505'; g.lineWidth = 26 * (1 - f) + 4; efCirc(g, x, y, R);
@@ -85,11 +86,21 @@ function drawVerityGround(cx, cy) {
     }
   }
 }
+function lvOro(g, x, y, f) {   // sonrisa de oro que se despliega a los pies: labio granate, dientes de oro macizo y un destello que los recorre
+  const ab = rkBack(Math.min(1, f / 0.22)), al = f > 0.72 ? 1 - (f - 0.72) / 0.28 : 1, A = 1.18 * ab, R0 = 46, R1 = 84, n = 11, c = Math.PI / 2; if (A <= 0.02) return;
+  const gro = u => (R1 - R0) * Math.pow(Math.cos(u * Math.PI / 2), 0.62), P2 = (u, v) => { const a = c + u * A, r = (R0 + R1) / 2 + gro(u) * (v - 0.5); return [x + Math.cos(a) * r, y - 14 + Math.sin(a) * r]; };
+  const banda = (u0, u1, v0, v1, e = 0) => { g.beginPath(); for (let i = 0; i <= 10; i++) { const p = P2(u0 + (u1 - u0) * i / 10, v0 - e); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } for (let i = 10; i >= 0; i--) { const p = P2(u0 + (u1 - u0) * i / 10, v1 + e); g.lineTo(p[0], p[1]); } g.closePath(); };
+  g.save(); g.lineJoin = 'round'; g.globalAlpha = al * 0.5; g.drawImage(rkGlowSpr(LV_G), x - 120, y - 80, 240, 220); g.globalAlpha = al; banda(-1, 1, 0, 1, 0.1); g.fillStyle = '#5a1010'; g.fill(); g.strokeStyle = '#22060a'; g.lineWidth = 6; g.stroke();
+  const G = g.createLinearGradient(x, y + 24, x, y + 74); G.addColorStop(0, '#fff3b0'); G.addColorStop(0.35, '#ffd23f'); G.addColorStop(0.7, '#e09a12'); G.addColorStop(1, '#a9650a');
+  for (let i = 0; i < n; i++) { const u0 = -0.95 + i * 1.9 / n + 0.012, u1 = -0.95 + (i + 1) * 1.9 / n - 0.012; for (const [v0, v1] of [[0.05, 0.47], [0.53, 0.95]]) { banda(u0, u1, v0, v1); g.fillStyle = G; g.fill(); g.strokeStyle = 'rgba(90,40,4,.75)'; g.lineWidth = 1.3; g.stroke(); } }
+  const s = -1 + ((f - 0.2) / 0.42) * 2; if (s > -1.1 && s < 1.1) { g.save(); banda(-0.95, 0.95, 0.05, 0.95); g.clip(); g.globalCompositeOperation = 'lighter'; const p = P2(clamp(s, -1, 1), 0.5); g.globalAlpha = al * 0.95; g.drawImage(rkGlowSpr(LV_W), p[0] - 34, p[1] - 40, 68, 80); g.restore(); const q = 15 * Math.cos(clamp(s, -1, 1) * 1.3); g.translate(p[0], p[1]); g.rotate(f * 4); g.globalAlpha = al; g.fillStyle = '#fffbe6'; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r = i % 2 ? q * 0.2 : q * 1.5; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); }
+  g.restore();
+}
 function lvDarkSpr() { return rkSpr('lvdark', 128, (g, S) => { const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(20,4,4,.8)'); gr.addColorStop(0.6, 'rgba(40,6,6,.35)'); gr.addColorStop(1, 'rgba(40,6,6,0)'); g.fillStyle = gr; g.fillRect(0, 0, S, S); }); }
 function drawVerityAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
-    if (o.t < 0 || o.k.charCodeAt(0) !== 108 || o.k.charCodeAt(1) !== 118 || o.k === 'lvspot' || o.k === 'lvwave') continue;   // solo las 'lv…'
+    if (o.t < 0 || o.k.charCodeAt(0) !== 108 || o.k.charCodeAt(1) !== 118 || o.k === 'lvspot' || o.k === 'lvwave' || o.k === 'lvoro') continue;   // solo las 'lv…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'lvdot') {   // lunar dorado brillante (como los del traje)
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.95; const s = o.big ? 2.4 : 1.6; g.drawImage(rkGlowSpr(LV_G), x - s * 4, y - s * 4, s * 8, s * 8); g.fillStyle = '#fff7cc'; g.beginPath(); g.arc(x, y, s * (1 - f * 0.5), 0, TAU); g.fill(); g.restore();

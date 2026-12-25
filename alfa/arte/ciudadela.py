@@ -1,6 +1,6 @@
 """La base: una ciudadela flotante. python ciudadela.py <salida.png> [escala] [muestras] [x0,y0,x1,y1]
 Todo en píxeles del juego. Las posiciones de estaciones, árboles, setos y farolas están también en js/134-ciudadela.js."""
-import sys; from kit import *; import kit
+import sys, os; from kit import *; import kit
 W, H, M = 2600, 1700, 300; CX, CY = 1040, 860
 RUNA = '/usr/share/fonts/truetype/freefont/FreeMono.ttf'; FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
 ST = {'start': (1040, 232), 'chars': (240, 250), 'maps': (228, 860), 'syn': (262, 1478), 'opts': (660, 1478), 'ach': (1040, 1470), 'gacha': (1470, 1494), 'net': (1500, 264), 'chamber': (1700, 264), 'hielo': (2170, 1430), 'ult': (2460, 1075), 'perks': (2070, 1065)}
@@ -82,13 +82,14 @@ def main():
         if abs(math.sin(a)) < .9 and abs(math.cos(a)) < .9 or True: 
             for d in (-.09, .09): B(gold()).add(tr(cyl(2.6, 4, 12, 1), CX+math.cos(a+d)*129, CY+math.sin(a+d)*129), '#f2c860') if min(abs(((a+d-t+math.pi) % TAU)-math.pi) for t in (-math.pi/2, math.pi/2)) > .7 else None
     # ---------------- los cuatro jardines
+    JAR = []
     for gi, g in enumerate(gard):
         seed(20+gi); curb(g, 12, -8, 14, LIGHT, 32, b=3); c = g.centroid; sx = -1 if c.x < CX else 1; sy = -1 if c.y < CY else 1; x0, y0, x1, y1 = g.bounds; inn = g.buffer(-10)
         ox, oy = (x0+x1)/2-sx*-40, (y0+y1)/2-sy*-10; ox = 505 if sx < 0 else 1575; oy = 540 if sy < 0 else 1180
         big = (sx < 0) == (sy < 0)   # noroeste y sureste: fuente; los otros dos: gran roble con banco
         path = circle(ox, oy, 74); beds = g.buffer(-16).difference(g.buffer(-44)); 
         rays = unary_union([LineString([(ox, oy), (ox+math.cos(t)*600, oy+math.sin(t)*600)]).buffer(24, cap_style=2) for t in (0, math.pi/2, math.pi, -math.pi/2)]).intersection(g.buffer(-4)); walk = path.union(rays).intersection(g.buffer(-3))
-        lawn(inn.difference(walk.buffer(4)), 0, dens=.13, stripes=46, cols=('#74bd48', '#a3dc62', '#5fa843'), base='#4f8a36'); slab(walk, -6, 0, '#a08a66', soil(), b=1); cobbles(walk, 26, -3, 5, LIGHT, gap=2.5, b=2, minA=40)
+        lawn(inn.difference(walk.buffer(4)), 0, dens=.13, stripes=46, cols=('#74bd48', '#a3dc62', '#5fa843'), base='#4f8a36'); JAR.append(g.buffer(-58).difference(walk.buffer(8))); slab(walk, -6, 0, '#a08a66', soil(), b=1); cobbles(walk, 26, -3, 5, LIGHT, gap=2.5, b=2, minA=40)
         for part in polys(g.buffer(-9).difference(g.buffer(-30)).difference(walk.buffer(14))): flowerbed(part, 0, [['#ff7fae', '#ffc4da', '#ffffff'], ['#ffb93a', '#fff0b8', '#ff8a3a'], ['#a78bfa', '#e2d6ff', '#7fb0ff'], ['#ff6a5c', '#ffc79a', '#fff6ea']][gi], dens=.03, size=5)
         ln = polys(g.buffer(-40))[0].exterior.difference(walk.buffer(30)); 
         for s in (ln.geoms if ln.geom_type == 'MultiLineString' else [ln]):
@@ -190,7 +191,7 @@ def main():
     for tx, ty, tr_, c, s in TREES: tree(tx, ty, tr_, s)
     for px, py, a_ in [(1935, 660, 0), (1935, 1060, 0), (560, 742+15, math.pi/2)][:2]: bench(px, py, a_)
     for px, py in [(1360, 770), (1500, 770), (1360, 950), (1500, 950), (580, 770), (440, 770), (580, 950), (440, 950)]: bench(px+70, py+(12 if py < 860 else -12), math.pi/2)
-    banners()
+    banners(); None if os.environ.get('SIN_JUEGOS') else jardines(unary_union(JAR))
     import json; json.dump(HEDGES, open(out+'.setos.json', 'w')); shoot(out, *crop, k, smp, alpha=True, expo=.0)
 
 # ---------------------------------------------------------------- mobiliario
@@ -329,20 +330,22 @@ def huellas_nieve(x, y, lake, g):   # botas que entran desde las losas, patas de
                 else: P.append((X_, Y_, a, 3.4, 2))
             if tipo == 1 and i % 7 < 3 and shapely.contains_xy(lib, px, py): P.append((px, py, a, 5, .9))
     return P
-def snow(g, x, y):   # nieve con ventisqueros, lago helado y corona de cristales
-    g0 = g; g = unary_union([g]+[circle(1858+RNG.uniform(-34, 30), RNG.uniform(1200, 1630), RNG.uniform(16, 44), 24) for _ in range(20)]+[circle(RNG.uniform(1900, 2520), 1180, RNG.uniform(8, 20), 24) for _ in range(14)]).buffer(12).buffer(-12).intersection(sbox(0, 1158, W-52, H-52)); x0, y0, x1, y1 = g.bounds; n = 1.8; nx, ny = int((x1-x0)/n)+2, int((y1-y0)/n)+2; X, Y = np.meshgrid(x0+np.arange(nx)*n, y0+np.arange(ny)*n); lake = Polygon([(x+math.cos(t)*(108+9*math.sin(t*3)+5*math.sin(t*7)), y+math.sin(t)*(104+8*math.sin(t*4+1))) for t in np.linspace(0, TAU, 90, endpoint=False)])
-    dl = shapely.distance(lake, shapely.points(X, Y)); de = shapely.distance(g.exterior, shapely.points(X, Y)); bd = np.clip(dl/40, 0, 1)*np.clip(de/40, .1, 1); u_, v_ = X*.9+Y*.43, -X*.43+Y*.9; rz = np.sin(v_*.21+5*fnoise(X, Y, .011, 3, 2))*np.clip(.55+1.4*fnoise(X, Y, .009, 12, 2), 0, 1)   # lomos que alarga el viento y ondas finas
-    PI = [(x_, y_, a_, w_, l_) for x_, y_, a_, w_, l_ in huellas_nieve(x, y, lake, g)]; KT = __import__('scipy.spatial').spatial.cKDTree(np.array([q[:2] for q in PI])); PA = np.array(PI); d_, j_ = KT.query(np.stack([X.ravel(), Y.ravel()], 1), distance_upper_bound=14); ok = np.isfinite(d_); q = PA[j_[ok]]; ax, ay = X.ravel()[ok]-q[:, 0], Y.ravel()[ok]-q[:, 1]; e_ = np.hypot((ax*np.cos(q[:, 2])+ay*np.sin(q[:, 2]))/q[:, 3], (-ax*np.sin(q[:, 2])+ay*np.cos(q[:, 2]))/q[:, 4]); pz = np.zeros(X.size); pz[ok] = np.clip(1.5-e_*1.1, 0, 1)-.35*np.exp(-((e_-1.7)/.35)**2); pz = pz.reshape(X.shape)
-    al = 8+15*fnoise(u_*.4, v_, .014, 9, 3); Z = (al+2.2*rz)*bd+2-9*np.clip(1-de/9, 0, 1)**2+5*np.exp(-((dl-16)/9)**2)-3*pz*np.clip(de/20, 0, 1); hondo = (np.clip((9-al)/14, 0, 1)*.4+np.clip(pz, 0, 1)*.5)[..., None]; CN = lin('#bccfe8')*(1-hondo)+lin('#7ea4d0')*hondo; m = shapely.contains_xy(g, X, Y) & (dl > 0)
+def snow(g, x, y):   # nieve con ventisqueros, lago helado y corona de cristales. El borde se funde en dos fotos: NIEVE=llena (nieve por todas partes; guarda la máscara) y NIEVE=nada (losas limpias); las une funde_nieve.py
+    g0 = g; g = unary_union([g]+[circle(1858+RNG.uniform(-34, 30), RNG.uniform(1200, 1630), RNG.uniform(16, 44), 24) for _ in range(20)]+[circle(RNG.uniform(1900, 2520), 1180, RNG.uniform(8, 20), 24) for _ in range(14)]).buffer(12).buffer(-12).intersection(sbox(0, 1158, W-52, H-52)); gv = g; g = unary_union([g0, sbox(A[0]+4, 1140, W-52, 1200)]).buffer(30).buffer(-30).intersection(sbox(0, 1140, W-52, H-52)); gn = g; g = g.buffer(120).intersection(sbox(0, 1096, W-52, H-52)); x0, y0, x1, y1 = g.bounds; n = 1.8; nx, ny = int((x1-x0)/n)+2, int((y1-y0)/n)+2; X, Y = np.meshgrid(x0+np.arange(nx)*n, y0+np.arange(ny)*n); lake = Polygon([(x+math.cos(t)*(108+9*math.sin(t*3)+5*math.sin(t*7)), y+math.sin(t)*(104+8*math.sin(t*4+1))) for t in np.linspace(0, TAU, 90, endpoint=False)])
+    dl = shapely.distance(lake, shapely.points(X, Y)); de = shapely.distance(gn.exterior, shapely.points(X, Y))*np.where(shapely.contains_xy(gn, X, Y), 1, -1); bd = np.clip(dl/40, 0, 1)*np.clip(de/60, .1, 1); u_, v_ = X*.9+Y*.43, -X*.43+Y*.9; rz = np.sin(v_*.21+5*fnoise(X, Y, .011, 3, 2))*np.clip(.55+1.4*fnoise(X, Y, .009, 12, 2), 0, 1)   # lomos que alarga el viento y ondas finas
+    PI = [(x_, y_, a_, w_, l_) for x_, y_, a_, w_, l_ in huellas_nieve(x, y, lake, gn)]; KT = __import__('scipy.spatial').spatial.cKDTree(np.array([q[:2] for q in PI])); PA = np.array(PI); d_, j_ = KT.query(np.stack([X.ravel(), Y.ravel()], 1), distance_upper_bound=14); ok = np.isfinite(d_); q = PA[j_[ok]]; ax, ay = X.ravel()[ok]-q[:, 0], Y.ravel()[ok]-q[:, 1]; e_ = np.hypot((ax*np.cos(q[:, 2])+ay*np.sin(q[:, 2]))/q[:, 3], (-ax*np.sin(q[:, 2])+ay*np.cos(q[:, 2]))/q[:, 4]); pz = np.zeros(X.size); pz[ok] = np.clip(1.5-e_*1.1, 0, 1)-.35*np.exp(-((e_-1.7)/.35)**2); pz = pz.reshape(X.shape)
+    al = 8+15*fnoise(u_*.4, v_, .014, 9, 3); Z = (al+2.2*rz)*bd+2+5*np.exp(-((dl-16)/9)**2)-3*pz*np.clip(de/20, 0, 1); gf = gn.union(sbox(1900, 1172, W+400, H+400)); df = shapely.distance(gf.exterior, shapely.points(X, Y))*np.where(shapely.contains_xy(gf, X, Y), 1, -1); fz = np.clip((df+84+80*fnoise(X, Y, .013, 41, 3)+44*fnoise(X, Y, .045, 42, 3))/165, 0, 1); fz = fz*fz*(3-2*fz); modo = os.environ.get('NIEVE', 'llena'); fz = np.where((Y < 1152) & (X > A[0]-6), 0, fz); sv = np.clip((60-df)/60, 0, 1); Z = Z*(1-sv)+np.maximum(Z, 6.5+1.6*fnoise(X, Y, .03, 44, 3))*sv
+    if modo == 'llena': np.savez(os.path.join(os.environ.get('NIEVE_M', '/tmp'), 'nieve_m.npz'), fz=fz.astype('f4'), x0=x0, y0=y0, n=n)
+    else: Z = np.where(fz < .97, -13, Z)
+    Z = Z+7*np.exp(-np.clip(Y-1166, 0, 99)/13)*(X > A[0]+20)*(Y > 1150)*(fz > .97); hondo = (np.clip((9-al)/14, 0, 1)*.4+np.clip(pz, 0, 1)*.5)[..., None]; CN = lin('#bccfe8')*(1-hondo)+lin('#7ea4d0')*hondo; m = shapely.contains_xy(g, X, Y) & (dl > 0)
     from scipy.ndimage import binary_dilation; ex = binary_dilation(m, np.ones((3, 3))) & ~shapely.contains_xy(g, X, Y); q_ = shapely.line_interpolate_point(g.exterior, shapely.line_locate_point(g.exterior, shapely.points(X[ex], Y[ex]))); X[ex] = shapely.get_x(q_); Y[ex] = shapely.get_y(q_); Z[ex] = -8; m |= ex; jj, ii = np.nonzero(m[:-1, :-1] & m[:-1, 1:] & m[1:, :-1] & m[1:, 1:]); c0 = jj*nx+ii; F = np.stack([c0, c0+1, c0+nx+1, c0+nx], 1)
     slab(g0.difference(lake), -14, -4, '#c9d8ea', soil()); B(mat('nieve', .7, noise=.05, ao=.3, bump=.25, bscale=40), True).add((np.c_[X.ravel(), Y.ravel(), Z.ravel()], F.ravel(), np.full(len(F), 4)), CN.reshape(-1, 3))
     # la nieve se deshilacha sobre las losas: calvas de contorno blando que se van perdiendo y copos sueltos
-    seed(977); ra = []
-    for p in (g.exterior.interpolate(d) for d in np.arange(0, g.exterior.length, 5)):
+    seed(977); ra = []   # (se conserva el azar para que grietas y cristales sigan donde estaban)
+    for p in (gv.exterior.interpolate(d) for d in np.arange(0, gv.exterior.length, 5)):
         izq = p.x < 1905 and 1195 < p.y < 1640
         if not izq and not (p.y < 1192 and p.x < 2540): continue
         for _ in range(3 if izq else 1): a = (math.pi if izq else -math.pi/2)+RNG.uniform(-.9, .9); d = RNG.expovariate(1/(24 if izq else 7)); r = max(1.3, RNG.uniform(4, 13)*math.exp(-d/38)); ra.append(Point(p.x+math.cos(a)*d, p.y+math.sin(a)*d).buffer(r, 10))
-    for q in polys(unary_union(ra).buffer(2.4).buffer(-2.6).difference(g.buffer(-15))): slab(q, 0, 1.6+min(1.2, q.area**.5*.09), '#c6d6ec', mat('nieve', .7), min(2, q.area**.5*.16))
     slab(lake.buffer(4), -20, -3, '#4f9fc8', gloss()); 
     for k, (d, c) in enumerate([(q*5, mix('#a6d8ee', '#1f6fb0', (q/9)**.8)) for q in range(10)]): slab(lake.buffer(-d), -3, -1+k*.12, c, gloss(), b=.1)
     for i in range(20):   # grietas blancas del hielo
@@ -437,6 +440,48 @@ def carro():   # carro de flores con toldo a medias
     for i in range(5):
         for j in range(3): bush(-30+i*15, -13+j*13, 8.5, 27, leafs=4, dens=.13, flowers=([['#ff5a7a', '#ffd35c', '#a78bfa', '#ffffff', '#ff9a4a'][(i*2+j) % 5], '#fff6e0'], .4))
     [B(cloth()).add(tr(cbox(15, 20, 2.4, .8), -30+i*15, -26, 52, tilt=('X', .35)), '#e23b5a' if i % 2 else '#fff4e2') for i in range(5)]; [B(wood(), True).add(tube([(a, -19, 26), (a, -19, 54)], 1.5, 6), '#7c4e26') for a in (-36, 36)]
+def jardines(R):   # lo que da vida al césped: siega a franjas, margaritas, y en cada jardín un juego o una labor a medias
+    import mapa; mapa.M.hf = lambda X, Y: np.zeros(np.shape(X)); seed(401); wd = wood(); cl = cloth(); gl = gloss(); mt = metal()
+    libre = R.difference(unary_union([circle(630, 640, 76), sbox(552, 1004, 708, 1160), circle(1460, 632, 70), sbox(1384, 1030, 1544, 1138)])); shapely.prepare(libre)
+    x0, y0, x1, y1 = libre.bounds; X, Y = pts_in(libre, int(libre.area*.1)); k = np.floor((X-CX)/38).astype(int) % 2 == 0
+    for m, c, a0 in ((k, ('#b4ec70', '#d2f78e', '#9cdc5e'), -.35), (~k, ('#3f8a34', '#549e3e', '#33752c'), math.pi-.35)):   # franja clara peinada a un lado, oscura al otro
+        X_, Y_ = X[m], Y[m]; n = len(X_); a = a0+NR.normal(0, .5, n); h = NR.uniform(6, 10, n); w = 3*NR.uniform(.7, 1.3, n); ca, sa = np.cos(a), np.sin(a); ln = h*NR.uniform(.7, 1.2, n); V = np.empty((n, 3, 3)); V[:, 0] = np.c_[X_-sa*w, Y_+ca*w, np.zeros(n)]; V[:, 1] = np.c_[X_+sa*w, Y_-ca*w, np.zeros(n)]; V[:, 2] = np.c_[X_+ca*ln, Y_+sa*ln, h]
+        t = NR.random(n)[:, None]; C = lin(c[0])*(1-t)+lin(c[1])*t; C = np.where((NR.random(n) < .2)[:, None], lin(c[2]), C); B(leaf(), True).add((V.reshape(-1, 3), np.arange(n*3), np.full(n, 3)), np.repeat(C, 3, 0))
+    X, Y = pts_in(libre, 760); q = fnoise(X, Y, .02, 402, 2) > .2; NEN = []
+    for x, y in zip(X[q], Y[q]):   # margaritas y ranúnculos a corros, sin montarse
+        if any((x-a)**2+(y-b)**2 < 90 for a, b in NEN): continue
+        NEN.append((x, y)); am = RNG.random() < .22; flower(x, y, 9.5, RNG.uniform(3.6, 5.2), '#ffd84a' if am else '#ffffff', '#f0a020' if am else '#ffc928', 5 if am else 9)
+    M_ = lambda f, x, y, a: grupo(f, x, y, 0, a)
+    def croquet():
+        for x, y, a in ((-74, -16, .2), (-34, 18, -.3), (10, -18, .1), (52, 14, .5)): M_(lambda: B(mt, True).add(tube([(0, -10, 0), (0, -10, 15), (0, -6, 20), (0, 0, 21.5), (0, 6, 20), (0, 10, 15), (0, 10, 0)], 1.7, 8), '#fffdf6'), x, y, a)
+        for x, y, c in ((-52, 4, '#e23b4a'), (-6, 6, '#2f7fd8'), (28, -4, '#ffc62e'), (70, 26, '#2f9a58')): B(gl, True).add(tr(ball(6.4, 18), x, y, 12), c); B(gl, True).add(tr(tr(torus(6.3, .9, 22, 6), tilt=('X', .7)), x, y, 12), '#fff6e0')
+        B(wd, True).add(tube([(74, -22, 14), (30, -34, 15)], 2, 8), '#d8a868'); B(wd, True).add(tube([(24, -46, 14), (34, -22, 14)], 5.4, 14), '#a8562f'); B(gl, True).add(tube([(26.4, -40, 14), (27.6, -37, 14)], 5.7, 14), '#e23b4a')
+        for i, c in enumerate(('#e23b4a', '#ffc62e', '#2f7fd8', '#fffdf6')): B(gl, True).add(tr(cyl(3.4, 6, 14, .6), 84, -4, 4+i*6), c)
+    def merienda():
+        n, m, q = 9, 7, 9.4
+        for i in range(n):
+            for j in range(m): z = 11.4+1.3*math.sin(i*1.3+j*.8); B(cl).add(tr(cbox(q+.3, q+.3, 1.8, .2), (i-(n-1)/2)*q, (j-(m-1)/2)*q, z), ('#d8384a' if i % 2 and j % 2 else '#fff6ea' if not (i % 2 or j % 2) else '#ee8f96'))
+        def cesta(): B(wd, True).add(tr((lathe([(12, 0), (15, 11), (16.5, 13), (13.4, 12), (11, 4), (.5, 4)], 34)[0]*np.array([1.25, .9, 1]), lathe([(12, 0), (15, 11), (16.5, 13), (13.4, 12), (11, 4), (.5, 4)], 34)[1]), 0, 0, 13), '#b9803f'); [B(wd, True).add(tr((torus(12.4+k*1.05, 1.1, 34, 6)[0]*np.array([1.25, .9, 1]), torus(12, 1.1, 34, 6)[1]), 0, 0, 14.5+k*3.4), ('#d8a05a', '#a06a30')[k % 2]) for k in range(4)]; B(wd, True).add(tube([(0, -14, 24), (0, -9, 36), (0, 0, 40), (0, 9, 36), (0, 14, 24)], 1.7, 8), '#8a5a2c'); [B(gl, True).add(tr(ball(4.6, 14), a, b, 21), c) for a, b, c in ((-9, 2, '#d8283a'), (-3, -5, '#7fb83a'), (6, 3, '#d8283a'))]; B(cl, True).add(tube([(-2, 6, 22), (12, -7, 25)], 3.6, 12, 2.8), '#e0a85a')
+        M_(cesta, -24, -12, .3)
+        for x, y in ((16, 14), (30, -14)): B(gl, True).add(tr(cyl(8.6, 1.6, 28, .6), x, y, 13.4), '#fffdf6'); B(gl, True).add(tr(torus(7.6, .6, 28, 6), x, y, 15), '#5a9ad8')
+        g_ = [(0, 0), (12, -4), (12, 4)]; B(gl).add(tr(prism(g_, 0, 5, .8), 11, 14, 15), '#ffd35c'); B(gl, True).add(tr(cyl(4, 8, 18, 1), 5, -18, 13.4), '#2f7fd8'); B(gl, True).add(tr(cyl(3.2, .8, 18, .2), 5, -18, 21), '#7a4a22')
+        [B(cl).add(tr(tr(cbox(11, 14, 1.4, .3), tilt=('Y', s*.14)), -8+s*5.6, 17, 14, rot=0), '#fffaf0') for s in (-1, 1)]; B(cl).add(tr(cbox(25, 16.4, 1, .3), -8, 17, 12.8), '#7a3a8a'); [B(soil()).add(tr(cbox(7.6, .9, .4, .1), -8+s*5.8, 11.6+k*2.6, 16.2), '#8a8478') for s in (-1, 1) for k in range(5)]
+        B(cl, True).add(tr((ball(1, 16)[0]*np.array([13, 10, 5]), ball(1, 16)[1]), 34, 10, 14, rot=.4), '#4f9ad0'); [B(gl, True).add(tr(ball(1.2, 8), 34+a*7, 10+b*5, 18.4), '#fff') for a in (-1, 0, 1) for b in (-1, 1)]
+    def cometa():
+        p = [(-34, 0), (6, -23), (26, 0), (6, 23)]; o = (6, 0); C4 = ('#e8364e', '#ffc62e', '#2f7fd8', '#36a85a')
+        for k in range(4): a, b = p[k], p[(k+1) % 4]; B(cl).add(prism([o, a, b], 12, 13.4, .2), C4[k])
+        B(wd, True).add(tube([(-34, 0, 14), (26, 0, 14)], 1.3, 8), '#8a5a2c'); B(wd, True).add(tube([(6, -23, 14), (6, 23, 14)], 1.3, 8), '#8a5a2c'); L = [(-34-k*7, 9*math.sin(k*.75), 12) for k in range(11)]; B(cl, True).add(tube(L, 1, 6), '#fffdf6')
+        for k in range(2, 11, 2): x, y, z = L[k]; [B(cl).add(tr(prism([(0, 0), (s*8, -4.6), (s*8, 4.6)] if s > 0 else [(0, 0), (-8, 4.6), (-8, -4.6)], 0, 2, .3), x, y, z, rot=1.2), C4[(k//2) % 4]) for s in (-1, 1)]
+        Q = suave_([(6, 0, 14), (30, -20, 11), (52, -8, 11), (44, 16, 11), (62, 22, 11), (74, 6, 12)]); B(cl, True).add(tube(Q, .7, 6), '#fffdf6'); B(wd, True).add(tube([(70, -4, 13), (78, 16, 13)], 3, 12), '#c98b4a'); B(cl, True).add(tube([(72.4, 2, 13), (75.8, 10.5, 13)], 5.4, 14), '#fff3e0')
+    def jardinero():
+        def carretilla(): B(mt).add(prism([(-20, -15), (14, -17), (24, -9), (24, 9), (14, 17), (-20, 15)], 13, 27, 3), '#3f8f6a'); B(soil()).add(prism([(-17, -12), (13, -14), (21, -7), (21, 7), (13, 14), (-17, 12)], 24, 28.4, 1), '#4a3222'); [B(wd, True).add(tube([(20, s*7, 10), (-22, s*16, 15), (-50, s*17, 22)], 2.2, 8), '#b9803f') for s in (-1, 1)]; [B(cl, True).add(tube([(-44, s*16.8, 20.8), (-52, s*17, 22.6)], 3, 10), '#2a2430') for s in (-1, 1)]; B(soil(), True).add(tr(tr(torus(7.5, 3.4, 24, 8), tilt=('X', math.pi/2)), 32, 0, 9), '#2a2a30'); [bush(a, b, 7.4, 27, leafs=4, dens=.14, flowers=([c, '#fff6e0'], .42)) for a, b, c in ((-9, -5, '#ff5a7a'), (4, 6, '#ffd35c'), (14, -5, '#a78bfa'), (-8, 7, '#ff9a4a'), (3, -8, '#ffffff'), (15, 6, '#ff7ab8'))]
+        M_(carretilla, 6, -4, .25)
+        def regadera(): B(mt, True).add(tr(lathe([(10, 0), (10.6, 16), (8, 18), (7.4, 15), (.5, 14)], 28), 0, 0, 8), '#4f8fd0'); B(mt, True).add(tube([(9, 0, 13), (19, 0, 21), (27, 0, 26)], 2.6, 10, 1.8), '#4f8fd0'); B(mt, True).add(tr(tr(cyl(5.6, 2, 18, .6), tilt=('Y', .7)), 28, 0, 26), '#c8d4e2'); B(mt, True).add(tube([(-10, 0, 12), (-19, 0, 20), (-10, 0, 27), (4, 0, 25)], 1.7, 8), '#3a70ac')
+        M_(regadera, -58, 6, 2.5)
+        for x, y, c, f in ((56, -20, '#c9683f', '#ff5a7a'), (72, -8, '#d8784f', '#ffd35c'), (60, 14, '#b95a34', '#ffffff')): B(stone(), True).add(tr(lathe([(6.4, 0), (8.6, 14), (9.8, 14), (9.8, 17), (7.6, 17), (7, 12), (.5, 12)], 24), x, y, 6), c); bush(x, y, 6.6, 18, leafs=3.8, dens=.15, flowers=([f, '#fff6e0'], .4))
+        B(wd, True).add(tube([(-28, 26, 13), (-14, 24, 13)], 2, 8), '#a8562f'); B(mt).add(tr(prism([(0, -4), (12, -3), (17, 0), (12, 3), (0, 4)], 12, 13.6, .4), -14, 24, 0, rot=-.14), '#c8d4e2')
+    seed(402); grupo(croquet, 640, 470, 0, 0, 1.25); seed(403); grupo(merienda, 1430, 470, 0, .14, 1.2); seed(404); grupo(cometa, 660, 1246, 0, -.12, 1.15); seed(405); grupo(jardinero, 1392, 1248, 0, 0, 1.15)
+def suave_(P): P = [np.array(p, float) for p in P]; o = []; Q = [P[0]]+P+[P[-1]]; [o.extend([tuple(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)) for t in np.linspace(0, 1, 7)[:-1]]) for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:])]; return o+[tuple(P[-1])]
 def banners():   # estandartes colgados por dentro de la muralla y a los lados del portal
     for x, y, c in [(700, 62, '#a8282c'), (300, 60, '#d9a441'), (1160+720, 62, '#6d4fb8')]: pass
     for s in (-1, 1): 

@@ -3,6 +3,15 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## 25-12-2026 (tarde) · Épocas de la Agencia, tren y ultis con forma propia (alfa)
+Solo aspecto: ni daños ni recargas. Nota del agente evaluador en la ronda 27: **9,6** (la 26 fue 9,5).
+- **Agencia del Tiempo**: vikinga, glaciar, futuro, oeste, egipto, destrucción y medieval rehechas o enriquecidas (fragua, runas, oasis, catas, mosaico con águila, taller de asedio, puestos de alfombra…). La puerta temporal ya no aparece pegada al gran reloj.
+- **Tren**: paisaje exterior nuevo (río con puente, siega con tractor, calabazas, viña, granja).
+- **Base en Navidad** (del 8-12 al 6-1): nevada sobre toda la ciudadela. Solo adorno.
+- **Combate**: ultis de fuego con llamaradas propias por personaje, también en calidad baja; sello arcano del Mago, telaraña y capullos de Espina, ruleta de casino del Tahúr, portal del Hechicero, nube de pelea del Joker, tajos que se leen en nieve y arena; rocas con volumen.
+- **Menús**: vestuario y mesa de mapas más compactos en móvil tumbado.
+- **Sin probar**: tarjeta gráfica y móvil reales, sonido de oído, conexión entre dos casas.
+
 ## 25-12-2026 · Pantano encharcado y nueva Prehistoria (alfa)
 - **Pantano**: un quinto del terreno es ahora agua somera con el barro del fondo a la vista, junqueras, lentejas, piedras y corros de setas que alumbran. **Se pisa sin frenar**; al andar levanta ondas y gotas (jugadores y enemigos). El agua honda, la que corta el paso, sigue donde estaba.
 - **Prehistoria (Agencia del tiempo)**: fuente termal de colores con costra, vaho y burbujas en el sitio de la charca; cuatro losas con pinturas rupestres, veredas pisadas, pieles secándose, taller de sílex y colmillos a la entrada de la cueva.
@@ -2828,3 +2837,29 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - **Nave**: recoge a los dos y lleva a otro mapa. Números de daño juntos con ajuste.
 - Arreglado: rendirse o volver a la base sin haber caído daba un error (`Caida.rinde`).
 - Sin probar: tarjeta gráfica, móvil real, sonido de oído y dos casas distintas.
+## Alfa · Ronda 29 del evaluador: nota 9,75 y su lista corregida (25-12-2026)
+- **Cascotes nuevos** (`arte/cantos.py` → `fx-cantos.webp`): ocho rocas partidas con costra y fractura, en todas las habilidades que levantan piedras (Hulk, Gólem, Kratos, Doom…).
+- **Ultis**: el agarre de Vader revienta el suelo de una pieza y ya no tapa a los enemigos; Mario lleva la estrella y rayos detrás; sombra real en el taladro gigante; el kanji de Gojo sale por encima de él; el visor de Meta AI se lee sobre el destello.
+- **Calidad baja**: cráter del meteoro del Mago y motivo propio en Mapache, Segador, Finn y Wrecking Ball.
+- **Disparos**: limón de Mega Man, proyectiles pequeños rehechos (jeringas, estrellas, ki, cristal) y notificación de Duo más grande. En línea, el invitado veía una tarjeta normal en vez de la notificación: corregido.
+- **Base**: nieve amontonada bajo el banco de mejoras (antes una hilera de dientes de sombra) y dirigible nevado en Navidad.
+- **Agencia del Tiempo**: charcos con agua transparente en el patio medieval y canales del futuro con agua en vez de rayos. Puertas temporales y portales ya no salen bajo un árbol ni pegados a un objeto.
+- **Oficina de la Agencia**: moqueta tejida con relojes de arena, pasillos hasta SALIDAS y recepción, rosetones de marquetería bajo los relojes de péndulo y la luz de una vidriera redonda sobre el suelo. **Destrucción**: brocal de piedra rota alrededor del reloj y lava con costra en los cráteres.
+- **Vestuario**: el título de la ficha sigue el aspecto elegido de Godzilla; icono nuevo de Kai; títulos en una línea en móvil.
+- Repaso general antes de estos cambios: 138 personajes sin errores, solos y en línea simulada.
+
+## Alfa · Base con jardines y repaso de las segundas habilidades (25-12-2026)
+- **Base**: los cuatro jardines tienen césped a franjas, margaritas y cada uno su historia: croquet, merienda, cometa y carretilla de flores. En Navidad se recogen (la foto nevada sale de una base sin ellos).
+- **Vestuario en pantalla grande**: el hueco que dejaba la ficha enseña al elegido paseando por la plaza (`paseoFicha`, `04-estado.js`).
+- **Objetos que se ven volar** antes de caer: granadas, bombas y globo (`EF_LANZA`).
+- **Efecto propio en vez de la nube genérica**: Rasengan, puño divergente, brazo de Piccolo, mazo de Jake, garfio-imán de Wrecking Ball, plátano de Gemini en píxeles, cartas de Gambito, diamantes de Ben, home run de Tung Tung y bala de combo.
+- Solo cambia el aspecto: daños, recargas y alcances, iguales.
+
+## Alfa · Rondas 25 a 28 del evaluador: nota 9,7 y su lista corregida (25-12-2026)
+- **Base**: el Reino Helado tiene nieve en polvo que se deshace en el borde; de noche la plaza enciende la rosa de los vientos y los canales. En Navidad (8-12 al 6-1) hay islotes nevados.
+- **Agencia del Tiempo**: las nueve épocas están rehechas en Blender. Futuro con aerodeslizadores, puesto de fideos, motos y dron; glaciar con orillas de nieve redondeada y puente de hielo; neveros vikingos sin formas cuadradas; letreros del Oeste legibles. Cada puerta temporal lleva el marco de su época y deja ver el destino al fondo.
+- **Tren**: el paisaje ya no enseña la costura en la orilla del río.
+- **Habilidades**: supertornado de Crash, flechas de Link que se clavan, aspas en la esfera de Naruto, sonrisa de oro que se abre en el suelo, arco y flecha de bloques de Steve, fogonazo de Bakugo, matriz de D.Va, perro cohete, zanahoria del conejo, ráfaga de Jotaro, carcajada de Grok, foto de Meta AI y nube de pelea del Joker. Catorce ultis que en calidad baja no se veían conservan ahora un dibujo ligero.
+- **Vestuario**: ninguna ficha se desborda a 667, 844, 1366, 1440 ni 1920 de ancho. Iconos nuevos: bola de fuego y Rayo atómico.
+- **Cambios que se notan al jugar**: el pantano encharcado se pisa sin frenar, y las puertas temporales piden un poco más de sitio libre para aparecer.
+- **Sin probar**: móvil y gráfica reales, sonido de oído y partidas en línea con conexión real.
