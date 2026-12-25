@@ -23,6 +23,7 @@ function onHit(e, base, dx, dy, knock, extra) {
       else if (P.c.id === 'omni' && P.alienX) { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts); rings.splice(n, 1); omPop(extra.x, extra.y, extra.boom.r); }   // láser de Alien X (89-omni.js)
       else explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.boom.col || extra.color || '#fde047', !extra.boom.cuts);
       if (extra.boom.pillar) firePillar(extra.x, extra.y);
+      if (P.c.id === 'mago' && extra.style === 'fireball') rfx({ k: 'sellomago', x: extra.x, y: extra.y, r: extra.boom.r, life: 0.95 });
       if (extra.boom.cuts) {   // estallido lleno de cortes
         for (let k = 0; k < 9; k++) slashes.push({ x: extra.x + rand(-40, 40), y: extra.y + rand(-40, 40), ang: Math.random() * TAU, arc: 1.4, range: rand(60, extra.boom.r), t: 0, life: 0.35, style: 'cursed', flip: k % 2 ? 1 : -1 });
         game.shake = Math.max(game.shake, 14);
