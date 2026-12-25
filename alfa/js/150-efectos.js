@@ -102,7 +102,15 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
     g.restore(); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
-function efSuelo(g, cx, cy) {   // quemadura que deja cada explosión y se borra en unos segundos
+let efCT = null;   // cámara del suelo en este fotograma: para saber en qué sitio del mapa cae cada grieta
+function efSinMuros(g, x, y, R) {   // recorta el dibujo para que el suelo roto no se pinte sobre tejados, muros ni rocas; x, y en pantalla. Devuelve si recortó algo
+  if (!efCT || efCT.g !== g || game.lobby) return false; const M = g.getTransform(), T = efCT.M; if (Math.abs(M.e - T.e) > 0.5 || Math.abs(M.f - T.f) > 0.5 || Math.abs(M.a - T.a) > 1e-3 || Math.abs(M.b) > 1e-3) return false;
+  const wx = x + efCT.cx, wy = y + efCT.cy, L = [], v = new Set(); for (const w of mapWalls) if (!w.nocol && w.x < wx + R && w.x + w.w > wx - R && w.y < wy + R && w.y + w.h > wy - R) L.push(w);
+  for (let i = Math.floor((wx - R) / SG); i <= Math.floor((wx + R) / SG); i++) for (let j = Math.floor((wy - R) / SG); j <= Math.floor((wy + R) / SG); j++) for (const o of solidGrid.get(i * 4096 + j) || []) if (!o.low && !v.has(o) && o.solid > 15 && Math.hypot(o.x - wx, o.y - wy) < R + o.solid) { v.add(o); L.push(o); }
+  if (!L.length || L.length > 24) return false; for (const o of L) { g.beginPath(); g.rect(x - R - 40, y - R - 40, R * 2 + 80, R * 2 + 80); if (o.solid) g.arc(o.x - efCT.cx, o.y - efCT.cy, o.solid * 0.92, 0, TAU); else g.rect(o.x - efCT.cx, o.y - efCT.cy, o.w, o.h); g.clip('evenodd'); } return true;
+}
+function efSuelo(g, cx, cy) {
+  efCT = { g, cx, cy, M: g.getTransform() };   // y además: quemadura que deja cada explosión y se borra en unos segundos
   for (const q of players) if (q.choke) efAgarreSuelo(g, q.choke.x - cx, q.choke.y - cy, q.choke.r, 1 - q.choke.t / q.choke.total);
   for (const o of RFX) if (o.k === 'derrape') efDerrape(g, o, cx, cy); else if (o.k === 'sendahielo') efSendaHielo(g, o, cx, cy);
   for (const o of RFX) if (o.k === 'empuje') efEmpuje(g, o, cx, cy);
@@ -542,7 +550,7 @@ function efTierra(name) {
   if (efTi.size > 7) efTi.delete(efTi.keys().next().value); efTi.set(k, c); return c;
 }
 function efGrieta(g, x, y, R, al, rot = 0, nace = 1) {   // suelo reventado: R es hasta donde llegan las grietas; las losas ocupan el 60 %
-  const im = efTierra('fx-grieta'); if (!im) return false; const s = R * 1.05 * (nace < 1 ? 0.72 + 0.28 * rkBack(nace) : 1); g.save(); g.globalAlpha *= al; g.translate(x, y); g.rotate(rot); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); return true;
+  const im = efTierra('fx-grieta'); if (!im) return false; const s = R * 1.05 * (nace < 1 ? 0.72 + 0.28 * rkBack(nace) : 1); g.save(); efSinMuros(g, x, y, s); g.globalAlpha *= al; g.translate(x, y); g.rotate(rot); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); return true;
 }
 function efPintura(g, x, y, r, col, seed, al, nace) {   // salpicón de pintura con cuerpo: dos manchas giradas, sombra en el borde y brillos húmedos
   const W = efHoja('fx-mancha', col, 384, 384); if (!W) return false; const N = efHoja('fx-mancha', '#06121a', 384, 384), z = nace < 1 ? 0.45 + 0.55 * rkBack(nace) : 1, k = Math.floor(Math.abs(seed) * 7); g.save(); g.translate(x, y);
