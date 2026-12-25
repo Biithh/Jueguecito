@@ -48,7 +48,8 @@ def rueda():   # calzada medio enterrada: un anillo une las cinco trampillas de 
     aspa = lambda h: unary_union([affinity.rotate(h, s*45, origin=(0, 0)) for s in (-1, 1)])   # dos gladios en aspa
     gla = aspa(Polygon([(-4.4, 13), (-4.4, -34), (0, -46), (4.4, -34), (4.4, 13)])); pun = aspa(unary_union([L([(-9, 17), (9, 17)], 3), L([(0, 17), (0, 34)], 2.8), circle(0, 37, 4.6, 12)]))
     esc_ = unary_union([Polygon([(-24, -36), (24, -36), (28, 0), (24, 36), (-24, 36), (-28, 0)])]); umbo = unary_union([circle(0, 0, 10, 20)]+[L([(0, 0), (sx*20, sy*28)], 3) for sx in (-1, 1) for sy in (-1, 1)])
-    cas = unary_union([circle(0, -4, 27, 40).difference(sbox(-40, 10, 40, 40)), sbox(-27, 4, -9, 34), sbox(9, 4, 27, 34), L([(-34, 6), (34, 6)], 3.4)]); cre = circle(0, -8, 42, 40).difference(circle(0, -4, 31, 40)).difference(sbox(-50, 0, 50, 50))
+    cas = unary_union([circle(0, -5, 27, 40), Polygon([(-27, 0), (27, 0), (25, 20), (13, 36), (0, 42), (-13, 36), (-25, 20)]), L([(-35, -1), (35, -1)], 3.6)]).difference(unary_union([L([(-19, 7), (-7, 11)], 4.8), L([(19, 7), (7, 11)], 4.8), L([(0, 16), (0, 46)], 2.6)]))   # yelmo de frente: ala, ojos y la ranura que parte la visera
+    cre = circle(0, -8, 42, 40).difference(circle(0, -4, 31, 40)).difference(sbox(-50, 0, 50, 50))
     lau = unary_union([affinity.rotate(affinity.translate(affinity.scale(circle(0, 0, 1, 16), 10, 5), *pol2(33+3*(j % 2), math.radians(g))), g+62*s, origin='centroid') for s in (-1, 1) for j, g in enumerate(range(90-s*18, 90-s*166, -s*15))]); sol_ = star(0, 0, 17, 7, 8)
     M_ = [((tri, 'a'),), ((pun, 'o'), (gla, 'a')), ((umbo, 'o'), (esc_, 'r')), ((cas, 'o'), (cre, 'r')), ((sol_, 'o'), (lau, 'v'))]; CO = {'r': '#b2402f', 'a': '#2f5f94', 'o': '#d9a441', 'v': '#3f7a5c'}
     for m, q in enumerate(range(0, 10, 2)):
