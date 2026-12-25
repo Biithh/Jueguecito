@@ -1,6 +1,7 @@
 """Coliseo romano: arena de tierra rastrillada con mosaico, trampillas, columnas y leones de bronce; graderío con velas de lona, palco imperial y cuatro puertas con reja.
 python coliseo.py salida.png [escala] [muestras] [x0,y0,x1,y1] · python coliseo.py salida.png piezas"""
 from mapa import *
+from shapely import affinity
 C = 1600; R = 1250; mundo(3200, lambda X, Y: X*0.)
 M.sol = dict(sun=3.7, elev=44, az=-126, warm=(1, .84, .64), sky=(.52, .62, .85), skyk=.82)
 MAR = ['#efe4cf', '#e2d5bc', '#f5ecda', '#d6c7ab']; TRA = ['#d9c39c', '#cbb389', '#e3d0ad', '#bfa67b']; DIAG = [math.radians(45+90*i) for i in range(4)]; ESC = [math.radians(22.5*i+11.25) for i in range(16)]
@@ -30,6 +31,32 @@ def mosaico():
         r -= 7.4; k += 1
     B(gold(), True).add(tr(lathe([(24, -4), (24, 3), (21, 5), (12, 6), (.3, 7)], 48), C, C), '#e8b84a')
     letters('· FORTES FORTVNA ADIVVAT ·', C, C, 214, -math.pi/2, 24, 0, 2.6, None, '#a8854f', '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf', .108)
+def rueda():   # calzada medio enterrada: un anillo une las cinco trampillas de dentro, cinco radios salen del mosaico y entre trampilla y trampilla hay un medallón con las armas de cada gladiador
+    seed(77); vacio = unary_union([sbox(x-84, y-84, x+84, y+84) for x, y in TRAMPAS]+[circle(*pol(520, k*TAU/10+.3), 72, 60) for k in range(0, 10, 2)]+[circle(C, C, 236, 80)]); shapely.prepare(vacio)
+    def losa_(r, a, w, d, rot):
+        x, y = pol(r, a); hund = float(fnoise(np.array([x]), np.array([y]), .012, 9)[0])
+        if hund > .34 or vacio.contains(Point(x, y)): return
+        B(stone()).add(tr(cbox(w-RNG.uniform(1.6, 3.4), d-RNG.uniform(1.6, 3.4), 6, 1.8), x, y, -4.2+max(0, .2-hund)*1.6, rot=rot+RNG.uniform(-.02, .02)), mix(pick(TRA, .1), '#cfa46a', .18+max(0, hund)*1.3))
+    for f, (r, w) in enumerate(((489, 22), (513, 26), (541, 26), (567, 18))):
+        n = int(TAU*r/40); [losa_(r, (k+.5*(f % 2))*TAU/n, w, TAU*r/n, (k+.5*(f % 2))*TAU/n) for k in range(n)]
+    for q in range(1, 10, 2):
+        a = q*TAU/10+.3
+        for i, r in enumerate(range(240, 476, 27)):
+            for j in (-1, 0, 1) if i % 2 else (-.75, .75): p = j*(23 if i % 2 else 23); losa_(math.hypot(r, p), a+math.atan2(p, r), 27, 23 if i % 2 else 34.5, a)
+    L = lambda P, w: LineString(P).buffer(w, cap_style=2); pol2 = lambda r, a: (math.cos(a)*r, math.sin(a)*r)
+    tri = unary_union([L([(0, 40), (0, -26)], 3.6), L([(-19, -14), (19, -14)], 3.4)]+[L([(x, -12), (x, -36)], 3.4) for x in (-19, 0, 19)]+[Polygon([(x-7, -32), (x, -44), (x+7, -32)]) for x in (-19, 0, 19)])
+    gla = unary_union([affinity.rotate(unary_union([Polygon([(-5.5, 14), (-5.5, -30), (0, -43), (5.5, -30), (5.5, 14)]), L([(-15, 17), (15, 17)], 3.6), L([(0, 18), (0, 34)], 3.6), circle(0, 37, 6, 12)]), s*42, origin=(0, 0)) for s in (-1, 1)])
+    esc_ = unary_union([Polygon([(-24, -36), (24, -36), (28, 0), (24, 36), (-24, 36), (-28, 0)])]); umbo = unary_union([circle(0, 0, 10, 20)]+[L([(0, 0), (sx*20, sy*28)], 3) for sx in (-1, 1) for sy in (-1, 1)])
+    cas = unary_union([circle(0, -4, 27, 40).difference(sbox(-40, 10, 40, 40)), sbox(-27, 4, -9, 34), sbox(9, 4, 27, 34), L([(-34, 6), (34, 6)], 3.4)]); cre = circle(0, -8, 42, 40).difference(circle(0, -4, 31, 40)).difference(sbox(-50, 0, 50, 50))
+    lau = unary_union([affinity.rotate(affinity.translate(affinity.scale(circle(0, 0, 1, 16), 10, 5), *pol2(33+3*(j % 2), math.radians(g))), g+62*s, origin='centroid') for s in (-1, 1) for j, g in enumerate(range(90-s*18, 90-s*166, -s*15))]); sol_ = star(0, 0, 17, 7, 8)
+    M_ = [((tri, 'a'),), ((gla, 'r'),), ((umbo, 'o'), (esc_, 'r')), ((cas, 'o'), (cre, 'r')), ((sol_, 'o'), (lau, 'v'))]; CO = {'r': '#b2402f', 'a': '#2f5f94', 'o': '#d9a441', 'v': '#3f7a5c'}
+    for m, q in enumerate(range(0, 10, 2)):
+        a = q*TAU/10+.3; x0, y0 = pol(520, a); rot = 0; ca, sa = math.cos(rot), math.sin(rot); slab(circle(x0, y0, 62, 60), -8, -1, '#7d6a4c', stone(), b=1); ringstones(x0, y0, 58, 70, 22, -4, 5, MAR, b=1.6); [shapely.prepare(g) for g, _ in M_[m]]
+        for u in np.arange(-55, 56, 5.4):
+            for v in np.arange(-55, 56, 5.4):
+                d = math.hypot(u, v)
+                if d > 56: continue
+                c = '#2a2630' if d > 51 else next((CO[k] for g, k in M_[m] if g.contains(Point(u, v))), '#f3ead6'); B(gloss()).add(tr(cbox(4.7, 4.7, 5, .6), x0+u*ca-v*sa, y0+u*sa+v*ca, -4+RNG.uniform(-.35, .35), rot=rot), jit(c, .1))
 def trampillas():
     for x, y in TRAMPAS:
         for i in range(4):
@@ -187,4 +214,4 @@ def foso(abierta):
 def piezas(out):
     for i in range(8): seed(900+i); grupo(lambda: romano(i, False), 62+i*130, 65, 0, 0, 1.75); grupo(lambda: romano(i, True), 56+i*130, 195, 0, 0, 1.75)
     grupo(emperador, 60, 325, 0, 0, 1.7); grupo(lambda: foso(True), 195, 325); grupo(lambda: foso(False), 325, 325); shoot(out, 0, 0, 1040, 390, 1.5, 40, alpha=True)
-if __name__ == '__main__': correr('coliseo', [arena, mosaico, trampillas, columnas, leones, armas, carro, muro, gradas, velas, puertas, palco, musica, fuera], {'piezas': piezas})
+if __name__ == '__main__': correr('coliseo', [arena, mosaico, trampillas, columnas, leones, armas, carro, muro, gradas, velas, puertas, palco, musica, fuera, rueda], {'piezas': piezas})

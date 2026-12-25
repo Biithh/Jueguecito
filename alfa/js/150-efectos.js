@@ -1104,7 +1104,7 @@ function efSalva(g, o, cx, cy) {   // salva de flechas: la cuerda suelta un aban
 function efDanzaFuego(g, o, cx, cy) {   // danza del dios del fuego: rueda de llamas que gira con la hoja y se abre en lenguas largas
   const Q = o.q || o, u = o.t / o.life, x = Q.x - cx, y = Q.y - cy, e = 1 - (1 - u) ** 2.4, v = Math.min(1, u * 10) * (u > 0.5 ? 1 - (u - 0.5) / 0.5 : 1), R = o.R * (0.45 + 0.55 * e), low = OPT.fx === 'bajo', a = o.a + e * 5; g.save();
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * v; g.drawImage(cdSoft('255,120,30'), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6); g.globalCompositeOperation = 'source-over';
-  const N = low ? 12 : 26;
+  const N = low ? 18 : 26;
   for (let i = 0; i < N; i++) { const b = a - i * TAU / N, w = 1 - (i % (N / 2)) / (N / 2), d = R * (0.7 + 0.1 * srnd(i, 5821)); efLengua(g, 'fuego', x + Math.cos(b) * d, y + Math.sin(b) * d, (44 + 74 * w) * v * (0.75 + 0.6 * srnd(i, 5822)), b - 0.78 + (srnd(i, 5823) - 0.5) * 0.5, game.t * 1.2 + i * 0.31, v * (0.5 + 0.5 * w), i & 1); }   // todas peinadas por el giro
   for (let k = 0; k < 3; k++) { efTajo(g, x, y, R * 0.98, a - k * TAU / 3, 2.1, 1, 0.1 + u * 0.8, k % 2 ? '#ffa02a' : '#ff5a14', v); efTajo(g, x, y, R * 0.86, a - 0.12 - k * TAU / 3, 1.8, 1, 0.14 + u * 0.8, '#ffe08a', 0.85 * v); }   // el acero al rojo pasa por encima y esconde el nacimiento de las llamas
   g.restore();
