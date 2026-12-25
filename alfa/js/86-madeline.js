@@ -41,14 +41,7 @@ function mlDash(Q, sx, sy) {
 }
 // ---------------------------------------------------------------- cristales
 function drawMlGem(b, x, y, a) {
-  const g = ctx, R = b.r * 1.1;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(ML_G), x - R * 3, y - R * 3, R * 6, R * 6);
-  g.globalAlpha = 0.35; g.strokeStyle = `rgb(${ML_G})`; g.lineWidth = R; g.lineCap = 'round'; efPua(g, x, y, x - Math.cos(a) * R * 3.5, y - Math.sin(a) * R * 3.5); g.restore();
-  g.save(); g.translate(x, y); g.rotate(a + game.t * 4);
-  g.beginPath(); g.moveTo(R * 1.5, 0); g.lineTo(0, -R); g.lineTo(-R * 1.5, 0); g.lineTo(0, R); g.closePath(); g.fillStyle = '#22c55e'; g.fill(); g.strokeStyle = '#dcfce7'; g.lineWidth = 1.2; g.stroke();
-  g.beginPath(); g.moveTo(R * 1.5, 0); g.lineTo(0, -R); g.lineTo(0, R * 0.1); g.closePath(); g.fillStyle = '#86efac'; g.fill();
-  g.fillStyle = '#fff'; g.fillRect(-R * 0.3, -R * 0.5, R * 0.35, R * 0.35);
-  g.restore();
+  efDiamante(ctx, b, x, y, a, 1);
 }
 const ML_TRACK = [];
 function mlShotsTick() {

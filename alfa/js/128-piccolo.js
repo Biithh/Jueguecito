@@ -63,6 +63,7 @@ HEROES.piccolo = { head: '#4ade80', suit: '#6d28d9', line: '#1e1b4b', fist: '#4a
 AIB.pcki = {
   draw(b, x, y) {
     const g = ctx, sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp;
+    if (efProy(g, b, x, y, Math.atan2(uy, ux), Math.max(9.5, b.r * 1.35), '#f2c230')) return;
     g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
     g.globalAlpha = 0.5; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 7; g.beginPath(); g.moveTo(x - ux * 20, y - uy * 20); g.lineTo(x, y); g.stroke();
     g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(PC_K), x - 13, y - 13, 26, 26);

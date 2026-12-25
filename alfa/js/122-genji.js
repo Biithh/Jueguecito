@@ -76,9 +76,10 @@ HEROES.genji = { head: '#cbd5e1', suit: '#cbd5e1', line: '#0f172a', fist: '#4755
 AIB.geshur = {
   draw(b, x, y) {
     const g = ctx, sp = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / sp, uy = b.vy / sp;
-    g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgb(${b.refl ? GE_GL : GE_G})`; g.lineCap = 'round';
-    g.globalAlpha = 0.5; g.lineWidth = 3; g.beginPath(); g.moveTo(x - ux * 22, y - uy * 22); g.lineTo(x, y); g.stroke(); g.restore();
-    g.save(); g.translate(x, y); geShuriken(g, b.refl ? 7 : 5.5, game.t * 30 + b.rot, b.refl ? 0.9 : 0.5); g.restore();
+    const S = b.refl ? 11 : 8.5, L = OPT.fx === 'bajo' ? 34 : 62; g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux));   // corte verde que deja en el aire
+    for (const [w, c, l, k] of [[0.8, '18,120,60', 0.8, 0.5], [0.5, GE_G, 1, 0.8], [0.16, '240,255,246', 0.7, 0.95]]) { const G = g.createLinearGradient(-L * l, 0, 0, 0); G.addColorStop(0, `rgba(${c},0)`); G.addColorStop(1, `rgba(${c},${k})`); g.fillStyle = G; g.beginPath(); g.moveTo(-L * l, 0); g.lineTo(0, -S * w); g.lineTo(0, S * w); g.closePath(); g.fill(); }
+    g.globalAlpha = 0.32; g.drawImage(cdSoft('0,0,0'), -S * 1.4 + 3, -S + 8, S * 2.8, S * 2.2); g.restore();
+    g.save(); g.translate(x, y); geShuriken(g, S, game.t * 30 + b.rot, b.refl ? 0.95 : 0.7); g.restore();
   },
   hit(b, e) { rkSparks(e.x, e.y, 3, 240, GE_GL, Math.atan2(b.vy, b.vx), 0.7); if (b.refl) { rkRing(e.x, e.y, 4, 34, 0.2, 3, GE_G, 0); rkGlow(e.x, e.y, 30, 0.12, GE_G); } },
 };

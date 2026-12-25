@@ -43,8 +43,7 @@ function mdSyrHit(b, e) {
 }
 function drawMdBigSyringe(b, x, y, a) {   // jeringa gorda de la C
   const g = ctx; g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(MD_BLUE), -24, -14, 48, 28); g.restore();
-  g.save(); g.translate(x, y); g.rotate(a); hrect(-16, -5, 24, 10, 'rgba(226,232,240,.95)', '#475569', 1.2, 2); hrect(-14, -3.5, 18, 7, `rgba(${MD_BLUE},${0.8 + 0.2 * Math.sin(game.t * 20)})`); hrect(-22, -6.5, 6, 13, '#94a3b8', '#334155', 1, 1);
-  g.strokeStyle = '#cbd5e1'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(8, 0); g.lineTo(20, 0); g.stroke(); g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(-12, -3, 14, 1.5); g.restore();
+  efJeringa(g, x, y, a, 66, b);
 }
 let mdCruzCv = {};
 function mdCruz(g, x, y, s, al, rot, gold) {   // cruz de botiquín con canto, brillo y sombra: s es medio lado

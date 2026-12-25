@@ -1878,7 +1878,7 @@ function drawBullet(b, cx, cy) {
       if (P && P.c.id === 'forjadora') { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
       if (P && P.c.id === 'vegeta' && b.style === 'ki') { drawVgKi(b, x, y, a); break; }   // 88-vegeta.js
       if (P && P.c.id === 'blaster' && b.r > 12) { efBalaCombo(ctx, b, x, y, a); break; }
-      if (efProy(ctx, b, x, y, a, b.r * 1.2, b.color)) break;
+      if (efProy(ctx, b, x, y, a, b.r * 1.2 * (P && P.c.id === 'cazadora' && b.r < 9 ? 1.45 : 1), b.color)) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       ctx.globalAlpha = 0.45; ctx.fillStyle = b.color; circle(x, y, b.r * 2); ctx.fill();
       ctx.globalAlpha = 1; circle(x, y, b.r); ctx.fill();
@@ -1909,7 +1909,7 @@ function drawBullet(b, cx, cy) {
       ctx.strokeStyle = '#fecaca'; ctx.lineWidth = b.r; ctx.stroke(); ctx.restore(); break;
     }
     case 'carrot': {
-      if (efArma(ctx, 'zanahoria', x, y, 30, a + Math.sin(game.t * 20 + b.x) * 0.2)) break;
+      if (efArma(ctx, 'zanahoria', x, y, 38, a + Math.sin(game.t * 20 + b.x) * 0.2)) break;
       ctx.save(); ctx.translate(x, y); ctx.rotate(a + Math.sin(game.t * 20 + b.x) * 0.3);
       ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-8, -4.5); ctx.lineTo(-8, 4.5); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = '#c2410c'; ctx.lineWidth = 1; for (const k of [-3, 1, 5]) { ctx.beginPath(); ctx.moveTo(k, -3 + k * 0.1); ctx.lineTo(k - 2, 0); ctx.stroke(); }
@@ -2147,7 +2147,7 @@ function drawBullet(b, cx, cy) {
     case 'wbshot': drawWbShot(b, x, y); break;   // cañones de la Bola Demoledora (75-bola.js)   // Cañón ultra de Mechamaru (68-mecamaru.js)   // pistola de Ángel (65-angel.js)
     case 'syringe': {   // jeringa: tubo con líquido y aguja
       if (b.r >= 8) { drawMdBigSyringe(b, x, y, a); break; }   // jeringa explosiva (66-medico.js)
-      ctx.save(); ctx.translate(x, y); ctx.rotate(a); hrect(-7, -2.2, 11, 4.4, 'rgba(226,232,240,.9)', '#64748b', 0.8, 1); hrect(-6, -1.4, 7, 2.8, '#38bdf8'); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(10, 0); ctx.stroke(); hrect(-9, -3, 2, 6, '#64748b'); ctx.restore(); break;
+efJeringa(ctx, x, y, a, 34, b); break;
     }
     case 'silkblade': {   // cuchilla bumerán blanca con hilo
       if (P) efHebra(ctx, P.x - (b.x - x), P.y - (b.y - y), x, y, 1.6, game.t, 0.85);
