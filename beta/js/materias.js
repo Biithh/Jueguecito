@@ -34,7 +34,10 @@ const Materias = (() => {
   }
   const BARRO = ['#5a4430', '#4b3827', '#67503a', '#403022'];
   V.tierrarota = {
-    s(z, t) {
+    s(z, t) {   // las losas no se suben a las casas ni al agua, y el suelo se queda roto (terreno.js)
+      const P2 = Terreno.charco(0, 0, z.r * 1.12); ctx.save(); if (P2) Terreno.ponClip(P2); this.losas(z, t); ctx.restore(); if (!z._hu && t > .6) { z._hu = 1; Terreno.nueva({ x: z.x, y: z.y, r: z.r * .92, s: z.seed }); }
+    },
+    losas(z, t) {
       const g = ctx, R = z.r, e = R / 292, q = sat(t / .12) * fuera(t, z.life, 1.1), u = t - (z.hitT || 0), fr = R * sal(u / .42) * 1.12, viva = u < .8, S = z.seed; if (q <= 0) return;
       g.globalAlpha = q * .5; borde(g, 26, (i, a) => R * (.92 + .1 * sd(S + i)) * sal(t / .4)); g.fillStyle = '#120c08'; g.fill();
       const L = placas(S), n = pocos() ? 13 : L.length, sale = sal(t / .4) * R * 1.05;

@@ -70,15 +70,12 @@ function drawPaladinGround(cx, cy) {
   for (const o of KFX) {
     if (o.k !== 'plfissure') continue;
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.35)), heat = Math.max(0, 1 - o.t / 3), al = f > 0.75 ? 1 - (f - 0.75) / 0.25 : 1;
-    g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
-    for (let i = 0; i < 7; i++) {   // grietas que corren hacia delante con ramas; dentro, magma que se enfría
-      const pts = []; let b = o.a + (i / 6 - 0.5) * 2.0, px = x, py = y; const L = o.R * (0.75 + srnd(o.seed, i) * 0.3) * grow;
-      for (let k = 0; k <= 10; k++) { pts.push([px, py]); b += (srnd(o.seed, i * 20 + k) - 0.5) * 0.28; px += Math.cos(b) * L / 10; py += Math.sin(b) * L / 10; }
-      const seg = (w, col, ox) => { g.strokeStyle = col; for (let k = 0; k < pts.length - 1; k++) { g.lineWidth = Math.max(0.6, w * (1 - k / pts.length * 0.8)); g.beginPath(); g.moveTo(pts[k][0] + ox, pts[k][1] + ox); g.lineTo(pts[k + 1][0] + ox, pts[k + 1][1] + ox); g.stroke(); } };   // se estrecha al alejarse
-      g.globalAlpha = al * 0.4; seg(2, 'rgba(255,235,200,.7)', 3);   // borde iluminado (relieve)
-      g.globalAlpha = al * 0.9; seg(12 - (i % 3) * 2, '#0c0a09', 0);
-      if (heat > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * heat; seg(6, `rgb(${PL_FIRE})`, 0); seg(2.2, '#fde68a', 0); g.globalCompositeOperation = 'source-over'; }
+    g.save(); if (grow < 1) { g.beginPath(); g.arc(x, y, o.R * 1.12 * grow, 0, TAU); g.clip(); } g.translate(-cx, -cy);
+    for (let i = 0; i < 7; i++) {   // grietas quebradas que corren hacia delante; dentro, magma que se enfría. La huella que queda es la misma (terreno.js)
+      if (!(o._P || (o._P = []))[i]) { const pts = []; let b = o.a + (i / 6 - 0.5) * 2.0, px = o.x, py = o.y; const L = o.R * (0.75 + srnd(o.seed, i) * 0.3); for (let k = 0; k <= 10; k++) { pts.push([px, py]); b += (srnd(o.seed, i * 20 + k) - 0.5) * 0.28; px += Math.cos(b) * L / 10; py += Math.sin(b) * L / 10; } o._P[i] = pts; }
+      const w = 13 - (i % 3) * 2; Terreno.grieta(g, o._P[i], w, al); if (heat > 0) { Terreno.grieta(g, o._P[i], w * 1.2, al * heat, `rgb(${PL_FIRE})`); Terreno.grieta(g, o._P[i], w * .55, al * heat, '#fde68a'); }
     }
+    g.translate(cx, cy);
     if (heat > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * heat * al; g.drawImage(rkGlowSpr(PL_FIRE), x - 70, y - 70, 140, 140); }
     g.restore();
   }

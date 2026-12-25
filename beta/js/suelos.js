@@ -26,6 +26,7 @@ const Suelo = (() => {
         if (!TAPADO.has(curBiome)) { drawGround(x, y); drawBiomeDecor(x, y); }
         Entornos.floor(x, y, v, v); Mitos.floor(x, y); }
         if (tono(curBiome)) { ctx.globalCompositeOperation = 'soft-light'; ctx.fillStyle = BIOMES[curBiome].grade; ctx.fillRect(0, 0, v, v); }
+        Terreno.hornea(ctx, x, y, v);   // cráteres, árboles caídos… (terreno.js)
       });
     } finally { VW = vw; VH = vh; sueloParte = 0; g.restore(); }
   }
@@ -37,6 +38,7 @@ const Suelo = (() => {
     retrato(c, i * T, j * T, s, lado);
     h.s = s; h.i = i; h.j = j; h.q = ftOn() ? ftNitida(i * T, j * T, T, T) : 0; h.u = cual; hojas.set(k, h); return h;
   }
+  function graba(x, y, r, fn) { for (const h of hojas.values()) { if (x + r < h.i * T || x - r > (h.i + 1) * T || y + r < h.j * T || y - r > (h.j + 1) * T) continue; const g = h.c.getContext('2d'); g.save(); g.setTransform(h.s, 0, 0, h.s, -h.i * T * h.s, -h.j * T * h.s); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; if (ftOn() && FT[curBiome].bajo) g.globalCompositeOperation = 'source-atop'; fn(g); g.restore(); } }   // algo que se queda para siempre, sin rehacer la baldosa
   function pinta(cx, cy) {
     const m = ctx.getTransform(), s = m.a, s0 = cineZ > 1 ? DPR * ZOOM : s, ft = ftOn(), f = curBiome + (curBiome === 'agencia' ? curEra : '') + WORLD.w + (Taller.original ? 'o' : '');
     if (f !== quien || salas !== mapRooms || pat !== groundPatterns[curBiome]) { for (const h of hojas.values()) libres.push(h.c); hojas.clear(); if (!ft && !groundPatterns[curBiome]) makeGround(); quien = f; salas = mapRooms; pat = groundPatterns[curBiome]; }
@@ -118,5 +120,5 @@ const Suelo = (() => {
     for (const [c, R] of [['#fcff9566', 4], ['#fffebe', 1.5]]) { ctx.fillStyle = c; ctx.beginPath(); for (let k = 0; k < L.length; k += 2) { ctx.moveTo(L[k] + R, L[k + 1]); ctx.arc(L[k], L[k + 1], R, 0, TAU); } ctx.fill(); }
   }
   function vivo(cx, cy) { const f = V[curBiome]; if (!f) return; ctx.save(); ctx.translate(-cx, -cy); ctx.beginPath(); ctx.rect(0, 0, WORLD.w, WORLD.h); ctx.clip(); f(cx, cy, game.t); ctx.restore(); }
-  return { pinta, get hecho() { return hecho; }, trozo, vivo, tono, soltar, TAPADO, ENCIMA, get n() { return hojas.size; } };
+  return { pinta, graba, get hecho() { return hecho; }, trozo, vivo, tono, soltar, TAPADO, ENCIMA, get n() { return hojas.size; } };
 })();

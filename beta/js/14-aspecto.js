@@ -2156,7 +2156,7 @@ function render() {
   if (curBiome === 'laberinto') (ftOn() && muLuces ? muLuces(ctx, cx, cy) : drawBackroomsLights(cx, cy));   // fluorescentes del techo (13-mapas.js)
   drawMapWalls(cx, cy);
   if (curBiome === 'base') { drawLobby(cx, cy); if (Suelo.n) Suelo.soltar(); } else if (CD.viva) cdSoltar();   // al salir de la base se suelta su foto
-  Trazos.abre();
+  Trazos.abre(); Terreno.abre(cx, cy);   // el mapa se rompe (terreno.js)
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
   drawPortal(cx, cy); Capsula.suelo(cx, cy); Compa.suelo(cx, cy);
@@ -2235,7 +2235,7 @@ function render() {
   drawGojoGround(cx, cy);   // Infinito: barrera rota, surco del Púrpura
   drawJosukeGround(cx, cy);   // Josuke: Crazy Diamond, onda de Restaurar
   drawVerityGround(cx, cy);   // Lord Sonrisa: focos de los súbditos, onda de miedo
-  drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
+  Terreno.finPiso(); drawIceFxGround(cx, cy);   // sombras de los trozos de hielo, ondas y cristales
   for (const m of markers) {
     const f = m.t / m.life, x = m.x - cx, y = m.y - cy;
     if (m.pillar || m.glHam || m.glHam2 || m.omCos || m.omBang || m.vgBoom) continue;   // el martillo de la Forjadora lo dibuja 43-forjadora.js
@@ -2794,7 +2794,7 @@ function bar(x, y, w, h, f, color, bg) {
 function panel(x, y, w, h) { ctx.fillStyle = 'rgba(7,15,30,.89)'; rrect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1.5; ctx.stroke(); }
 
 let hudCine = false;
-function drawHud() {
+function drawHud() { Terreno.cierra();
   if ((state === 'netguest' && game.waiting && !Rescate.on) || (net.finG === 1 && state === 'gameover' && !$('over').classList.contains('show') && !Rescate.on)) {   // esperando a entrar en la base o la partida del amigo
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const L = ['']; for (const p of msg.split(' ')) { const s = (L[L.length - 1] + ' ' + p).trim(); if (ctx.measureText(s).width > Math.min(VW - 100, 620)) L.push(p); else L[L.length - 1] = s; }
     const w = Math.max(...L.map(s => ctx.measureText(s).width)) + 60, h = 34 + L.length * 26; panel(VW / 2 - w / 2, VH / 2 - h / 2, w, h); ctx.fillStyle = '#e9d5ff'; ctx.textAlign = 'center'; L.forEach((s, i) => ctx.fillText(s, VW / 2, VH / 2 - h / 2 + 36 + i * 26)); ctx.textAlign = 'left'; return;

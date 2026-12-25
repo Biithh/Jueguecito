@@ -26,7 +26,7 @@ const Charco = (() => {
   }
   // x, y; R: alcance de los dedos; col; al: opacidad; s: semilla (forma y giro); k: cuánto se ha extendido (0-1)
   function pon(x, y, R, col, al, s, k) {
-    const i = floor(abs(s * 7.3)) % 3; if (!F[i] || R < 4) return false; k = k ?? 1; const g = ctx, q = R / .93 * (.35 + .65 * k); g.save(); g.translate(x, y); g.globalAlpha *= al; g.rotate((floor(abs(s * 3.7)) % 5 - 2) * .16); g.drawImage(hoja(i, col), -q, -q, q * 2, q * 2); g.restore(); return true;
+    const i = floor(abs(s * 7.3)) % 3; if (!F[i] || R < 4) return false; k = k ?? 1; const g = ctx, q = R / .93 * (.35 + .65 * k); const P = Terreno.charco(x, y, R); g.save(); if (P) Terreno.ponClip(P); g.translate(x, y); g.globalAlpha *= al; g.rotate((floor(abs(s * 3.7)) % 5 - 2) * .16); g.drawImage(hoja(i, col), -q, -q, q * 2, q * 2); g.restore(); return true;
   }
   // red de luz del agua, dibujada: mallas de color plano que se deslizan una sobre otra. Rellena el camino que haya puesto (o un círculo de radio R)
   const Z = MOBILE ? 128 : 192, U = 150; let malla = null; const rd = new Map();

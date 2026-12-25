@@ -7,7 +7,7 @@
 const KJ_BLUE = '96,165,250', KJ_ICE = '191,219,254', KJ_RED = '248,113,113', KJ_PINK = '244,114,182', KJ_RAD = '163,230,53';
 const kjPalRGB = pal => pal === 'red' ? [KJ_RED, '254,202,202'] : pal === 'pink' ? [KJ_PINK, '252,231,243'] : pal === 'purple' ? ['192,132,252', '243,232,255'] : [KJ_BLUE, KJ_ICE];
 const KFX = []; let kfxLast = -1;
-function kfx(o) { netFx(o, 1); const u = Surcos.nueva(o); if (u) return u; if (KFX.length >= (OPT.fx === 'bajo' ? 90 : 200)) KFX.shift(); o.t = 0; KFX.push(o); return o; }
+function kfx(o) { netFx(o, 1); Terreno.kfxNueva(o); const u = Surcos.nueva(o); if (u) return u; if (KFX.length >= (OPT.fx === 'bajo' ? 90 : 200)) KFX.shift(); o.t = 0; KFX.push(o); return o; }
 function kfxTick() {
   const now = game.t; if (kfxLast < 0 || now < kfxLast - 0.5) { kfxLast = now; if (now < 0.1) KFX.length = 0; return; }
   const dt = Math.min(0.05, now - kfxLast); kfxLast = now; if (dt <= 0) return;
