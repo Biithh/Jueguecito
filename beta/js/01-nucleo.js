@@ -87,11 +87,19 @@ function tone(a, type, f0, f1, dur, vol, when, filterHz, attack=0) {
   if (filterHz) { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filterHz; o.connect(f); last = f; }
   last.connect(g); g.connect(SFX.out || a.destination);
   o.start(t); o.stop(t + dur + 0.03);
+  if (SFX.gordo && dur > .035) tonoCuerpo(a, type, f0, f1, dur, peak, t, last, attack);
+}
+// segunda capa de un sonido suelto (156-sonido.js la enciende): otra voz un pelo desafinada, una octava abajo en los graves y brillo de campana en los agudos
+function tonoCuerpo(a, type, f0, f1, dur, peak, t, last, attack) {
+  const voz = (tp, k, v, d, det) => { const o = a.createOscillator(), g = a.createGain(), at = attack > 0 ? Math.min(d * .7, attack) : .003; o.type = tp; o.detune.value = det; o.frequency.setValueAtTime(f0 * k, t); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(Math.max(20, f1 * k), t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(Math.max(.00011, peak * v), t + at); g.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(g); if (tp === 'sawtooth' || tp === 'square') { const f = a.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(Math.min(5200, f0 * 7 + 500), t); f.frequency.exponentialRampToValueAtTime(Math.max(240, f1 * 2.4), t + d); g.connect(f); f.connect(SFX.out || a.destination); } else g.connect(SFX.out || a.destination); o.start(t); o.stop(t + d + .03); };
+  if (type === 'sine' || type === 'triangle') { if (f0 > 420) voz('sine', 2.76, .22, dur * .45, 0); voz(type, 1, .5, dur, 9); if (f0 < 260) voz('sine', .5, .7, dur * 1.15, 0); }
+  else { voz(type, 1, .55, dur, 11); voz('triangle', .5, .6, dur * 1.1, -6); }
 }
 function noiseBurst(a, dur, vol, type, freq, when, attack=0) {
   const t = a.currentTime + (when || 0);
   const s = a.createBufferSource(); s.buffer = SFX.noise; s.loop = true;
   const f = a.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  if (SFX.gordo && dur > .05) { const k = type === 'highpass' ? .75 : 1.55; f.frequency.setValueAtTime(Math.min(15000, freq * k), t); f.frequency.exponentialRampToValueAtTime(Math.max(60, freq * (type === 'highpass' ? 1.25 : .55)), t + dur); if (type === 'bandpass' && f.Q.value === 1) f.Q.value = .8; s.playbackRate.value = .85 + Math.random() * .3; }   // el aire se mueve, no es un siseo quieto
   const g = a.createGain();
   const peak=Math.max(0.00011, vol * OPT.vol / 70);
   if(attack>0){g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+Math.min(dur*.7,attack))}
@@ -193,7 +201,7 @@ function sfx(type, arg) {
   SFX.jit = OPT.snd === 'clasico' ? 1 : 0.965 + Math.random() * 0.07;
   if (typeof auSfx === 'function' && auSfx(type, arg)) return;   // sonido por capas (156-sonido.js)
   if (typeof Escena!=='undefined' && Escena.sound(type,a,arg)) return;
-  if (SFX_EXTRA[type]) { try { SFX_EXTRA[type](a); } catch (e) { } return; }
+  if (SFX_EXTRA[type]) { SFX.gordo = OPT.snd !== 'clasico'; const v0 = OPT.vol; if (SFX.gordo && typeof AU_NIVEL !== 'undefined' && AU_NIVEL[type]) OPT.vol = v0 * AU_NIVEL[type]; try { SFX_EXTRA[type](a); } catch (e) { } OPT.vol = v0; SFX.gordo = false; return; }
   try {
     const now = a.currentTime;
     if (SFX.last[type] && now - SFX.last[type] < 0.045) return;

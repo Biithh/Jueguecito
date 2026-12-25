@@ -97,6 +97,7 @@ const Fulgor=(()=>{
  // Al lanzar solo queda un brillo breve con chispas: las siluetas, cintas y garabatos que salían
  // del personaje se quitaron a petición del usuario. Cada técnica se dibuja con sus propios efectos.
  function cast(q,s){
+   if(s!==3)TecSon.lanza(q,s);
    if(s===3||!q?.c||!enabled()||q.dead)return;
    const id=q.c.id;
    if(id==='infinito'||(id==='kaiju'&&s===0)||(id==='sasuke'&&s===2))return;

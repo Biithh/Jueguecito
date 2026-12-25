@@ -2763,14 +2763,13 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - El Laberinto cambia algo su trazado: ya no salen tabiques dobles ni trocitos sueltos. No cambian daños ni recargas.
 - Sin probar: gráfica y móvil de verdad, sonido de oído y conexión real.
 
-## Beta · versus, repaso de personajes y el personaje del usuario (25-12-2026)
+## Beta · versus y repaso de personajes (25-12-2026)
 - Versus: duelo al mejor de tres contra la máquina o en línea. Unos 370 duelos automáticos sin errores. Sin probar: que el rival se vaya a mitad y una conexión real.
 - Repaso visual: guantelete de Thanos y unas 25 piezas mal puestas más.
 - Fuerza (**cambia el equilibrio, pedido por el usuario**): subidos Kirby, Tracer, Lúcio, Escarcha, Spider-Man, David, Bugs, Duo, Johnny, Cuphead, Mono, Jett y Hanzo; bajados Alien X, Speed Blaster, Anakin, EVA-01, Sun Wukong y Ant-Man.
-- Aliento atómico rehecho: sale de la boca, con placas de luz en la espalda, espiral, zanja en el suelo y humo al acabar. Mismos daños. Probado en cuatro direcciones, contra una pared, con la evolución, en tamaño de móvil y con invitado simulado.
 
 ## Beta · Comprobación a fondo del online (25-12-2026)
-- Probado con dos a cinco navegadores separados y conexión WebRTC real en la misma máquina: 328 personajes y 70 variantes como invitado, 32 mapas, 10 jefes, invasión, aliado, portal, fusiones, versus, móvil simulado, red mala (90-130 ms y 6 % de pérdidas), cortes, recargas, pausa y partida llena. 0 errores del juego.
+- Probado con dos a cinco navegadores separados y conexión WebRTC real en la misma máquina: todos los personajes y variantes como invitado, 32 mapas, 10 jefes, invasión, aliado, portal, fusiones, versus, móvil simulado, red mala (90-130 ms y 6 % de pérdidas), cortes, recargas, pausa y partida llena. 0 errores del juego.
 - Arreglado: la partida se congelaba si el anfitrión cambiaba de pestaña; el invitado se quedaba colgado si el anfitrión se iba; muñeco fantasma del que se va; quinto jugador atrapado; código que moría tras un corte; cápsula bloqueada tras un código malo; elección de mejoras bloqueada por un recién llegado; dependencia de unpkg.com; pantalla rota del invitado con Olimar, Naoya y Mechagodzilla; restos del personaje anterior al cambiar.
 - El invitado ve ahora lo que antes solo veía el anfitrión: efectos de técnicas, balas con su dibujo, cartas de Jimbo, gemas de Thanos, rayos de Mercy y el Médico, herramientas de Hornet y sinergias.
 - Dos copias del programa de escritorio (versión de Linux) conectadas entre sí: bien. El `.exe` no se ha podido abrir en Windows desde aquí.
@@ -2784,3 +2783,10 @@ El usuario quiere «fundir los tokens» (sin modo ahorro) y mejorar todo el jueg
 - Arreglado: el invitado no podía salir de la partida (Esc y ❚❚ no hacían nada) y se quedaba con un cartel oscuro hasta que el anfitrión volviera. Ahora tiene pausa con «Salir y volver a mi base» y su propia pantalla de final.
 - Arreglado: al volver a la base la cámara se iba sola 4 segundos si habías cambiado de mapa. Solo debe hacerlo al elegir mapa estando en la base.
 - El invitado ve ahora el minimapa y los tres botones de habilidades. Probado con dos navegadores, también con móvil simulado. 0 errores.
+
+## Beta · Piernas, efectos flojos y sonidos (25-12-2026)
+- Andares: ahora se ven las piernas y el balanceo de hombros; pantalón y calzado de cada uno.
+- Efectos: segunda pasada a todos los personajes. Fuego dibujado (tonos planos y contorno), remolinos, círculos con runas, agua con mallas de luz, cráteres, pintura y charcos con volumen.
+- Sonidos: censo de 392 personajes y variantes. Había 132 técnicas mudas y unas 500 voces sueltas de una sola capa. Ahora cada técnica muda tiene su mezcla, 102 ultis que solo llevaban el golpe genérico tienen capa propia, y los sonidos sueltos tienen cuerpo y volumen igualado.
+- Probado: ataque, habilidad, C y ulti de los personajes visibles sin errores; el invitado oye las técnicas del anfitrión (dos navegadores). No cambian daños ni recargas.
+- Sin probar: el sonido **de oído** (aquí no hay altavoces: solo está medido) y el rendimiento con tarjeta gráfica.

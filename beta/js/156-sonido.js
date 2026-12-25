@@ -194,8 +194,8 @@ function auSalida(a) {   // mesa de mezclas: todo pasa por un compresor suave y 
   SFX.out = a.createGain(); SFX.out.connect(c); SFX.eco = a.createConvolver(); SFX.ecoG = a.createGain(); SFX.ecoG.gain.value = 0; SFX.out.connect(SFX.ecoG); SFX.ecoG.connect(SFX.eco); SFX.eco.connect(c); SFX.amb = a.createGain(); SFX.amb.gain.value = 0; SFX.amb.connect(c); return SFX.out;
 }
 function auEco(a, seg, brillo) { const n = Math.floor(seg * a.sampleRate), B = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = B.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const u = i / n; y += (Math.random() * 2 - 1 - y) * brillo * (1 - 0.6 * u); d[i] = y * Math.exp(-6 * u) * (i < 300 ? i / 300 : 1); } } return B; }
-function auToca(n, vol, ritmo, dest) {
-  const a = SFX.ctx, L = AU_BUF[n]; auPide(n); if (!L || !L.length) return false; if ((AU_VIVOS[n] || 0) > 5) return true; const s = a.createBufferSource(), g = a.createGain(); s.buffer = L[Math.floor(Math.random() * L.length)]; s.playbackRate.value = (ritmo || 1) * (0.96 + Math.random() * 0.08); g.gain.value = vol; s.connect(g); g.connect(dest || auSalida(a)); AU_VIVOS[n] = (AU_VIVOS[n] || 0) + 1; s.onended = () => { AU_VIVOS[n]--; }; s.start(); return true;
+function auToca(n, vol, ritmo, dest, espera) {
+  const a = SFX.ctx, L = AU_BUF[n]; auPide(n); if (!L || !L.length) return false; if ((AU_VIVOS[n] || 0) > 5) return true; const s = a.createBufferSource(), g = a.createGain(); s.buffer = L[Math.floor(Math.random() * L.length)]; s.playbackRate.value = (ritmo || 1) * (0.96 + Math.random() * 0.08); g.gain.value = vol; s.connect(g); g.connect(dest || auSalida(a)); AU_VIVOS[n] = (AU_VIVOS[n] || 0) + 1; s.onended = () => { AU_VIVOS[n]--; }; s.start(a.currentTime + (espera || 0)); return true;
 }
 const auMatN = m => { const n = Estallidos.LISTA[m] || 'fuego'; return AU_DEMAT[n] || n; };
 const auMat = () => { let m = 0; try { if (P && P.c) m = Estallidos.mia() | 0; } catch (e) { } return auMatN(m); };   // de qué está hecho lo que hace el jugador actual
@@ -208,7 +208,7 @@ function auRayo(m, dur, vol, ritmo) {   // rayo sostenido: el bucle de su materi
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .06); g.gain.setValueAtTime(v, t + Math.max(.07, dur - .22)); g.gain.linearRampToValueAtTime(.0001, t + dur + .06); s.connect(g); g.connect(auSalida(a)); s.start(t, Math.random() * 1.5); s.stop(t + dur + .1); return true;
 }
 function auSfx(type, arg) {   // lo llama sfx(): devuelve true si ya ha sonado aquí
-  if (OPT.snd === 'clasico') return false; auSalida(SFX.ctx); const T = auNombres(), c = P && P.c, id = c ? c.id : '', propio = c && c.sound === type, kaiju = id === 'kaiju' && P.breath; let n = AU_IGUAL[type] || type, R = 1, k = 1;
+  if (type === 'tec' && arg) { if (OPT.snd === 'clasico') { const [[n]] = TecSon.lee(arg); sfx(n); return true; } return TecSon.toca(arg); } if (OPT.snd === 'clasico') return false; auSalida(SFX.ctx); const T = auNombres(), c = P && P.c, id = c ? c.id : '', propio = c && c.sound === type, kaiju = id === 'kaiju' && P.breath; let n = AU_IGUAL[type] || type, R = 1, k = 1;
   const V = OPT.vol / 70 * AU_VOL, tono = .9 + sndHash(id) * .22;
   if (type === 'beam' || type === 'charge') {   // el aliento de Godzilla conserva el suyo, que va al paso de las placas
     if (kaiju || !(arg > 0)) return false; const m = auMat(); if (type === 'beam') { if (!auRayo(m, arg, V * .95, tono)) return false; auToca('x_' + m, V * .4, 1.15); return true; }
@@ -221,9 +221,10 @@ function auSfx(type, arg) {   // lo llama sfx(): devuelve true si ya ha sonado a
   if ((type === 'hit' || type === 'kill') && auFoe[arg]) n = type + '_' + auFoe[arg];
   if (type === 'strum') n = arg === 'perfect' || arg === 'miss' ? 'strum' + arg : n; else if (type === 'bass') n = 'bajo' + (arg % 8 === 2 ? 1 : arg % 8 === 3 || arg % 8 === 7 ? 2 : arg % 8 === 6 ? 3 : 0); else if (type === 'note') n = 'nota' + (arg % 5);
   if (!T.R[n]) return false; const now = SFX.ctx.currentTime; if (SFX.last[type] && now - SFX.last[type] < 0.045) return true; const v = V * (propio ? 0.8 : 1); if (v <= 0) return true;
-  if (!auToca(n, v, propio ? 0.86 + sndHash(id) * 0.3 : 1)) return false; SFX.last[type] = now; return true;
+  if (!auToca(n, v, propio ? 0.86 + sndHash(id) * 0.3 : AU_TONO.has(type) ? 0.87 + sndHash(id + type) * 0.28 : 1)) return false; SFX.last[type] = now; return true;
 }
 const AU_VOL = 0.34;
+const AU_TONO = new Set(['dash', 'zap', 'throw', 'sword', 'slam', 'shield', 'jump', 'slash', 'whoosh', 'magic', 'punch', 'swing', 'smoke', 'rock', 'fire', 'freeze', 'laser']);   // los usa medio plantel: cada personaje, a su altura de tono
 
 // ---------------------------------------------------------------- cada lugar con su aire
 const AU_ECOS = { campo: [0.5, 0.35, 0.1], calle: [0.9, 0.4, 0.2], sala: [1.3, 0.5, 0.26], cueva: [2.6, 0.35, 0.4], metal: [1.5, 0.7, 0.24] };   // segundos, brillo, cantidad
@@ -251,7 +252,7 @@ function auCapa(a, n, v) {
 }
 let auPre = 0; setInterval(() => {   // primero lo que suena siempre y lo del personaje que llevas; luego el resto, poco a poco
   if (!SFX.ctx || SFX.ctx.state !== 'running') return; auSalida(SFX.ctx); auAire(); if (OPT.snd === 'clasico') return;
-  if (game) for (const Q of players) if (Q && Q.c && AU_PIDE.size < 6) { const m = auMatId(Q.c.id) || 'fuego'; for (const n of [auPropio(Q.c), Q.c.sound, AU_DEMAGIA[m], 'x_' + m, 'u_' + m, 'r_' + m, 'c_' + m]) if (n) auPide(n); }
+  if (game) for (const Q of players) if (Q && Q.c && AU_PIDE.size < 6) { TecSon.prepara(Q.c.id); const m = auMatId(Q.c.id) || 'fuego'; for (const n of [auPropio(Q.c), Q.c.sound, AU_DEMAGIA[m], 'x_' + m, 'u_' + m, 'r_' + m, 'c_' + m]) if (n) auPide(n); }
   if (auPre < 0 || AU_PIDE.size > 3) return; const T = auNombres(), B = ['punch', 'hit', 'kill', 'hurt', 'boom', 'pickup', 'gem', 'coin', 'magic', 'dash', 'zap', 'slam', 'ready', 'boton'], L = MOBILE ? B : [...B, ...Object.keys(T.R).filter(n => !/^(u|c|mel)_|^(bajo|nota|strum)/.test(n))];
   for (let i = 0; i < 3; i++) { auPide(L[auPre % L.length]); if (++auPre >= L.length * 2) { auPre = -1; return; } }
 }, 400);
