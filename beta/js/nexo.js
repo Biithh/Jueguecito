@@ -54,11 +54,15 @@ window.nexo=(()=>{
    ctx.save();ctx.translate(VW-83,158+Math.min(3,players.length-1)*52+(players.length>1?14:0));
    ctx.fillStyle='#061320c9';ctx.strokeStyle='#86d8e888';ctx.lineWidth=1.5;
    ctx.beginPath();ctx.arc(0,0,58,0,TAU);ctx.fill();ctx.stroke();
-   for(const e of enemies){
-     if(e.dead||e.vsQ&&e.vsQ.stealth>0)continue;
-     const x=(e.x-me.x)*.075,y=(e.y-me.y)*.075;
-     if(x*x+y*y>2950)continue;
-     const J=e.type==='jefe'||e.pk==='copia';ctx.fillStyle=J?'#ffd166':'#ff565f';ctx.beginPath();ctx.arc(x,y,J?5:2,0,TAU);ctx.fill()
+   for(const J of [false,true]){   // todos los puntos de un color, de una vez
+     let hay=false;ctx.beginPath();
+     for(const e of enemies){
+       if(e.dead||e.vsQ&&e.vsQ.stealth>0||(e.type==='jefe'||e.pk==='copia')!==J)continue;
+       const x=(e.x-me.x)*.075,y=(e.y-me.y)*.075;
+       if(x*x+y*y>2950)continue;
+       const r=J?5:2;ctx.moveTo(x+r,y);ctx.arc(x,y,r,0,TAU);hay=true
+     }
+     if(hay){ctx.fillStyle=J?'#ffd166':'#ff565f';ctx.fill()}
    }
    for(const o of [game.inv,game.res,...items.filter(i=>i.key==='cofre')])if(o&&!o.f){const u=(o.x-me.x)*.075,v=(o.y-me.y)*.075,h=49/Math.max(49,Math.hypot(u,v));ctx.fillStyle=o===game.inv?'#ff4a55':o===game.res?'#7fe3ff':'#ffc83a';ctx.strokeStyle='#08101c';ctx.lineWidth=1.5;ctx.beginPath();for(const [a,b] of [[0,-6],[5,0],[0,6],[-5,0]])ctx.lineTo(u*h+a,v*h+b);ctx.closePath();ctx.fill();ctx.stroke()}
    if(game.trial&&game.trial.i!==3){

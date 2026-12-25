@@ -1,5 +1,5 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
-- Mucho más fluido: el juego ya no se queda esperando a la tarjeta gráfica cada vez que aparecen enemigos.
+- Motor gráfico propio: el juego ya no depende del navegador para dibujar y usa tu tarjeta gráfica directamente. Mucho más fluido.
 - Medidor de fluidez: en Ajustes o con la tecla F3. También puedes copiar un informe para saber qué frena el juego.
 - El suelo se rompe de verdad: las grietas y los cráteres se quedan, levantan la hierba, tumban árboles y rompen cajas y barriles.
 - Las grietas ya no se pintan por encima de casas, muros ni agua.

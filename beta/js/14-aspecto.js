@@ -2794,6 +2794,13 @@ function bar(x, y, w, h, f, color, bg) {
 function panel(x, y, w, h) { ctx.fillStyle = 'rgba(7,15,30,.89)'; rrect(x, y, w, h, 12); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.1)'; ctx.lineWidth = 1.5; ctx.stroke(); }
 
 let hudCine = false;
+// el retrato del marcador son más de 40 trazos: se dibuja aparte y se rehace unas 12 veces por segundo
+let hudCara = null;
+function hudRetrato(c) {
+  const N = Math.max(60, Math.round(60 * DPR * ZOOM)), H = hudCara || (hudCara = { cv: document.createElement('canvas'), t: -9 }), k = c.id + '|' + (c.skin || '') + '|' + Taller.original; if (H.k === k && H.cv.width === N && Math.abs(performance.now() - H.t) < 80) return H.cv;
+  H.k = k; H.t = performance.now(); if (H.cv.width !== N) H.cv.width = H.cv.height = N; const g = H.cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, N, N);
+  withCtx(g, () => { g.save(); g.scale(N / 60, N / 60); rrect(0, 0, 60, 60, 10); g.clip(); drawAvatar(c, 30, 32, !Taller.original ? Math.PI / 2 : -.58, { t: game.t, scale: !Taller.original ? 15 / c.r : 1.04, noShadow: true }); g.restore(); }); return H.cv;
+}
 function drawHud() { Terreno.cierra();
   if ((state === 'netguest' && game.waiting && !Rescate.on) || (net.finG === 1 && state === 'gameover' && !$('over').classList.contains('show') && !Rescate.on)) {   // esperando a entrar en la base o la partida del amigo
     const msg = net.waitMsg || 'Esperando al anfitrión…'; ctx.font = 'bold 18px Segoe UI, sans-serif'; const L = ['']; for (const p of msg.split(' ')) { const s = (L[L.length - 1] + ' ' + p).trim(); if (ctx.measureText(s).width > Math.min(VW - 100, 620)) L.push(p); else L[L.length - 1] = s; }
@@ -2810,7 +2817,7 @@ function drawHud() { Terreno.cierra();
     ctx.save();panel(10,18,332,70);
     ctx.strokeStyle=c.color;ctx.lineWidth=1.6;rrect(15,23,60,60,10);ctx.stroke();
     if(Taller.original&&c.atlas!=null)Atlas.paint(ctx,c.atlas,15,23,60);
-    else{ctx.save();ctx.clip();drawAvatar(c,45,55,!Taller.original?Math.PI/2:-.58,{t:game.t,scale:!Taller.original?15/c.r:1.04,noShadow:true});ctx.restore()}
+    else ctx.drawImage(hudRetrato(c),15,23,60,60);
     ctx.textAlign='left';ctx.font='bold 16px system-ui';ctx.fillStyle=c.color;ctx.fillText(c.name,86,42,192);
     ctx.textAlign='right';ctx.font='bold 12px system-ui';ctx.fillStyle='#dfecff';ctx.fillText('NV. '+P.level,330,41);
     bar(86,51,244,23,P.hp/P.maxHp,P.hp/P.maxHp<.3?'#d33554':'#148570');

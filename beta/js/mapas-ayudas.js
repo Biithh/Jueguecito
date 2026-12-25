@@ -4,17 +4,22 @@
 //   cdWater  reflejos del agua       hazLuz  haz de linterna       ef…  humo, espuma, hojas y notas (hojas img/arte/fx-*.webp)
 const efT = new Map();   // hojas teñidas guardadas
 let cdCau = null, hazCv = {};
+const cdOrillas = new WeakMap();
+function cdOrilla(p, x0, y0, w, h) {   // la forma de cada charco, ya difuminada hacia la orilla (se hace una vez)
+  let c = cdOrillas.get(p); if (c) return c; const K = Math.min(0.6, 900 / Math.max(w, h)); c = document.createElement('canvas'); c.width = Math.max(2, Math.ceil(w * K)); c.height = Math.max(2, Math.ceil(h * K)); const g = c.getContext('2d'); g.setTransform(c.width / w, 0, 0, c.height / h, -x0 * c.width / w, -y0 * c.height / h);
+  g.fill(p); g.globalCompositeOperation = 'destination-out'; g.lineJoin = 'round'; for (const [w2, a] of [[44, 0.2], [32, 0.25], [21, 0.35], [11, 0.5]]) { g.globalAlpha = a; g.lineWidth = w2; g.stroke(p); } cdOrillas.set(p, c); return c;
+}
 function cdWater(g, path, x0, y0, w, h, t, al = 1, rgb, p2) {   // red de luz del agua: dos capas de cáusticas que se cruzan, recortadas a la forma del agua (también la usan los mapas)
   const im = artGet('causticas'); if (!im || cdLow() || !cdSee(x0 + w / 2, y0 + h / 2, Math.max(w, h) / 2 + 20)) return; if (!cdCau) cdCau = {}; const key = rgb || '255,255,255';
   let P2 = cdCau[key]; if (!P2) { const c = document.createElement('canvas'), N = 1024; c.width = c.height = N; const q = c.getContext('2d'); for (const [X, Y] of [[0, 0], [512, 0], [0, 512], [512, 512]]) q.drawImage(im, X, Y, 512, 512);
     q.globalCompositeOperation = 'source-in'; q.fillStyle = `rgb(${key})`; q.fillRect(0, 0, N, N); q.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 15; i++) { const X = srnd(i, 3311) * N, Y = srnd(i, 3312) * N, r = 130 + srnd(i, 3313) * 190; q.globalAlpha = 0.45 + srnd(i, 3314) * 0.5; for (const ox of [-N, 0, N]) for (const oy of [-N, 0, N]) q.drawImage(cdSoft('0,0,0'), X + ox - r, Y + oy - r, r * 2, r * 2); }   /* claros sin reflejos: el agua no es una red igual por todas partes */ P2 = cdCau[key] = g.createPattern(c, 'repeat'); }
   const X0 = Math.max(x0, cam.x), Y0 = Math.max(y0, cam.y), X1 = Math.min(x0 + w, cam.x + VW), Y1 = Math.min(y0 + h, cam.y + VH); if (!(X1 > X0 && Y1 > Y0)) return; let G = g; const K = 0.6;
-  if (p2) { if (!cdCau.lz) { cdCau.lz = document.createElement('canvas'); cdCau.lg = cdCau.lz.getContext('2d'); } const z = cdCau.lz, W = Math.ceil((X1 - X0) * K) + 2, H = Math.ceil((Y1 - Y0) * K) + 2; G = cdCau.lg; if (z.width < W || z.height < H) { z.width = Math.max(z.width, W); z.height = Math.max(z.height, H); } G.setTransform(1, 0, 0, 1, 0, 0); G.globalCompositeOperation = 'source-over'; G.clearRect(0, 0, W, H); G.setTransform(K, 0, 0, K, -X0 * K, -Y0 * K); }   // en un lienzo aparte, para poder deshacer la orilla
-  g = (cdCau.dst = g, G); g.save(); if (p2) g.clip(p2); else { g.beginPath(); path(g); g.clip(); } g.fillStyle = P2;
+  if (p2) { G = capaAbre('agua', (X1 - X0) * K + 2, (Y1 - Y0) * K + 2); G.setTransform(K, 0, 0, K, -X0 * K, -Y0 * K); }   // en un lienzo aparte, para poder deshacer la orilla
+  g = (cdCau.dst = g, G); g.save(); if (!p2) { g.beginPath(); path(g); g.clip(); } g.fillStyle = P2;
   if (X1 > X0 && Y1 > Y0) for (const [s, dx, dy, a, rot] of [[0.58, 11, 7, 0.4, 0], [0.37, -9, 10, 0.34, 0.6]]) { g.save(); g.globalAlpha = a * al; g.rotate(rot); g.translate(t * dx, t * dy); g.scale(s, s); const c = Math.cos(rot), q = Math.sin(rot), P = [[X0, Y0], [X1, Y0], [X1, Y1], [X0, Y1]].map(([x, y]) => [((x * c + y * q) - t * dx) / s, ((-x * q + y * c) - t * dy) / s]), a0 = Math.min(...P.map(p => p[0])), a1 = Math.max(...P.map(p => p[0])), b0 = Math.min(...P.map(p => p[1])), b1 = Math.max(...P.map(p => p[1])); g.fillRect(a0, b0, a1 - a0, b1 - b0); g.restore(); }
   g.restore(); if (!p2) return;
-  g.globalCompositeOperation = 'destination-out'; g.lineJoin = 'round'; g.strokeStyle = '#000'; for (const [w2, a] of [[44, 0.2], [32, 0.25], [21, 0.35], [11, 0.5]]) { g.globalAlpha = a; g.lineWidth = w2; g.stroke(p2); } g.globalAlpha = 1;   // la luz se apaga hacia la orilla en vez de cortarse
-  cdCau.dst.drawImage(cdCau.lz, 0, 0, (X1 - X0) * K, (Y1 - Y0) * K, X0, Y0, X1 - X0, Y1 - Y0);
+  g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.imageSmoothingEnabled = true; const M = cdOrilla(p2, x0, y0, w, h); g.drawImage(M, x0, y0, w, h);   // la luz se apaga hacia la orilla en vez de cortarse
+  const z = capaCierra('agua'); cdCau.dst.drawImage(z, 0, 0, (X1 - X0) * K, (Y1 - Y0) * K, X0, Y0, X1 - X0, Y1 - Y0);
 }
 function hazLuz(rgb) {   // haz de linterna ya difuminado (se calcula una vez): nace ancho, se abre y se apaga por los bordes
   if (hazCv[rgb]) return hazCv[rgb]; const N = 280, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = N; c.height = N; const I = g.createImageData(N, N), D = I.data, [r, gg, b] = rgb.split(',').map(Number);

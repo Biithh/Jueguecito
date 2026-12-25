@@ -27,7 +27,8 @@ const Luces = (() => {
   const DISCO = new Map();
   function disco(k, col, pasos) { k += col; let c = DISCO.get(k); if (c) return c; if (DISCO.size > 160) DISCO.clear(); c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [f, a] of pasos) q.addColorStop(f, `rgba(${col},${a})`); g.fillStyle = q; g.fillRect(0, 0, 128, 128); DISCO.set(k, c); return c; }
   const cuerpo = v => disco('c', hondo(v).join(), [[0, .74], [.25, .7], [.48, .46], [.7, .19], [.87, .05], [1, 0]]), suave = v => disco('s', red(v).map(q => q + (255 - q) * .22 | 0).join(), [[0, .9], [.2, .7], [.5, .28], [.75, .08], [1, 0]]);
-  const modo = Object.getOwnPropertyDescriptor(P2, 'globalCompositeOperation'), pinta = P2.drawImage;
+  const modoN = Object.getOwnPropertyDescriptor(P2, 'globalCompositeOperation'), modoP = Motor.on ? Object.getOwnPropertyDescriptor(Object.getPrototypeOf(mainCtx), 'globalCompositeOperation') : modoN, pinta = mainCtx.drawImage;   // el lienzo del juego puede ser el del motor propio (motor.js)
+  const modo = { get: { call: c => (c === mainCtx ? modoP : modoN).get.call(c) }, set: { call: (c, v) => (c === mainCtx ? modoP : modoN).set.call(c, v) } };
   // 'suma' = sumar de verdad (la ulti del Rey Hielo, que es la referencia y se queda como estaba)
   const pone = trama => ({ configurable: true, enumerable: true, get() { return modo.get.call(this); }, set(v) { modo.set.call(this, v === 'suma' ? 'lighter' : trama && v === 'lighter' ? 'screen' : v); } });
   Object.defineProperty(P2, 'globalCompositeOperation', pone(false)); Object.defineProperty(mainCtx, 'globalCompositeOperation', pone(true));

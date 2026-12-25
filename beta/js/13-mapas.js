@@ -1371,13 +1371,10 @@ const LIGHT = (() => {
   gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(0.55, 'rgba(0,0,0,.55)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
 })();
-let lightCv = null, lctx = null;
 const GLOWY = { orb: 1, ki: 1, plasma: 1, fire: 1, missile: 1, firearrow: 1, soul: 1, note: 1, fist: 1, cut: 1, tracer: 0.5 };
 function drawLighting(cx, cy) {
   const W = Math.ceil(VW / 2), H = Math.ceil(VH / 2);
-  if (!lightCv || lightCv.width !== W || lightCv.height !== H) { lightCv = document.createElement('canvas'); lightCv.width = W; lightCv.height = H; lctx = lightCv.getContext('2d'); }
-  lctx.globalCompositeOperation = 'source-over'; lctx.globalAlpha = 1;
-  lctx.clearRect(0, 0, W, H);
+  const lctx = capaAbre('luz', W, H);
   lctx.fillStyle = `rgba(8,12,28,${(BIOMES[curBiome] || BIOMES.bosque).dark * OPT.dark})`; lctx.fillRect(0, 0, W, H);
   lctx.globalCompositeOperation = 'destination-out';
   const L = (x, y, r, a) => { const sx = (x - cx) / 2, sy = (y - cy) / 2, rr = r / 2; if (sx < -rr || sy < -rr || sx > W + rr || sy > H + rr) return; lctx.globalAlpha = a === undefined ? 1 : a; lctx.drawImage(LIGHT, sx - rr, sy - rr, rr * 2, rr * 2); };
@@ -1406,7 +1403,7 @@ function drawLighting(cx, cy) {
   }
   if (ftOn()) ftLights(L, null, cx, cy);
   lctx.globalAlpha = 1; lctx.globalCompositeOperation = 'source-over'; lctx.drawImage(bordes(W, H), 0, 0);
-  ctx.drawImage(lightCv, 0, 0, VW, VH);
+  ctx.drawImage(capaCierra('luz'), 0, 0, W, H, 0, 0, VW, VH);
   if (ftOn()) { const q = []; for (const [x, y, r, rgb, fl] of FT_DATA[curBiome].luz) if (cdSee(x, y, r)) q.push([x - cx, y - cy, r, rgb, 0.19 * (1 - fl * (0.5 + 0.5 * Math.sin(game.t * 9 + x * 0.13) * Math.sin(game.t * 5.3 + y * 0.07)))]); if (q.length) haloLuces(q, true); }   // en las fotos el brillo ya está: solo un velo del color de cada luz
   if (glows.length) haloLuces(glows);
   const grade = (BIOMES[curBiome] || {}).grade;   // tono de color del mapa (el del suelo guardado ya va en la baldosa)
@@ -1419,10 +1416,9 @@ function haloLuces(L, foto) {
   const pon = (g, K) => { for (const [x, y, r, col, al] of L) { if (foto) g.globalAlpha = al; g.drawImage(foto ? cdSoft(col) : spr(col), (x - r) / K, (y - r) / K, r * 2 / K, r * 2 / K); } g.globalAlpha = 1; };
   ctx.save(); ctx.globalCompositeOperation = foto ? 'screen' : 'lighter';
   if (L.length < 4) { pon(ctx, 1); ctx.restore(); return; }
-  const K = foto ? 6 : 4, W = Math.ceil(VW / K), H = Math.ceil(VH / K); let c = HALO.cv; if (!c || c.width !== W || c.height !== H) { c = HALO.cv = document.createElement('canvas'); c.width = W; c.height = H; }
-  const g = c.getContext('2d'); let x0 = VW, y0 = VH, x1 = 0, y1 = 0; for (const [x, y, r] of L) { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); }
+  const K = foto ? 6 : 4, W = Math.ceil(VW / K), H = Math.ceil(VH / K); let x0 = VW, y0 = VH, x1 = 0, y1 = 0; for (const [x, y, r] of L) { x0 = Math.min(x0, x - r); y0 = Math.min(y0, y - r); x1 = Math.max(x1, x + r); y1 = Math.max(y1, y + r); }
   x0 = Math.max(0, Math.floor(x0 / K)); y0 = Math.max(0, Math.floor(y0 / K)); x1 = Math.min(W, Math.ceil(x1 / K)); y1 = Math.min(H, Math.ceil(y1 / K));
-  if (x1 > x0 && y1 > y0) { g.globalCompositeOperation = 'source-over'; g.clearRect(x0, y0, x1 - x0, y1 - y0); g.globalCompositeOperation = foto ? 'screen' : 'lighter'; pon(g, K); ctx.drawImage(c, x0, y0, x1 - x0, y1 - y0, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K); }
+  if (x1 > x0 && y1 > y0) { const g = capaAbre('halo', W, H); g.globalCompositeOperation = foto ? 'screen' : 'suma'; pon(g, K); ctx.drawImage(capaCierra('halo'), x0, y0, x1 - x0, y1 - y0, x0 * K, y0 * K, (x1 - x0) * K, (y1 - y0) * K); }
   ctx.restore();
 }
 // los bordes oscuros de la pantalla: van en el mismo lienzo que la oscuridad, así solo se copia una capa a pantalla completa y no tres
@@ -1632,6 +1628,11 @@ function updateMotes(dt) {
     if (m.x < cam.x - 50 || m.x > cam.x + VW + 50 || m.y < cam.y - 50 || m.y > cam.y + VH + 50) { m.x = cam.x + rand(0, VW); m.y = cam.y + rand(0, VH); }
   }
 }
+const motasCv = {};
+function motaDe(kind, col) {   // la mota con su halo, dibujada una vez: 7 unidades de radio
+  const k = kind + col; if (motasCv[k]) return motasCv[k]; const c = motasCv[k] = document.createElement('canvas'), g = c.getContext('2d'), n = kind === 'snow'; c.width = c.height = 56; g.fillStyle = col;
+  for (const [r, al] of n ? [[4, 0.2], [2.2, 0.85]] : [[6, 0.25], [1.6, 1]]) { g.globalAlpha = al; g.beginPath(); g.arc(28, 28, r * 4, 0, TAU); g.fill(); } return c;
+}
 function drawMotes(cx, cy) {
   const kind = (BIOMES[curBiome] || BIOMES.bosque).mote;
   const col = { firefly: '#d9f99d', sand: '#fde68a', snow: '#ffffff', wisp: curBiome === 'cristal' ? '#e9d5ff' : curBiome === 'cementerio' ? '#fdba74' : '#86efac', ember: '#fb923c', rain: '#93c5fd', dust: '#cbd5e1' }[kind];
@@ -1641,15 +1642,14 @@ function drawMotes(cx, cy) {
     for (const m of motes) { const x = ((m.x - cx - game.t * 60) % (VW + 40) + VW + 40) % (VW + 40) - 20, y = ((m.y - cy + game.t * 520) % (VH + 40) + VH + 40) % (VH + 40) - 20; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 4, y + 14); ctx.stroke(); }
     ctx.restore(); return;
   }
-  ctx.save(); ctx.globalCompositeOperation = kind === 'snow' || kind === 'sand' ? 'source-over' : 'lighter';
+  ctx.save(); ctx.globalCompositeOperation = kind === 'snow' || kind === 'sand' ? 'source-over' : 'lighter'; const im = motaDe(kind, col);
   for (const m of motes) {
     let x = m.x - cx, y = m.y - cy;
     if (kind === 'snow') { y = ((m.y + game.t * 40 - cy) % (VH + 40) + VH + 40) % (VH + 40) - 20; x += Math.sin(m.ph) * 10; }
     else if (kind === 'ember') { y = ((m.y - game.t * 50 - cy) % (VH + 40) + VH + 40) % (VH + 40) - 20; }
     else if (kind === 'sand') { x = ((m.x + game.t * 70 - cx) % (VW + 40) + VW + 40) % (VW + 40) - 20; }
     const a = 0.35 + 0.35 * Math.sin(m.ph * 2.3);
-    ctx.globalAlpha = (kind === 'snow' ? 0.8 : a) * 0.25; ctx.fillStyle = col; circle(x, y, kind === 'snow' ? 4 : 6); ctx.fill();
-    ctx.globalAlpha = kind === 'snow' ? 0.85 : a; circle(x, y, kind === 'snow' ? 2.2 : 1.6); ctx.fill();
+    ctx.globalAlpha = kind === 'snow' ? 1 : a; ctx.drawImage(im, x - 7, y - 7, 14, 14);
   }
   ctx.restore();
 }

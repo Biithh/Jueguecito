@@ -3,6 +3,11 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Motor gráfico propio (25-12-2026, beta)
+- `motor.js`, `trazador.js`, capas en la gráfica (luz, halos, agua, copas), ajuste, informe y programa de Windows 2.
+- Comparado con el navegador en 34 mapas, jefe, base, portal, cápsula, glaciar, tiempo parado, dominio y película antigua: iguales salvo el suavizado. Los 330 personajes hacen ataque, habilidad, C y ulti sin errores. En línea, bien en dos páginas.
+- **Sin comprobar**: en una tarjeta gráfica de verdad y en Windows (lo prueba el usuario con F3 y «Copiar informe»).
+
 ## 25-12-2026: la beta pasa a ser el juego principal y se actualiza sola
 - La raíz carga el juego de `beta/`. Programa de Windows con actualización desde el menú (probado con Electron en Linux y un servidor que falla a propósito; en Windows, sin probar). Release única preparada en `herramientas/exe/release.yml`; falta que el usuario la active desde la web.
 

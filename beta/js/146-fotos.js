@@ -115,11 +115,11 @@ let salaAl = 0;
 function ftCopon(g, t, name, x, y, S, rx, ry, sala) {   // copa enorme (S px de lado, centrada en x, y): se abre solo un claro difuminado alrededor de quien pasa por debajo
   if (!cdSee(x, y, S * 0.52)) return; const im = artGet(name); if (!im) return; const dn = sala && Math.hypot(me.x - sala[0], me.y - sala[1]) < sala[2], near = Math.hypot((me.x - x) / rx, (me.y - y) / ry) < 1, dt = clamp(t - (copaAl.t ?? -9), 0, 0.3) * 4.5, al = copaAl[name] = copaAl[name] === undefined ? +near : clamp(copaAl[name] + (near ? dt : -dt), 0, 1), X = x - S / 2 + Math.sin(t * 0.6) * 2, Y = y - S / 2 + Math.cos(t * 0.5) * 1.5; copaAl.t = t;
   const EN = enemies.filter(e => !e.dead && Math.hypot((e.x - x) / rx, (e.y - y) / ry) < 1.12).slice(0, 24);   // los enemigos también se abren hueco: si no, bajo la copa se jugaba a ciegas
-  if (al <= 0 && !EN.length) { g.drawImage(im, X, Y, S, S); return; } const c = copaCv || (copaCv = document.createElement('canvas')); if (c.width !== S) c.width = c.height = S; const q = c.getContext('2d'); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, S, S); q.drawImage(im, 0, 0, S, S); q.globalCompositeOperation = 'destination-out';
+  if (al <= 0 && !EN.length) { g.drawImage(im, X, Y, S, S); return; } const q = capaAbre('copa', S, S); q.drawImage(im, 0, 0, S, S); q.globalCompositeOperation = 'destination-out';
   salaAl = clamp(salaAl + (dn ? dt : -dt) * 0.9, 0, 1); const u = sala ? salaAl : 0, px = me.x + (u ? sala[0] - me.x : 0) * u - X, py = me.y + (u ? sala[1] - me.y : 0) * u - Y, R = 150 + 60 * u, d = q.createRadialGradient(px, py, 0, px, py, R); d.addColorStop(0, `rgba(0,0,0,${(0.92 + 0.08 * u) * al})`); d.addColorStop(0.55 + 0.1 * u, `rgba(0,0,0,${(0.86 + 0.14 * u) * al})`);   // dentro de la casa se ve la sala entera
   d.addColorStop(1, 'rgba(0,0,0,0)'); if (al > 0) { q.fillStyle = d; q.fillRect(px - R, py - R, R * 2, R * 2); }
   for (const e of EN) { const r = e.r + 44, h = rkSpr('copahueco', 128, (k, s) => { const G = k.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); G.addColorStop(0, 'rgba(0,0,0,.88)'); G.addColorStop(0.5, 'rgba(0,0,0,.8)'); G.addColorStop(1, 'rgba(0,0,0,0)'); k.fillStyle = G; k.fillRect(0, 0, s, s); }); q.drawImage(h, e.x - X - r, e.y - Y - r, r * 2, r * 2); }
-  g.drawImage(c, X, Y);
+  g.drawImage(capaCierra('copa'), 0, 0, S, S, X, Y, S, S);
 }
 // Un paseo que tropieza con algo sólido se rehace rodeándolo (una vez por ruta, igual en todos los jugadores). Si un punto está a propósito encima de un tejado, se deja como está
 let ftRutaN = 0, ftRutaM = '';

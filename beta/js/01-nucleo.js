@@ -1,8 +1,8 @@
 'use strict';
 
 // =============================================================== utilidades
-const cv = document.getElementById('c');
-const mainCtx = cv.getContext('2d', { alpha: false });   // el lienzo no es transparente: el navegador lo junta con la página más deprisa
+const ctxPropio = Motor.crea(document.getElementById('c')), cv = document.getElementById('c');
+const mainCtx = ctxPropio || cv.getContext('2d', { alpha: false });   // el lienzo no es transparente: el navegador lo junta con la página más deprisa
 let ctx = mainCtx;
 let VW = 0, VH = 0, DPR = 1, ZOOM = 1;
 let sueloParte = 0;   // qué mitad del suelo se está pintando (suelos.js): 0 todo, 1 solo lo fijo, 2 solo lo que se mueve

@@ -7,7 +7,7 @@
 //   · una circunferencia o un arco fino se pinta como pincelada: se engorda y se afina, y acaba en punta
 // Los tamaños no cambian: donde se ve el borde es donde hace efecto.
 const Trazos = (() => {
-  const { min, max, floor, sin, cos, atan2, hypot, abs, PI, ceil } = Math, T = PI * 2, PR = CanvasRenderingContext2D.prototype, g = mainCtx, sat = v => v < 0 ? 0 : v > 1 ? 1 : v;
+  const { min, max, floor, sin, cos, atan2, hypot, abs, PI, ceil } = Math, T = PI * 2, g = mainCtx, PR = {}, sat = v => v < 0 ? 0 : v > 1 ? 1 : v;
   let on = false, n = 0, otro = 0, cx = 0, cy = 0, rx = 0, ry = 0, ro = 0, a0 = 0, a1 = 0, con = 0, mx = 0, my = 0;   // camino en curso: cuántos arcos lleva y si tiene algo más
   // ------------------------------------------------------------------ manchas
   const S = MOBILE ? 192 : 288, B = .88, M = [];   // B: dónde cae el borde dentro del lienzo
@@ -76,6 +76,8 @@ const Trazos = (() => {
   }
   const rehace = () => { PR.beginPath.call(g); PR.ellipse.call(g, cx, cy, rx, ry, ro, a0, a1); };   // el camino se deja como estaba: hay quien lo vuelve a usar
   // ------------------------------------------------------------------ enganche: se pone al empezar los efectos y se quita al acabar
+  for (const k of ['beginPath', 'closePath', 'arc', 'ellipse', 'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'rect', 'clip', 'fill', 'stroke']) { const suya = g[k], nat = CanvasRenderingContext2D.prototype[k]; PR[k] = function () { return (this === g ? suya : nat).apply(this, arguments); }; }   // las que hubiera puestas (motor.js, trazador.js); un lienzo suelto usa las del navegador
+  const PRO = Object.fromEntries(['beginPath', 'arc', 'ellipse', 'moveTo', 'lineTo', 'quadraticCurveTo', 'bezierCurveTo', 'rect', 'fill', 'stroke'].map(k => [k, Object.prototype.hasOwnProperty.call(g, k) ? g[k] : null]));
   const W = {
     beginPath() { n = otro = con = 0; PR.beginPath.call(this); },
     arc(x, y, r, a, b, c) { n++; cx = x; cy = y; rx = ry = r; ro = 0; let q = b - a; if (c) { q = q <= -T ? -T : (q % T); if (q > 0) q -= T; } else if (q >= T) q = T; else if (q < 0) q = (q % T) + T; a0 = a; a1 = a + q; PR.arc.call(this, x, y, r, a, b, !!c); },
@@ -95,6 +97,6 @@ const Trazos = (() => {
     },
   };
   function abre() { if (on || OPT.fx === 'bajo' || !M[3] || zones.some(z => z.type === 'ragestorm')) return; on = true; n = 2; for (const k in W) g[k] = W[k]; }
-  function cierra() { if (!on) return; on = false; for (const k in W) delete g[k]; }
+  function cierra() { if (!on) return; on = false; for (const k in W) if (PRO[k]) g[k] = PRO[k]; else delete g[k]; }
   return { abre, cierra, mancha, vetas, cono, M };
 })();
