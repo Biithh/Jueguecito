@@ -1011,7 +1011,7 @@ def de_grava():   # ceniza, cascajo y matojos secos: el suelo no puede ser un co
     for x, y in zip(X, Y): s = RNG.uniform(2, 6.5); B(stone()).add(tr(rock(s, .7), x, y, gz(x, y)+s*.2, rot=RNG.uniform(0, 6)), pick(['#7a6e64', '#8a7d70', '#463e3a', '#94604c'], .06))
     H = [irreg(circle(x, y, q), -14, 18, int(x), 24, 6) for x, y, q in ((250, 540, 70), (900, 480, 60), (1480, 1120, 76), (560, 1240, 84), (960, 1130, 50), (90, 80, 90), (1500, 140, 90), (640, 480, 60))]; briznas(unary_union(H).difference(unary_union([circle(C, C, 250), circle(905, 432, 76), CAN_, JUE]+PAT)), .042, ('#7a6838', '#b09a54', '#d8c47c'), (6, 13), 2.4)
 def de_reloj():   # el gran reloj, partido y hundido, con la esfera agrietada y lava debajo
-    hoyo(circle(C, C, 237)); pool(circle(C, C, 240), -17, lava('lavar', 2.6, 6), 10); ringstones(C, C, 232, 252, 44, -8, 5, ['#5a524c', '#6a6058', '#4a4340'], gap=4); luz(C, C, 260, '255,120,50', .2); P_ = [pol(RNG.uniform(0, TAU), 236*math.sqrt(RNG.random())) for _ in range(34)]+[pol(k*TAU/16, 420) for k in range(16)]; v = Voronoi(P_); cir = circle(C, C, 232)
+    hoyo(circle(C, C, 237)); pool(circle(C, C, 240), -17, lava('lavar', 2.6, 3), 10); ringstones(C, C, 232, 252, 44, -8, 5, ['#5a524c', '#6a6058', '#4a4340'], gap=4); luz(C, C, 260, '255,120,50', .2); P_ = [pol(RNG.uniform(0, TAU), 236*math.sqrt(RNG.random())) for _ in range(34)]+[pol(k*TAU/16, 420) for k in range(16)]; v = Voronoi(P_); cir = circle(C, C, 232)
     for r in v.regions:
         if r and -1 not in r:
             for p in polys(Polygon(v.vertices[r]).intersection(cir).buffer(-3.4)):
@@ -1056,13 +1056,28 @@ def de_coche(x, y, r, c, vuelco=0):
 def de_crater(x, y, r, meteor=False):
     ringn = 26
     for i in range(int(r*.7)): a = RNG.uniform(0, TAU); q = r*RNG.uniform(.86, 1.3); s = RNG.uniform(4, 15)*(1.25-abs(q/r-1)); B(stone()).add(tr(rock(s, .75), x+math.cos(a)*q, y+math.sin(a)*q, gz(x+math.cos(a)*q, y+math.sin(a)*q)+s*.2), pick(['#4a423e', '#5c5048', '#342e2b'])); s > 11 and sol(x+math.cos(a)*q, y+math.sin(a)*q, s)
-    K = irreg(circle(x, y, r*.36), -7, 9, int(x+y)); hoyo(K); pool(K.buffer(4), -26, lava('lava', 2.2, 5), 10); poza(K, 'lava'); luz(x, y, r*1.8, '255,120,50', .22); DATA['agua'] += [[round(x), round(y), round(r*.34)]]; lamp(x, y, 40, '#ff6a2a', 20, 26)
+    K = irreg(circle(x, y, r*.36), -7, 9, int(x+y)); hoyo(K); pool(K.buffer(4), -26, lava('lavacr', 3.4, 1.9), 10); poza(K, 'lava'); luz(x, y, r*1.8, '255,120,50', .22); DATA['agua'] += [[round(x), round(y), round(r*.34)]]; lamp(x, y, 40, '#ff6a2a', 20, 26)
     if meteor: B(stone()).add(tr(rock(46, .95, .3), x+6, y-4, 2), '#2a2220'); [B(glow(5), True).add(tube(cur([(x+6+math.cos(a)*44, y-4+math.sin(a)*44, 6), (x+6+math.cos(a+.3)*32, y-4+math.sin(a+.3)*32, 30), (x+6+math.cos(a+.1)*12, y-4+math.sin(a+.1)*12, 44)]), 2.4, 6, 1), '#ff8a2a') for a in np.linspace(0, TAU, 8)[:-1]]; sol(x+6, y-4, 48)
 def hf_fin(X, Y):
     h = 9*fnoise(X, Y, .006, 95, 3)*llano(X, Y)
     for x, y, r in CRA: d = np.hypot(X-x, Y-y)/r; h = h-34*np.exp(-(d*1.5)**2)*1+20*np.exp(-((d-1.02)/.2)**2)
     return h*(np.abs(Y-C) > 150)+0*X
 CRA = [(1230, 1210, 150), (330, 330, 110), (380, 1290, 100), (1130, 330, 96)]
+def de_brocal():   # brocal roto alrededor del reloj: tapa el corte del suelo y deja pasar las grietas de lava
+    seed(4711); gr = [(i*TAU/7+.35) % TAU for i in range(7)]; a = 0
+    while a < TAU:
+        w = RNG.uniform(.07, .14); m = a+w/2; d = min(abs((m-q+math.pi) % TAU-math.pi) for q in gr); fin = abs((m-5.168+math.pi) % TAU-math.pi)
+        if d > .05+w/2 and fin > .2+w/2:
+            r0, r1 = RNG.uniform(231, 234.5), RNG.uniform(256, 267); n = 6; o = [pol(a+.006+(w-.012)*k/(n-1), r1+RNG.uniform(-2.5, 1.5)) for k in range(n)]+[pol(a+.006+(w-.012)*k/(n-1), r0+RNG.uniform(-1, 1.5)) for k in range(n-1, -1, -1)]
+            z = RNG.uniform(4, 9); B(stone()).add(prism(Polygon(o).buffer(0), -14, z, 1.8), pick(['#6a6058', '#7d7268', '#574e48', '#8a7d70'], .06))
+        a += w
+    for x, y, r in CRA:   # costra de roca quemada en la orilla de cada charco de lava: tapa el corte recto del suelo
+        L = LineString(irreg(circle(x, y, r*.36), -7, 9, int(x+y)).exterior.coords); d = 0
+        while d < L.length: s = RNG.uniform(3.4, 7.5); p = L.interpolate(d); d += s*1.25; B(stone()).add(tr(rock(s, .62, .3), p.x+RNG.uniform(-1.5, 1.5), p.y+RNG.uniform(-1.5, 1.5), gz(p.x+(p.x-x)*.12, p.y+(p.y-y)*.12)+s*.1, rot=RNG.uniform(0, 6)), pick(['#2e2624', '#3c322e', '#241e1d', '#4a3a34'], .05))
+    for k in range(70):   # cascotes caídos a los dos lados, que rompen el círculo
+        q, r, s = RNG.uniform(0, TAU), RNG.choice([RNG.uniform(262, 284), RNG.uniform(262, 272)]), RNG.uniform(3, 8.5)
+        if min(abs((q-g+math.pi) % TAU-math.pi) for g in gr) < .07: continue
+        x, y = pol(q, r); B(stone()).add(tr(rock(s, .7), x, y, gz(x, y)+s*.25, rot=RNG.uniform(0, 6)), pick(['#7a6e64', '#8a7d70', '#574e48', '#94604c'], .06))
 def de_todo():
     [de_crater(*c, meteor=i == 0) for i, c in enumerate(CRA)]
     for i in range(7):   # grietas de lava que salen del reloj
@@ -1091,7 +1106,7 @@ EPOCAS = {
     'oeste': (onda(7, .005, 64), dict(sun=3.5, elev=42, warm=(1, .82, .6)), [oe_reloj, oe_rodadas, oe_todo, oe_vida, oe_suelo]),
     'egipto': (onda(8, .005, 74), dict(sun=3.5, elev=46, warm=(1, .86, .66)), [eg_reloj, eg_todo, eg_vida, eg_suelo]),
     'hielo': (hf_hielo, dict(sun=2.5, elev=36, warm=(1, .84, .68), sky=(.46, .6, .95), skyk=.78), [hi_reloj, hi_todo, hi_vida, hi_suelo]),
-    'destruccion': (hf_fin, dict(sun=2.9, elev=36, warm=(1, .72, .5), sky=(.62, .5, .54), skyk=.85, soft=4), [de_reloj, de_todo, de_barrio, de_grava, de_suelo]),
+    'destruccion': (hf_fin, dict(sun=2.9, elev=36, warm=(1, .72, .5), sky=(.62, .5, .54), skyk=.85, soft=4), [de_reloj, de_todo, de_barrio, de_grava, de_suelo, de_brocal]),
 }
 if __name__ == '__main__':
     k = sys.argv.pop(2); h, s, P_ = EPOCAS[k]; mundo(1600, h or (lambda X, Y: np.zeros(np.shape(X)))); M.sol = {**SOL, **s}; DATA['W'] = 1600; correr('era_'+k, P_)
