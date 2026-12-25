@@ -39,7 +39,7 @@ function diStandAir(Q, cx, cy) {   // El Mundo sale delante mientras pega, con b
 function drawDiKnife(b, x, y) {
   const g = ctx, a = b.za ? Math.atan2(b.vy, b.vx) : b.rot || 0, frozen = b.za && players.some(q => q.tstop > 0 && !q.dead);
   if (!frozen) { g.save(); g.translate(x, y); g.rotate(Math.atan2(b.vy, b.vx)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; g.drawImage(rkGlowSpr('226,232,240'), -26, -5, 30, 10); g.restore(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
-  g.save(); g.translate(x, y); g.rotate(frozen ? Math.atan2(b.vy, b.vx) : a);
+  g.save(); g.translate(x, y); g.rotate(frozen ? Math.atan2(b.vy, b.vx) : a); g.scale(1.45, 1.45);
   g.fillStyle = '#7c2d12'; g.fillRect(-12, -2.2, 7, 4.4); g.fillStyle = '#facc15'; g.fillRect(-5.5, -4, 2, 8);   // mango y guarda dorada
   g.fillStyle = '#e5e7eb'; g.strokeStyle = '#475569'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-3.5, -3); g.lineTo(13, -0.3); g.lineTo(-3.5, 3); g.closePath(); g.fill(); g.stroke();
   const gl = (game.t * 3 + (b.x + b.y) * 0.01) % 1; if (gl < 0.25) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - gl * 4; g.drawImage(rkGlowSpr(DI_W), 4 - 6, -6, 12, 12); g.globalCompositeOperation = 'source-over'; }   // destello del filo
@@ -51,7 +51,7 @@ function diKnivesFx(Q) { rkGlow(Q.x, Q.y, 60, 0.18, '226,232,240'); for (let i =
 // ---------------------------------------------------------------- ¡WRYYY! (C)
 function diWryFx(Q) {
   rkGlow(Q.x, Q.y, 200, 0.35, '239,68,68'); rkRing(Q.x, Q.y, 10, 200, 0.45, 9, DI_G, 8); rkRing(Q.x, Q.y, 10, 150, 0.35, 4, '239,68,68', 12); kjCracks(Q.x, Q.y, 14, 120, 9, 2, DI_G);
-  rfx({ k: 'diwry', x: Q.x, y: Q.y, o: Q, life: 0.9 }); for (let i = 0; i < 4; i++) diKana(Q.x + rand(-110, 110), Q.y + rand(-90, 50), rand(24, 32), 'ゴ', '#d8b4fe', 1.1, -20);
+  rfx({ k: 'diwry', x: Q.x, y: Q.y, o: Q, life: 0.9 }); for (let i = 0; i < 4; i++) diKana(Q.x + (i % 2 ? 1 : -1) * rand(84, 130), Q.y + (i < 2 ? rand(-44, -10) : rand(30, 80)), rand(24, 32), 'ゴ', '#d8b4fe', 1.1, -20);
   game.shake = Math.max(game.shake, 9);
 }
 

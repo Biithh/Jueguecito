@@ -513,15 +513,15 @@ function glOathDraw(m, cx, cy) {   // el juramento encima de ella, verso a verso
   const Q = glOwnerAt(m.ox, m.oy); if (!Q) return;
   const g = ctx, T = m.glHam ? m.t : 0.9 + m.t, x = Q.x - cx, y0 = Q.y - cy + Q.r + 78, fade = m.glHam2 ? clamp(1 - (m.t - 0.9) / 0.4, 0, 1) : 1;
   if (fade <= 0) return;
-  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.8 * fade * clamp(T / 0.2, 0, 1); for (const [w, h] of [[330, 104], [250, 84]]) g.drawImage(cdSoft('2,26,14'), x - w / 2, y0 - 25 - h / 2, w, h);   // velo oscuro: se lee también en la nieve
   for (let i = 0; i < 4; i++) {
     const st = i * 0.2, p = clamp((T - st) / 0.18, 0, 1); if (p <= 0) continue;
-    const last = i === 3, txt = GL_OATH[i], nch = Math.ceil(txt.length * p), yy = y0 - (3 - i) * 19 + (last ? 7 : 0), sz = last ? 22 : 14, pop = last ? rkBack(clamp((T - st) / 0.15, 0, 1)) : 1;
+    const last = i === 3, txt = GL_OATH[i], nch = Math.ceil(txt.length * p), yy = y0 - (3 - i) * 17 + (last ? 7 : 0), sz = last ? 22 : 13, pop = last ? rkBack(clamp((T - st) / 0.15, 0, 1)) : 1;
     g.font = `italic 800 ${Math.round(sz * pop)}px Inter, Segoe UI, sans-serif`;
     const s = txt.slice(0, nch);
     g.globalAlpha = fade * (last ? 1 : 0.92); g.lineWidth = last ? 5 : 3.5; g.strokeStyle = 'rgba(2,20,10,.9)'; g.strokeText(s, x, yy);
     if (last) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * fade; g.drawImage(rkGlowSpr(GL_G), x - 90, yy - 26, 180, 52); g.globalCompositeOperation = 'source-over'; g.globalAlpha = fade; }
-    g.fillStyle = last ? '#f0fdf4' : '#bbf7d0'; g.fillText(s, x, yy);
+    g.fillStyle = last ? '#f0fdf4' : '#dcfce7'; g.fillText(s, x, yy);
   }
   g.restore(); g.globalAlpha = 1;
 }

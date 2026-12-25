@@ -542,7 +542,7 @@ function efAla(g, x, y, lado, k, abre, col, al = 1, borde) {   // ala de plumas 
   if (N) { g.save(); g.rotate(0.05); g.scale(1.07, 1.05); g.drawImage(N, i * 300, 0, 300, 440, -112, -16, 150, 220); g.restore(); } g.drawImage(T, i * 300, 0, 300, 440, -112, -16, 150, 220); g.restore(); return true;
 }
 function efPiedra(g, x, y, s, seed, rot, al = 1) {   // canto rodado modelado de radio s, con su sombra
-  if (!artGet(EF_TZ)) return false; const X = [198, 271, 340, 478][Math.abs(Math.floor(seed)) & 3], k = s / 20; g.save(); g.globalAlpha = al * 0.4; g.drawImage(cdSoft('0,0,0'), x - s * 1.1, y - s * 0.8, s * 2.7, s * 2.6); g.globalAlpha = al; efTrozo(g, X, 320, 62, x, y, k, rot); g.restore(); return true;
+  if (!artGet(EF_TZ)) return false; const X = [198, 271, 340, 478][Math.abs(Math.floor(seed)) & 3], k = s / 20; g.save(); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al * 0.4; g.drawImage(cdSoft('0,0,0'), x - s * 1.1, y - s * 0.8, s * 2.7, s * 2.6); g.globalAlpha = al; efTrozo(g, X, 320, 62, x, y, k, rot); g.restore(); return true;
 }
 
 function efAro(g, x, y, R, al, t, giro = 1) {   // aro de fuego de radio R: funde los cuatro momentos de la hoja mientras gira
