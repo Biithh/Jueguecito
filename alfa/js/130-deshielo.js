@@ -79,7 +79,7 @@ const DH_WORLDS = [
       say: ['«Todo acaba.»', '«Vuestro azúcar no os salvará.»', '«Arrodillaos.»', '«Soy el final de todo.»', '«El dulce se derrite… y yo espero.»'], win: ['¡Has vencido al Lich!', '«Volveré… siempre vuelvo.»'] },
     end: 'El azúcar se ha derretido en almíbar y el Lich ha huido a las sombras.' },
   { name: 'Reino de Fuego', short: 'Fuego', icon: 'fuego', mat: 'obsidiana', hard: 'Obsidiana muy dura', prog: 'Reino de Fuego liberado', seed: 2207, sseed: 99173, nz: [71, 83], E: 7.1, got: 0.6,
-    start: { x: 1200, y: 170 }, castle: { x: 1200, y: 1180 }, mobs: ['kamikaze', 'golem', 'mortero', 'escupidor', 'tanque', 'blindado', 'arquero', 'corredor'], heroes: [['cadena', 0.38], ['bakugo', 0.66]],
+    start: { x: 1200, y: 330 }, castle: { x: 1200, y: 1180 }, mobs: ['kamikaze', 'golem', 'mortero', 'escupidor', 'tanque', 'blindado', 'arquero', 'corredor'], heroes: [['cadena', 0.38], ['bakugo', 0.66]],
     pages: ['«Día 666: he cubierto el reino de obsidiana. Queda precioso. Muy negro. Muy mío.»', '«Alguien ha dicho que aquí hace calor. ¿Calor? Esto es templado.»', '«La Princesa Llama no me deja entrar en su castillo. Así que me he hecho otro.»', '«He perdido mi tridente en la lava. Otra vez.»', '«El hielo me da miedo. No se lo digáis a nadie.»', '«Si alguien rompe mi obsidiana, le invito a una barbacoa. Él es la barbacoa.»'], diary: 'Diario del Demonio',
     trophy: ['tridente', 'Tridente del Demonio'], intro: ['¡El Reino de Fuego!', 'Todo bajo obsidiana: el frío la agrieta'],
     weak: new Set(['escarcha', 'glacial', 'reyhielo', 'zane', 'gunter']), wkI: 'copo', wkT: 'El frío agrieta la obsidiana: los de hielo rompen el doble',

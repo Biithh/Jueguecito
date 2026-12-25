@@ -3,6 +3,13 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## 25-12-2026 · Laberinto con salas, Coliseo y ficha con aspectos (alfa)
+- **Laberinto amarillo**: las cuatro esquinas son ahora salas distintas (piscina cubierta, sótano de calderas, oficina azul y sala de fiestas), con su pared, su suelo, sus muebles y una pieza grande en medio. **Cambia el trazado**: se despeja el centro de cada sala y hay cuatro piezas sólidas (por encima de la piscina pasan los disparos). Comprobado que los enemigos llegan.
+- **Coliseo**: calzada medio enterrada y cinco medallones de gladiadores en la arena. No chocan.
+- **Vestuario**: pestaña «Aspecto» con el retrato de cada uno. En ordenador ninguna ficha necesita desplazarse; en móvil bajan de unas 60 a 18.
+- **Llamas de verdad** en las ultis de fuego y energía; portal de Doctor Strange con hondura; puños que llegan al enemigo; iconos nuevos; el Reino de Fuego empieza separado del borde.
+- Sin probar: móvil y gráfica reales, sonido de oído y conexión real.
+
 ## 25-12-2026 · Cómo se mueve cada personaje (alfa)
 - **Nadie se hincha ni se deforma al andar**, y cada uno se mueve a su manera: Superman, Goku o Iron Man vuelan sobre su sombra con las piernas detrás; Claude, el Lich o el Rey Hielo flotan; Bugs y Duo van a botes; Gunter se bambolea; Hulk y Thanos pesan; Lúcio patina. Los pies van con la distancia recorrida, así que no patinan. Al disparar en vuelo bajan un poco para que el tiro salga de la mano. Tabla en `alfa/js/131-vida.js` (`VD_ST`).
 - **Jake**: el puñetazo empuja con ondas hacia delante en vez de un aro. **Mundo de cubos**: el volcán echa una columna de humo de bloques. **Lobby**: los pétalos se levantan a los lados del personaje, no encima.
