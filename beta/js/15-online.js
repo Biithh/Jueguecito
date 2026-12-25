@@ -248,7 +248,7 @@ function netHostData(m, g) {
   const G = players.find(q => q.idx === g.idx);
   if (m.k === 'join') {
     if (m.v !== Enlace.version) { Enlace.otraCopia(g); return; }   // lleva otra copia del juego: puede pedir un personaje que aquí no existe
-    Eco.abre(m.eco); if (!CHARS[m.c]) return; g.char = m.c; g.skin = typeof m.sk === 'string' ? m.sk : ''; if (m.vw) g.gview = { w: m.vw, h: m.vh };
+    Eco.abre(m.eco); { const i = CHARS.findIndex(c => c.id === m.ci); if (i >= 0) m.c = i; } if (!CHARS[m.c]) return; g.char = m.c; g.skin = typeof m.sk === 'string' ? m.sk : ''; if (m.vw) g.gview = { w: m.vw, h: m.vh };
     if (P && game && me && state !== 'menu' && state !== 'gameover' && state !== 'dead') spawnGuest(g);
     else netSendTo(g, { k: 'espera' });   // está en la pantalla del final: entrará cuando salga de ella, y mientras tanto se le dice
   } else if (m.k === 'leave') { if (m.ver) { Enlace.otraCopia(g); return; } removeGuest(g.idx); g.char = null; }
@@ -310,7 +310,7 @@ function entraInvitado(g) {
   if (!Rescate.on) addText(G.x, G.y - 40, `¡${playerName(G)} se une!`, c.color, 18, true, 1.6);
 }
 function sendPlayerList() {   // todos los invitados saben quién está en la partida
-  const q0 = players.find(q => q.c.fijo), eco = q0 && Eco.para(q0.c);
+  const eco = players.map(q => Eco.para(q.c)).filter(Boolean).join() || undefined;
   for (const g of net.peers) if (players.some(q => q.idx === g.idx)) netSendTo(g, { k: 'start', you: g.idx, gen: g.gen, eco, pl: players.map(q => ({ i: q.idx, ch: q.c.de || q.c.id })) });
 }
 function removeGuest(idx, quiet) {
@@ -502,7 +502,7 @@ function guestJoin(idx, dentro) {   // dentro: ya había pedido sitio (viene de 
   updateCam();
   showOverlay(null);
   state = 'netguest';
-  net.finG = 0; net.cJoin = idx; net.espera = 0; net.tJoin = net.tPide = performance.now(); if (!dentro) netSend({ k: 'join', c: idx, v: Enlace.version, vw: VW, vh: VH, sk: skJoinTag(idx), eco: Eco.para(c) });
+  net.finG = 0; net.cJoin = idx; net.espera = 0; net.tJoin = net.tPide = performance.now(); if (!dentro) netSend({ k: 'join', c: idx, ci: c.id, v: Enlace.version, vw: VW, vh: VH, sk: skJoinTag(idx), eco: Eco.para(c) });
   netStatus('Esperando a que el anfitrión empiece la partida…');
 }
 // el invitado también ve llegar la nave: mientras le engancha, lo que mande el anfitrión de la partida nueva se guarda y se aplica a mitad de vuelo

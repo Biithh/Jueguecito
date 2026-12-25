@@ -37,7 +37,7 @@ const Enlace = (() => {
     } else if (net.role === 'guest' && net.conn && net.hola) {
       if (state === 'netguest' && game.waiting && !net.espera) {   // pidió entrar y no le abren: lo vuelve a pedir, y si no hay manera, a su base
         if (t - net.tJoin > 20000) { fuera('Tu amigo no te ha abierto la puerta. Que genere otro código y probad otra vez.'); return; }
-        if (t - net.tPide > 4000) { net.tPide = t; netSend({ k: 'join', c: net.cJoin, v: version, vw: VW, vh: VH, sk: skJoinTag(net.cJoin), eco: Eco.para(CHARS[net.cJoin]) }); }
+        if (t - net.tPide > 4000) { net.tPide = t; netSend({ k: 'join', c: net.cJoin, ci: CHARS[net.cJoin].id, v: version, vw: VW, vh: VH, sk: skJoinTag(net.cJoin), eco: Eco.para(CHARS[net.cJoin]) }); }
       }
       if (t - ult > CORTE) fuera('Se ha perdido la conexión con tu amigo.');
       else if (net.fast) { if (t - net.vioF > RAPIDO) { const f = net.fast; net.fast = null; cierra(f); } else if (t - net.vioF > 1500) sendRaw(net.conn, { k: 'pi', t }); }   // el canal rápido no contesta: se sigue por el normal
@@ -56,7 +56,7 @@ const Enlace = (() => {
   const vete = () => { const f = () => { net.finG = 0; net.colaG = null; leaveFriend(); lobbyAnim = null; }; net.finG = 3; Rescate.va(f); };   // el invitado se vuelve a su base por su cuenta, también en la nave
   // el invitado al acabar la partida: la misma escena y el mismo panel que el anfitrión. Su sitio en la próxima ya queda pedido
   function fin(m, got) {
-    const c = CHARS[lastCharIdx]; net.finG = 1; net.colaG = null; net.cJoin = lastCharIdx; net.espera = 0; netSend({ k: 'join', c: lastCharIdx, v: version, vw: VW, vh: VH, sk: skJoinTag(lastCharIdx), eco: Eco.para(c) });
+    const c = CHARS[lastCharIdx]; net.finG = 1; net.colaG = null; net.cJoin = lastCharIdx; net.espera = 0; netSend({ k: 'join', c: lastCharIdx, ci: c.id, v: version, vw: VW, vh: VH, sk: skJoinTag(lastCharIdx), eco: Eco.para(c) });
     if (m.sg) Baldosas.trae(m.sg); mouse.down = false; keys.clear(); state = 'gameover'; game.shake = 0; Caida.tumba(players); Caida.guarda(); $('btnAgain').textContent = 'Seguir con mi amigo'; $('btnMenu').textContent = 'Volver a mi base'; net.waitMsg = 'La nave llegará cuando tu amigo elija a dónde ir. ' + (MOBILE ? 'Toca la pantalla para volver a tu base.' : 'Pulsa Esc para volver a tu base.');
     Caida.panelFinal({ quit: !me.dead, t: m.t, record: false, mejor: fmtTime(Math.max(m.t, parseFloat(store('asedio_mejor') || '0'))), modo: (MODES[m.md] || MODES.normal).name, mapa: BIOMES[curBiome].name, sig: m.sg && BIOMES[m.sg].name, ganas: got, total: getCoins(), mejoras: Object.keys(me.upgrades || {}).length ? upgradesHtml().replace('Mejoras: ', '') : '', mas: [['Nivel', me.level]], grandes: [['Oleada', m.w, ['shield', '#6fb7ff']], ['Enemigos', m.kl || 0, ['sword', '#ff7a5c']], ['Jefes', m.b || 0, ['star', '#ffcf4a']]] });
     if (!me.dead) $('overTitle').textContent = 'La partida ha terminado'; showOverlay('over');

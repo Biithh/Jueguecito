@@ -1,10 +1,10 @@
 'use strict';
-// =============================================================== eco (beta): un bloque cifrado
-// eco-datos.js está cifrado a propósito y aquí no se cuenta qué lleva. La llave no está escrita en el juego: sale de jugar.
+// =============================================================== eco (beta): bloques cifrados
+// Cada bloque de eco-datos.js está cifrado a propósito y aquí no se cuenta qué lleva. La llave no está escrita en el juego: sale de jugar.
 //   Eco.mira()    prueba lo que se haya conseguido hasta ahora, en un hilo aparte (sin prisa y sin parar el juego)
 //   Eco.abre(k)   con la llave buena, descifra y pone en marcha el bloque. true = abierto
 //   Eco.para(c)   llave que hay que mandar en línea para que el otro vea bien al personaje c (nada en casi todos los casos)
-//   Eco.m         lo que el bloque deja enganchado en la base (o null): junto(o), suelo(g, t), aire(g, t), cine(), q()
+//   Eco.m         lo que los bloques dejan enganchado en la base (o null): junto(o), suelo(g, t), aire(g, t), cine(), q(). Al asignarlo se suma a los que haya
 const Eco = (() => {
   // SHA-256 y lo que se hace con él. Va entera en una función porque también se manda como texto al hilo
   function cuentas() {
@@ -30,29 +30,35 @@ const Eco = (() => {
     function sube(txt, hasta, n, bueno) { let s = siembra(txt); for (let k = 1; k <= hasta; k++) { s = vueltas(s, n); if (sello(s) === bueno) return hex(s); } return ''; }
     return { hex, dehex, sello, cifra, sube };
   }
-  const VUELTAS = 400000, ESC = 10000, C = cuentas(), D = typeof ECO_DATOS === 'undefined' ? null : ECO_DATOS;
-  let llave = '', hilo = null; const cola = [];
-  function abre(k) {
-    if (llave) return true; if (!D || typeof k !== 'string' || !/^[0-9a-f]{64}$/.test(k) || C.sello(C.dehex(k)) !== D.sello) return false;
-    llave = k; const b = Uint8Array.from(atob(D.b), c => c.charCodeAt(0));
-    for (const t of JSON.parse(new TextDecoder().decode(C.cifra(b, C.dehex(k))))) { const s = document.createElement('script'); s.textContent = t; document.head.append(s); s.remove(); }
-    return true;
+  const VUELTAS = 400000, C = cuentas(), D = typeof ECO_DATOS === 'undefined' ? [] : ECO_DATOS, G = [];   // G: lo que cada bloque abierto engancha en la base
+  let hilo = null; const cola = [], llaves = new Map();   // sello → llave de los que están abiertos
+  function abre(k) {   // una llave o varias separadas por comas
+    let bien = false; if (typeof k !== 'string') return bien;
+    for (const q of k.split(',')) {
+      if (!/^[0-9a-f]{64}$/.test(q)) continue; const s = C.sello(C.dehex(q)), d = D.find(b => b.sello === s); if (!d) continue; bien = true; if (llaves.has(s)) continue;
+      llaves.set(s, q); const b = Uint8Array.from(atob(d.b), c => c.charCodeAt(0)), n = CHARS.length;
+      for (const t of JSON.parse(new TextDecoder().decode(C.cifra(b, C.dehex(q))))) { const e = document.createElement('script'); e.textContent = t; document.head.append(e); e.remove(); }
+      for (const c of CHARS.slice(n)) c.eco = s;
+    }
+    return bien;
   }
-  const visto = () => { try { const v = JSON.parse(store('asedio_ecos') || '{}'); return v.s === D.sello ? v : { s: D.sello }; } catch (e) { return { s: D.sello }; } };
+  const visto = () => { try { return JSON.parse(store('asedio_ecos') || '{}') || {}; } catch (e) { return {}; } };
   function mira() {
-    if (llave || !D) return; const v = visto();
-    try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith('asedio_mj_')) continue; const n = Math.min(40, Math.floor((+localStorage.getItem(k) - 1) / ESC)), id = k.slice(10); if (n > 0 && n > (v[id] || 0) && !cola.some(q => q.id === id && q.n >= n)) cola.push({ id, n }); } } catch (e) { return; }
+    const v = visto();
+    for (const d of D) { if (llaves.has(d.sello)) continue; const u = v[d.sello] || {};
+      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!k.startsWith('asedio_mj_')) continue; const n = Math.min(40, Math.floor((+localStorage.getItem(k) - 1) / d.u)), id = k.slice(10); if (n > 0 && n > (u[id] || 0) && !cola.some(q => q.s === d.sello && q.id === id && q.n >= n)) cola.push({ id, n, s: d.sello }); } } catch (e) { return; } }
     sigue();
   }
   function sigue() {
-    if (hilo || llave || !cola.length) return; const q = cola[0];
+    while (cola.length && llaves.has(cola[0].s)) cola.shift(); if (hilo || !cola.length) return; const q = cola[0];
     try {
       const u = URL.createObjectURL(new Blob([`const C=(${cuentas})();onmessage=e=>postMessage(C.sube(...e.data))`], { type: 'text/javascript' })); hilo = new Worker(u); URL.revokeObjectURL(u);
-      hilo.onmessage = e => { hilo.terminate(); hilo = null; cola.shift(); if (e.data) { if (abre(e.data)) { store('asedio_eco', e.data); if (typeof buildMenu === 'function') buildMenu(); } } else { const v = visto(); v[q.id] = q.n; store('asedio_ecos', JSON.stringify(v)); } sigue(); };
-      hilo.onerror = () => { hilo = null; cola.length = 0; }; hilo.postMessage([q.id, q.n, VUELTAS, D.sello]);
+      hilo.onmessage = e => { hilo.terminate(); hilo = null; cola.shift(); if (e.data) { if (abre(e.data)) { const L = (store('asedio_eco') || '').split(',').filter(k => k && k !== e.data); store('asedio_eco', [...L, e.data].join()); if (typeof buildMenu === 'function') buildMenu(); } } else { const v = visto(); if (!v[q.s] || typeof v[q.s] !== 'object') v[q.s] = {}; v[q.s][q.id] = q.n; store('asedio_ecos', JSON.stringify(v)); } sigue(); };
+      hilo.onerror = () => { hilo = null; cola.length = 0; }; hilo.postMessage([q.id, q.n, VUELTAS, q.s]);
     } catch (e) { hilo = null; }
   }
   setTimeout(mira, 2500);
-  return { m: null, abre, mira, cuentas, VUELTAS, get abierto() { return !!llave; }, para: c => c && c.fijo && llave ? llave : undefined };
+  const m = { junto: o => { for (const g of G) { const r = g.junto(o); if (r) return r; } return null; }, suelo: (g, t) => { for (const q of G) q.suelo(g, t); }, aire: (g, t) => { for (const q of G) q.aire(g, t); }, cine: () => G.some(q => q.cine()), q: () => G.some(q => q.q()) };
+  return { get m() { return G.length ? m : null; }, set m(o) { G.push(o); }, abre, mira, cuentas, VUELTAS, get abierto() { return llaves.size > 0; }, para: c => c && c.fijo ? llaves.get(c.eco) : undefined };
 })();
 Eco.abre(store('asedio_eco'));
