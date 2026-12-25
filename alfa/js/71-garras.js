@@ -24,7 +24,7 @@ function drawGwMark(o, x, y, f) {
 function gwSwipe(hits) {
   const Q = P, ber = Q.berserkW > 0, a = Q.angle, sw = Q.swing || 1, R = Q.c.reach * (Q.reachMult || 1);
   rfx({ k: 'gwarc', x: Q.x, y: Q.y, o: Q, a, sw, R, red: ber ? 1 : 0, life: 0.16 });
-  for (const e of hits) { const b = a + sw * 0.9 + rand(-0.2, 0.2); gwMark(e.x, e.y, b, e.r * (ber ? 3 : 2.3), ber, 0.45); rkSparks(e.x, e.y, ber ? 5 : 3, 280, ber ? GW_RED : GW_STEEL, a, 0.9); rkGlow(e.x, e.y, ber ? 50 : 30, 0.12, ber ? GW_RED : GW_STEEL); if (ber) for (let i = 0; i < 2; i++) rfx({ k: 'gwdrop', x: e.x, y: e.y, vx: rand(-90, 90), vy: rand(-90, 90), drag: 0.1, life: 0.4 }); }
+  for (const e of hits) { const b = a + sw * 0.9 + rand(-0.2, 0.2); gwMark(e.x, e.y, b, e.r * 2.3, ber, 0.4); rkSparks(e.x, e.y, ber ? 5 : 3, 280, ber ? GW_RED : GW_STEEL, a, 0.9); rkGlow(e.x, e.y, ber ? 50 : 30, 0.12, ber ? GW_RED : GW_STEEL); if (ber) for (let i = 0; i < 2; i++) rfx({ k: 'gwdrop', x: e.x, y: e.y, vx: rand(-90, 90), vy: rand(-90, 90), drag: 0.1, life: 0.4 }); }
   if (hits.length) game.shake = Math.max(game.shake, ber ? 4 : 2);
 }
 
@@ -33,7 +33,7 @@ function gwRushTick(Q) {
   const r = Q.rush; if (!r) { Q._gwR = null; return; }
   if (!Q._gwR) { Q._gwR = { seen: new Set() }; rfx({ k: 'gwsnikt', x: Q.x, y: Q.y - 34, life: 0.6 }); rkSparks(Q.x + Math.cos(Q.angle) * 18, Q.y + Math.sin(Q.angle) * 18, 6, 220, GW_STEEL, Q.angle, 0.6); }
   Q._gwG = (Q._gwG || 0) + 1; if (Q._gwG % 3 === 0) rfx({ k: 'gwghost', o: Q, x: Q.x, y: Q.y, a: Q.angle, life: 0.3 }); rfx({ k: 'gwstreak', x: Q.x, y: Q.y, a: Q.angle, life: 0.2 });
-  if (r.hitT) for (const e of r.hitT.keys()) if (!Q._gwR.seen.has(e)) { Q._gwR.seen.add(e); const ber = Q.berserkW > 0; gwMark(e.x, e.y, Q.angle + 0.7, e.r * 2.8, ber, 0.55); gwMark(e.x, e.y, Q.angle - 0.7, e.r * 2.8, ber, 0.55); rkSparks(e.x, e.y, 6, 320, ber ? GW_RED : GW_STEEL); rkGlow(e.x, e.y, 50, 0.15, GW_STEEL); game.shake = Math.max(game.shake, 4); }
+  if (r.hitT) for (const e of r.hitT.keys()) if (!Q._gwR.seen.has(e)) { Q._gwR.seen.add(e); const ber = Q.berserkW > 0; gwMark(e.x, e.y, Q.angle + 0.7, e.r * 2.4, ber, 0.5); if (!ber) gwMark(e.x, e.y, Q.angle - 0.7, e.r * 2.4, ber, 0.5); rkSparks(e.x, e.y, 6, 320, ber ? GW_RED : GW_STEEL); rkGlow(e.x, e.y, 50, 0.15, GW_STEEL); game.shake = Math.max(game.shake, 4); }
 }
 function gwDashTick(Q) {   // lanzamiento rápido (C): bala humana con estela
   const d = Q.dash; if (!d || !d.charge) { if (Q._gwD) { Q._gwD = 0; const x = Q.x, y = Q.y; for (const s of [-1, 1]) gwMark(x + Math.cos(Q.angle) * 30, y + Math.sin(Q.angle) * 30, Q.angle + s * 0.8, 60, Q.berserkW > 0, 0.6); rkRing(x, y, 8, 110, 0.35, 5, GW_STEEL, 0); hkRocks(x, y, 8, 200); hkDust(x, y, 4, 12, 120); game.shake = Math.max(game.shake, 7); } return; }
@@ -44,7 +44,7 @@ function gwDashTick(Q) {   // lanzamiento rápido (C): bala humana con estela
 // ---------------------------------------------------------------- Frenesí (ulti)
 function gwFrenzyStart(Q) {
   rfx({ k: 'gwroar', x: Q.x, y: Q.y, o: Q, life: 0.9 }); rkGlow(Q.x, Q.y, 200, 0.4, GW_RED); rkRing(Q.x, Q.y, 10, 260, 0.6, 8, GW_RED, 0); rkRing(Q.x, Q.y, 6, 170, 0.4, 3, '255,255,255', 0); game.shake = Math.max(game.shake, 10);
-  for (const e of enemies) if (!e.dead && d2(e.x, e.y, Q.x, Q.y) < 230 * 230) { const b = Math.random() * TAU; gwMark(e.x, e.y, b, e.r * 3, true, 0.6); gwMark(e.x, e.y, b + 1.3, e.r * 3, true, 0.6); }
+  for (const e of enemies) if (!e.dead && d2(e.x, e.y, Q.x, Q.y) < 230 * 230) { const b = Math.random() * TAU; gwMark(e.x, e.y, b, e.r * 2, true, 0.45); }
   hkText(Q.x, Q.y - 60, '¡BERSERKER!', 1.1, '#fecaca', '#450a0a');
 }
 

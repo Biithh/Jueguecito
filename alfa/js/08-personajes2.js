@@ -312,7 +312,7 @@ function updateCharExtras(dt) {
           e._sinCuerpo = 1; killEnemy(e);
           P.hp = Math.min(P.maxHp, P.hp + 3 * (big ? 3 : 1));
           if (cp && !feast) { if (P.copy !== cp.name) addText(P.x, P.y - 44, '¡Poder: ' + cp.name + '!', cp.color, 17, true, 1); P.copy = cp.name; }
-          burst(mx, my, '#ecfccb', 6, 120, 3); sfx('bite');
+          burst(mx, my, '#ffd1e8', 6, 120, 3); sfx('bite');
         }
       }
       if (Math.random() < 0.8) { const a = P.angle + rand(-arc / 2, arc / 2), r = rand(60, Math.min(R, 260)); particles.push({ x: P.x + Math.cos(a) * r, y: P.y + Math.sin(a) * r, vx: -Math.cos(a) * r * 3, vy: -Math.sin(a) * r * 3, t: 0, life: 0.3, color: 'rgba(236,252,203,.7)', size: 3 }); }

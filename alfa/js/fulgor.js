@@ -299,6 +299,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    }
    if(id==='aventurero'){if(s===2||q.grass>0&&s!==0)return ['#22b84a','#c6ff9e'];if(q.demonSword&&s!==0)return ['#e01c24','#ffab6e']}
    if(id==='respiro'&&s===1)return ['#ff5a14','#ffd04a'];   // danza de fuego: ni rastro del azul del agua
+   if(id==='subaru'&&s>0)return ['#6a2bb8','#c79bff'];   // Shamak y la mano invisible son sombra, no fuego
    if(id==='infinito'&&s>0)return s===1?['#ff183d','#ff8d8a']:['#7936fd','#54bfff'];
    if(id==='vegeta'&&s===2||id==='gohan'&&s===0)return ['#ffa408','#fffc7e'];
    if(id==='todoroki'&&s===1||id==='espartano'&&s>0)return ['#ff4a17','#ffd344'];
@@ -453,6 +454,12 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    for(let i=0;i<4;i++)ribbon(i*PI/2+f,d*.975,1.16,7*(1-f),c,o*.71,-d*.06)
  }
  // Motivos en coordenadas de mundo. f es el tiempo local normalizado de la capa.
+ const tonos=new Map();
+ function tonoLL(col){   // qué llama le toca a un color (los tonos de EF_LL)
+   let v=tonos.get(col);if(v)return v;const [r,g,b]=efRGB(col).split(',').map(Number),M=max(r,g,b),m=min(r,g,b),d=M-m;
+   if(d<46)v='fantasma';else{const H=(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60;v=H<14||H>348?'sangre':H<66?'fuego':H<165?'verde':H<252?'azul':H<298?'morado':'rosa'}
+   tonos.set(col,v);return v
+ }
  function motif(kind,e,f,o){
    if(f<=0||f>=1)return;
    const {id,s,a,salt:k}=e,ult=s===2,[c,h]=e.p,r=e.r,d=1-(1-f)**3,v=r*(.22+.78*d),n=ult?9:6;
@@ -472,6 +479,17 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      if(ult||id==='tronador'||id==='killua')bolt(30,-r*2.35,0,0,Math.floor(15*f),h,o*(1-f),19,r*.5);
      break;
    case 'B': // lenguas de plasma con corazón caliente
+     if(efLengua(ctx,'fuego',0,0,1,0,0,0)){   // llamas de verdad (fx-llama) en el tono del personaje, que salen lamiendo hacia fuera, y ascuas que se les escapan
+       const tono=id==='todoroki'?'fuego':tonoLL(c),N=ult?(few?12:24):few?5:9;ctx.save();ctx.globalCompositeOperation='source-over';
+       for(let i=0;i<N;i++){
+         b=ult?i*T/N+seed(k+i)*.16:a+(i-(N-1)/2)*1.7/N+(seed(i+k)-.5)*.1;t=sat(f*1.7-seed(k+i)*.16);if(t<=0||t>=1)continue;
+         w=16+r*(ult?.5:.62)*(1-(1-t)**2.4)*(.9+.2*seed(i+k+9));const L=r*(ult?.4:.62)*(.72+.5*seed(i+k+5))*sin(PI*(.18+.82*t))**.7;
+         efLengua(ctx,tono,cos(b)*w,sin(b)*w,L,b+sin(t*6+i*2)*.16,e.t+f*1.6+i*.31,min(1,o*2.4)*(1-t)**.6,i&1)
+       }
+       ctx.globalCompositeOperation='lighter';
+       if(!few)for(let i=0;i<(ult?26:14);i++){const u=sat(f*1.35-seed(i+k)*.3);if(u<=0||u>=1)continue;b=ult?i*2.4:a+(seed(i*3+k)-.5)*1.9;w=24+r*(.5+.9*seed(i+3))*(1-(1-u)**2);z=(1.6+2.6*seed(i+8))*(1-u);ctx.globalAlpha=min(1,o*2.4);ctx.fillStyle=i%3?h:'#fff3c4';ctx.beginPath();ctx.arc(cos(b)*w,sin(b)*w-u*10,z,0,T);ctx.fill()}
+       ctx.restore();break
+     }
      for(let i=0;i<(ult?17:10);i++){
        b=ult?i*T/17+f*.42:a+(i-4.5)*.24;
        if(id==='todoroki')b=PI*(i/17-.5);

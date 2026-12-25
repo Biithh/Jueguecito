@@ -388,9 +388,9 @@ function useSilkTool(i) {
   if (i === 0) {   // hilo: tira de todos y los ata
     const list = enemies.filter(e => !e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 320 * 320).sort((p, q) => d2(p.x, p.y, P.x, P.y) - d2(q.x, q.y, P.x, P.y)).slice(0, 10), pts = [];
     for (const e of list) { const ox = e.x, oy = e.y; e.x += (P.x - e.x) * 0.7; e.y += (P.y - e.y) * 0.7; stun(e, 1); damageEnemy(e, 15 * P.wDmg); pts.push([Math.round(ox), Math.round(oy), Math.round(e.x), Math.round(e.y)]); }
-    silkThread(P.x, P.y, pts, 0.6); rings.push({ x: P.x, y: P.y, r: 320, max: 30, t: 0, life: 0.35, color: '#f8fafc' }); sfx('whistle');
+    silkThread(P.x, P.y, pts, 1); rings.push({ x: P.x, y: P.y, r: 320, max: 30, t: 0, life: 0.35, color: '#f8fafc' }); sfx('whistle');
   } else if (i === 1) {
-    zones.push({ type: 'silktrap', x: aim.x, y: aim.y, r: 120, t: 0, life: 8, catchN: 0 }); silkThread(P.x, P.y, [[0, 0, Math.round(aim.x), Math.round(aim.y)]], 0.3); sfx('wall');
+    zones.push({ type: 'silktrap', x: aim.x, y: aim.y, r: 120, t: 0, life: 8, catchN: 0 }); silkThread(P.x, P.y, [[0, 0, Math.round(aim.x), Math.round(aim.y)]], 0.55); sfx('wall');
   } else if (i === 2) {
     bulletOut(P.x, P.y, a, 760, 34 * P.wDmg, { life: 3, hitsLeft: 999, r: 15, color: '#f8fafc', knock: 10, style: 'silkblade', boomer: true, dist: 0, range: 420 }); sfx('dash');
   } else if (i === 3) {
@@ -402,7 +402,7 @@ function useSilkTool(i) {
     let best = null, bs = 1e9; for (const e of enemies) { if (e.dead) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy); if (d > 480) continue; const off = Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - a), Math.cos(Math.atan2(dy, dx) - a))); if (off > 0.6) continue; const sc = d * (1 + off * 2); if (sc < bs) { bs = sc; best = e; } }
     if (best) { const sx = P.x, sy = P.y, dx = best.x - sx, dy = best.y - sy, d = Math.hypot(dx, dy) || 1, k = Math.max(0, d - best.r - P.r - 4) / d;
       P.x += dx * k; P.y += dy * k; P.hurtCd = Math.max(P.hurtCd || 0, 0.5);
-      silkThread(sx, sy, [[0, 0, Math.round(best.x), Math.round(best.y)]], 0.4);
+      silkThread(sx, sy, [[0, 0, Math.round(best.x), Math.round(best.y)]], 0.7);
       for (let q = 0; q < 12; q++) { const f = q / 12; particles.push({ x: sx + (P.x - sx) * f, y: sy + (P.y - sy) * f, vx: 0, vy: 0, t: 0, life: 0.4, color: q % 2 ? '#f8fafc' : '#ef4444', size: 5 }); }
       damageEnemy(best, 70 * P.wDmg); stun(best, 1.2); rings.push({ x: best.x, y: best.y, r: 0, max: 50, t: 0, life: 0.3, color: '#f8fafc' }); sfx('punch');
     } else H.dash(300, 30, '#f8fafc');
