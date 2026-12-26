@@ -149,7 +149,7 @@ function drawAnimFx(Q, x, y, layer) {
   ctx.save();
   if (layer === 'under') {
     switch (A.k) {
-      case 'cast': case 'summon': runeCircle(x, y + 4, r * (A.k === 'summon' ? 2.6 : 1.9) * easeOut(Math.min(1, p * 3)), col, t * 2, Math.sin(p * Math.PI)); break;
+      case 'cast': case 'summon': if (Q.c.id !== 'psiquico' && Q.c.id !== 'shinobi') runeCircle(x, y + 4, r * (A.k === 'summon' ? 2.6 : 1.9) * easeOut(Math.min(1, p * 3)), col, t * 2, Math.sin(p * Math.PI)); break;
       case 'power': if (hit) { dustRing(x, y, r * (1.2 + post * 2.4), (1 - post) * 0.8); efOnda(ctx, x, y, r * (1.2 + easeOut(post) * 4), post * 0.95, col, (1 - post) * 0.95, true); ctx.globalAlpha = 1; } break;
       case 'stomp': case 'slam': if (hit) { const fx = A.k === 'slam' ? x + Math.cos(a) * r * 2.6 : x, fy = A.k === 'slam' ? y + Math.sin(a) * r * 2.6 : y + 6;
           efGrieta(ctx, fx, fy, r * 2.7, Math.min(1, (1 - post) * 2.6), a, Math.min(1, post * 5)); dustRing(fx, fy, r * (1 + post * 2.6), (1 - post) * 0.9); }

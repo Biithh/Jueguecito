@@ -399,7 +399,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      round=game;events=[];impacts=[];last=new WeakMap();tracks=new WeakMap();remotes=new WeakMap()
    }
  }
- const PROPIA=new Set(['lobo','cibernetico']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
+ const PROPIA=new Set(['lobo','cibernetico','psiquico']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
  function cast(q,s){
    if(!q?.c||q.dead||s===0&&PROPIA.has(q.c.id)&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
    sync();

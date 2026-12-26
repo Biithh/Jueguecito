@@ -773,7 +773,7 @@ function abilityBody() {
   } else if (id === 'psiquico') {
     const R = 280 * (P.tkBig || 1);
     for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < R * R) { e.carry = { t: 0.55, vx: Math.cos(P.angle) * 750, vy: Math.sin(P.angle) * 750 }; damageEnemy(e, 30 * P.wDmg * (P.tkBig || 1)); burst(e.x, e.y, '#c084fc', 5, 120, 3); }
-    rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.4, color: '#c084fc' });
+    rfx({ k: 'pkteleq', x: P.x, y: P.y, a: P.angle, R, life: 1.05, q: P }); kfx({ k: 'pkaura', x: P.x, y: P.y, life: 0.95, q: P });
     addEmo(10); sfx('magic');
   } else if (id === 'embaucador') {
     const R = 300, dur = 4 * (P.confuseLong || 1);

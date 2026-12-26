@@ -366,3 +366,37 @@ function cyDesdoble(g, Q, cx, cy) {
   if (t < 0.4) for (let i = 0; i < (low ? 4 : 9); i++) { const c = C[i % 3], w = 26 + 60 * srnd(q * 9 + i, 8914), X = Q.x - cx + (srnd(q * 9 + i, 8915) - 0.5) * 120, Y = Q.y - cy + (srnd(q * 9 + i, 8916) - 0.5) * 84; g.globalAlpha = 0.85 * (1 - t / 0.4); g.fillStyle = `rgb(${c})`; g.fillRect(X - w / 2, Y, w, 2 + 2 * srnd(i, 8917)); }   // cortes de imagen
   g.restore(); g.globalAlpha = 1;
 }
+
+// ---------------------------------------------------------------- Mob «Telequinesis»: aura de varios colores que le arde alrededor, onda ondulada del mismo arcoíris y losas y cascotes que se arrancan del suelo, flotan y salen lanzados hacia donde apunta junto con los enemigos
+const PK_C = ['86,150,255', '176,96,255', '255,92,190', '255,206,92'];
+function pkArco(g, x, y, giro) { const G = g.createConicGradient(giro, x, y); for (let i = 0; i <= 8; i++) G.addColorStop(i / 8, `rgb(${PK_C[i % 4]})`); return G; }
+aiReg('pk', {
+  ground(o, f, x, y, g) {   // el aura arde por debajo de él, en dos coronas, y el color pasa de uno a otro alrededor
+    if (o.k !== 'pkaura') return; const low = OPT.fx === 'bajo', t = o.t, Q = o.q, ar = Math.min(1, t * 9) * clamp((o.life - t) * 3, 0, 1), L = ['azul', 'morado', 'rosa', 'oro']; if (Q && Q.x !== undefined) { x += Q.x - o.x; y += Q.y - o.y; }
+    g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + t * 2; g.globalAlpha = 0.55 * ar; g.drawImage(cdSoft(PK_C[i]), x + Math.cos(a) * 26 - 62, y + Math.sin(a) * 26 - 62, 124, 124); } g.globalCompositeOperation = 'source-over';
+    for (let v = 0; v < 2; v++) { const n = low ? 9 : 20; for (let i = 0; i < n; i++) { const b = (i + v * 0.5) / n, a = b * TAU + t * (v ? -1.6 : 1.2), m = Math.floor(b * 4) % 4; efLengua(g, L[(m + v) % 4], x + Math.cos(a) * 5, y + Math.sin(a) * 5, (v ? 50 : 68) * (0.82 + 0.3 * srnd(i, 9107 + v) + 0.1 * Math.sin(t * 17 + i * 3)) * (0.55 + 0.45 * ar), a + 0.3 * Math.sin(t * 8 + i), t * 1.3 + i * 0.17, ar * 0.9, i & 1); } }
+    g.restore();
+  },
+  air(o, f, x, y, g) {
+    if (o.k !== 'pkteleq') return; const low = OPT.fx === 'bajo', t = o.t; g.save(); g.lineCap = g.lineJoin = 'round';
+    if (!o._e) o._e = enemies.filter(e => !e.dead && e.type !== 'jefe' && d2(e.x, e.y, o.x, o.y) < (o.R + 60) ** 2).slice(0, low ? 8 : 24);
+    const G = pkArco(g, x, y, t * 3 + o.a), u = Math.min(1, t / 0.5);
+    if (u < 1) for (let j = 0; j < (low ? 1 : 3); j++) {   // onda de distorsión: se estremece mientras se abre
+      const R = Math.max(12, (30 + (o.R - 30) * (1 - (1 - u) ** 2.2)) - j * 16), T = new Path2D(), n = low ? 48 : 96; for (let k = 0; k <= n; k++) { const a = k * TAU / n, d = R + (4 + 9 * u) * Math.sin(a * 9 + t * 22 + j) * Math.sin(a * 4 - t * 13); T.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } T.closePath();
+      const al = Math.min(1, (1 - u) * 2.2) * (1 - j * 0.28); g.globalAlpha = al * 0.45; g.strokeStyle = '#160c34'; g.lineWidth = 12 * (1 - u) + 4 - j * 2; g.stroke(T); g.globalAlpha = al; g.strokeStyle = G; g.lineWidth = 7 * (1 - u) + 2 - j; g.stroke(T); if (!j) { g.globalAlpha = al * 0.9; g.strokeStyle = '#ffffff'; g.lineWidth = 2 * (1 - u) + 0.6; g.stroke(T); }
+    }
+    const N = low ? 9 : 20, tir = clamp((t - 0.3) / 0.6, 0, 1), v = tir * tir * (3 - 2 * tir), ca = Math.cos(o.a), sa = Math.sin(o.a), fin = Math.min(1, (o.life - t) * 5);
+    for (let i = 0; i < N; i++) {   // cascotes: temblor, subida y lanzamiento; la sombra se queda en el suelo
+      const a = i * 2.39996 + o.a, d = o.R * (0.2 + 0.72 * Math.sqrt(srnd(i, 9101))), s = 7 + 10 * srnd(i, 9102), sub = clamp((t - 0.05 - 0.1 * srnd(i, 9103)) / 0.25, 0, 1), L = v * (300 + 160 * srnd(i, 9104)), z = (26 + 30 * srnd(i, 9105)) * Math.sin(Math.PI / 2 * sub) * (1 - 0.5 * v) + 2 * Math.sin(t * 40 + i) * (1 - v), X = x + Math.cos(a) * d + ca * L, Y = y + Math.sin(a) * d + sa * L; if (!sub) continue;
+      g.globalAlpha = 0.6 * fin * (1 - v); g.drawImage(cdSoft('26,16,20'), x + Math.cos(a) * d - s * 1.5, y + Math.sin(a) * d - s, s * 3, s * 2.2);   // el hueco que deja
+      g.globalAlpha = 0.34 * fin; g.drawImage(cdSoft('0,0,0'), X - s * 1.2 + z * 0.3, Y - s * 0.8 + z * 0.25, s * 2.4, s * 1.7);
+      const C = PK_C[i % 4], h = s * 2.1; if (v > 0.02 && !low) { g.globalAlpha = 0.8 * fin * (1 - v * 0.5); g.strokeStyle = `rgb(${C})`; g.lineWidth = s * 0.5; g.beginPath(); g.moveTo(X, Y - z); g.lineTo(X - ca * 70 * v, Y - z - sa * 70 * v); g.stroke(); }
+      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95 * fin; g.drawImage(cdSoft(C), X - h, Y - z - h, h * 2, h * 2); g.globalCompositeOperation = 'source-over'; const im = artGet('fx-cantos'); if (im) { g.save(); g.globalAlpha = fin; g.translate(X, Y - z); g.rotate(i + t * (2 + 5 * v) * (i % 2 ? 1 : -1)); g.drawImage(im, (i & 7) * 96, 0, 96, 96, -s * 1.1, -s * 1.1, s * 2.2, s * 2.2); g.restore(); }
+    }
+    for (const [i, e] of o._e.entries()) {   // cada enemigo, agarrado por un contorno que ondula
+      if (e.dead) continue; const X = e.x - o.x + x, Y = e.y - o.y + y, al = Math.min(1, t * 9) * clamp((0.75 - t) * 5, 0, 1); if (al <= 0) continue; const T = new Path2D(); for (let k = 0; k <= 30; k++) { const a = k * TAU / 30, d = e.r * 1.25 + 5 + 4 * Math.sin(a * 5 + t * 24 + i) + 2 * Math.sin(a * 3 - t * 17); T.lineTo(X + Math.cos(a) * d, Y + Math.sin(a) * d); } T.closePath();
+      g.globalAlpha = al * 0.35; g.fillStyle = `rgb(${PK_C[i % 4]})`; g.fill(T); g.globalAlpha = al * 0.5; g.strokeStyle = '#160c34'; g.lineWidth = 5; g.stroke(T); g.globalAlpha = al; g.strokeStyle = `rgb(${PK_C[(i + 1) % 4]})`; g.lineWidth = 3; g.stroke(T);
+    }
+    g.restore();
+  },
+});

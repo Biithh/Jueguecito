@@ -5,7 +5,7 @@
 // le protegen, y «Espejo carmesí» (鏡) levanta un anillo de espejos rojos que devuelven cada golpe con un tajo carmesí.
 // Lo persistente sale de lo sincronizado (tajos, balas, zonas «mirrorfx», Q.entenBoost, Q.mirror). Prefijo `et`.
 
-const ET_GOLD = '251,191,36', ET_FISH = '255,122,16', ET_RED = '239,68,68', ET_RFISH = '220,38,38', ET_W = '255,247,237';
+const ET_GOLD = '251,191,36', ET_FISH = '255,112,8', ET_RED = '239,68,68', ET_RFISH = '220,38,38', ET_W = '255,247,237';
 const etRgb = Q => Q && Q.mirror > 0 ? ET_RED : ET_GOLD;
 
 // pez dorado visto desde arriba: cuerpo con brillo, aletas y cola de velo que ondea
@@ -14,7 +14,8 @@ function etFish(g, x, y, a, s, t, body, al) {
   const T = efHoja('fx-peces', `rgb(${body})`, 600, 280), I = T && artGet('fx-peces'); if (T) {   // carpa de cola de velo modelada (arte/peces.py), seis posturas de nado
     const k = Math.floor(t * 9 % 6 + 6) % 6, sx = (k % 3) * 200, sy = (k > 2) * 140, N = efHoja('fx-peces', '#2a0d04', 600, 280), q = I.naturalWidth / 600; g.imageSmoothingQuality = 'high';
     g.globalAlpha = al * 0.8; g.drawImage(N, sx, sy, 200, 140, -23.3, -14.6, 41.6, 29.2); g.globalAlpha = al; g.drawImage(T, sx, sy, 200, 140, -22, -13.7, 39, 27.4);
-    g.globalAlpha = al * 0.1; g.globalCompositeOperation = 'lighter'; g.drawImage(I, sx * q, sy * q, 200 * q, 140 * q, -22, -13.7, 39, 27.4); g.restore(); return;
+    if (body !== ET_RFISH) { const V = efEstHoja('pecesblanco', 600, (c, H) => { c.translate(-H, -H); c.drawImage(I, 0, 0, 600, 280); c.globalCompositeOperation = 'destination-in'; const M = c.createPattern((() => { const m = document.createElement('canvas'); m.width = 200; m.height = 140; const d = m.getContext('2d'), G = d.createLinearGradient(0, 0, 200, 0); G.addColorStop(0, 'rgba(0,0,0,.95)'); G.addColorStop(0.2, 'rgba(0,0,0,.6)'); G.addColorStop(0.38, 'rgba(0,0,0,0)'); G.addColorStop(1, 'rgba(0,0,0,0)'); d.fillStyle = G; d.fillRect(0, 0, 200, 140); return m; })(), 'repeat'); c.fillStyle = M; c.fillRect(0, 0, 600, 600); }); g.drawImage(V, sx, sy, 200, 140, -22, -13.7, 39, 27.4); }   // velo blanco hacia la punta
+    g.globalAlpha = al * 0.22; g.globalCompositeOperation = 'lighter'; g.drawImage(I, sx * q, sy * q, 200 * q, 140 * q, -22, -13.7, 39, 27.4); g.restore(); return;
   }
   const w = Math.sin(t * 10) * 0.5;
   g.fillStyle = `rgba(${body},.5)`;
