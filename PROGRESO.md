@@ -4,7 +4,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
 ## Tercera tanda de ideas de la alfa (26-12-2026, beta)
-- Elegido por el usuario: Peacemaker, Tung Tung, Grok, Brigitte (bandera, sin alas) y Kirby, en `nuevas-17.js`; mismos daños. Mapas al día: Barco, Shibuya, Bosque (agua), Camping, Cristal, Desierto, Jurásico, Nieve, Ooo, Sanctum y Súper.
+- Elegido por el usuario: Peacemaker, Tung Tung, Grok, Brigitte (bandera, sin alas) y Kirby, en `nuevas-17.js`; mismos daños. Corregido después a petición suya: Grok como antes, Sonic Boom alrededor (240 de radio en vez de cono de 300) con escudo azul de 1,6 s, y bandera pequeña a la espalda. Mapas al día: Barco, Shibuya, Bosque (agua), Camping, Cristal, Desierto, Jurásico, Nieve, Ooo, Sanctum y Súper.
 - Probado: los 330 personajes, en línea simulado, efectos en bajo y capturas de Barco, Shibuya, Bosque y Camping.
 - **Sin comprobar**: tarjeta gráfica y móvil reales.
 

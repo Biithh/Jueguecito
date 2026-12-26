@@ -600,7 +600,7 @@ Object.assign(PERKS, {
     { id: 'bis', name: 'Bis', max: 1, desc: 'El concierto dura 4 s más.', apply: () => { P.concertLong = 4; } },
   ],
   peacemaker: [
-    { id: 'casco', name: 'Casco mejorado', max: 2, desc: 'El estruendo sónico llega más lejos y aturde 1 s.', apply: () => { P.helmetPow = (P.helmetPow || 1) + 0.4; } },
+    { id: 'casco', name: 'Casco mejorado', max: 2, desc: 'El estampido sónico llega más lejos y aturde 1 s.', apply: () => { P.helmetPow = (P.helmetPow || 1) + 0.4; } },
     { id: 'eagly', name: 'Eagly feroz', max: 2, desc: 'Eagly baja en picado más a menudo.', apply: () => { P.eaglyFast = (P.eaglyFast || 1) + 0.4; } },
     { id: 'cargador', name: 'Cargador largo', max: 2, desc: '+6 balas por cargador.', apply: () => { P.magBonus += 6; if (!P.reloading) P.ammo += 6; } },
   ],

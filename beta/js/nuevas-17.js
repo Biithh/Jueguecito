@@ -1,7 +1,7 @@
 'use strict';
 // =============================================================== cinco técnicas con más cuerpo (beta): solo dibujo, mismos daños
-// Peacemaker (Sonic Boom: muros de aire), Tung Tung Tung Sahur (tronco hueco que retumba), Grok (tres carcajadas),
-// Brigitte (la bandera de «¡Reagrupaos!») y Kirby (se hincha y arrastra un torbellino).
+// Peacemaker (Sonic Boom: escudo azul y estampido a su alrededor), Tung Tung Tung Sahur (tronco hueco que retumba),
+// Brigitte (la bandera de «¡Reagrupaos!», a la espalda) y Kirby (se hincha y arrastra un torbellino).
 (() => {
   const { V, S, F, zona, luz, sombra, cinta, trazo, letras, lugar, pocos, vuelan, sat, sua, sal, sd, T } = Object.assign({ F: Nuevas.F }, Nuevas);
   const { hoja, pinta } = Variantes, { sin, cos, PI, min, max, hypot, floor, abs, round } = Math;
@@ -20,6 +20,24 @@
     g.globalAlpha = al * .72; banda(R, a0, a1, n, cr, jir(.62, 1.6), '#a9defc');
     g.globalAlpha = al; banda(R, a0, a1, n, cr, jir(.24, 2), '#ffffff');
     if (!pocos()) { g.globalAlpha = al * .85; for (let i = 0; i < (full ? 14 : 6); i++) { const v = (i + .3 + .4 * sd(s + i)) / (full ? 14 : 6), a = a0 + (a1 - a0) * v, r = R - W * (1.05 + .5 * sd(i * 7 + s)), h = (12 + 12 * sd(i + s * 2)) / max(30, r), p = []; for (let j = 0; j <= 6; j++) { const q = a - h + 2 * h * j / 6; p.push(cos(q) * r, sin(q) * r); } cinta(p, q => 4.6 * sin(PI * q) + .2, '#e8f7ff'); } }   // jirones sueltos
+    g.restore();
+  };
+  // el estallido del centro: nube azul de bordes redondos que se abre y se vacía por dentro
+  F.estampido = (g, x, y, o) => {
+    const u = sat(o.t / o.life), R = 30 + (o.range * .78 - 30) * sal(u * 1.15), al = 1 - sua((u - .45) / .55), hu = R * sua((u - .1) / .75) * .94, n = pocos() ? 60 : 120, bu = (k, q) => (v, i) => R * .1 * abs(sin(i * PI / n * k + q)) ** .7; if (al <= 0) return;
+    g.save(); g.translate(x, y);
+    for (const [f, q, c, am] of [[1, 0, '#2f7fd0', .5], [.9, 1.1, '#6fc0f5', .6], [.76, 2.3, '#d8f1ff', .8]]) { const r = R * f; if (r - hu < 3) continue; g.globalAlpha = al * am; banda(r, 0, T, n, bu(11, q), () => r - min(r - 3, hu), c); }
+    g.restore();
+  };
+  // el escudo: cúpula azul que lo cubre. Limpia en el centro, para que se le vea
+  const cupula = () => hoja('pmcupula', 170, 170, g => { g.translate(85, 85); const d = (r, c) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, T); g.fill(); }, ani = (r, q, c) => { g.fillStyle = c; g.beginPath(); g.arc(0, 0, r, 0, T); g.arc(-3, -4, q, 0, T, true); g.fill(); };
+    d(72, 'rgba(56,150,240,.2)'); ani(72, 57, 'rgba(48,134,230,.42)'); ani(72, 65, 'rgba(120,205,255,.75)'); g.lineWidth = 3; g.strokeStyle = '#1c5fae'; g.beginPath(); g.arc(0, 0, 73, 0, T); g.stroke(); g.lineWidth = 2; g.strokeStyle = '#e6f7ff'; g.beginPath(); g.arc(0, 0, 70.6, 0, T); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(0, 0, 62, 3.45, 4.5); g.arc(5, 6, 60, 4.42, 3.55, true); g.fill(); g.beginPath(); g.ellipse(cos(4.75) * 59, sin(4.75) * 59, 5, 3, .1, 0, T); g.fill(); });
+  F.escudoCasco = (g, x, y, Q) => {
+    const q = Q.pmEsc, ini = 1.6 - q, t = game.t, ab = rkBack(sat(ini / .16)), roto = sua((.22 - q) / .22), s = .62 * ab * (1 + .22 * roto) * (1 + .018 * sin(t * 11)); if (s <= 0) return;
+    g.save(); g.translate(x, y - 2); g.globalAlpha = 1 - roto; g.save(); g.scale(s, s); pinta(cupula(), 0, 0, 0, 1); g.restore();
+    for (let i = 0; i < 2; i++) { const u = (t * 1.5 + i / 2) % 1, r = 12 + 31 * u; g.globalAlpha = (1 - roto) * .7 * sin(PI * u); banda(r * ab, 0, T, 48, (v, j) => 1.6 * sin(j * T / 48 * 9 + t * 8), () => 2.6, '#c9ecff'); }   // la vibración que corre por la cúpula
+    if (roto > 0) for (let i = 0; i < 9; i++) { const a = T * i / 9 + .3, r = 45 + 26 * roto, h = .2 * (1 - roto) + .05, p = []; for (let j = 0; j <= 5; j++) { const b = a - h + 2 * h * j / 5; p.push(cos(b) * r, sin(b) * r); } g.globalAlpha = 1 - roto; cinta(p, w => 5 * sin(PI * w) + .2, i % 2 ? '#d8f1ff' : '#5fb2f0'); }
     g.restore();
   };
 
@@ -48,27 +66,15 @@
     } };
   F.tronco = R => zona('tttronco', P.x, P.y, R, 1.5, { sigue: 1 });
 
-  // ================================================================ Grok: tres carcajadas, cada una más grande, que llenan el abanico
-  F.jaja = (g, x, y, o) => {
-    g.save(); g.translate(x, y); g.rotate(o.a); const N = 3;
-    for (let i = 0; i < N; i++) {
-      const t = o.t - i * .2, u = sat(t / .36); if (t <= 0 || t > .62) continue; const R = 26 + (150 + i * 65 - 26) * sal(u), al = 1 - sua((t - .36) / .26), H = .62, e = .72 + i * .24, n = 90, on = 7 + i * 2, D = 5 + 2.6 * i, ri = v => D * (.35 + .65 * sin(v * T * on - t * 26 + i)) * (1 - .4 * u);
-      const pico = d => v => sin(PI * v) ** .5 * ri(v) + d, den = w => v => sin(PI * v) ** .6 * w - sin(PI * v) ** .5 * ri(v);
-      g.globalAlpha = al * .8; banda(R, -H, H, n, pico(2.6), den(15 * e + 2.6), '#05070c'); g.globalAlpha = al; banda(R, -H, H, n, pico(0), den(13 * e), '#f6f8fc'); g.globalAlpha = al * .9; banda(R - 5 * e, -H * .94, H * .94, n, pico(0), den(9 * e), '#aab4c6');
-      const m = i + 1; for (let j = 0; j < m; j++) { const a = m > 1 ? (j / (m - 1) - .5) * (.3 + i * .36) : 0, r = R - 32 * e - (j % 2) * 7, s = 1 + .16 * sin(t * 34 + j * 2) * (1 - u); if (r < 14) continue; g.save(); g.translate(cos(a) * r, sin(a) * r); g.rotate(-o.a + (sd(i * 5 + j) - .5) * .5); g.globalAlpha = al; letras('JA', 0, 0, 34 * e * s, '#ffffff', '#05070c'); g.restore(); }
-    }
-    g.restore();
-  };
-
   // ================================================================ Brigitte: la bandera de «¡Reagrupaos!», clavada a su espalda y al viento
   const COL = [['#8f2410', '#c4411a', '#ea6526', '#ff9147'], ['#8a5a08', '#c98a14', '#f3bd35', '#ffe48a']];
-  F.bandera = (g, x, y, t, ini, queda, st) => {
-    const cae = sal(ini / .2), ab = sua((ini - .16) / .4), fin = sua(queda / .4), H = 98, W = 98 * ab * fin, h = 62, bajo = hayDebajo(x + cam.x + 56, y + cam.y - 70, 50, 34), al = min(1, ini / .08) * fin; st.ve = (st.ve ?? 1) + ((bajo ? .62 : 1) - (st.ve ?? 1)) * .08;   // se aclara poco a poco si tapa a alguien
-    g.save(); g.translate(x + 9, y - 4 - 46 * (1 - cae)); g.rotate(.1 + .025 * sin(t * 2.3)); g.lineCap = 'round';
+  S.escudera = (Q, t) => {   // sujeta a la espalda: gira con ella y queda por debajo de su cuerpo
+    if (!(Q.rally > 0)) return; const g = ctx, ini = max(0, 10 - Q.rally), a = Posturas.ang(Q), H = 118, ab = sua((ini - .12) / .4), fin = sua(Q.rally / .4), W = 98 * ab * fin, h = 62, cae = sal(ini / .2), al = min(1, ini / .08) * fin;
+    g.save(); g.translate(-cos(a) * 7, -sin(a) * 7); g.rotate(a - PI / 2 - .38 + .03 * sin(t * 2.3)); g.scale(.48, .48 * (.3 + .7 * cae)); g.lineCap = 'round';
     g.globalAlpha = al; trazo([0, 6, 0, -H], 6.4, '#2c160a'); trazo([0, 6, 0, -H], 3.8, '#a8672f'); trazo([-1, 4, -1, -H + 2], 1.2, '#e6a867'); for (const q of [-14, -H + 8]) trazo([-1.8, q, 1.8, q], 4.6, '#f3bd35');
     g.fillStyle = '#2c160a'; g.beginPath(); g.moveTo(0, -H - 17); g.lineTo(6.6, -H - 5); g.lineTo(0, -H + 2); g.lineTo(-6.6, -H - 5); g.fill(); g.fillStyle = '#ffd45a'; g.beginPath(); g.moveTo(0, -H - 13.6); g.lineTo(4.3, -H - 5); g.lineTo(0, -H - .6); g.lineTo(-4.3, -H - 5); g.fill();   // punta de lanza
     if (W > 3) {
-      g.globalAlpha = al * st.ve; const n = 26, on = u => sin(u * 6.4 - t * 6.6) * 5.2 * u ** .7 + u * u * 5, X = u => 2 + W * u + sin(u * 5 - t * 5) * 1.6 * u, top = -H + 4, pun = v => W * .2 * (1 - abs(v * 2 - 1));   // v: 0 arriba, 1 abajo; la cola va partida
+      const n = 26, on = u => sin(u * 6.4 - t * 6.6) * 5.2 * u ** .7 + u * u * 5, X = u => 2 + W * u + sin(u * 5 - t * 5) * 1.6 * u, top = -H + 4, pun = v => W * .2 * (1 - abs(v * 2 - 1));   // v: 0 arriba, 1 abajo; la cola va partida
       const P0 = (u, v) => { const k = u * (1 - pun(v) / max(1, W) * u ** 4); return [X(k), top + h * v + on(k)]; }, tira = (u0, u1, v0, v1, c) => { g.beginPath(); for (let i = 0; i <= 3; i++) g.lineTo(...P0(u0, v0 + (v1 - v0) * i / 3)); for (let i = 3; i >= 0; i--) g.lineTo(...P0(u1, v0 + (v1 - v0) * i / 3)); g.closePath(); g.fillStyle = c; g.fill(); };
       g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(...P0(i / n, 0)); for (let i = 0; i <= 8; i++) g.lineTo(...P0(1, i / 8)); for (let i = n; i >= 0; i--) g.lineTo(...P0(i / n, 1)); g.closePath(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = '#3b1007'; g.stroke(); g.fillStyle = COL[0][2]; g.fill();
       const tono = u => { const d = cos(u * 6.4 - t * 6.6); return d > .55 ? 0 : d > -.1 ? 1 : d > -.75 ? 2 : 3; }; let a = 0, k = tono(0); for (let i = 1; i <= n; i++) { const q = i < n ? tono((i + .5) / n) : -1; if (q === k) continue; const u0 = a / n, u1 = min(1, i / n + .006); tira(u0, u1, 0, 1, COL[0][k]); for (const [v0, v1] of [[0, .13], [.87, 1]]) tira(u0, u1, v0, v1, COL[1][k]); a = i; k = q; }

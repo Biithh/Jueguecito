@@ -51,7 +51,6 @@ function brRallyFx(Q, cx, cy, lay) {
     if (lay === 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.3 + 0.1 * Math.sin(t * 5)) * k; g.drawImage(rkGlowSpr(BR_GOLD), x - 45, y - 45, 90, 90); g.globalCompositeOperation = 'source-over'; }
     else { g.globalAlpha = 0.85 * k; g.strokeStyle = `rgb(${BR_GOLD})`; g.lineWidth = 2.2; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 0.6; g.beginPath(); g.arc(x, y, O.r + 6, a, a + 0.7); g.stroke(); } }   // placas de armadura doradas
   }
-  if (lay === 1) Nuevas.F.bandera(g, Q.x - cx, Q.y - cy, t, t - st.rally.t0, Q.rally, st.rally);   // la bandera (nuevas-17.js)
   g.globalAlpha = 1;
 }
 

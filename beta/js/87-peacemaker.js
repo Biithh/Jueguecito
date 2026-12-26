@@ -32,14 +32,10 @@ function pmBulletHit(b, e) {
 }
 
 // ---------------------------------------------------------------- SONIC BOOM: el casco avisa «ACTIVATE SONIC BOOM» y suelta el estampido
-// Lo que lo dispara está sincronizado: el gesto del clic derecho (Q.anim), la carga de la C (Q.pmCallT) y el estampido
+// Lo que lo dispara está sincronizado: el gesto del clic derecho (Q.anim), el escudo (Q.pmEsc) y el estampido
 // (Q.pmBoomT, pmBoomA, pmBoomR, pmBoomArc). Cada pantalla lanza sus propias partículas al ver el cambio.
 const PM_CALL = 'ACTIVATE SONIC BOOM';
 function pmBoom(Q, range, arc) { Q.pmBoomT = game.t; Q.pmBoomA = Q.angle; Q.pmBoomR = range; Q.pmBoomArc = arc; game.shake = Math.max(game.shake, arc > 3 ? 12 : 8); }
-function pmSonicC() {   // C: Sonic Boom a toda potencia, en todas direcciones (sustituye al láser del casco)
-  const Q = P, k = P.helmetPow || 1; Q.pmCallT = game.t; sfx('charge');
-  later(0.45, () => { if (Q.dead || state !== 'playing') return; withPlayer(Q, () => { for (const e of coneHit(280 * k, TAU, 110 * P.wDmg, 240, false)) if (k > 1) stun(e, 1); pmBoom(P, 280 * k, TAU); sfx('boom'); }); });
-}
 function pmWatch(Q) {
   const an = Q.anim && Q.anim.k === 'roar' ? Q.anim.s : undefined;
   if (Q._pmW === undefined) { Q._pmW = 1; Q._pmAn = an; Q._pmCall = Q.pmCallT; Q._pmBoom = Q.pmBoomT; return; }
@@ -49,7 +45,8 @@ function pmWatch(Q) {
   if (Q.pmBoomT !== Q._pmBoom) { Q._pmBoom = Q.pmBoomT; if (game.t - Q.pmBoomT < 0.3) pmSonicFx(Q, Q.pmBoomR, Q.pmBoomArc, Q.pmBoomA); }
 }
 function pmSonicFx(Q, range, arc, a) {
-  const full = arc > 3, hx = Q.x + Math.cos(a) * 10, hy = Q.y + Math.sin(a) * 10, nW = 3;
+  const full = arc > 3, hx = Q.x + (full ? 0 : Math.cos(a) * 10), hy = Q.y + (full ? 0 : Math.sin(a) * 10), nW = 2;
+  if (full) rfx({ k: 'pmnube', x: Q.x, y: Q.y, range, life: 0.62 });
   game.flash = Math.max(game.flash || 0, full ? 0.1 : 0.05);
   rkGlow(Q.x, Q.y, full ? 90 : 56, 0.22, '255,255,255'); rkGlow(Q.x, Q.y, full ? 150 : 90, 0.3, '125,211,252'); rfx({ k: 'pmglint', x: Q.x, y: Q.y, life: 0.35 });
   for (let i = 0; i < nW; i++) rfx({ k: 'pmwave', x: hx, y: hy, a, arc, range, d: i * 0.1, life: 0.6 + i * 0.12 });
@@ -139,6 +136,7 @@ function drawPmAir(cx, cy) {
   const g = ctx;
   for (const Q of players) if (Q.c && Q.c.id === 'peacemaker') { if (Q.lastShotT !== undefined) pmMuzzle(Q); pmWatch(Q); }
   for (const z of zones) if (z.type === 'eagly') pmEaglyDraw(z, cx, cy);
+  for (const Q of players) if (Q.pmEsc > 0 && !Q.dead) Nuevas.F.escudoCasco(g, Q.x - cx, Q.y - cy, Q);   // escudo del Sonic Boom (nuevas-17.js)
   for (const o of RFX) {
     if (o.k.charCodeAt(0) !== 112 || o.k.charCodeAt(1) !== 109) continue;   // solo las «pm…»
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
@@ -151,6 +149,7 @@ function drawPmAir(cx, cy) {
     else if (o.k === 'pmspark') { const s = o.s * (0.5 + f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff7cc'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 3; i++) { const a = o.a + Math.PI + (i - 1) * 0.6; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } g.stroke(); }
     else if (o.k === 'pmbit') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = o.red ? (f < 0.4 ? '#fff' : `rgb(${PM_RED})`) : (f < 0.4 ? '#fff' : `rgb(${PM_GOLD})`); g.fillRect(x - 1.5, y - 1.5, 3, 3); }
     else if (o.k === 'pmglint') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 2; const s = 10 + 16 * rkOut(f); g.beginPath(); g.moveTo(x - 5 - s, y - 5); g.lineTo(x - 5 + s, y - 5); g.moveTo(x - 5, y - 5 - s); g.lineTo(x - 5, y - 5 + s); g.stroke(); }
+    else if (o.k === 'pmnube') Nuevas.F.estampido(g, x, y, o);
     else if (o.k === 'pmwave') { Nuevas.F.muro(g, x, y, o);   // muros de aire (nuevas-17.js)
     } else if (o.k === 'pmclaw') {   // tres arañazos de garra
       const p = Math.min(1, f * 5), al = 1 - Math.max(0, (f - 0.4) / 0.6); g.save(); g.translate(x, y); g.rotate(o.a + Math.PI / 2); g.globalAlpha = al; g.lineCap = 'round';

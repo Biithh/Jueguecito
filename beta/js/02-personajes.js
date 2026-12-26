@@ -646,7 +646,7 @@ const CHARS = [
     desc: 'Un "pacificador" que hace lo que haga falta por la paz. Pistola potente, un casco cromado lleno de trucos y su fiel águila Eagly.',
     bars: [0.75, 0.85, 0.9, 0.7], hp: 130, speed: 235, r: 16, dmg: 17, fireRate: 3.8, mag: 12, reload: 1.4, bulletSpeed: 950, spread: 0.03,
     pellets: 1, pierce: 0, range: 620, bulletSize: 4, knock: 6,
-    ability: { name: 'Sonic Boom', cd: 8, desc: 'El casco avisa «ACTIVATE SONIC BOOM» y suelta un estampido sónico delante: daña y empuja muy lejos a todos los del cono.' },
+    ability: { name: 'Sonic Boom', cd: 8, desc: 'El casco avisa «ACTIVATE SONIC BOOM» y suelta un estampido sónico a su alrededor: daña y empuja muy lejos a todos. Un escudo azul lo cubre 1,6 s y nada le hace daño.' },
     ult: { name: 'Eagly', desc: '12 s: su águila Eagly baja en picado una y otra vez sobre los enemigos.' } },
   { id: 'kai', name: 'Kai', weapon: 'Espada de fuego', kind: 'melee', style: 'blade', color: '#ef4444', body: '#991b1b', sound: 'sword',
     desc: 'El ninja rojo, maestro del fuego. Sus tajos queman.',

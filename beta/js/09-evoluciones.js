@@ -326,7 +326,7 @@ Object.assign(EVO, {
   balatro: { sec: ['Robar cartas', 4, 'Robas 2 cartas para tu mano.', () => { drawCard(); drawCard(); }], ab: ['Comodín', 'Jugar una mano te da 3 s de +50 % de daño.', () => H.buff('Dmg', 3)] },
   madeline: { sec: ['Pluma', 8, 'Coges una pluma: 4 s mucho más rápida.', () => H.buff('Spd', 4, 'Pluma')], ab: ['Rebote', 'El impulso empuja a los de alrededor al salir.', () => H.nova(90, 25, '#f9a8d4', 0.3)] },
   miku: { sec: ['Nota aguda', 7, 'Una nota tan aguda que suelta 12 notas en todas direcciones.', () => { H.ring(12, 25, '#2dd4bf', 'note'); muHighFx(P); }], ab: ['Coro', 'El puerro cura 15 a los compañeros cercanos.', () => healAround(P.x, P.y, 250, 15, '#2dd4bf')] },
-  peacemaker: { sec: ['Casco antigravedad', 7, 'Otro de los cascos: los enemigos de alrededor flotan 1,5 s y caen de golpe.', () => Nuevas.C.peacemaker()], ab: ['Granada', 'El estruendo va con una granada donde apuntas.', () => H.boom(H.aim(250), 100, 60, '#f97316')] },
+  peacemaker: { sec: ['Casco antigravedad', 7, 'Otro de los cascos: los enemigos de alrededor flotan 1,5 s y caen de golpe.', () => Nuevas.C.peacemaker()], ab: ['Granada', 'El estampido va con una granada donde apuntas.', () => H.boom(H.aim(250), 100, 60, '#f97316')] },
   kai: { sec: ['Bola de fuego', 5, 'Una bola de fuego que explota y quema.', () => H.volley(1, 70, '#f97316', 'fireball', 0, 650, { boom: { r: 90, k: 1 }, burn: 12, r: 12 })], ab: ['Llamarada', 'La estela va con un aro de fuego que te sigue 3 s.', () => H.zone(P, 120, 40, 3, '#f97316', 0, true)] },
   cole: { sec: ['Roca lanzada', 6, 'Lanzas una roca enorme que se rompe en trozos.', () => H.volley(1, 90, '#78716c', 'rock', 0, 550, { r: 20, hitsLeft: 3, shatter: 6 })], ab: ['Muro de tierra', 'El terremoto te protege 1,2 s.', () => H.shield(1.2)] },
   jay: { sec: ['Caza Storm', 6, 'Llamas a tu avión: pasa por donde apuntas soltando descargas en línea que aturden.', () => Nuevas.C.jay()], ab: ['Chispazo', 'Los nunchakus aturden a los de alrededor.', () => H.stun(150, 0.8, '#3b82f6')] },
@@ -646,6 +646,7 @@ function newCharsTick(dt) {
     if (game.t - (P.lastShotT || -9) < 0.3) { P.singT = (P.singT || 0) - dt; if (P.singT <= 0) { P.singT = 0.5; healAround(P.x, P.y, 260, 2 * (P.singPow || 1), null); } }
     for (const z of zones) if (z.o === P && z.type === 'concert') { z.tick -= dt; if (z.tick <= 0) { z.tick = 0.5; healAround(z.x, z.y, z.r, 0, null, 0.03); if (P.mikuLeg) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, z.x, z.y) < z.r * z.r) Q.bDmg = Math.max(Q.bDmg || 0, 0.6); for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < z.r * z.r) { damageEnemy(e, 14 * P.wDmg, true); stun(e, 0.25); } } }
   }
+  if (P.pmEsc > 0) P.pmEsc = Math.max(0, P.pmEsc - dt);   // escudo azul del Sonic Boom
   if (id === 'peacemaker') for (const z of zones) if (z.o === P && z.type === 'eagly') {
     z.cd -= dt; if (z.cd <= 0) { z.cd = 0.75 / (P.eaglyFast || 1); const list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 600 * 600); const e = list[Math.floor(Math.random() * list.length)];
       if (e) { z.fx = z.x; z.fy = z.y; z.tx = e.x; z.ty = e.y; z.dive = 0.25; damageEnemy(e, 60 * (P.eaglyLeg ? 2 : 1) * P.wDmg); stun(e, 0.4); burst(e.x, e.y, '#f8fafc', 8, 160, 3); } else { z.tx = P.x; z.ty = P.y - 50; } }
