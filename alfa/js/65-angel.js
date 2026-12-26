@@ -57,6 +57,7 @@ function drawAngelGround(cx, cy) {
     const rg = g.createRadialGradient(x, y, 10, x, y, 200); rg.addColorStop(0, `rgba(${AG_WHITE},.5)`); rg.addColorStop(0.4, `rgba(${AG_GOLD},.22)`); rg.addColorStop(1, `rgba(${AG_GOLD},0)`);
     for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + age * 0.5; g.globalAlpha = k * (0.7 + 0.3 * Math.sin(age * 3 + i)); g.fillStyle = rg; g.beginPath(); g.moveTo(x, y); g.arc(x, y, 200, a - 0.07, a + 0.07); g.closePath(); g.fill(); }   // rayos de luz que giran detrás
     g.globalAlpha = 0.3 * k; g.drawImage(rkGlowSpr(AG_GOLD), x - 110, y - 110, 220, 220); g.restore();
+    { const b = Math.sin(game.t * 4.6), pli = Math.max(0, b), K = k * (0.5 - 0.035 * pli); g.save(); g.translate(x, y); g.rotate(Q.angle || 0); for (const l of [-1, 1]) { g.save(); g.translate(-3, l * Q.r * 0.42); g.rotate(l * (0.08 + 0.15 * b)); efAla(g, 0, 0, l, Math.max(0.05, K), k, '#fff4cf', 1, '#f2b21c'); g.restore(); } g.restore(); }   // las alas de plumas, batiendo mientras dura
     if (Math.random() < 0.25) rfx({ k: 'agfeather', x: Q.x + rand(-50, 50), y: Q.y + rand(-40, 40), z: 60, vz: 0, g: 25, vx: rand(-15, 15), vy: rand(-10, 10), drag: 0.5, life: 1.6, rot: Math.random() * TAU, vr: rand(-2, 2), ph: Math.random() * TAU, s: rand(9, 12) });
   }
 }

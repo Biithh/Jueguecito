@@ -19,6 +19,16 @@ function cqShieldDraw(x, y, R, rot, shine) {
   const g = ctx; g.save(); g.translate(x, y); g.rotate(rot); g.drawImage(cqShieldSpr(), -R, -R, R * 2, R * 2); g.restore();
   if (shine) { g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.globalCompositeOperation = 'lighter'; const sw = (((game ? game.t : performance.now() / 1000) * 1.4) % 2) - 1; g.translate(x + sw * R * 1.6, y); g.rotate(0.7); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-2, -R * 2, 4, R * 4); g.restore(); }   // brillo metálico que barre
 }
+function cqSueloSpr() {   // el escudo estampado en el suelo: aros rojo, blanco y rojo pintados con luz, centro azul con la estrella y un relieve de metal pulido
+  return efEstHoja('cqsuelo', 640, (q, H) => {
+    const R = H * 0.96, aro = (r0, r1, c) => { q.fillStyle = c; q.beginPath(); q.arc(0, 0, R * r1, 0, TAU); if (r0) q.arc(0, 0, R * r0, 0, TAU, true); q.fill(); };
+    aro(0.83, 1, 'rgba(196,34,52,.82)'); aro(0.66, 0.815, 'rgba(236,242,250,.74)'); aro(0.49, 0.645, 'rgba(196,34,52,.82)'); aro(0, 0.475, 'rgba(28,74,176,.84)');
+    q.globalCompositeOperation = 'destination-out'; q.fillStyle = '#000'; cqStarPath(q, 0, 0, R * 0.45, R * 0.172, 0); q.globalAlpha = 0.9; q.fill(); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over'; q.fillStyle = 'rgba(248,251,255,.9)'; cqStarPath(q, 0, 0, R * 0.435, R * 0.166, 0); q.fill();
+    q.globalCompositeOperation = 'source-atop'; const G = q.createConicGradient(0.5, 0, 0); for (let i = 0; i <= 8; i++) G.addColorStop(i / 8, i % 2 ? 'rgba(255,255,255,.3)' : 'rgba(6,14,44,.26)'); q.fillStyle = G; q.fillRect(-H, -H, H * 2, H * 2);
+    for (let i = 0; i < 26; i++) { q.strokeStyle = i % 2 ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.08)'; q.lineWidth = 1.4; q.beginPath(); q.arc(0, 0, R * (i + 1) / 27, 0, TAU); q.stroke(); }   // vetas del torneado
+    q.globalCompositeOperation = 'source-over'; for (const r of [1, 0.822, 0.652, 0.482]) { q.strokeStyle = 'rgba(8,14,40,.5)'; q.lineWidth = 5; q.beginPath(); q.arc(0, 0, R * r - 2, 0, TAU); q.stroke(); q.strokeStyle = 'rgba(225,238,255,.75)'; q.lineWidth = 1.8; q.beginPath(); q.arc(0, 0, R * r - 5, 0, TAU); q.stroke(); }
+  });
+}
 function cqStarPath(g, x, y, R, r, rot) { g.beginPath(); for (let i = 0; i < 10; i++) { const a = rot + i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r : R; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
 
 // ---------------------------------------------------------------- escudo lanzado
@@ -49,6 +59,7 @@ function drawEstrellaGround(cx, cy) {
   for (const o of KFX) if (o.k === 'cqemblem') {   // gran estrella de luz estampada en el suelo
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy, grow = rkBack(Math.min(1, o.t / 0.4)), al = Math.min(1, (o.life - o.t) / 1) * (o.t < 0.5 ? 1 : 0.55 + 0.1 * Math.sin(o.t * 4)), R = o.R * grow;
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * al; g.drawImage(rkGlowSpr(EST_BLUE), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4);
+    g.globalCompositeOperation = 'source-over'; { const S = cqSueloSpr(), ab = Math.min(1, (o.life - o.t) / 1) * (0.92 - 0.42 * clamp((o.t - 0.5) / 0.9, 0, 1)); g.save(); g.translate(x, y); g.rotate(o.t * 0.1); g.globalAlpha = ab; g.drawImage(S, -R, -R, R * 2, R * 2); g.restore(); } g.globalCompositeOperation = 'lighter';
     efAura(g, x, y, R, `rgb(${EST_BLUE})`, 0.8 * al, o.t); efEstrella(g, x, y, R * 0.8, o.t * 0.1, EST_W, al * 0.45); efEstrella(g, x, y, R * 0.72, o.t * 0.1, EST_BLUE, al);
     g.restore();
   }

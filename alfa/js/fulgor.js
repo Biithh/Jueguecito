@@ -466,6 +466,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    if(d<46)v='fantasma';else{const H=(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60;v=H<14||H>348?'sangre':H<66?'fuego':H<165?'verde':H<252?'azul':H<298?'morado':'rosa'}
    tonos.set(col,v);return v
  }
+ const LUZ_DE=new Map(),luzDe=c=>{let v=LUZ_DE.get(c);if(!v){const m=efRGB(c).split(',').map(n=>Math.round(+n+(255-n)*.72));LUZ_DE.set(c,v=`rgb(${m})`)}return v};   // el mismo color, casi blanco: plumas iluminadas
  function motif(kind,e,f,o){
    if(f<=0||f>=1)return;
    const {id,s,a,salt:k}=e,ult=s===2,[c,h]=e.p,r=e.r,d=1-(1-f)**3,v=r*(.22+.78*d),n=ult?9:6;
@@ -597,7 +598,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    case 'L': // abanico de plumas
      if(v>1&&artGet('fx-alas')){   // un par de alas de luz que se abren a los lados de quien lanza (fx-alas), y plumas que se sueltan
        const k=v/165,ab=min(1,d*1.5)-.25*max(0,sin(f*9)),L=o*min(1,(1-f)*2.4);ctx.save();ctx.rotate(a);
-       for(const q of [-1,1]){efAla(ctx,-6,q*8,q,k,ab,c,L*.62);ctx.globalCompositeOperation='screen';efAla(ctx,-6,q*8,q,k*.97,ab,h,L*.55);ctx.globalCompositeOperation='source-over'}
+       ctx.globalCompositeOperation='source-over';for(const q of [-1,1])efAla(ctx,-6,q*8,q,k,ab,luzDe(c),min(1,L*1.7),c)
        ctx.restore();break
      }
      for(const side of [-1,1]){
