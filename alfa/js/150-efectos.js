@@ -707,6 +707,18 @@ function efCono(g, x, y, h, w0, w1, rgb, al, t) {   // haz de luz que sube desde
   for (let i = 0; i < n; i++) { const u = (t * (0.5 + 0.5 * srnd(i, 3154)) + srnd(i, 3155)) % 1, q = srnd(i, 3156) * 2 - 1, X = q * (w1 + (w0 - w1) * u) + Math.sin(t * 5 + i) * 3, s = 1.5 + 2.5 * srnd(i, 3157); g.globalAlpha = al * Math.sin(u * Math.PI); g.drawImage(bl, X - s, -h * (1 - u) - s, s * 2, s * 2); }
   g.restore();
 }
+function efOjosRayo(g, x, y, a, L, w, off, al, col) {   // rayo por los ojos: dos haces que salen uno de cada ojo y se trenzan a toda velocidad, con luz en el suelo y chispas donde acaba
+  if (al <= 0 || L < 4) return; const low = OPT.fx === 'bajo', t = game.t, c = efRGB(col), n = Math.max(6, Math.ceil(L / (low ? 22 : 13))), T = new Path2D(), W = w * 0.27;
+  for (const s of [-1, 1]) for (let i = 0; i <= n; i++) { const d = L * i / n, u = Math.min(1, d / 70), y0 = s * (off * (1 - u) + W * u * Math.sin(d / 52 - t * 24) * (0.75 + 0.25 * Math.sin(d / 19 + t * 31 + s))); if (i) T.lineTo(d, y0); else T.moveTo(d, y0); }
+  g.save(); g.translate(x, y); g.rotate(a); g.lineJoin = g.lineCap = 'round'; const so = cdSoft(c);
+  for (const [k, o] of low ? [[2.2, 0.6]] : [[3.6, 0.42], [1.7, 0.85]]) { const h = w * k; g.globalAlpha = al * o; g.drawImage(so, 0, 0, 64, 128, -h * 0.6, -h, h * 0.6, h * 2); g.drawImage(so, 63, 0, 2, 128, 0, -h, L, h * 2); g.drawImage(so, 64, 0, 64, 128, L, -h, h, h * 2); }   // halo parejo de punta a punta
+  for (const [k, cc, o] of low ? [[0.5, col, 1], [0.2, '#ffffff', 1]] : [[0.62, col, 0.75], [0.36, `rgb(${c.split(',').map(v => Math.round(+v + (255 - v) * 0.5))})`, 0.95], [0.17, '#ffffff', 1]]) { g.globalAlpha = al * o; g.strokeStyle = cc; g.lineWidth = Math.max(1.2, w * k); g.stroke(T); }
+  g.globalCompositeOperation = 'lighter';
+  if (!low) for (let i = 0; i < 9; i++) { const u = (t * (1.7 + srnd(i, 9561)) + srnd(i, 9562)) % 1, d = L * u, z = w * (0.35 + 0.4 * srnd(i, 9563)), yy = (srnd(i, 9564) - 0.5) * w * 2.1; g.globalAlpha = al * 0.9 * Math.sin(Math.PI * u); g.drawImage(so, d - z * 2.6, yy - z * 0.35, z * 5.2, z * 0.7); }   // motas arrastradas por el haz
+  for (const s of [-1, 1]) { const r = w * (0.7 + 0.12 * Math.sin(t * 40 + s)); g.globalAlpha = al; g.drawImage(so, -r, s * off - r, r * 2, r * 2); g.drawImage(cdSoft('255,255,255'), -r * 0.45, s * off - r * 0.45, r * 0.9, r * 0.9); }
+  g.translate(L, 0); efEstrella(g, 0, 0, w * (2.1 + 0.3 * Math.sin(t * 33)), t * 9, c, al); if (!low) for (let i = 0; i < 6; i++) { const h = Math.floor(t * 14 + i * 0.37), b = Math.PI + (srnd(h * 7 + i, 9565) - 0.5) * 2.6, f = (t * 14 + i * 0.37) % 1, d = w * (0.5 + 2.8 * f); g.globalAlpha = al * (1 - f); g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(Math.cos(b) * d, Math.sin(b) * d); g.lineTo(Math.cos(b) * (d + w * 0.8), Math.sin(b) * (d + w * 0.8)); g.stroke(); }
+  g.restore(); g.globalAlpha = 1;
+}
 function efRayoPts(x0, y0, x1, y1, k, amp, n) {   // recorrido de un rayo por octavas: curva amplia, quiebros y nervio fino (nunca zigzag de sierra). Igual para la misma semilla k
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1, P = [[x0, y0]]; n = n || clamp(Math.round(L / (OPT.fx === 'bajo' ? 20 : 11)), 3, 40); amp = Math.min(amp || L * 0.16, L * 0.4); k = Math.round(k * 97);
   const o = (f, z, s) => { const q = f * z, i = Math.floor(q), w = q - i; return srnd(i + 1, s) * (1 - w) + srnd(i + 2, s) * w - 0.5; };

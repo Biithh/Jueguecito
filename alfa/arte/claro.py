@@ -25,8 +25,19 @@ def muro(x0, y0, x1, y1, h, sd, hi=.02, dintel=True):   # muro enorme de hormig√
     for _ in range(int(L/90)):   # ramas que caen por el costado
         t = RNG.uniform(10, L-10); s = RNG.choice([-1, 1]); p = (x0+t, (y1 if s > 0 else y0)) if hor else ((x1 if s > 0 else x0), y0+t); q = (p[0]+RNG.uniform(-14, 14), p[1]+s*RNG.uniform(14, 30)) if hor else (p[0]+s*RNG.uniform(14, 30), p[1]+RNG.uniform(-14, 14)); B(leaf(), True).add(tube(cur([(*p, h), (*((p[0]+q[0])/2, (p[1]+q[1])/2), h*.8), (*q, 2)]), 2, 6, 1), '#3a5a2c'); E = LineString([p, q]); Xs = [E.interpolate(v, normalized=True).coords[0] for v in np.linspace(0, 1, 7)]; h0 = M.hf; M.hf = lambda a, b: np.full(np.shape(a), h*.5); matas(*zip(*Xs), 8, HIE, None, 5); M.hf = h0
 # ---------------------------------------------------------------- pradera
+CHA = irreg(circle(C+350, C-120, 58, 26), -6, 10, 8, 24); shapely.prepare(CHA)
+def hfc(X, Y): return np.where(shapely.contains_xy(CHA, X, Y), -26, hf(X, Y))   # el suelo se hunde en la charca
+def charca():   # nen√∫fares y juncos (los patos los mueve el juego)
+    seed(77); x, y = C+350, C-120
+    for a, r, s in ((.5, 36, 10), (.9, 42, 7), (3.7, 38, 9), (4.2, 44, 6)):
+        X, Y = pol(x, y, a, r); w = Polygon([(X, Y)]+[pol(X, Y, a+.35+k*(TAU-.7)/22, s) for k in range(23)]); B(leaf(), True).add(prism(w, -7.6, -6.6, .4), pick(['#4f8a3c', '#639c48'], .08))
+    X, Y = pol(x, y, .5, 36); [B(cloth(), True).add(tr((ball(1, 10)[0]*np.array([4.2-k, 1.8, 1.2]), ball(1, 10)[1]), *pol(X, Y, q*TAU/7+k*.4, 3-k), -5.6+k, rot=q*TAU/7+k*.4), c) for k, c in ((0, '#f6c4d8'), (1, '#fdeaf2')) for q in range(7)]
+    for a0, n in ((2.5, 30), (5.4, 24)):
+        for _ in range(n):
+            a = a0+RNG.uniform(-.34, .34); r = RNG.uniform(48, 62); X, Y = pol(x, y, a, r); h = RNG.uniform(22, 38); u, v = RNG.uniform(-13, 13), RNG.uniform(-13, 13); B(leaf(), True).add(tube([(X, Y, -8), (X+u*.4, Y+v*.4, h*.6), (X+u, Y+v, h)], 1.5, 6, .5), pick(['#5a8a3a', '#7aa04a', '#48762f'], .08))
+            if RNG.random() < .45: B(cloth(), True).add(tube([(X, Y, h*.7), (X+2, Y+2, h+4)], 2.5, 8), '#6a4226')
 def pradera():
-    terrain(C-G-22, C-G-22, C+G+22, C+G+22, 5, hf, cf, mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35), smooth=True); g = PRA.difference(TIE.buffer(3)); shapely.prepare(g); briznas(g, .11, ('#3c7030', '#6aa044', '#9cc060'), (5, 12)); X, Y = pts_in(g, 5200); k = fnoise(X, Y, .01, 31) > .28; matas(X[k], Y[k], 7, ['#5a9a48', '#7ab858'], ['#ffffff', '#ffe07a', '#f0a0c8', '#b0c8ff'], 5, 5)
+    terrain(C-G-22, C-G-22, C+G+22, C+G+22, 5, hfc, cf, mat('suelo', .85, noise=.12, nscale=3, bump=.35, bscale=18, ao=.35), smooth=True); g = PRA.difference(TIE.buffer(3)).difference(CHA.buffer(2)); shapely.prepare(g); briznas(g, .11, ('#3c7030', '#6aa044', '#9cc060'), (5, 12)); X, Y = pts_in(g, 5200); k = fnoise(X, Y, .01, 31) > .28; matas(X[k], Y[k], 7, ['#5a9a48', '#7ab858'], ['#ffffff', '#ffe07a', '#f0a0c8', '#b0c8ff'], 5, 5)
     for _ in range(90):
         x, y = RNG.uniform(C-G+50, C+G-50), RNG.uniform(C-G+50, C+G-50); d = TIE.distance(Point(x, y)); d < 9 and rocas([(x, y, RNG.uniform(4, 9))], ['#a8a69a', '#8f8d84'], False)
 def murallas():
@@ -125,11 +136,11 @@ def torre():   # atalaya de madera con escalera de cuerda, mapa y campana
     for a, b, s in ((x-120, y+30, 34), (x-126, y+70, 30), (x-90, y+74, 26)): crate(a, b, s, RNG.uniform(-.2, .2), gz(a, b)); sol(OX+a, OX+b, s*.62)
     for a, b in ((x+100, y+20), (x+112, y+54)): barrel(a, b, 15, 34, gz(a, b)); sol(OX+a, OX+b, 15)
 def arboleda():
-    for x, y, r, k, sd in ((C+440, C-160, 84, 'v', 1), (C+180, C-430, 74, 'r', 2), (C+480, C+130, 70, 'v', 0), (C-480, C+120, 78, 'v', 2), (C-160, C+440, 72, 'r', 1), (C-190, C-190, 60, 'v', 0), (C+200, C+480, 58, 'v', 1), (C-500, C-120, 62, 'r', 0)): tree(x, y, r, sd); DATA['copa'].append([round(OX+x), round(OX+y), round(r), k, sd % 3]); sol(OX+x, OX+y, 13)
+    for x, y, r, k, sd in ((C+492, C-178, 78, 'v', 1), (C+180, C-430, 74, 'r', 2), (C+480, C+130, 70, 'v', 0), (C-480, C+120, 78, 'v', 2), (C-160, C+440, 72, 'r', 1), (C-190, C-190, 60, 'v', 0), (C+200, C+480, 58, 'v', 1), (C-500, C-120, 62, 'r', 0)): tree(x, y, r, sd); DATA['copa'].append([round(OX+x), round(OX+y), round(r), k, sd % 3]); sol(OX+x, OX+y, 13)
     for x, y, r in ((C+530, C-520, 34), (C-540, C-530, 30), (C-540, C+540, 36), (C+545, C+545, 32), (C+150, C-560, 26), (C-170, C-560, 28), (C-560, C-190, 26), (C+560, C+190, 28), (C+545, C-250, 24), (C-200, C+555, 27)): bush(x, y, r, gz(x, y), leafs=6)
     rocas([(C+120, C+330, 18), (C-120, C+300, 14), (C+470, C-40, 20), (C-430, C-60, 17), (C+60, C-260, 13)], ['#a8a69a', '#94928a', '#bab8ac'], False); [sol(OX+x, OX+y, s*.9) for x, y, s in ((C+120, C+330, 18), (C+470, C-40, 20), (C-430, C-60, 17))]
     # charca con patos
-    q = irreg(circle(C+350, C-120, 54, 26), -8, 12, 8, 24); lago(q, water('charca', '#1a6a70', '#5ac0b0'), 'agua', orilla=['#a8a69a', '#94928a'], corte=0, s=(5, 10)); sol(OX+C+350, OX+C-120, 56)
+    lago(CHA, water('charca', '#1a6a70', '#5ac0b0'), 'agua', orilla=['#a8a69a', '#94928a', '#c4c0b2'], corte=0, s=(5, 10)); sol(OX+C+350, OX+C-120, 56); charca()
 def mover():   # la foto va en el centro del mundo
     DATA['caja'] = [OX, OX, OX+W, OX+W]; DATA['abierto'] = 1; DATA['poza'] = [[p[0]]+[[round(v+OX) for v in q] for q in p[1:]] for p in DATA['poza']]
 # ---------------------------------------------------------------- piezas: muros del laberinto con su propia hiedra
