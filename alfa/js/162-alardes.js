@@ -215,3 +215,42 @@ function alHilos(g, x, y, R0, R1, cur, barrido, dir, f, col, al) {   // tajo cor
   const b = Math.min(barrido, 2.4) * (f < 0.4 ? 1 : Math.max(0, 1 - ((f - 0.4) / 0.6) ** 1.4)); if (b < 0.08) return; const L = OPT.fx === 'bajo' ? [[1, 5, 1]] : [[1, 5.5, 1], [0.66, 3.4, 0.8], [0.34, 2.4, 0.62], [0.06, 1.7, 0.45]];
   g.save(); if (dir < 0) { g.translate(x, y); g.scale(1, -1); x = y = 0; cur = -cur; } for (const [q, w, k] of L) alCola(g, x, y, R0 + (R1 - R0) * q - w * 0.5, cur, b * k, w, col, al * (0.6 + 0.4 * q)); g.restore();
 }
+
+// ---------------------------------------------------------------- Tung Tung «Tun tun tun»: aporrea el suelo y el suelo suena como un tronco hueco. Cada golpe deja ver los anillos de la madera y manda una onda de sonido con su «TUN» encima, cada vez mayor
+function tbTronco() {   // corte de un tronco: anillos algo torcidos, grietas del centro y corteza
+  return efEstHoja('tbtronco', 256, (q, h) => {
+    const an = (r, i) => { q.beginPath(); for (let k = 0; k <= 72; k++) { const a = k * TAU / 72, d = r * (1 + 0.035 * Math.sin(a * 3 + i * 0.35) + 0.022 * Math.sin(a * 7 + i * 0.8)); q.lineTo(Math.cos(a) * d, Math.sin(a) * d); } q.closePath(); };
+    an(h * 0.93, 0); q.fillStyle = '#4a240c'; q.fill(); for (let i = 0; i < 40; i++) { const a = i * TAU / 40 + srnd(i, 881) * 0.1; q.strokeStyle = i % 2 ? '#6e3a16' : '#2c1406'; q.lineWidth = 2 + srnd(i, 882) * 3; q.beginPath(); q.moveTo(Math.cos(a) * h * 0.83, Math.sin(a) * h * 0.83); q.lineTo(Math.cos(a) * h * 0.92, Math.sin(a) * h * 0.92); q.stroke(); }
+    an(h * 0.82, 1); const G = q.createRadialGradient(0, 0, 4, 0, 0, h * 0.82); G.addColorStop(0, '#8a4e1f'); G.addColorStop(0.35, '#d9964a'); G.addColorStop(0.8, '#f0bd72'); G.addColorStop(1, '#c98540'); q.fillStyle = G; q.fill();
+    for (let i = 1; i < 13; i++) { an(h * 0.82 * i / 13, i); q.strokeStyle = i % 3 ? 'rgba(120,62,20,.55)' : 'rgba(84,38,10,.75)'; q.lineWidth = 1.4 + (i % 3 ? 0 : 1.2); q.stroke(); }
+    q.strokeStyle = 'rgba(58,24,6,.8)'; q.lineCap = 'round'; for (const [a, l] of [[0.4, 0.5], [2.3, 0.36], [4.1, 0.56], [5.3, 0.3]]) { q.lineWidth = 3; q.beginPath(); q.moveTo(0, 0); q.quadraticCurveTo(Math.cos(a + 0.2) * h * l * 0.5, Math.sin(a + 0.2) * h * l * 0.5, Math.cos(a) * h * l, Math.sin(a) * h * l); q.stroke(); }
+  });
+}
+function tbLetra(c) {   // letra de bulto, ámbar con canto oscuro
+  return efEstHoja('tbl' + c, 96, (q, h) => {
+    q.font = '900 66px Inter, "Segoe UI", system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.strokeStyle = '#3a1806'; q.lineWidth = 15; q.strokeText(c, 0, 4); q.fillStyle = '#8f4a12'; q.fillText(c, 0, 8);
+    const G = q.createLinearGradient(0, -h * 0.5, 0, h * 0.5); G.addColorStop(0, '#fff3c0'); G.addColorStop(0.45, '#ffd04a'); G.addColorStop(1, '#f08a1c'); q.fillStyle = G; q.fillText(c, 0, 3);
+  });
+}
+function tbGolpe(k, R) {
+  kfx({ k: 'tbtambor', x: P.x, y: P.y, n: k, life: 0.75 }); rfx({ k: 'tbonda', x: P.x, y: P.y, n: k, R, a: 0.5 + k * 0.7, life: 0.62 + k * 0.08 }); P.swing = -(P.swing || 1); if (OPT.fx !== 'bajo') for (let i = 0; i < 7 + k * 2; i++) { const b = i * TAU / (7 + k * 2) + k; kjDust(P.x + Math.cos(b) * 70, P.y + Math.sin(b) * 70, 13 + k * 3, 0.5, Math.cos(b) * 90, Math.sin(b) * 90, '#c9a878'); }
+}
+aiReg('tb', {
+  ground(o, f, x, y, g) {
+    if (o.k !== 'tbtambor') return; const low = OPT.fx === 'bajo', gol = Math.exp(-f * 7), r = (58 + o.n * 9) * (1 + 0.10 * gol * Math.sin(f * 46)), al = f < 0.12 ? 1 : 1 - (f - 0.12) / 0.88, im = tbTronco();
+    if (o.n === 2) { g.save(); efGrieta(g, x, y, 112, 0.85 * al, 0.6, Math.min(1, f * 6)); g.restore(); g.globalAlpha = 1; }
+    g.save(); g.translate(x, y); g.globalAlpha = 0.85 * al; g.drawImage(im, -r, -r, r * 2, r * 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 * gol; g.drawImage(cdSoft('255,170,60'), -r * 1.5, -r * 1.5, r * 3, r * 3);
+    if (!low) { g.lineWidth = 2; for (let i = 0; i < 3; i++) { const u = (f * 3 + i / 3) % 1; g.globalAlpha = 0.5 * al * (1 - u); g.strokeStyle = '#ffe9a8'; g.beginPath(); for (let k = 0; k <= 48; k++) { const a = k * TAU / 48, d = r * 0.8 * u + 3 * Math.sin(a * 8 + f * 40); g.lineTo(Math.cos(a) * d, Math.sin(a) * d); } g.stroke(); } }   // la madera vibra
+    g.restore();
+  },
+  air(o, f, x, y, g) {
+    if (o.k !== 'tbonda') return; const low = OPT.fx === 'bajo', u = 1 - (1 - f) ** 2.2, R0 = 34 + (o.R - 34) * u, al = f < 0.7 ? 1 : (1 - f) / 0.3, L = 16 + o.n * 2; g.save(); g.translate(x, y); g.lineJoin = 'round';
+    for (let j = 0; j < (low ? 1 : 3); j++) {   // onda de sonido: aro que tiembla, con dos ecos por detrás
+      const R = R0 - j * (13 + 5 * u); if (R < 18) continue; const A = (7 + o.n * 2) * (1 - f) * (1 - j * 0.22), C = new Path2D(); for (let k = 0; k <= 96; k++) { const a = k * TAU / 96, d = R + A * Math.sin(a * L + (j % 2 ? -1 : 1) * f * 30); C.lineTo(Math.cos(a) * d, Math.sin(a) * d); } C.closePath();
+      g.globalAlpha = al * (0.5 - j * 0.13); g.strokeStyle = '#4a240c'; g.lineWidth = 7 - j * 2; g.stroke(C); g.globalAlpha = al * (0.95 - j * 0.26); g.strokeStyle = j ? '#f0a63c' : '#ffd97a'; g.lineWidth = 3.4 - j; g.stroke(C);
+    }
+    const s = (15 + o.n * 5) * (0.55 + 0.45 * Math.min(1, f * 5)) * (1 + 0.12 * Math.sin(f * 50) * (1 - f)), d = R0 * 0.8 + 6, W = s * 1.18 / d;   // «TUN» tres veces, montado en la onda
+    for (let k = 0; k < 3; k++) { const c = o.a + k * TAU / 3, inv = Math.sin(c) > 0.12; for (let i = 0; i < 3; i++) { const a = c + (i - 1) * W * (inv ? -1 : 1); g.save(); g.translate(Math.cos(a) * d, Math.sin(a) * d); g.rotate(a + (inv ? -1 : 1) * TAU / 4); g.globalAlpha = al; g.drawImage(tbLetra('TUN'[i]), -s, -s, s * 2, s * 2); g.restore(); } }
+    g.restore();
+  },
+});
