@@ -401,6 +401,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  }
  const PROPIA=new Set(['lobo','cibernetico','psiquico','come']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
  function cast(q,s){
+   if(s===2&&q?.c&&!q.dead)ftClaro(q);   // las copas de los árboles se apartan de la definitiva
    if(!q?.c||q.dead||s===0&&PROPIA.has(q.c.id)&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';

@@ -15,7 +15,7 @@ const ANIMS = {
   aracnido: [null, 'force', 'force'], psiquico: ['cast', 'power', 'cast'], embaucador: ['roar', 'power', 'lunge'], cibernetico: ['buff', 'power', 'force'], visor: [null, null, null],
   triplet: [null, 'power', null], cientifico: [null, null, null], voltio: [null, null, null], giro: [null, null, 'throw'], saltarin: [null, 'power', null],
   gloton: [null, null, null], cazadora: [null, null, null], segador: ['spin', 'power', 'throw'], anima: [null, 'power', null], infinito: ['force', 'cast', 'force'],
-  respiro: [null, null, null], capitan: [null, 'power', 'throw'], verdugo: [null, 'roar', null], huesos: ['force', 'force', 'force'], karateka: [null, 'charge', 'punch'],
+  respiro: [null, null, null], capitan: [null, 'power', 'throw'], verdugo: [null, null, null], huesos: ['force', 'force', 'force'], karateka: [null, 'charge', 'punch'],
   minero: [null, 'plant', null], taladro: [null, null, 'throw'], caos: ['vanish', 'power', 'call'], come: [null, 'power', null], remolino: ['throw', null, 'throw'],
   espartano: ['throw', 'roar', null], hermano: [null, 'power', null], cazaespectros: ['throw', null, 'throw'], coloso: ['stomp', 'power', null], conejo: [null, null, null],
   aventurero: [null, null, null], perrito: [null, 'power', 'slam'], gema: ['buff', 'buff', null], arrendajo: [null, 'roar', 'throw'], mapache: [null, null, null],
