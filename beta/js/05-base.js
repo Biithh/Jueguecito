@@ -354,10 +354,10 @@ function rollChoices() {
         const lv = P.perkLv[ch.p.id] || 0, tier = ch.p.tier || 2, gold = tier === 3, evo = tier === 4, ik = iconFor(ch.p.name, ch.p.desc);
         return { t: gold ? 'leg' : evo ? 'evo' : tier === 1 ? 'menor' : 'propia', mio: 1, tec: { ab: 0, sec: 1, ult: 2 }[(/^(?:x|evo)_(ab|sec|ult)$/.exec(ch.p.id) || [])[1]], lv, max: ch.p.max, border: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, gold, label: gold ? `Legendaria de ${P.c.name}` : evo ? `Evolución · ${ch.p.kind}` : tier === 1 ? `Mejora menor de ${P.c.name}` : `Mejora de ${P.c.name}`,
                  labelCol: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, name: ch.p.name, nameCol: P.c.color, desc: ch.p.desc,
-                 change: ch.p.max > 1 ? `<span>Nivel <b>${lv + 1}</b></span>` : '<b>Nueva</b>', ik, ic: ICON_COLOR[ik] || P.c.color };
+                 change: ch.p.max > 1 ? `<span>Nivel <b>${lv + 1}</b></span>` : '<b>Nueva</b>', ik, ic: iconCol(ik) || P.c.color };
       }
       const [a, b] = ch.u.show(ch.v), ik = iconFor(ch.u.name);
-      return { t: ['comun', 'rara', 'epica'][RARITIES.indexOf(ch.r)] || 'comun', border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: ch.u.desc(ch.v), change: `<span>${a} → <b>${b}</b></span>`, ik, ic: ICON_COLOR[ik] };
+      return { t: ['comun', 'rara', 'epica'][RARITIES.indexOf(ch.r)] || 'comun', border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: ch.u.desc(ch.v), change: `<span>${a} → <b>${b}</b></span>`, ik, ic: iconCol(ik) };
     }),
   };
 }
@@ -389,10 +389,10 @@ function applyChoice(Q, i) {
     if (ch.type === 'perk') { ch.p.apply(); P.perkLv[ch.p.id] = (P.perkLv[ch.p.id] || 0) + 1; name = ch.p.name; color = P.c.color; icon = iconFor(ch.p.name, ch.p.desc); gold = ch.p.tier === 3; }
     else { ch.u.apply(ch.v); name = ch.u.name; color = null; icon = iconFor(ch.u.name); }
     const prev = P.upgrades[name];
-    P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: ICON_COLOR[icon] || '#facc15', gold };
+    P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: iconCol(icon) || '#facc15', gold };
     P.pendingUps--;
     if (P.freeUps > 0) P.freeUps--;
-    if (!(P.pendingUps > 0)) { addText(P.x, P.y - 40, name, color || '#4ade80', 18, true); Mejoras.luce(P, gold ? '#facc15' : ch.type === 'perk' ? P.c.color : ICON_COLOR[icon] || '#4ade80'); }
+    if (!(P.pendingUps > 0)) { addText(P.x, P.y - 40, name, color || '#4ade80', 18, true); Mejoras.luce(P, gold ? '#facc15' : ch.type === 'perk' ? P.c.color : iconCol(icon) || '#4ade80'); }
   });
   if (Q.pendingUps > 0) offerChoices(Q);
   else if (Q === me) { if (players.some(q => q.pendingUps > 0)) showWaiting('Tu compañero está eligiendo su mejora. La partida sigue cuando termine.'); }
@@ -408,8 +408,15 @@ const ICON_BY_NAME = { 'Ojo certero': 'crosshair', 'Golpe brutal': 'burst', 'Pot
   'Pólvora': 'bomb', 'Escarcha': 'snow', 'Vampirismo': 'drop', 'Perforación': 'pierce', 'Multidisparo': 'multi', 'Armadura': 'shield',
   'Sabiduría': 'book', 'Concentración': 'hourglass', 'Furia acumulada': 'flame',
   'Subidón': 'flame', 'Segundo aire': 'heartplus', 'Última resistencia': 'shield', 'Espíritu de equipo': 'clones', 'Brazos largos': 'reach', 'Munición gruesa': 'ammo', 'Rebote': 'reload', 'Espinas': 'burst', 'Ejecutor': 'sword', 'Adrenalina': 'fast', 'Segunda oportunidad': 'heart' };
-function iconFor(name, desc) {
-  if (ICON_BY_NAME[name]) return ICON_BY_NAME[name];
+// mejoras de personaje: el símbolo de lo que nombran (js/simbolos-datos.js). Devuelve '~celda:tipo'; el tipo da el color y es el de reserva si la hoja no carga
+const SIMB_RE = SIMB.reglas.map(([re, i]) => [new RegExp('(?<![a-z])(?:' + re + ')'), i]), SIMB_MEM = new Map(), SIMB_SOLO = /lanza|cola|pena|caja|mapa|guerra|lejos|doble|mina|cadena|poder|jefe|perfect|vuelta|luz|velocidad|vida/;
+const sinTildes = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function simbolo(name, desc) {
+  const m = SIMB_MEM.get(name); if (m) return m; const n = sinTildes(name), d = sinTildes(desc || ''), tipo = iconTipo(name, desc), r = SIMB_RE.find(q => q[0].test(n)) || SIMB_RE.find(q => !SIMB_SOLO.test(q[0].source) && q[0].test(d)), v = '~' + (r ? r[1] : SIMB.tipo[tipo]) + ':' + tipo; SIMB_MEM.set(name, v); return v;
+}
+const iconCol = k => ICON_COLOR[k] || (k && k[0] === '~' ? ICON_COLOR[k.split(':')[1]] : undefined);
+function iconFor(name, desc) { return ICON_BY_NAME[name] || simbolo(name, desc); }
+function iconTipo(name, desc) {
   const d = (name + ' ' + (desc || '')).toLowerCase();
   const rules = [['congel|hielo|escarcha|frío', 'snow'], ['fuego|quem|llama|infierno', 'flame'], ['rayo|trueno|eléctr', 'bolt'], ['explo|bomba|granada', 'bomb'],
     ['veneno|ácido|acido|sangre', 'drop'], ['clon|ejército|brotes', 'clones'], ['escudo|barrera|invencible|burbuja|intocable', 'shield'],

@@ -1,5 +1,6 @@
 /* mejoras: iconos modelados y pantalla de cartas (js/mejoras-vista.js) */
 .mico{--s:34px;display:inline-block;width:var(--s);height:var(--s);vertical-align:middle;border-radius:24%;background:url(../img/arte/iconos.webp) var(--px) var(--py)/800% 300% no-repeat content-box,radial-gradient(circle at 40% 28%,color-mix(in srgb,var(--ic) 62%,#0b0f1a),color-mix(in srgb,var(--ic) 16%,#080b14) 75%);padding:calc(var(--s)*.09);box-sizing:border-box;border:2px solid color-mix(in srgb,var(--ic) 75%,#1a2030);box-shadow:inset 0 1px 0 #ffffff55,0 2px 3px #0008;flex:none}
+.mico.sil{background:url(../img/arte/simbolos.webp) var(--px) var(--py)/2400% calc(var(--fl)*100%) no-repeat content-box,radial-gradient(circle at 40% 28%,color-mix(in srgb,var(--ic) 78%,#0b0f1a),color-mix(in srgb,var(--ic) 34%,#080b14) 80%);padding:calc(var(--s)*.06)}
 .mico.oro{border-color:#ffd566;box-shadow:inset 0 1px 0 #fff9,0 0 8px #ffc83a88}
 #levelup{gap:0!important;overflow:auto;perspective:1100px}
 #levelup.show{background:radial-gradient(ellipse 75% 70% at 50% 50%,#0a1122b8,#050914ee)!important;animation:luEntra .22s ease-out}

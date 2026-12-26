@@ -173,5 +173,5 @@ const Fauna = (() => {
     const u = desde(e); if (e.type === 'escarbador') { if (e.fm === 2 || e.fm === 3) return null; if (e.fm === 1) return u > .5 ? null : 1 - u * 1.5; return u < .25 && e._sal ? .55 + u * 1.8 : (e._sal = 1, 1); }
     if (e.type === 'globo') return e.fm === 1 ? 1 + .55 * sat(u / .7) + .05 * sin(game.t * 40) * sat(u) : e.fm === 2 ? .82 + .06 * sin(game.t * 9) : 1; if (e.type === 'devorador' && e.fm === 1) return 1 + .16 * sin(sat(u / .42) * PI); return 1;
   }
-  return { es, NOTAS, DONDE, lista, nuevo, paso, muere, para, pasoMina, suelo, aire, cual, postura };
+  return { DONDE, es, NOTAS, DONDE, lista, nuevo, paso, muere, para, pasoMina, suelo, aire, cual, postura };
 })();

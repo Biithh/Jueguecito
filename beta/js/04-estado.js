@@ -520,10 +520,10 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
     if (it.kind === 'perk') {
       const p = it.p, lv = Q.perkLv[p.id] || 0, full = lv >= p.max, tag = p.tier === 3 ? '★ Legendaria' : p.tier === 4 ? '◆ Evolución' : 'De ' + Q.c.name;
       const bc = p.tier === 3 ? '#facc15' : p.tier === 4 ? '#c084fc' : Q.c.color, head = i === 0 ? `<h3 class="perkhead" style="color:${Q.c.color}">Mejoras únicas de ${Q.c.name}</h3>` : '';
-      return head + `<div class="ach${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};border:2px solid ${bc};box-shadow:0 0 10px ${bc}55${p.tier === 3 ? ';background:linear-gradient(135deg,rgba(250,204,21,.12),rgba(0,0,0,0))' : ''}">${Mejoras.html(iconFor(p.name, p.desc), ICON_COLOR[iconFor(p.name, p.desc)] || Q.c.color, p.tier === 3)}<b style="color:${bc}">${p.tier === 3 ? '★ ' : ''}${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div>`;
+      return head + `<div class="ach${lv ? ' ok' : ''}" data-i="${i}" style="cursor:${full ? 'default' : 'pointer'};opacity:${full ? 0.75 : 1};border:2px solid ${bc};box-shadow:0 0 10px ${bc}55${p.tier === 3 ? ';background:linear-gradient(135deg,rgba(250,204,21,.12),rgba(0,0,0,0))' : ''}">${Mejoras.html(iconFor(p.name, p.desc), iconCol(iconFor(p.name, p.desc)) || Q.c.color, p.tier === 3)}<b style="color:${bc}">${p.tier === 3 ? '★ ' : ''}${p.name}</b><span>${p.desc}</span><i>${tag} · ${lv}/${p.max}${full ? ' (máximo)' : ''}</i></div>`;
     }
     const u = it.u, okk = !u.ok || u.ok(), n = (Q.upgrades[u.name] || {}).n || 0, head = i === own.length ? '<h3 class="perkhead" style="color:#94a3b8">Mejoras generales (para todos)</h3>' : '';
-    return head + `<div class="ach${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}">${Mejoras.html(iconFor(u.name), ICON_COLOR[iconFor(u.name)])}<b>${u.name}</b><span>${u.desc(u.base)}</span><i>General · puesta ${n} veces${okk ? '' : ' (al máximo o no sirve)'}</i></div>`;
+    return head + `<div class="ach${n ? ' ok' : ''}" data-i="${i}" style="cursor:${okk ? 'pointer' : 'default'};opacity:${okk ? 1 : 0.5}">${Mejoras.html(iconFor(u.name), iconCol(iconFor(u.name)))}<b>${u.name}</b><span>${u.desc(u.base)}</span><i>General · puesta ${n} veces${okk ? '' : ' (al máximo o no sirve)'}</i></div>`;
   }).join('');
   for (const el of $('perkList').querySelectorAll('.ach')) el.addEventListener('click', () => {
     const it = items[+el.dataset.i];
@@ -531,7 +531,7 @@ function buildPerkPanel() {   // todas las mejoras del personaje (y las genéric
       let name, color = null, gold = false;
       if (it.kind === 'perk') { const p = it.p; if ((P.perkLv[p.id] || 0) >= p.max) return; p.apply(); P.perkLv[p.id] = (P.perkLv[p.id] || 0) + 1; name = p.name; color = P.c.color; gold = p.tier === 3; }
       else { const u = it.u; if (u.ok && !u.ok()) return; let v = u.base; if (u.int) v = Math.max(1, Math.floor(v)); u.apply(v); name = u.name; }
-      const icon = iconFor(name), prev = P.upgrades[name]; P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: ICON_COLOR[icon] || '#facc15', gold };
+      const icon = iconFor(name), prev = P.upgrades[name]; P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: iconCol(icon) || '#facc15', gold };
       addText(P.x, P.y - 40, name, color || '#4ade80', 16, true); sfx('level');
     });
     buildPerkPanel();

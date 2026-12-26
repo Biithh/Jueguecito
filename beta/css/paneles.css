@@ -54,7 +54,10 @@
 .ach.logro{display:grid;grid-template-columns:52px 1fr;column-gap:12px;align-content:center;min-height:76px}.logro>canvas{grid-row:1/4;width:52px;height:52px;align-self:center}
 .logro b{font:800 14.5px/1.2 var(--fu);color:#fff}.logro span{font-size:12.5px;color:var(--pg);line-height:1.3}.logro i{font-style:normal;font-weight:800;font-size:12px;color:#ffd25a;margin-top:3px}
 .logro.no{background:#1a1735}.logro.no b{color:#c5bfe2}.logro.no i{color:#a08d55}
-.pcaja .achs.bestgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.pcaja .ach.best:not(.ok){background:#1a1735}
+.pcaja .achs.bestgrid{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}.bsala{grid-column:1/-1;margin:10px 2px 0;font:900 17px/1 var(--fu);color:var(--sc);display:flex;align-items:baseline;gap:10px}.bsala:first-child{margin-top:0}.bsala small{font:700 13px/1 var(--fu);color:var(--pg)}
+.ach.best{display:grid;grid-template-columns:84px 1fr;column-gap:12px;row-gap:3px;align-content:center;padding:10px 12px 10px 10px;min-height:104px;text-align:left}.ach.best>canvas{grid-row:1/9;align-self:center;width:84px;height:84px;border-radius:14px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--sc) 42%,#1a1735),#12102a 80%)}.ach.best.jefe.ok{background:linear-gradient(100deg,color-mix(in srgb,var(--sc) 20%,#1d1a3a),#1d1a3a 70%)}
+.best>b{font:800 14.5px/1.2 var(--fu);color:#fff}.best>span{font-size:12.5px;line-height:1.32;color:var(--pg)}.ach.best>.weak{color:#9be58a;font-weight:600}.best>i{font-style:normal;font-weight:800;font-size:12px;color:#ffd25a}.best:not(.ok)>b{color:#c5bfe2}.best:not(.ok)>canvas{background:radial-gradient(circle at 50% 42%,#453f78,#1d1a3c 78%)}
+.lpro{height:5px!important;margin-top:5px}.logro i{display:flex;justify-content:space-between;gap:8px}.logro i u{text-decoration:none;color:#d9d4f2;font-variant-numeric:tabular-nums}.logro i,.logro i u{white-space:nowrap}.ach.logro{padding:9px 12px;height:auto;overflow:visible}.pcaja .achs{grid-auto-rows:min-content}.logro>canvas{grid-row:1/6!important}.pcaja .ach.best:not(.ok){background:#1a1735}
 .perkhead{font:900 15px var(--fu)!important;border:0!important}
 #perkPanel .ach{position:relative;border-width:0 0 0 5px!important;border-radius:14px;box-shadow:none!important}
 #perkPanel .pfil{display:flex;gap:10px}

@@ -127,11 +127,21 @@ function bestiaryIcon(k, lienzo) {   // retrato del enemigo o del jefe, mirando 
   } catch (err) { g.fillStyle = '#64748b'; g.beginPath(); g.arc(88, 88, 50, 0, TAU); g.fill(); }
   return lienzo ? cv : cv.toDataURL();
 }
-function buildBestiary() {
-  const B = bestiaryGet(), keys = Object.keys(BESTIARY), seen = keys.filter(k => B[k]).length;
-  $('achSub').textContent = `${seen} de ${keys.length} enemigos y jefes descubiertos · los que no has derrotado salen ocultos`;
-  $('achList').innerHTML = keys.map(k => { const got = B[k], boss = k.startsWith('jefe:'), [desc, weak] = BESTIARY[k];
-    return `<div class="ach best${got ? ' ok' : ''}">${got ? `<img src="${bestiaryIcon(k)}" alt="">` : '<div class="bq">?</div>'}<b>${got ? (boss ? '👑 ' : '') + bestiaryName(k) : '???'}</b><span>${got ? desc : 'Aún no lo has derrotado.'}</span>${got ? `<span class="weak">Debilidad: ${weak}</span><i>Eliminados: ${got}</i>` : ''}</div>`; }).join('');
+const BEST_OLA = { zombi: 1, corredor: 2, murcielago: 2, escupidor: 2, babosa: 3, arana: 3, tanque: 3, saltador: 3, kamikaze: 4, arquero: 4, blindado: 4, mortero: 5, tambor: 5, fantasma: 6, chaman: 6, golem: 7, nigromante: 7 };   // desde qué oleada sale cada uno (10-enemigos.js)
+function bestiaryPista(k) {   // dónde buscar a quien aún no has derrotado
+  if (k === 'babosita') return 'Sale de los restos de otro enemigo.';
+  if (k.startsWith('jefe:')) return `Te espera en la oleada ${(BOSS_KINDS.findIndex(q => q.kind === k.slice(5)) + 1) * 5}, o detrás de una grieta.`;
+  const d = Fauna.DONDE[k]; if (d) { const m = d[3].split(' ').filter(q => BIOMES[q]).map(q => BIOMES[q].name); return `Vive en ${m.slice(0, 3).join(', ')}${m.length > 3 ? ` y ${m.length - 3} mapas más` : ''}. Desde la oleada ${d[0]}.`; }
+  return BEST_OLA[k] > 1 ? `En cualquier mapa, desde la oleada ${BEST_OLA[k]}.` : 'En cualquier mapa, desde el principio.';
+}
+function bestiarySombra(k) { const c = bestiaryIcon(k, true), g = c.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-in'; g.fillStyle = '#0b0920'; g.fillRect(0, 0, c.width, c.height); return c; }
+function buildBestiary() {   // tres salas: los de todas partes, los de cada mapa y los jefes
+  const B = bestiaryGet(), keys = Object.keys(BESTIARY), seen = keys.filter(k => B[k]).length, L = $('achList'), num = n => n.toLocaleString('es-ES'); L.innerHTML = '';
+  $('achSub').innerHTML = `<b style="color:#fff">${seen} de ${keys.length}</b> descubiertos · de los que faltan solo se ve la silueta<div class="pbarra" style="margin-top:7px"><i style="width:${seen / keys.length * 100}%"></i></div>`;
+  for (const [t, c, F] of [['Por todas partes', '#8fd66a', k => !Fauna.DONDE[k] && !k.startsWith('jefe:')], ['De cada mapa', '#5cc8ff', k => Fauna.DONDE[k]], ['Jefes', '#ffb03a', k => k.startsWith('jefe:')]]) {
+    const K = keys.filter(F), h = document.createElement('h4'); h.className = 'bsala'; h.style.setProperty('--sc', c); h.innerHTML = `${t}<small>${K.filter(k => B[k]).length} de ${K.length}</small>`; L.append(h);
+    for (const k of K) { const got = B[k], [desc, weak] = BESTIARY[k], e = document.createElement('div'); e.className = `ach best${got ? ' ok' : ''}${k.startsWith('jefe:') ? ' jefe' : ''}`; e.style.setProperty('--sc', c); e.innerHTML = `<b>${got ? bestiaryName(k) : k.startsWith('jefe:') ? 'Jefe sin descubrir' : 'Sin descubrir'}</b><span>${got ? desc : bestiaryPista(k)}</span>${got ? `<span class="weak">${weak}</span><i>${num(got)} eliminado${got > 1 ? 's' : ''}</i>` : ''}`; e.prepend(got ? bestiaryIcon(k, true) : bestiarySombra(k)); L.append(e); }
+  }
 }
 function achTab(which) {
   $('tabAch').classList.toggle('on', which === 'ach'); $('tabBest').classList.toggle('on', which === 'best'); $('achList').classList.toggle('bestgrid', which === 'best');

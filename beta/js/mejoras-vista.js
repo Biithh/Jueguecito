@@ -9,14 +9,21 @@ const Mejoras = (() => {
   const IMG = new Image(), idx = k => { const i = ORD.indexOf(k); return i < 0 ? 22 : i; }; let lista = false; const memo = new Map(); IMG.onload = () => { lista = true; }; IMG.src = 'img/arte/iconos.webp';
   const hex = c => { const m = /^#(..)(..)(..)/.exec(c || ''); return m ? [1, 2, 3].map(i => parseInt(m[i], 16)) : [148, 163, 184]; }, tono = (c, k) => `rgb(${hex(c).map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))})`;
   // ---------------------------------------------------------------- iconos
-  function pinta(g, k, x, y, s) { const i = idx(k); g.drawImage(IMG, i % 8 * 128, (i >> 3) * 128, 128, 128, x - s / 2, y - s / 2, s, s); }
+  // símbolos de las mejoras propias y de los logros: silueta clara con borde oscuro, teñida una vez por celda y color
+  const SIM = new Image(), teñ = new Map(); let sim = false; SIM.onload = () => { sim = true; }; SIM.src = 'img/arte/simbolos.webp';
+  function silueta(i, c1, c2, c3) {
+    if (!sim) return null; const key = i + c1 + c2 + c3; let c = teñ.get(key); if (c) return c; const N = 112, S0 = 100, h = (col, f) => { const q = document.createElement('canvas'), g = q.getContext('2d'); q.width = q.height = N; g.drawImage(SIM, i % 24 * 80, (i / 24 | 0) * 80, 80, 80, 6, 6, S0, S0); g.globalCompositeOperation = 'source-in'; if (f) { const G = g.createLinearGradient(0, 14, 0, 98); G.addColorStop(0, col); G.addColorStop(.52, col); G.addColorStop(.53, f); G.addColorStop(1, f); g.fillStyle = G; } else g.fillStyle = col; g.fillRect(0, 0, N, N); return q; };
+    c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), o = h(c3); for (let j = 0; j < 12; j++) g.drawImage(o, cos(j * PI / 6) * 3.6, sin(j * PI / 6) * 3.6 + 1.4); g.drawImage(h(c1, c2), 0, 0); teñ.set(key, c); return c;
+  }
+  const celda = k => k && k[0] === '~' ? parseInt(k.slice(1)) : -1;
+  function pinta(g, k, x, y, s) { const n = celda(k); if (n >= 0) { const c = silueta(n, '#ffffff', '#d7dcf3', '#0a0d1a'); if (c) { s *= 1.12; g.drawImage(c, x - s / 2, y - s / 2, s, s); return; } k = k.split(':')[1]; } const i = idx(k); g.drawImage(IMG, i % 8 * 128, (i >> 3) * 128, 128, 128, x - s / 2, y - s / 2, s, s); }
   function ficha(k, col, gold) {   // cuadradito con volumen: el de la fila de abajo y el de las listas
-    if (!lista) return null; const key = k + col + (gold ? 'g' : ''); if (memo.has(key)) return memo.get(key);
+    if (!lista || celda(k) >= 0 && !sim) return null; const key = k + col + (gold ? 'g' : ''); if (memo.has(key)) return memo.get(key);
     const c = document.createElement('canvas'), g = c.getContext('2d'), h = gold ? '#e0a010' : col; c.width = c.height = 96; const R = (x, y, w, q) => { g.beginPath(); g.roundRect(x, y, w, w, q); };
     g.fillStyle = 'rgba(0,0,0,.55)'; R(4, 7, 88, 21); g.fill(); const G = g.createRadialGradient(38, 26, 4, 48, 48, 66); G.addColorStop(0, tono(h, -.3)); G.addColorStop(.6, tono(h, -.68)); G.addColorStop(1, tono(h, -.86)); g.fillStyle = G; R(4, 3, 88, 21); g.fill();
     g.lineWidth = gold ? 5 : 3.5; const B = g.createLinearGradient(0, 3, 0, 91); B.addColorStop(0, tono(h, .45)); B.addColorStop(.5, tono(h, -.1)); B.addColorStop(1, tono(h, -.5)); g.strokeStyle = B; R(6, 5, 84, 19); g.stroke(); pinta(g, k, 48, 47, 74); memo.set(key, c); return c;
   }
-  const html = (k, col, gold, cls = '') => { const i = idx(k); return `<i class="mico ${cls}${gold ? ' oro' : ''}" style="--ic:${gold ? '#e0a010' : col};--px:${i % 8 / 7 * 100}%;--py:${(i >> 3) / 2 * 100}%"></i>`; };
+  const html = (k, col, gold, cls = '') => { const n = celda(k); if (n >= 0) return `<i class="mico sil ${cls}${gold ? ' oro' : ''}" style="--ic:${gold ? '#e0a010' : col};--px:${n % 24 / 23 * 100}%;--py:${(n / 24 | 0) / (SIMB.filas - 1) * 100}%;--fl:${SIMB.filas}"></i>`; const i = idx(k); return `<i class="mico ${cls}${gold ? ' oro' : ''}" style="--ic:${gold ? '#e0a010' : col};--px:${i % 8 / 7 * 100}%;--py:${(i >> 3) / 2 * 100}%"></i>`; };
   // ---------------------------------------------------------------- dorso de las cartas (también el del marcador)
   let DOR = null;
   function dorso() {
@@ -125,5 +132,5 @@ const Mejoras = (() => {
     mjcoge: (a, f) => { tone(a, 'sine', 420, 1260, .22, .07); noiseBurst(a, .3, .035, 'highpass', 3800, .05); [784, 1175, f ? 1568 : 0].forEach((q, i) => q && tone(a, 'triangle', q, q, .4, .04, .3 + i * .06)); tone(a, 'sine', 150, 60, .22, .11, .34); },
     mjguarda: a => { noiseBurst(a, .16, .06, 'bandpass', 1700); tone(a, 'sine', 620, 240, .24, .045); },
   });
-  return { ficha, html, cartas, espera, guarda, aviso, luce, pinta, hex, get lista() { return lista; } };
+  return { silueta, ficha, html, cartas, espera, guarda, aviso, luce, pinta, hex, get lista() { return lista; } };
 })();
