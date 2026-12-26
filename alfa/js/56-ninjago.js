@@ -25,17 +25,17 @@ function drawSpinjitzu(Q, c, x, y) {
   if (!st.on) { st.on = t; rkGlow(Q.x, Q.y, 160, 0.4, E.b); rkRing(Q.x, Q.y, 10, 130, 0.45, 8, E.a, 6); rkRing(Q.x, Q.y, 10, 90, 0.35, 4, NJ_GOLD, 0); game.shake = Math.max(game.shake, 6); njElemBurst(c.id, Q.x, Q.y, 1); }
   st.seen = t;
   if (Q.spinAbs > 0) { g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < Q.spinAbs; k++) { const a = t * 7 + k * TAU / Q.spinAbs, rr = 40 + (k % 3) * 14; g.globalAlpha = 0.9; g.drawImage(rkGlowSpr(E.b), x + Math.cos(a) * rr - 6, y + Math.sin(a) * rr - 6, 12, 12); } g.restore(); }   // balas tragadas girando dentro
-  const k = Math.min(1, (t - st.on) / 0.3), end = Math.min(1, (Q.spin || 0) / 0.4), K = k * end, R = 46 * (0.6 + 0.4 * k);
+  const k = Math.min(1, (t - st.on) / 0.3), end = Math.min(1, (Q.spin || 0) / 0.4), K = k * end, R = 64 * (0.6 + 0.4 * k);
   // sombra, alcance real (110) y surco que gira en el suelo
   g.globalAlpha = 0.3 * K; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 4, y + 8, R * 0.95, R * 0.75, 0, 0, TAU); g.fill();
   g.globalAlpha = 0.35 * K; g.strokeStyle = `rgb(${E.a})`; g.lineWidth = 2; efAlcance(g, x, y, 110);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * K; g.drawImage(rkGlowSpr(E.a), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4);
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * K; g.drawImage(rkGlowSpr(E.a), x - R * 1.9, y - R * 1.9, R * 3.8, R * 3.8);
   // bandas del tornado: de fuera a dentro, cada una más rápida y más clara, un poco más arriba (efecto de cono)
   const hx = q => '#' + q.split(',').map(v => (+v).toString(16).padStart(2, '0')).join(''), low = OPT.fx === 'bajo', co = c.id === 'cole', H1 = efHoja('fx-humo', co ? '#4e3826' : hx(E.a), 512, 256), H2 = efHoja('fx-humo', co ? '#94704a' : hx(E.b), 512, 256);
   if (H1 && H2) {   // tornado del elemento en volumen: bocanadas teñidas por capas, vetas doradas y su materia arrastrada (llamas, rocas, hielo o rayos)
     const r = R * 1.45; g.globalCompositeOperation = 'source-over';
     for (let j = 4; j >= (co ? 1 : 0); j--) { const rr = r * (0.14 + 0.17 * j), n = (low ? 3 : 5) + j * (low ? 1 : 2), v = 13 - j * 1.5; for (let i = 0; i < n; i++) { const a = i * TAU / n + t * v + j, s = r * (0.2 + 0.04 * j); g.globalAlpha = K * (0.72 - 0.07 * j); efCuadro(g, (i + j) % 2 ? H1 : H2, 128, i % 3, x + Math.cos(a) * rr, y - (4 - j) * 3 + Math.sin(a) * rr, s, a + 1.4); } }
-    for (let j = low ? 1 : 0; j < 6; j += low ? 2 : 1) efTajo(g, x, y - (5 - j) * 2.4, r * (0.3 + 0.15 * j), t * (17 - j * 1.6) + j * 2.1, 4.2, 1, 0.12, j === 3 ? (co ? '#d9923a' : '#facc15') : co ? (j % 2 ? '#3d2a1a' : '#c9a273') : hx(j % 2 ? E.b : E.c), K * (co ? 0.6 : j === 3 ? 0.55 : 0.8));
+    for (let j = low ? 1 : 0; j < 6; j += low ? 2 : 1) efTajo(g, x, y - (5 - j) * 2.4, r * (0.3 + 0.15 * j), t * (17 - j * 1.6) + j * 2.1, 4.2, 1, 0.12, j === 3 ? (co ? '#d9923a' : '#facc15') : co ? (j % 2 ? '#3d2a1a' : '#c9a273') : c.id === 'kai' ? ['#ffb23e', '#f0480f', '#fff0c2', '', '#d8260a', '#ff7a1c'][j] : hx(j % 2 ? E.b : E.c), K * (co ? 0.6 : j === 3 ? 0.55 : 0.8));
     if (!low) for (let i = 0; i < (co ? 15 : 9); i++) { const a = t * (7 + 3 * srnd(i, 3321)) + i * 1.9, d = r * (0.6 + 0.5 * srnd(i, 3322)), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; g.globalAlpha = K; if (c.id === 'kai') efLengua(g, i % 3 ? 'fuego' : 'oro', X, Y, r * 0.6, a - 1.9, t + i * 0.3, K, i % 2); else if (c.id === 'cole') { const q = EF_PIEDRA[i % 6]; efTrozo(g, q[0], q[1], q[2], X, Y, 0.26 + 0.3 * srnd(i, 3324), a * 2); } else if (c.id === 'zane') { const s = 7 + 5 * srnd(i, 3323); g.save(); g.translate(X, Y); g.rotate(a * 2); const q = g.createLinearGradient(-s, 0, s, 0); q.addColorStop(0, '#6cc8f4'); q.addColorStop(0.5, '#ffffff'); q.addColorStop(1, '#a8e4ff'); g.fillStyle = q; g.beginPath(); g.moveTo(-s, 0); g.lineTo(0, -s * 0.4); g.lineTo(s * 1.4, 0); g.lineTo(0, s * 0.4); g.closePath(); g.fill(); g.restore(); } }
     g.globalCompositeOperation = 'lighter';
   } else for (let i = 0; i < 7; i++) {
@@ -44,7 +44,8 @@ function drawSpinjitzu(Q, c, x, y) {
     for (let j = 0; j < 2; j++) { g.beginPath(); g.arc(x, yy, rr, a0 + j * Math.PI, a0 + j * Math.PI + 2.4 - i * 0.12); g.stroke(); }
   }
   g.globalAlpha = 0.55 * K; g.drawImage(rkGlowSpr(E.c), x - 34, y - 34, 68, 68);   // núcleo brillante, con el ninja girando dentro
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.95 * K; drawAvatar(c, x, y - 4, t * 16, { pl: Q, big: true, t }); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over'; for (let i = low ? 1 : 3; i >= 0; i--) { g.globalAlpha = (i ? 0.3 : 0.62) * K; g.save(); g.translate(x, y - 4); drawAvatar(c, 0, 0, t * 26 - i * 0.55, { pl: Q, big: true, t }); g.restore(); }   // gira tan deprisa que se le ve en varias posturas a la vez
+  for (let j = 0; j < (low ? 1 : 3); j++) efTajo(g, x, y - 6 - j * 2, R * (0.34 + 0.2 * j), t * (24 - j * 4) + j * 2.4, 3.6, 1, 0.1, co ? ['#e8c79a', '#6b4a2c', '#d9923a'][j] : hx(j % 2 ? E.b : E.c), K * 0.8); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
   g.globalCompositeOperation = 'source-over';
   // hilos dorados que salen despedidos
   if (Math.random() < 0.6) { const a = Math.random() * TAU; rfx({ k: 'njwisp', x: Q.x, y: Q.y, a, va: rand(8, 12), r0: R * 0.8, life: rand(0.3, 0.5), col: Math.random() < 0.5 ? NJ_GOLD : E.b }); }

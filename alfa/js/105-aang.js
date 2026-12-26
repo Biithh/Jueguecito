@@ -201,6 +201,14 @@ function aaTick(dt) {
   healAround(P.x, P.y, 280, 0, null, 0.008 * (P.aaUltEvo ? 2 : 1));
 }
 
+function aaBola(g, x, y, R, t, k) {   // la bola de aire: polvo que barre del suelo, una esfera transparente con el canto brillante y corrientes que la rodean en varios planos
+  const low = OPT.fx === 'bajo'; g.globalAlpha = 0.5 * k; g.drawImage(cdSoft('30,60,90'), x - R * 1.15, y - R * 0.95, R * 2.5, R * 2.5); efCiclon(g, x, y, R * 1.35, t * 1.5, 0.55 * k, '150,205,240', '244,251,255');
+  const im = efEstHoja('aaBola', 256, (q, H) => { const G = q.createRadialGradient(-H * 0.18, -H * 0.22, 0, 0, 0, H * 0.98); for (const [p, c] of [[0, 'rgba(255,255,255,.55)'], [0.3, 'rgba(206,234,250,.3)'], [0.7, 'rgba(128,190,230,.42)'], [0.9, 'rgba(222,243,255,.85)'], [0.97, 'rgba(255,255,255,.9)'], [1, 'rgba(255,255,255,0)']]) G.addColorStop(p, c); q.fillStyle = G; q.beginPath(); q.arc(0, 0, H * 0.98, 0, TAU); q.fill(); });
+  const b = 1 + 0.035 * Math.sin(t * 13); g.globalAlpha = 0.9 * k; g.drawImage(im, x - R * b, y - R * b, R * b * 2, R * b * 2);
+  for (let i = 0; i < (low ? 2 : 5); i++) { g.save(); g.translate(x, y); g.rotate(i * 1.26 + t * 0.9); g.scale(1, 0.32 + 0.16 * (i % 3)); alCola(g, 0, 0, R * 0.95, t * (8.5 + i) + i * 1.7, 3.6, R * 0.1, i % 2 ? '#bfe4fa' : '#ffffff', 0.95 * k); g.restore(); }
+  if (!low) for (let i = 0; i < 8; i++) { const u = (t * (1.2 + srnd(i, 9571)) + srnd(i, 9572)) % 1, a = i * 0.8 + t * 5, d = R * (0.95 + 0.55 * u); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R * (0.2 + 0.3 * u), u, null, 0.5 * k * (1 - u), i); }
+}
+
 // ---------------------------------------------------------------- dibujo bajo los mobs
 function aaGround(Q, cx, cy) {
   const st = Q._aa || (Q._aa = {}), g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;
@@ -210,7 +218,7 @@ function aaGround(Q, cx, cy) {
     if (!st.sc) { st.sc = 1; rkRing(Q.x, Q.y, 6, 46, 0.3, 3, '226,240,255', 0); }
     const k = Math.min(1, Q.aaScoot / 0.25), R = 30 * k;
     g.save(); g.globalAlpha = 0.25 * k; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 3, y + 11, R * 1.05, R * 0.5, 0, 0, TAU); g.fill();
-    if (artGet('fx-humo')) { efPeonza(g, x, y, R * 1.35, t * 1.2, 0.5 * k); efCiclon(g, x, y, R * 1.5, t * 1.7, 0.9 * k, '150,205,240', '244,251,255'); } else {
+    if (artGet('fx-humo')) { aaBola(g, x, y, R * 1.55, t, k); } else {
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * k; g.drawImage(rkGlowSpr('226,240,255'), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6);
     g.globalAlpha = 0.9 * k; g.strokeStyle = '#ffffff'; g.lineCap = 'round';
     for (let i = 0; i < 4; i++) { const a = t * 16 + i * TAU / 4; g.lineWidth = 2.4 - i * 0.3; efCurvo(g, x, y, R * (0.55 + i * 0.13), a, a + 2.2); } }

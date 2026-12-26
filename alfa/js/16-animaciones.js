@@ -303,32 +303,35 @@ function drawSpinBall(x, y, t) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(147,197,253,.5)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 22, t * 30, t * 30 + 2.5); ctx.stroke(); ctx.restore();
 }
 // =============================================================== Espadas del Caos (Kratos)
-function drawChaosBlade(L, w) {   // hoja curva con gancho, apuntando a +x desde el mango
-  hrect(-w * 2.2, -w * 0.45, w * 2.4, w * 0.9, '#3f2a14', '#1c1917', 1.2, 2); hrect(-w * 0.25, -w * 1.1, w * 0.5, w * 2.2, '#57534e', '#1c1917', 1.2, 1);
-  ctx.beginPath(); ctx.moveTo(0, -w * 0.7); ctx.quadraticCurveTo(L * 0.55, -w * 2.6, L, -w * 1.6); ctx.lineTo(L * 0.86, -w * 0.4); ctx.quadraticCurveTo(L * 0.5, -w * 0.2, 0, w * 0.7); ctx.closePath();
-  const g = ctx.createLinearGradient(0, -w * 2, 0, w); g.addColorStop(0, '#fde68a'); g.addColorStop(0.35, '#d6d3d1'); g.addColorStop(1, '#78716c'); ctx.fillStyle = g; ctx.fill(); ctx.strokeStyle = '#292524'; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.shadowColor = '#f97316'; ctx.shadowBlur = 12; ctx.strokeStyle = 'rgba(251,146,60,.95)'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(w * 0.3, -w * 0.9); ctx.quadraticCurveTo(L * 0.55, -w * 2.6, L, -w * 1.6); ctx.stroke(); ctx.restore();
+function drawChaosBlade(L, w) {   // hoja ancha y ganchuda con runas al rojo, apuntando a +x desde el mango
+  const g = ctx, low = OPT.fx === 'bajo'; g.lineJoin = 'round';
+  g.fillStyle = '#17100c'; g.beginPath(); g.moveTo(-w * 2.9, -w * 0.55); g.lineTo(w * 0.2, -w * 0.62); g.lineTo(w * 0.2, w * 0.62); g.lineTo(-w * 2.9, w * 0.55); g.fill(); g.fillStyle = '#6b3f1f'; g.fillRect(-w * 2.6, -w * 0.32, w * 2.6, w * 0.64); g.fillStyle = '#e0a052'; for (let k = 0; k < 4; k++) g.fillRect(-w * (2.35 - k * 0.6), -w * 0.32, w * 0.2, w * 0.64);   // empuñadura con tiras de cuero
+  const T = new Path2D(); T.moveTo(0, -w * 0.95); T.quadraticCurveTo(L * 0.2, -w * 0.75, L * 0.36, -w * 1.25); T.quadraticCurveTo(L * 0.62, -w * 2.15, L, -w * 1.05); T.quadraticCurveTo(L * 0.86, -w * 0.7, L * 0.78, -w * 0.05); T.lineTo(L * 0.74, w * 0.95); T.quadraticCurveTo(L * 0.62, w * 0.35, L * 0.46, w * 0.5); T.lineTo(L * 0.38, w * 1.25); T.quadraticCurveTo(L * 0.26, w * 0.6, 0, w * 0.85); T.closePath();
+  g.strokeStyle = '#17100c'; g.lineWidth = Math.max(2, w * 0.42); g.stroke(T); const G = g.createLinearGradient(0, -w * 1.9, 0, w * 1.1); G.addColorStop(0, '#fff3d6'); G.addColorStop(0.2, '#d9d2ca'); G.addColorStop(0.45, '#8f8781'); G.addColorStop(1, '#4b423d'); g.fillStyle = G; g.fill(T);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const al = g.globalAlpha; for (const [q, c, a] of low ? [[1, '#ffb45a', 0.9]] : [[3.2, '#ff5a10', 0.3], [1, '#ffc46e', 0.95]]) { g.globalAlpha = al * a; g.strokeStyle = c; g.lineWidth = w * 0.17 * q; g.beginPath(); g.moveTo(L * 0.1, 0); g.lineTo(L * 0.2, -w * 0.4); g.lineTo(L * 0.28, w * 0.2); g.lineTo(L * 0.38, -w * 0.62); g.lineTo(L * 0.46, -w * 0.05); g.lineTo(L * 0.58, -w * 0.95); g.lineTo(L * 0.68, -w * 0.5); g.stroke(); } g.restore();
 }
-function drawChain(x0, y0, x1, y1, sag, t) {   // cadena de eslabones al rojo
-  const n = Math.max(4, Math.floor(Math.hypot(x1 - x0, y1 - y0) / 7)), mx = (x0 + x1) / 2 - (y1 - y0) * sag, my = (y0 + y1) / 2 + (x1 - x0) * sag;
-  for (let k = 0; k <= n; k++) { const f = k / n, px = (1 - f) * (1 - f) * x0 + 2 * f * (1 - f) * mx + f * f * x1, py = (1 - f) * (1 - f) * y0 + 2 * f * (1 - f) * my + f * f * y1;
-    ctx.save(); ctx.translate(px, py); ctx.rotate(Math.atan2(y1 - y0, x1 - x0) + (k % 2 ? Math.PI / 2 : 0)); ctx.strokeStyle = '#292524'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.ellipse(0, 0, 3.4, 2, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = `rgba(251,146,60,${0.75 + 0.25 * Math.sin(t * 9 + k)})`; ctx.lineWidth = 1.4; ctx.stroke(); ctx.restore(); }
+function drawChain(x0, y0, x1, y1, sag, t) {   // cadena de eslabones al rojo: siguen la curva, uno de plano y otro de canto, y se encienden hacia la hoja
+  const n = Math.max(4, Math.floor(Math.hypot(x1 - x0, y1 - y0) * (1 + sag * sag) / 6.4)), mx = (x0 + x1) / 2 - (y1 - y0) * sag, my = (y0 + y1) / 2 + (x1 - x0) * sag, al = ctx.globalAlpha;
+  for (let k = 0; k <= n; k++) { const f = k / n, px = (1 - f) * (1 - f) * x0 + 2 * f * (1 - f) * mx + f * f * x1, py = (1 - f) * (1 - f) * y0 + 2 * f * (1 - f) * my + f * f * y1, an = Math.atan2((1 - f) * (my - y0) + f * (y1 - my), (1 - f) * (mx - x0) + f * (x1 - mx)), pl = k % 2 ? 1 : 2.5;
+    ctx.save(); ctx.translate(px, py); ctx.rotate(an); ctx.strokeStyle = '#1b110c'; ctx.lineWidth = 3.6; ctx.beginPath(); ctx.ellipse(0, 0, 4.1, pl, 0, 0, TAU); ctx.stroke(); ctx.strokeStyle = k % 2 ? '#a8693a' : '#c98a52'; ctx.lineWidth = 1.5; ctx.stroke(); ctx.globalAlpha = al * f * (0.65 + 0.35 * Math.sin(t * 9 + k)); ctx.strokeStyle = '#ffb04a'; ctx.stroke(); ctx.restore(); }
+}
+function chaosCola(x, y, R, a, barre, dir, al) {   // estela de la hoja: media luna de fuego con lenguas que se quedan atrás
+  const g = ctx, low = OPT.fx === 'bajo'; g.save(); g.translate(x, y); if (dir < 0) { g.scale(1, -1); a = -a; }
+  for (const [r, w, b, c, o] of low ? [[1, 13, 1, '#f97316', 0.9]] : [[1.02, 17, 1, '#c2330a', 0.75], [0.99, 10, 0.8, '#ff8a1f', 0.95], [0.97, 4, 0.55, '#fff0bd', 1]]) alCola(g, 0, 0, R * r, a, barre * b, w, c, al * o);
+  if (!low) for (let i = 0; i < 6; i++) { const u = (i + 0.4) / 6, q = a - barre * u; efLengua(g, i % 3 ? 'fuego' : 'oro', Math.cos(q) * R, Math.sin(q) * R, 30 * (1 - 0.55 * u), q - Math.PI / 2 - 0.35, game.t * 1.3 + i * 0.37, al * (1 - u * 0.75), i & 1); }
+  g.restore();
 }
 function drawChaosSwing(s, x, y, f) {   // barrido: la espada vuela atada a la cadena dejando una estela de fuego
-  const ease = 1 - (1 - Math.min(1, f * 1.6)) ** 2, a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, cur = s.flip > 0 ? a0 + (a1 - a0) * ease : a1 - (a1 - a0) * ease, start = s.flip > 0 ? a0 : a1, R = s.range * 0.85, fade = 1 - Math.max(0, f - 0.6) / 0.4;
-  ctx.save(); ctx.globalAlpha *= fade; ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  for (let k = 0; k < 3; k++) { ctx.strokeStyle = ['rgba(127,29,29,.55)', 'rgba(249,115,22,.6)', 'rgba(254,240,138,.7)'][k]; ctx.lineWidth = [26, 15, 5][k]; ctx.beginPath(); ctx.arc(x, y, R, Math.min(start, cur), Math.max(start, cur)); ctx.stroke(); }
-  ctx.restore();
-  const hx = x + Math.cos(s.ang + (s.flip > 0 ? 0.6 : -0.6)) * 14, hy = y + Math.sin(s.ang + (s.flip > 0 ? 0.6 : -0.6)) * 14, bx = x + Math.cos(cur) * R, by = y + Math.sin(cur) * R;
-  ctx.save(); ctx.globalAlpha *= fade; drawChain(hx, hy, bx - Math.cos(cur) * 12, by - Math.sin(cur) * 12, 0.12 * (s.flip || 1), game.t);
-  ctx.translate(bx, by); ctx.rotate(cur + (s.flip > 0 ? 0.4 : -0.4)); ctx.scale(1, s.flip > 0 ? 1 : -1); drawChaosBlade(34, 5); ctx.restore();
+  const ease = 1 - (1 - Math.min(1, f * 1.6)) ** 2, a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, cur = s.flip > 0 ? a0 + (a1 - a0) * ease : a1 - (a1 - a0) * ease, start = s.flip > 0 ? a0 : a1, R = s.range * 0.85, fade = 1 - Math.max(0, f - 0.6) / 0.4, dir = s.flip > 0 ? 1 : -1;
+  if (Math.abs(cur - start) > 0.06) chaosCola(x, y, R, cur, Math.abs(cur - start), dir, fade);
+  const hx = x + Math.cos(s.ang + dir * 0.6) * 14, hy = y + Math.sin(s.ang + dir * 0.6) * 14, bx = x + Math.cos(cur) * R, by = y + Math.sin(cur) * R;
+  ctx.save(); ctx.globalAlpha *= fade; drawChain(hx, hy, bx - Math.cos(cur) * 12, by - Math.sin(cur) * 12, 0.2 * dir, game.t);
+  ctx.translate(bx, by); ctx.rotate(cur + 0.4 * dir); ctx.scale(1, dir); drawChaosBlade(40, 6.5); ctx.restore();
 }
-function drawChaosSpin(z, x, y) {   // las dos espadas girando alrededor con las cadenas
-  const R = z.r * 0.85, a = z.t * 9, fade = Math.min(1, (z.life - z.t) * 3);
-  ctx.save(); ctx.globalAlpha *= fade; ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
-  for (const o of [0, Math.PI]) for (let k = 0; k < 3; k++) { ctx.strokeStyle = ['rgba(127,29,29,.5)', 'rgba(249,115,22,.55)', 'rgba(254,240,138,.7)'][k]; ctx.lineWidth = [24, 14, 5][k]; ctx.beginPath(); ctx.arc(x, y, R, a + o - 1.6, a + o); ctx.stroke(); }
-  ctx.restore();
-  for (const o of [0, Math.PI]) { const bx = x + Math.cos(a + o) * R, by = y + Math.sin(a + o) * R; ctx.save(); ctx.globalAlpha *= fade; drawChain(x, y, bx, by, 0.08, game.t); ctx.translate(bx, by); ctx.rotate(a + o + Math.PI / 2); drawChaosBlade(36, 5.5); ctx.restore(); }
+function drawChaosSpin(z, x, y) {   // las dos espadas girando alrededor: la cadena se comba por la velocidad y la hoja va por delante
+  const na = rkBack(Math.min(1, z.t / 0.22)), R = z.r * 0.85 * na, a = z.t * 9, fade = Math.min(1, (z.life - z.t) * 3);
+  for (const o of [0, Math.PI]) chaosCola(x, y, R, a + o, Math.min(2.3, z.t * 9), 1, fade);
+  for (const o of [0, Math.PI]) { const q = a + o, bx = x + Math.cos(q) * R, by = y + Math.sin(q) * R, e = q + 0.85; ctx.save(); ctx.globalAlpha *= fade; drawChain(x + Math.cos(q - 0.7) * 16, y + Math.sin(q - 0.7) * 16, bx - Math.cos(e) * 24, by - Math.sin(e) * 24, 0.2, game.t); ctx.translate(bx, by); ctx.rotate(e); ctx.scale(1, -1); drawChaosBlade(56, 9); ctx.restore(); }
 }
 // =============================================================== Puñetazo definitivo de Deku
 function drawDekuSmash(z, x, y) {   // el puño de luz abre camino, la onda barre el suelo y los rayos del One For All corren por dentro

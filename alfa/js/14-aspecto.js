@@ -2677,6 +2677,7 @@ function drawPlayerUnder(cx, cy) {
     if (b.sk && skOf(P) && skOf(P).beam) skOf(P).beam(P, b, cx, cy, w, fade);   // rayo propio de una skin (108-skins.js)
     else if (P.c.id === 'kaiju' && b.shin) gzShinBeam(P, b, cx, cy, fade);   // Shin: rayo fino y limpio (84-godzilla.js)
     else if (b.twin) { const px = -Math.sin(b.ang), py = Math.cos(b.ang), off = P.r * 0.32;   // dos rayos finos, uno por ojo
+      if (P.c.id !== 'kaiju') { Fulgor.beam(P.x - cx + Math.cos(b.ang) * b.eye, P.y - cy + Math.sin(b.ang) * b.eye, b.ang, b.len, w * 0.32, fade, pal, P.c.id); efOjosRayo(ctx, P.x - cx + Math.cos(b.ang) * b.eye, P.y - cy + Math.sin(b.ang) * b.eye, b.ang, b.len, w, off, fade, EF_CHORRO[pal] || '#4a9bff'); } else
       for (const s2 of [-1, 1]) drawBeam(P.x - cx + Math.cos(b.ang) * b.eye + px * off * s2, P.y - cy + Math.sin(b.ang) * b.eye + py * off * s2, b.ang, b.len, w * 0.32, fade, pal); }
     else drawBeam(P.x - cx + Math.cos(b.ang) * (b.eye || 14), P.y - cy + Math.sin(b.ang) * (b.eye || 14), b.ang, b.len, w, fade, pal, b.taper);
     if (P.c.id === 'kaiju' && !b.twin && !b.shin) kjBeamFx(P, b, cx, cy, w, fade, pal);

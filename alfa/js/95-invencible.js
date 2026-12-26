@@ -76,6 +76,18 @@ function ivWatch(Q, dt) {
 }
 
 // ---------------------------------------------------------------- la ulti mientras vuela: sombra que crece y mira en el suelo
+function ivCuerpo(g, Q, x, y, a, s, al, t) {   // él mismo planeando por encima: puño por delante, piernas juntas y el aire que se abre a los lados
+  if (al <= 0) return; const im = rkSpr('ivcuerpo', 128, (q, N) => {
+    q.translate(N / 2, N / 2); q.lineCap = q.lineJoin = 'round'; const tr = (w, col, p) => { q.lineWidth = w; q.strokeStyle = col; q.beginPath(); q.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) q.lineTo(p[i], p[i + 1]); q.stroke(); };
+    const L = [[-6, -4.5, -26, -4, -45, -3], [-6, 4.5, -25, 5, -41, 5.5]], A = [2, -10, 16, -13, 33, -9], B = [2, 10, -7, 17, -17, 15];
+    for (const p of L) tr(13, '#0b1020', p); tr(12, '#0b1020', A); tr(11.5, '#0b1020', B);   // contorno
+    for (const p of L) { tr(8.5, '#1f6fc4', p); tr(8.5, '#f5c518', [(p[2] + p[4]) / 2, (p[3] + p[5]) / 2, p[4], p[5]]); tr(2, '#ffe98a', [(p[2] + p[4]) / 2 - 2, p[3] - 2.2, p[4] + 2, p[5] - 2.2]); tr(2, '#6cb2f2', [p[0], p[1] - 2.2, p[2] + 2, p[3] - 2.2]); }
+    tr(7.5, '#1f6fc4', A); tr(7, '#1f6fc4', B); tr(1.8, '#6cb2f2', [4, -12.4, 16, -15, 24, -13.4]); q.fillStyle = '#0b1020'; q.beginPath(); q.arc(35, -8.6, 7.6, 0, TAU); q.arc(-18, 15, 6.8, 0, TAU); q.fill(); q.fillStyle = '#f5c518'; q.beginPath(); q.arc(35, -8.6, 5.4, 0, TAU); q.fill(); q.beginPath(); q.arc(-18, 15, 4.7, 0, TAU); q.fill(); q.fillStyle = '#ffe98a'; q.beginPath(); q.arc(36, -10.4, 2, 0, TAU); q.fill();
+  });
+  g.save(); g.translate(x, y); g.rotate(a); g.scale(s, s); g.globalAlpha = al; g.drawImage(im, -64, -64, 128, 128); g.save(); g.rotate(-a); drawAvatar(Q.c, 0, 0, a, { t, big: true, sinArma: true }); g.restore();
+  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.strokeStyle = '#dff1ff'; for (let i = 0; i < (OPT.fx === 'bajo' ? 4 : 8); i++) { const u = (t * (1.5 + srnd(i, 9511)) + srnd(i, 9512)) % 1, yy = (i % 2 ? 1 : -1) * (14 + 14 * srnd(i, 9513)), xx = 46 - 130 * u, L = 14 + 18 * srnd(i, 9514); g.globalAlpha = al * 0.5 * Math.sin(Math.PI * u); g.lineWidth = 1.2; g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx - L, yy); g.stroke(); }
+  g.restore(); g.globalAlpha = 1;
+}
 function ivFlightDraw(Q, cx, cy) {
   const g = ctx, f = Q.flight, el = 5 - f.t, up = Math.min(1, el / 0.5), x = Q.x - cx, y = Q.y - cy, t = game.t;
   if (up < 1) {   // sube a toda velocidad, cada vez más pequeño, con estela
@@ -89,7 +101,7 @@ function ivFlightDraw(Q, cx, cy) {
   g.save(); g.globalCompositeOperation = 'lighter'; const u = (t * 0.75) % 1; efOnda(g, mx, my, 250 * (1 - u * 0.72), 0.75 - u * 0.6, '#ffd34a', Math.sin(Math.PI * u) * (0.35 + last * 0.4) * k, true);   // el aire se comprime hacia el punto de caída
   g.globalCompositeOperation = 'source-over'; g.strokeStyle = 'rgb(255,196,60)'; g.globalAlpha = (0.72 + last * 0.28) * k * (last ? 0.8 + 0.2 * Math.sin(t * 22) : 1); efAlcance(g, mx, my, 250, 0.9); g.globalCompositeOperation = 'lighter'; g.translate(mx, my);   // alcance de la caída: canto de luz continuo
   for (let m = 0; m < 4; m++) { const a = m * TAU / 4 - t * 1.1, d = 17 + 9 * (1 - last) + 3 * Math.sin(t * 8); g.globalAlpha = 0.95 * k; g.save(); g.rotate(a); g.fillStyle = '#5cb8ff'; g.beginPath(); g.moveTo(d, 0); g.lineTo(d + 26, -6); g.lineTo(d + 20, 0); g.lineTo(d + 26, 6); g.closePath(); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(d + 2, 0); g.lineTo(d + 19, -2.4); g.lineTo(d + 16, 0); g.lineTo(d + 19, 2.4); g.closePath(); g.fill(); g.restore(); }
-  g.restore();
+  g.restore(); ivCuerpo(g, Q, mx + 74 * (1 - last) + Math.sin(t * 1.7) * 5, my - 112 * (1 - last) + Math.cos(t * 1.3) * 5, ang, (1.5 - 0.35 * last), up >= 1 ? k : 0, t);
   g.save(); g.font = '900 14px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.7)'; const tx = `Q para caer · ${f.t.toFixed(1)} s`; g.strokeText(tx, mx, my - 34); g.fillStyle = '#fde68a'; g.fillText(tx, mx, my - 34); g.restore();
 }
 

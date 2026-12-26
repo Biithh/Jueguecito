@@ -70,7 +70,7 @@ function avBagFx(Q, cx, cy) {
   const st = Q._av || (Q._av = {});
   if (st.bag !== Q.avBag) {   // se abre la mochila: los objetos salen disparados hacia arriba
     st.bag = Q.avBag; rkGlow(Q.x, Q.y, 60, 0.3, AV_GREEN);
-    for (let i = 0; i < 3; i++) { const a = Q.angle + Math.PI + (i - 1) * 0.8; rfx({ k: 'avitem', x: Q.x + Math.cos(a) * 14, y: Q.y + Math.sin(a) * 14, z: 10, vz: rand(260, 320), g: 700, vx: -Math.cos(a) * 30, vy: -Math.sin(a) * 30, drag: 0.2, life: 1.0, rot: rand(-0.4, 0.4), vr: rand(-6, 6), item: i, s: 2.4, ox: Q }); }
+    for (let i = 0; i < 3; i++) { const a = Q.angle + Math.PI; rfx({ k: 'avitem', x: Q.x + Math.cos(a) * 16, y: Q.y + Math.sin(a) * 16, z: 10, vz: [130, 235, 300][i], g: 620, vx: (Math.cos(a) < 0 ? -1 : 1) * [215, 165, 95][i], vy: [38, 8, -18][i], drag: 0.35, life: 1.0, rot: rand(-0.4, 0.4), vr: rand(-6, 6), item: i, s: 2, ox: Q }); }
   }
   const g = ctx, x = Q.x - cx, y = Q.y - cy;
   if (dt > 0.6 && dt < 1.4) {   // curación: cruces verdes que suben y halo dorado de invencibilidad

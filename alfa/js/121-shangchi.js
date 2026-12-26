@@ -202,12 +202,10 @@ function sqAir(Q, cx, cy) {
   }
   if (Q.sqOrb > 0) {   // remolino de anillos alrededor
     const fin = Math.min(1, Q.sqOrb / 0.3), st = Math.min(1, (3.5 - Q.sqOrb) / 0.25), k0 = Math.min(fin, st);
-    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28 * k0; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = 16;
-    efCirc(g, x, y, SQ_ORB_R);
-    g.globalAlpha = 0.6 * k0; g.lineWidth = 2; g.strokeStyle = `rgb(${SQ_BL})`;
-    for (let k = 0; k < 10; k++) { const a = game.t * 6.5 + k * TAU / 10; g.beginPath(); g.arc(x, y, SQ_ORB_R, a - 0.5, a); g.stroke(); }
-    g.restore();
-    for (let k = 0; k < 10; k++) { const [px, py] = sqOrbPos(Q, k); const rr = SQ_ORB_R * k0; const a = game.t * 6.5 + k * TAU / 10; g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); sqRing(g, 9, 0.8, game.t * 14); g.restore(); void px; void py; }
+    const rr = SQ_ORB_R * k0, low = OPT.fx === 'bajo'; for (let k = 0; k < 10; k++) { const a = game.t * 6.5 + (k - 0.4) * TAU / 10; g.save(); g.globalAlpha = 0.5 * k0; g.drawImage(cdSoft('30,100,225'), x + Math.cos(a) * rr - 26, y + Math.sin(a) * rr - 26, 52, 52); g.restore(); }
+    for (let k = 0; k < 10; k++) { const a = game.t * 6.5 + k * TAU / 10; if (!low || k % 2) alCola(g, x, y, rr, a - 0.12, 1, 8, k % 2 ? '#3f8cff' : '#7fc0ff', 0.9 * k0); }   // cada anillo arrastra su cola de energía
+    if (!low) for (let k = 0; k < 3; k++) { const h = Math.floor(game.t * 16) + k * 5, a = srnd(h, 9581) * TAU, b = a + 0.9 + srnd(h, 9582); efRayito(g, x + Math.cos(a) * rr, y + Math.sin(a) * rr, x + Math.cos(b) * rr, y + Math.sin(b) * rr, '170,215,255', h); }
+    for (let k = 0; k < 10; k++) { const a = game.t * 6.5 + k * TAU / 10, X = x + Math.cos(a) * rr, Y = y + Math.sin(a) * rr; g.save(); g.translate(X, Y); g.globalAlpha = 0.45 * k0; g.drawImage(cdSoft('0,8,30'), -13, -7, 30, 30); g.globalAlpha = 1; g.rotate(a); g.scale(0.42 + 0.58 * Math.abs(Math.cos(game.t * 5 + k * 0.63)), 1); sqRing(g, 13.5, 0.35, 0); g.restore(); }   // voltean mientras giran
   }
   if (Q.sqUlt > 0) {   // halo de los diez anillos que se van soltando
     const el = SQ_ULT_T - Q.sqUlt, gone = Math.min(10, Math.floor(Math.max(0, el - 0.65) / 0.17) + (el >= 0.65 ? 1 : 0)), back = el > SQ_ULT_T - 0.45;

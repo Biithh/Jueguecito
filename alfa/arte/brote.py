@@ -42,15 +42,15 @@ def pringue():
     for i in range(9):   # trozos de bizcocho
         a, d = R(0, TAU), R(20, 78); s = R(5, 10); P = [(math.cos(b)*s*R(.75, 1.2), math.sin(b)*s*R(.75, 1.2)) for b in np.linspace(0, TAU, 7)[:-1]]; grupo(lambda P=P, s=s: (slab(Polygon(P), 0, s*.9, '#b8762c', bizcocho(), 1.4), slab(Polygon(P).buffer(-.4), s*.9, s*1.15, '#7d4416', bizcocho(), .6)), math.cos(a)*d, math.sin(a)*d, 9 if d < 55 else 1, R(0, 6))
     B(cereza(), True).add(tr(ball(9.5, 28), 3, 2, 23), '#b30f1c'); B(tallo(), True).add(tube([(3, 2, 32), (6, 6, 38), (13, 11, 42), (22, 13, 42)], 1.1, 8), '#4c5a1c')
-def jaula():
-    H = lambda u: 6+74*math.sqrt(max(0, 1-u*u))   # cúpula: altura según lo lejos del centro
-    B(acero(), True).add(tr(torus(200, 7, 160, 14), 0, 0, 7), '#b8b8b8'); B(acero(), True).add(tr(torus(188, 2.6, 160, 10), 0, 0, 8), '#8c8c8c')
-    for r, g in ((158, 3), (104, 3)): B(acero(), True).add(tr(torus(r, g, 140, 10), 0, 0, H(r/200)), '#a4a4a4')
-    for i in range(20):
-        a = i*TAU/20; P = [(math.cos(a)*200*u, math.sin(a)*200*u, H(u)) for u in np.linspace(.12, 1, 26)]; B(acero(), True).add(tube(P, 3.1, 10), '#c4c4c4')
-        B(acero(), True).add(tr(ball(8.2, 16), math.cos(a)*200, math.sin(a)*200, 12), '#d0d0d0'); B(acero(), True).add(tr(ball(4.6, 12), math.cos(a)*158, math.sin(a)*158, H(.79)+1), '#c8c8c8')
-    B(acero(), True).add(tr(cyl(27, 7, 60, 3), 0, 0, 79), '#b0b0b0'); B(acero(), True).add(tr(torus(20, 3, 60, 10), 0, 0, 87), '#d0d0d0')
-    B(acero(), True).add(tube([(math.cos(b)*13, math.sin(b)*3, 90+9*abs(math.sin(b))) for b in np.linspace(0, TAU, 40)], 2.6, 10), '#dadada')
+def jaula():   # jaula de pájaro vista un poco de lado: cuanto más alta la pieza, más se corre hacia arriba, y así se lee como cúpula y no como rueda
+    H = lambda u: 8+150*math.sqrt(max(0, 1-u*u)); pon = lambda g, c: B(acero(), True).add((np.asarray(g[0], float)@np.array([[1, 0, 0], [0, 1, 0], [0, -.4, 1]]), *g[1:]), c)
+    pon(tr(torus(200, 7, 160, 14), 0, 0, 7), '#b8b8b8'); pon(tr(torus(197, 4.4, 160, 12), 0, 0, 30), '#a0a0a0')
+    for r, g in ((182, 3.4), (128, 3)): pon(tr(torus(r, g, 140, 10), 0, 0, H(r/200)+2), '#a8a8a8')
+    for i in range(18):
+        a = (i+.5)*TAU/18; f = math.sin(a) > 0; P = [(math.cos(a)*200, math.sin(a)*200, 4)]+[(math.cos(a)*200*u, math.sin(a)*200*u, H(u)+16*u) for u in np.sin(np.linspace(math.pi/2, .1, 34))]; pon(tube(P, 3.9 if f else 3, 10), '#d2d2d2' if f else '#8e8e8e')
+        pon(tr(ball(8.6, 16), math.cos(a)*200, math.sin(a)*200, 10), '#d8d8d8')
+    pon(tr(cyl(24, 9, 60, 3), 0, 0, 156), '#b0b0b0'); pon(tr(torus(18, 3.4, 60, 10), 0, 0, 166), '#d8d8d8'); pon(tr(ball(9, 20), 0, 0, 170), '#e0e0e0')
+    pon(tube([(math.cos(b)*17, 0, 196+17*math.sin(b)) for b in np.linspace(-1.5, 4.6, 40)], 3.6, 10), '#e4e4e4')
 def esc(): return mat('escarcha', .22, noise=.32, nscale=.035, ao=.9, coat=.9, emit=.05)
 def cri(): return mat('cristalH', .1, noise=.14, nscale=.05, ao=.85, coat=1, emit=.10)
 def aguja(x, y, rot, tumba, l, w, c='#7cc4ea'):   # cristal de seis caras acabado en punta, tumbado hacia fuera

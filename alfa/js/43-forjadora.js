@@ -400,7 +400,7 @@ function glCageFx(Q, cx, cy, air) {
   if (J) {   // la jaula modelada cae desde arriba, encaja en el suelo con un fogonazo y al final se rompe en esquirlas
     const u = clamp((dt - 0.05) / 0.26, 0, 1), s = 440 * (1 + 0.55 * (1 - rkOut(u))) * (1 + (u >= 1 ? 0.03 * Math.exp(-(dt - 0.31) * 9) * Math.cos((dt - 0.31) * 34) : 0)), v = Math.min(1, u * 2.2) * (gone > 0 ? Math.max(0, 1 - gone * 2.2) : 1);
     // energía, no plástico: la cúpula se transparenta hacia el centro (se ve a quien está dentro) y una luz sube por los barrotes desde el suelo
-    const E = efEstHoja('jaulaEnergia', 880, (q, H) => { q.drawImage(J, -H, -H); q.globalCompositeOperation = 'source-atop'; const G = q.createRadialGradient(0, 0, 0, 0, 0, H); G.addColorStop(0, 'rgba(190,255,220,.5)'); G.addColorStop(0.6, 'rgba(10,120,70,.25)'); G.addColorStop(1, 'rgba(2,70,42,.55)'); q.fillStyle = G; q.fillRect(-H, -H, H * 2, H * 2); q.globalCompositeOperation = 'destination-in'; const M = q.createRadialGradient(0, 0, 0, 0, 0, H); for (const [p, a] of [[0, 0.05], [0.16, 0.12], [0.4, 0.3], [0.68, 0.62], [0.84, 1], [1, 1]]) M.addColorStop(p, `rgba(0,0,0,${a})`); q.fillStyle = M; q.fillRect(-H, -H, H * 2, H * 2); });
+    const E = efEstHoja('jaulaEnergia', 880, (q, H) => { q.drawImage(J, -H, -H); q.globalCompositeOperation = 'source-atop'; const G = q.createRadialGradient(0, 0, 0, 0, 0, H); G.addColorStop(0, 'rgba(190,255,220,.5)'); G.addColorStop(0.6, 'rgba(10,120,70,.25)'); G.addColorStop(1, 'rgba(2,70,42,.55)'); q.fillStyle = G; q.fillRect(-H, -H, H * 2, H * 2); q.globalCompositeOperation = 'destination-in'; const M = q.createRadialGradient(0, -H * 0.12, 0, 0, 0, H); for (const [p, a] of [[0, 0.5], [0.16, 0.4], [0.4, 0.34], [0.68, 0.62], [0.84, 1], [1, 1]]) M.addColorStop(p, `rgba(0,0,0,${a})`); q.fillStyle = M; q.fillRect(-H, -H, H * 2, H * 2); });
     g.save(); g.translate(x, y); g.imageSmoothingQuality = 'high'; g.globalAlpha = 0.95 * v; g.drawImage(E, -s / 2, -s / 2, s, s); g.globalCompositeOperation = 'lighter'; const enc = Math.max(0, 1 - Math.abs(dt - 0.31) * 5); g.globalAlpha = v * (0.22 + 0.08 * Math.sin(game.t * 5) + 0.7 * enc); g.drawImage(enc > 0.05 ? J : E, -s / 2, -s / 2, s, s);
     if (u >= 1) for (let k = 0; k < (OPT.fx === 'bajo' ? 1 : 2); k++) { const w = ((dt - 0.31) / 0.95 + k * 0.5) % 1, r1 = s * 0.5 * (1 - w * 0.95), rm = r1 - s * 0.06; for (const d of OPT.fx === 'bajo' ? [0.05] : [0.075, 0.055, 0.037, 0.02]) { g.save(); g.beginPath(); g.arc(0, 0, Math.max(0, rm + s * d), 0, TAU); g.arc(0, 0, Math.max(0, rm - s * d * 1.3), 0, TAU, true); g.clip(); g.globalAlpha = (OPT.fx === 'bajo' ? 0.6 : 0.24) * v * (1 - w) * Math.min(1, w * 8); g.drawImage(J, -s / 2, -s / 2, s, s); g.restore(); } }
     g.restore();
@@ -511,7 +511,7 @@ function glUltAir(m, cx, cy) {
 }
 function glOathDraw(m, cx, cy) {   // el juramento encima de ella, verso a verso
   const Q = glOwnerAt(m.ox, m.oy); if (!Q) return;
-  const g = ctx, T = m.glHam ? m.t : 0.9 + m.t, x = Q.x - cx, y0 = Q.y - cy + Q.r + 78, fade = m.glHam2 ? clamp(1 - (m.t - 0.9) / 0.4, 0, 1) : 1;
+  const g = ctx, T = m.glHam ? m.t : 0.9 + m.t, x = Q.x - cx, y0 = Q.y - cy + Q.r + 122, fade = m.glHam2 ? clamp(1 - (m.t - 0.9) / 0.4, 0, 1) : 1;
   if (fade <= 0) return;
   g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.8 * fade * clamp(T / 0.2, 0, 1); for (const [w, h] of [[330, 104], [250, 84]]) g.drawImage(cdSoft('2,26,14'), x - w / 2, y0 - 25 - h / 2, w, h);   // velo oscuro: se lee también en la nieve
   for (let i = 0; i < 4; i++) {
