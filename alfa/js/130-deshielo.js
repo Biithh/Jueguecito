@@ -170,7 +170,7 @@ function dhProg() { return DH_C.length ? 1 - DH_LEFT / DH_TOT : DHS.pct || 0; }
 function dhFmt(n) {
   if (!isFinite(n)) n = 0;
   if (n < 1000) return (n < 10 && n % 1 > 0.05 ? n.toFixed(1) : Math.floor(n).toString()).replace('.', ',');
-  for (const [v, s] of [[1e24, ' C'], [1e21, ' mil T'], [1e18, ' T'], [1e15, ' mil B'], [1e12, ' B'], [1e9, ' mil M'], [1e6, ' M'], [1e3, ' K']]) if (n >= v) { const x = n / v; return (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)).replace('.', ',') + s; }
+  for (const [v, s] of [[1e24, ' cua'], [1e21, ' mil tri'], [1e18, ' tri'], [1e15, ' mil bi'], [1e12, ' bi'], [1e9, ' mil M'], [1e6, ' M'], [1e3, ' K']]) if (n >= v) { const x = n / v; return (x >= 100 ? x.toFixed(0) : x >= 10 ? x.toFixed(1) : x.toFixed(2)).replace('.', ',') + s; }
 }
 function dhPct(p) { const v = p * 100; return v >= 100 ? '100 %' : (Math.min(99.9, Math.floor(v * 10) / 10)).toFixed(1).replace('.', ',') + ' %'; }
 function dhTime(s) { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`; }
@@ -964,6 +964,27 @@ function dhCasTrozos() {
     const k = 1 - Math.min(1, d); if (d < 1.16 || pas) L.push({ p: P4, x, y, t0: 1.45 + (pas ? 0.1 + 0.5 * Math.min(1, (M[3] - y) / 130) : k * 1.35) + a() * 0.28, dur: 0.75 + k * 0.35, gi: (a() - 0.5) * 1.1, fx: ex * 14, fy: ey * 10, sd: i * 7 + j * 31 }); }
   L.sort((p, q) => q.t0 - p.t0); L.spr = DH_CASTLE_SPR; return DH_TROZOS = L;
 }
+const DH_HONDO = ['20,74,120', '110,16,54', '90,26,10', '40,14,96', '14,78,108'];   // color de lo hundido en el lago de cada reino
+let DH_RUINA = null;
+function dhRuina() {   // los escombros en el fondo del lago: cada bloque vencido y teñido por el agua (lienzo hecho una vez por castillo)
+  if (DH_RUINA && DH_RUINA.spr === DH_CASTLE_SPR) return DH_RUINA; const M = dhCasMed(), L = dhCasTrozos(), cv = document.createElement('canvas'), W = M[2] + 80, H = M[3] + 80, q = cv.getContext('2d'); cv.width = W; cv.height = H; q.translate(40, 40);
+  for (const T of L) { if (((T.x + T.fx - M[0]) / 172) ** 2 + ((T.y + T.fy - M[1]) / 118) ** 2 > 0.98) continue; q.save(); dhTrozo(q, T, 1); q.restore(); } q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = `rgba(${DH_HONDO[DHX.bw] || DH_HONDO[0]},.46)`; q.fillRect(0, 0, W, H); cv.spr = DH_CASTLE_SPR; return DH_RUINA = cv;
+}
+function dhTrozo(c, T, u, spr) {   // un bloque del castillo vencido u (0-1) hacia el agua, recortado por sus grietas
+  const M = dhCasMed(), s = 1 - 0.1 * u; c.translate(T.x + T.fx * u, T.y + T.fy * u + u * u * 9); c.rotate(T.gi * u * u); c.scale(s, s); c.translate(-T.x, -T.y); c.beginPath(); for (const p of T.p) c.lineTo(p[0], p[1]); c.closePath(); c.clip(); c.drawImage(spr || DH_CASTLE_SPR, 0, 0, M[2], M[3]);
+}
+function dhPoliza(c, T, u) { const s = 1 - 0.1 * u, a = T.gi * u * u, ca = Math.cos(a) * s, sa = Math.sin(a) * s, X = T.x + T.fx * u, Y = T.y + T.fy * u + u * u * 9; c.beginPath(); for (const p of T.p) { const x = p[0] - T.x, y = p[1] - T.y; c.lineTo(X + x * ca - y * sa, Y + x * sa + y * ca); } c.closePath(); c.clip(); }   // contorno de un bloque ya vencido, como recorte
+function dhRestos(c, t, cx, cy, al) {   // cuando ya ha caído: ruinas en el fondo y unos cuantos bloques que quedan flotando
+  if (!DH_CASTLE_SPR) return; const M = dhCasMed(), X = DH_CASTLE.x - cx, Y = DH_CASTLE.y - cy; if (X < -320 || Y < -300 || X > VW + 320 || Y > VH + 300) return; const L = dhCasTrozos(), o = DH_RUINA_AL * al; c.save(); c.globalAlpha = o; c.drawImage(dhRuina(), X - M[0] - 40, Y - M[1] - 40); c.translate(X - M[0], Y - M[1]);
+  const F = L.fl || (L.fl = L.filter(T => { const e = ((T.x - M[0]) / 172) ** 2 + ((T.y - M[1]) / 118) ** 2; return e > 0.06 && e < 0.72 && T.y < M[1] + 88; }).filter((T, i, A) => i % Math.max(1, Math.floor(A.length / 7)) === 2)), nace = DHX.win && DHX.win.t < DH_CAE + 1.2 ? easeOut(clamp((DHX.win.t - DH_CAE) / 1.1, 0, 1)) : 1;
+  for (let i = 0; i < F.length; i++) { const T = F[i], b = Math.sin(t * 0.9 + i), dx = T.fx * 2.2 + Math.sin(t * 0.23 + i * 2) * 7, dy = T.fy * 2.2 + Math.cos(t * 0.19 + i) * 5 + b * 1.6, r = Math.hypot(T.p[0][0] - T.p[2][0], T.p[0][1] - T.p[2][1]) * 0.44;
+    al = nace; c.save(); c.translate(dx, dy + 7 * (1 - nace)); c.globalAlpha = 0.5 * al; c.drawImage(cdSoft(DH_HONDO[DHX.bw] || '10,30,60'), T.x - r * 1.5 + 4, T.y - r * 1.3 + 8, r * 3, r * 2.8); c.globalAlpha = al * 0.6; c.strokeStyle = '#eafcff'; c.lineWidth = 1.4; for (const v of [(t * 0.35 + i * 0.13) % 1]) { c.globalAlpha = al * 0.45 * (1 - v); c.beginPath(); c.ellipse(T.x, T.y + 3, r * (1 + v * 0.8), r * (0.85 + v * 0.7), 0, 0, TAU); c.stroke(); }
+    const ca = `rgba(${DH_HONDO[DHX.bw] || DH_HONDO[0]},.78)`; c.globalAlpha = al; c.translate(T.x, T.y); c.rotate(T.gi * 0.9 + 0.07 * Math.sin(t * 0.6 + i)); c.scale(0.86, 0.86); c.translate(-T.x, -T.y); const an = T.gi * -0.9, qx = Math.sin(an + 0.4), qy = Math.cos(an + 0.4);
+    for (let z = 3; z >= 0; z--) { c.save(); c.translate(-qx * z * 2.6, qy * z * 2.6); c.beginPath(); for (const p of T.p) c.lineTo(p[0], p[1]); c.closePath(); c.clip(); c.drawImage(DH_CASTLE_SPR, 0, 0, M[2], M[3]); if (z) { c.fillStyle = ca; c.fillRect(T.x - 60, T.y - 60, 120, 120); } c.restore(); }   // canto del bloque y cara de arriba
+    c.restore(); }
+  c.restore();
+}
+const DH_RUINA_AL = 0.62;
 function dhCasCae(c, t, cx, cy) {
   const M = dhCasMed(), L = dhCasTrozos(), few = dhFew(), ox = DH_CASTLE.x - M[0] - cx, oy = DH_CASTLE.y - M[1] - cy, est = (DH_FLOOR[DHV.floor.st] || { lake: ['#e6f8ff'] }).lake[0], poly = p => { c.beginPath(); for (const q of p) c.lineTo(q[0], q[1]); c.closePath(); };
   // salpicaduras de los que ya han caído (por debajo de los que siguen en pie)
@@ -971,10 +992,11 @@ function dhCasCae(c, t, cx, cy) {
   for (const T of L) { const v = (t - T.t0 - T.dur * 0.72) / 0.6; if (v <= 0 || v >= 1 || (few && T.sd % 2)) continue; const x = T.x + T.fx, y = T.y + T.fy, R = 12 + 34 * easeOut(v); c.globalAlpha = (1 - v) * 0.85; c.strokeStyle = est; c.lineWidth = 5 * (1 - v) + 0.6; for (let k = 0; k < 4; k++) { const a = srnd(T.sd, k) * TAU; c.beginPath(); c.arc(x, y, R * (0.8 + srnd(T.sd, k + 9) * 0.3), a, a + 0.9); c.stroke(); }
     c.fillStyle = '#ffffff'; for (let k = 0; k < (few ? 3 : 6); k++) { const a = srnd(T.sd, k + 20) * TAU, q = R * (0.5 + srnd(T.sd, k + 30) * 0.8); c.beginPath(); c.arc(x + Math.cos(a) * q, y + Math.sin(a) * q - Math.sin(v * Math.PI) * 16, 2.8 * (1 - v) + 0.4, 0, TAU); c.fill(); } }
   c.globalAlpha = 1;
-  for (const T of L) {   // los bloques: primero grieta y temblor, luego se vencen, se hunden y se apagan bajo el agua
-    const u = clamp((t - T.t0) / T.dur, 0, 1); if (u >= 1) continue; const g = clamp((t - 1.2) / 0.3, 0, 1), s = 1 - 0.42 * u * u, te = u > 0 ? 0 : g * 1.1; c.save(); c.globalAlpha = u > 0.6 ? 1 - (u - 0.6) / 0.4 : 1;
-    c.translate(T.x + T.fx * u + Math.sin(t * 61 + T.sd) * te, T.y + T.fy * u + u * u * 9 + Math.cos(t * 53 + T.sd) * te); c.rotate(T.gi * u * u); c.scale(s, s); c.translate(-T.x, -T.y); poly(T.p); c.save(); c.clip(); c.drawImage(DH_CASTLE_SPR, 0, 0, M[2], M[3]); c.restore();
-    c.restore();
+  const RU = dhRuina();
+  for (const T of L) {   // los bloques: primero grieta y temblor; luego se vencen y el agua los cubre sin que cambien de tamaño: se tiñen y quedan en el fondo
+    const u = clamp((t - T.t0) / T.dur, 0, 1), h = clamp((u - 0.42) / 0.58, 0, 1), g = clamp((t - 1.2) / 0.3, 0, 1), te = u > 0 ? 0 : g * 1.1;
+    if (h > 0) { c.save(); c.globalAlpha = DH_RUINA_AL + (1 - DH_RUINA_AL) * (1 - h) * 0.6; dhPoliza(c, T, 1); c.drawImage(RU, -40, -40); c.restore(); }
+    if (h < 1) { c.save(); c.globalAlpha = 1 - h * h; c.translate(Math.sin(t * 61 + T.sd) * te, Math.cos(t * 53 + T.sd) * te); dhTrozo(c, T, u); c.restore(); }
   }
   c.restore();
   // polvo que levanta cada bloque al partirse
@@ -985,6 +1007,7 @@ function dhFloor(cx, cy) {
   c.fillStyle = '#0b1220'; c.fillRect(0, 0, VW, VH);
   dhFotoTick();
   if (w > 0 && h > 0) c.drawImage(DH_MEADOW, x0 * DH_K, y0 * DH_K, w * DH_K, h * DH_K, x0 - cx, y0 - cy, w, h);
+  if (DHS.done || (DHX.win && DHX.win.t > DH_CAE)) dhRestos(c, t, cx, cy, 1);
   if (DHS.done) dhSpring(cx, cy, t);
   // el castillo (se derrumba al ganar)
   const W = DHX.win, B = DHX.boss;
@@ -1274,7 +1297,7 @@ function dhTravel() {
 function dhReset() {   // volver a congelarlo todo (desde el primer reino)
   dhGoWorld(0, { char: DHS.char, best: DHS.best || 0 }); DHX.intro = 1; dhSnd('freeze');
 }
-const dhDato = (n, txt, cl) => `<div class="dh-dato${cl ? ' ' + cl : ''}"><b>${n}</b><small>${txt}</small></div>`;
+const dhDato = (n, txt, cl) => `<div class="dh-dato${cl ? ' ' + cl : ''}"><b${String(n).length > 7 ? ' style="font-size:' + Math.max(11, Math.round(140 / String(n).length)) + 'px"' : ''}>${n}</b><small>${txt}</small></div>`;
 const dhCaras = (lema, id2) => `<div class="dh-caras"><canvas class="dh-cara" width="208" height="208" data-av="${dhChar().id}"></canvas><div class="dh-lema"><b>${dhChar().name}</b><span>${lema}</span></div>${id2 ? `<canvas class="dh-cara malo" width="208" height="208" data-av="${id2}"></canvas>` : ''}</div>`;
 function dhCard(title, html, btns, cls) {
   const c = $('dhCard'); c.innerHTML = `<div class="dh-cardin${cls ? ' ' + cls : ''}"><h3>${title}</h3><div class="dh-p">${html}</div><div class="dh-btns"></div></div>`; const b = c.querySelector('.dh-btns');
