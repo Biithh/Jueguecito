@@ -1390,7 +1390,7 @@ function efCronch(g, o, cx, cy) {   // «¿Qué hay de nuevo, viejo?»: se come 
   g.restore(); g.globalAlpha = 1;
 }
 // lo que se lanza durante el gesto de la C: sale de la mano y cae donde va a estallar (el golpe llega con la explosión, no cambia nada del daño)
-const EF_LANZA = { recluta: ['granada', 380, 44, '255,214,120'], explorador: ['bombaAzul', 320, 46, '120,180,255'], mercenario: ['granadaLazo', 350, 44, '255,120,190'], velocista: ['pulso', -300, 40, '90,210,255'], mancha: ['globo', 380, 48, '90,225,245'] };
+const EF_LANZA = { recluta: ['granada', 380, 44, '255,214,120'], explorador: ['bombaAzul', 320, 46, '120,180,255'], mercenario: ['granadaLazo', 350, 44, '255,120,190'], velocista: ['pulso', -300, 40, '90,210,255'], mancha: ['globo', 380, 48, '90,225,245'], aracnido: ['seda', 300, 26, '232,240,255'] };
 function efLanzaMeta(d) { return d[1] < 0 ? H.near(-d[1]) : H.aim(d[1]); }
 function efLanzar(w) {   // al empezar el gesto: avisa a todos con el punto de caída
   if (w > 0.05 && P && P.c && P.c.id === 'shinobi') rfx({ k: 'rasmano', x: P.x, y: P.y, life: w + 0.05, q: P }); const d = P && P.c && !P.c.skin && EF_LANZA[P.c.id]; if (!d || w < 0.05) return; const m = efLanzaMeta(d); rfx({ k: 'lanza', x: m.x, y: m.y, id: P.c.id, life: w, q: P });
@@ -1399,6 +1399,7 @@ function efLanzada(g, o, cx, cy) {
   const d = EF_LANZA[o.id], Q = o.q; if (!d || !Q) return; if (Q === P && !Q.dead) { const m = efLanzaMeta(d); o.x = m.x; o.y = m.y; }
   const u = Math.min(1, o.t / o.life), v = clamp((u - 0.22) / 0.78, 0, 1), a0 = Math.atan2(o.y - Q.y, o.x - Q.x), hx = Q.x + Math.cos(a0 + 1.1) * 26, hy = Q.y + Math.sin(a0 + 1.1) * 26, L = Math.hypot(o.x - hx, o.y - hy), pt = q => [hx + (o.x - hx) * q - cx, hy + (o.y - hy) * q - cy, Math.sin(Math.PI * q) * Math.min(64, 18 + L * 0.2)];
   const [x, y, z] = pt(v), s = d[2] * (1 + z / 130) * (0.7 + 0.3 * Math.min(1, u * 5)), gi = o.id === 'velocista' ? u * 5 : a0 + v * (4 + L / 60);
+  if (d[0] === 'seda') { if (v > 0) efSeda(g, hx - cx, hy - cy, x, y - z, y, s, v, game.t); return; }
   g.save(); if (v > 0) { g.globalCompositeOperation = 'lighter'; const n = OPT.fx === 'bajo' ? 4 : 9, S = cdSoft(d[3]); for (let i = 1; i <= n; i++) { const q = v - i * 0.055; if (q <= 0) break; const [px, py, pz] = pt(q), r = s * 0.5 * (1 - i / (n + 2)); g.globalAlpha = 0.5 * (1 - i / (n + 1)); g.drawImage(S, px - r, py - pz - r, r * 2, r * 2); } g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 0.34; const w = s * 0.62; g.drawImage(cdSoft('0,0,0'), x - w * 0.8 + z * 0.25, y - w * 0.5 + 6, w * 1.6, w * 1.1); g.globalAlpha = 1; efEnser(g, d[0], x, y - z, s, gi, 0); g.restore();
 }
@@ -1513,20 +1514,34 @@ function efPlenilunio(g, x, y, t, q) {   // la luna llena del Lobo: sale enorme 
   g.restore(); g.globalAlpha = 1;
 }
 
+function efSeda(g, x0, y0, x, y, ys, s, v, t) {   // cartucho de seda en vuelo: ovillo que gira y se abre, con el hilo que aún lo une a la muñeca
+  const a = Math.atan2(y - y0, x - x0), L = Math.hypot(x - x0, y - y0), nx = -Math.sin(a), ny = Math.cos(a), P = []; for (let i = 0; i <= 14; i++) { const u = i / 14, w = Math.sin(u * 11 - t * 38) * 7 * Math.sin(Math.PI * u) * (1 - v * 0.6); P.push([x0 + (x - x0) * u + nx * w, y0 + (y - y0) * u + ny * w]); }
+  g.save(); g.globalAlpha = 0.34; g.drawImage(cdSoft('0,0,0'), x - s + (ys - y) * 0.25, ys - s * 0.6 + 6, s * 2, s * 1.3); g.lineCap = g.lineJoin = 'round'; g.globalAlpha = 1;
+  if (L > 8) for (const [c, w] of [['#4a5b80', 4.2], ['#ffffff', 2.2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.stroke(); }
+  const c = efEstHoja('ovillo', 128, (q, H) => { const R = H * 0.6; q.lineCap = 'round'; const hil = []; for (let i = 0; i < 11; i++) { const b = i * TAU / 11 + srnd(i, 3521) * 0.4, d = R * (1.25 + 0.35 * srnd(i, 3522)); hil.push([Math.cos(b) * R * 0.8, Math.sin(b) * R * 0.8, Math.cos(b + 0.55) * d, Math.sin(b + 0.55) * d, Math.cos(b + 1.1) * R * 0.85, Math.sin(b + 1.1) * R * 0.85]); }
+    for (const [k, w] of [['#4a5b80', 7], ['#ffffff', 3.4]]) { q.strokeStyle = k; q.lineWidth = w; for (const h of hil) { q.beginPath(); q.moveTo(h[0], h[1]); q.quadraticCurveTo(h[2], h[3], h[4], h[5]); q.stroke(); } }
+    const G = q.createRadialGradient(-R * 0.35, -R * 0.4, 0, 0, 0, R); G.addColorStop(0, '#ffffff'); G.addColorStop(0.65, '#dfe8f7'); G.addColorStop(1, '#9fb1d2'); q.fillStyle = '#4a5b80'; q.beginPath(); q.arc(0, 0, R + 2.4, 0, TAU); q.fill(); q.fillStyle = G; q.beginPath(); q.arc(0, 0, R, 0, TAU); q.fill(); q.save(); q.clip(); q.lineWidth = 2.4; q.strokeStyle = 'rgba(104,126,170,.75)'; for (let i = 0; i < 7; i++) { q.save(); q.rotate(i * 0.9); q.beginPath(); q.ellipse(0, 0, R * 1.05, R * (0.18 + 0.12 * (i % 4)), 0, 0, TAU); q.stroke(); q.restore(); } q.restore(); });
+  g.translate(x, y); g.rotate(t * 16); const k = s * (0.8 + 0.5 * v); g.drawImage(c, -k, -k, k * 2, k * 2); g.restore();
+}
 function efTelarana(g, x, y, z, al) {   // telaraña gigante tejida de una vez y guardada: radios de dos cabos, espiral que cuelga entre radio y radio, anclajes desiguales y gotas de rocío
-  const c = efEstHoja('telarana', 1280, (q, H) => {
-    const n = 19, A = [], D = []; for (let i = 0; i < n; i++) { A.push((i + 0.55 * (srnd(i, 3501) - 0.5)) * TAU / n); D.push(H * (0.86 + 0.11 * srnd(i, 3502))); }
+  if (z.t < 0.3) al = 1;   // cae ya tejida: sin fundido de entrada
+  const gr = z.r > 200, c = efEstHoja(gr ? 'telarana' : 'telaranita', gr ? 1280 : 640, (q, H) => {   // la pequeña lleva menos vueltas y la hebra más gorda, para que se lea en cualquier suelo
+    const n = gr ? 19 : 13, K = gr ? 17 : 8, A = [], D = []; for (let i = 0; i < n; i++) { A.push((i + 0.55 * (srnd(i, 3501) - 0.5)) * TAU / n); D.push(H * (0.86 + 0.11 * srnd(i, 3502))); }
     const T = new Path2D(), V = new Path2D(), F = new Path2D(), gotas = [];
     for (let i = 0; i < n; i++) {
       const j = (i + 1) % n, a = A[i], b = A[j] + (j ? 0 : TAU), m = (a + b) / 2, co = Math.cos(a), si = Math.sin(a), w = (srnd(i, 3503) - 0.5) * H * 0.03;
       T.moveTo(0, 0); T.quadraticCurveTo(co * D[i] * 0.5 - si * w, si * D[i] * 0.5 + co * w, co * D[i], si * D[i]);
       for (const s of [-1, 1]) { F.moveTo(co * D[i] * 0.93, si * D[i] * 0.93); F.lineTo(Math.cos(a + s * 0.035) * D[i] * 1.02, Math.sin(a + s * 0.035) * D[i] * 1.02); }
-      for (let k = 0; k < 17; k++) {   // cada vuelta se separa más y cae hacia el centro
-        if (k > 2 && srnd(i * 31 + k, 3504) < 0.07) continue; const u = 0.05 + 0.87 * ((k + i / n) / 17) ** 1.12, v = 0.05 + 0.87 * ((k + (i + 1) / n) / 17) ** 1.12, r0 = D[i] * u, r1 = D[j] * v, rm = (r0 + r1) / 2 * (0.86 - 0.05 * srnd(i * 7 + k, 3505)), P = k % 4 === 3 ? T : V;
+      for (let k = 0; k < K; k++) {   // cada vuelta se separa más y cae hacia el centro
+        if (k > 2 && srnd(i * 31 + k, 3504) < 0.07) continue; const u = 0.05 + 0.87 * ((k + i / n) / K) ** 1.12, v = 0.05 + 0.87 * ((k + (i + 1) / n) / K) ** 1.12, r0 = D[i] * u, r1 = D[j] * v, rm = (r0 + r1) / 2 * (0.86 - 0.05 * srnd(i * 7 + k, 3505)), P = k % 4 === 3 ? T : V;
         P.moveTo(Math.cos(a) * r0, Math.sin(a) * r0); P.quadraticCurveTo(Math.cos(m) * rm, Math.sin(m) * rm, Math.cos(b) * r1, Math.sin(b) * r1);
         if (srnd(i * 17 + k, 3506) < 0.34) { const h = 0.25 + 0.5 * srnd(i + k * 5, 3507), p = a + (b - a) * h, r = (r0 * (1 - h) ** 2 + 2 * h * (1 - h) * rm + r1 * h * h) * 0.995; gotas.push([Math.cos(p) * r, Math.sin(p) * r, 1.8 + 2.4 * srnd(i * 3 + k, 3508)]); }
       }
     }
+    if (!gr) { const Z = (dx, dy, al, col, e) => { q.save(); q.translate(dx, dy); q.globalAlpha = al; q.strokeStyle = col; for (const [L, w] of [[V, 3.2], [F, 4.6], [T, 6]]) { q.lineWidth = w + e; q.stroke(L); } q.restore(); };
+      q.lineCap = 'round'; const S = q.createRadialGradient(0, 0, 0, 0, 0, H * 0.9); S.addColorStop(0, 'rgba(30,44,78,.42)'); S.addColorStop(0.7, 'rgba(30,44,78,.2)'); S.addColorStop(1, 'rgba(30,44,78,0)'); q.fillStyle = S; q.fillRect(-H, -H, H * 2, H * 2); Z(4, 7, 0.3, '#0b1020', 5); Z(0, 0, 1, '#4a5b80', 4.4); Z(0, 0, 1, '#e3ebf8', 0); Z(-0.6, -0.9, 1, '#ffffff', -2); q.globalAlpha = 1;
+      q.fillStyle = '#4a5b80'; q.beginPath(); for (let i = 0; i <= 26; i++) { const a = i * TAU / 26, d = H * (i % 2 ? 0.075 : 0.115); q.lineTo(Math.cos(a) * d, Math.sin(a) * d); } q.fill(); q.fillStyle = '#ffffff'; q.beginPath(); for (let i = 0; i <= 26; i++) { const a = i * TAU / 26, d = H * (i % 2 ? 0.06 : 0.098); q.lineTo(Math.cos(a) * d, Math.sin(a) * d); } q.fill();
+      for (const [a, b, r] of gotas) { q.fillStyle = '#7f97c4'; q.beginPath(); q.arc(a, b, r + 1.2, 0, TAU); q.fill(); q.fillStyle = '#ffffff'; q.beginPath(); q.arc(a - r * 0.25, b - r * 0.3, r * 0.75, 0, TAU); q.fill(); } return; }
     q.lineCap = 'round'; q.save(); q.translate(4, 7); q.globalAlpha = 0.3; q.strokeStyle = '#0b1020'; q.lineWidth = 5; q.stroke(T); q.lineWidth = 3.4; q.stroke(V); q.stroke(F); q.restore();
     q.globalAlpha = 0.9; q.strokeStyle = '#c3cfe2'; q.lineWidth = 2.3; q.stroke(V); q.lineWidth = 4.4; q.stroke(T); q.lineWidth = 2.6; q.stroke(F); q.globalAlpha = 1; q.strokeStyle = '#ffffff'; q.lineWidth = 1.1; q.stroke(V); q.lineWidth = 2; q.stroke(T);
     const N = q.createRadialGradient(0, 0, 0, 0, 0, H * 0.11); N.addColorStop(0, 'rgba(255,255,255,.95)'); N.addColorStop(0.35, 'rgba(232,240,252,.6)'); N.addColorStop(1, 'rgba(220,230,248,0)'); q.fillStyle = N; q.beginPath(); q.arc(0, 0, H * 0.11, 0, TAU); q.fill();
