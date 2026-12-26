@@ -143,7 +143,6 @@ function drawPmGround(cx, cy) { for (const z of zones) if (z.type === 'eagly') p
 function drawPmAir(cx, cy) {
   const g = ctx;
   for (const Q of players) if (Q.c && Q.c.id === 'peacemaker') { if (Q.lastShotT !== undefined) pmMuzzle(Q); pmWatch(Q); }
-  for (const z of zones) if (z.type === 'eagly') pmEaglyDraw(z, cx, cy);
   for (const o of RFX) {
     if (o.k.charCodeAt(0) !== 112 || o.k.charCodeAt(1) !== 109) continue;   // solo las «pm…»
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
@@ -166,8 +165,8 @@ function drawPmAir(cx, cy) {
       g.globalAlpha = al * (o.i ? 0.72 : 1); g.fillStyle = G; g.fill(T); const li = o.arc > 6 && o.i ? 0.35 : 1; if (o.arc > 6) B.closePath(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = al * 0.55 * li; g.strokeStyle = '#17395c'; g.lineWidth = 8 - o.i; g.stroke(B); g.globalAlpha = al * li; g.strokeStyle = '#ffffff'; g.lineWidth = 4.4 - o.i * 0.7; g.stroke(B);
       if (!o.i && !low) { g.globalCompositeOperation = 'lighter'; efArco(g, x, y, r, 0.12 + p * 0.7, '#8fd0ff', al * 0.6, o.a, o.arc); }
     } else if (o.k === 'pmclaw') {   // tres arañazos de garra
-      const p = Math.min(1, f * 5), al = 1 - Math.max(0, (f - 0.4) / 0.6); g.save(); g.translate(x, y); g.rotate(o.a + Math.PI / 2); g.globalAlpha = al; g.lineCap = 'round';
-      for (let i = -1; i <= 1; i++) { g.strokeStyle = '#7f1d1d'; g.lineWidth = 5; g.beginPath(); g.moveTo(i * 8 - 10, -16); g.lineTo(i * 8 - 10 + 20 * p, -16 + 32 * p); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }
+      const p = Math.min(1, f * 6), al = 1 - Math.max(0, (f - 0.3) / 0.7) ** 1.5; g.save(); g.translate(x, y); g.rotate(o.a);
+      for (let i = -1; i <= 1; i++) { const L = (i ? 21 : 27) * p, w = (i ? 3 : 4) * (1 - f * 0.5), y0 = i * 9; for (const [k, c, a] of [[1.7, '#3b0a0f', 0.85], [1, '#fff4e6', 1]]) { g.globalAlpha = al * a; g.fillStyle = c; g.beginPath(); g.moveTo(-27 - k, y0 + i * 2); g.quadraticCurveTo(L * 0.25, y0 + i * 6 - w * k, L + k * 2, y0 + i * 1.5); g.quadraticCurveTo(L * 0.25, y0 + i * 6 + w * k, -27 - k, y0 + i * 2); g.fill(); } }
       g.restore();
     } else if (o.k === 'pmfeather') { g.save(); g.translate(x, y - o.z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.w ? '#f8fafc' : '#5b3a1e'; g.beginPath(); g.ellipse(0, 0, 6, 2, 0, 0, TAU); g.fill(); g.strokeStyle = o.w ? '#94a3b8' : '#1c1008'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-6, 0); g.lineTo(6, 0); g.stroke(); g.restore(); }
     else if (o.k === 'pmimp') { const p = rkOut(f); g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3, r = 10 + 22 * p; g.beginPath(); g.moveTo(Math.cos(a - 0.12) * 6, Math.sin(a - 0.12) * 6); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(a + 0.12) * 6, Math.sin(a + 0.12) * 6); g.fill(); } g.restore(); }
@@ -208,6 +207,7 @@ function drawPmAir(cx, cy) {
     g.globalCompositeOperation = 'source-over';
   }
   g.globalAlpha = 1;
+  for (const z of zones) if (z.type === 'eagly') pmEaglyDraw(z, cx, cy);   // el águila pasa por encima de los arañazos
 }
 // al empezar la ulti: Eagly llega chillando entre estrellas rojas, blancas y azules
 function pmEaglyCast(Q) {
