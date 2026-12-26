@@ -160,7 +160,7 @@ const HEROES = {
   mercenario: { head: '#b91c1c', suit: '#27272a', line: '#0b0d10',
     back(g) { if (g.o.mode !== 'katanas') for (const s of [-1, 1]) { ctx.save(); ctx.rotate(s * 0.55); hrect(-g.r - 14, -1.5, 24, 3, '#e5e7eb', '#71717a', 1); hrect(-g.r + 8, -2.5, 6, 5, '#111'); ctx.restore(); } },
     weapon(g) { const b = g.rc * 4;
-      if (g.o.mode === 'katanas') { for (const s of [-1, 1]) { ctx.save(); ctx.rotate(s * 0.5); hrect(10, -1.5, 28, 3, '#e5e7eb', '#71717a', 1); hrect(4, -2, 7, 4, '#111'); ctx.restore(); hhand(8 * Math.cos(0.5), s * 8 * Math.sin(0.5) + s * 2, '#111827'); } }
+      if (g.o.mode === 'katanas') dpArmas(g);   // 162-alardes.js
       else for (const s of [-1, 1]) { if (!hArma('pistola', 19 - b, s * 7, 25)) { hrect(10 - b, s * 7 - 2.5, 16, 5, '#374151', '#111', 1); hrect(10 - b, s * 7, 5, 5 * s, '#1f2937'); } hhand(10 - b, s * 7, '#111827'); } },
     top(g) { const r = g.r; ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(r * 0.2, 0); ctx.stroke(); },
     face(g) { const r = g.r; for (const s of [-1, 1]) { hell(r * 0.5, s * r * 0.35, 4.5, 5.5, 0, '#0b0d10'); hell(r * 0.55, s * r * 0.35, 2.5, 3.5, 0, '#f8fafc'); } } },

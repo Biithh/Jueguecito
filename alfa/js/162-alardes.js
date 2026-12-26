@@ -254,3 +254,20 @@ aiReg('tb', {
     g.restore();
   },
 });
+
+// ---------------------------------------------------------------- Deadpool: sus dos katanas. Hoja curva con la línea del temple, guarda de hierro y empuñadura trenzada en rojo; al sacarlas, vienen de la espalda hasta las manos
+function dpKatana() {   // la mano está en el centro y la punta hacia +x (50 unidades = medio lado)
+  return efEstHoja('dpkatana', 288, (q, h) => {
+    q.scale(h / 50, h / 50); q.lineJoin = 'round'; q.lineCap = 'round';
+    const hoja = new Path2D('M5 -1.9 Q26 -1.2 47 -6.4 Q43.6 -1.4 39 0.3 Q22 3.6 5 2.1 Z'); q.strokeStyle = '#1b1e26'; q.lineWidth = 2; q.stroke(hoja);
+    const G = q.createLinearGradient(0, -3.4, 0, 3); G.addColorStop(0, '#59616f'); G.addColorStop(0.38, '#9aa4b3'); G.addColorStop(0.55, '#e4eaf1'); G.addColorStop(1, '#ffffff'); q.fillStyle = G; q.fill(hoja);
+    q.save(); q.clip(hoja); q.strokeStyle = 'rgba(255,255,255,.95)'; q.lineWidth = 1.5; q.beginPath(); for (let x = 5; x <= 46; x += 0.8) { const m = 2.1 - 0.0012 * (x - 20) ** 2 - (x > 34 ? (x - 34) ** 2 * 0.045 : 0); q.lineTo(x, m - 0.6 + 0.32 * Math.sin(x * 1.5)); } q.stroke();
+    q.strokeStyle = 'rgba(40,46,58,.55)'; q.lineWidth = 0.6; q.beginPath(); q.moveTo(7, -0.8); q.quadraticCurveTo(26, -0.1, 38, -2.9); q.stroke(); q.restore();
+    q.fillStyle = '#c9a24a'; q.fillRect(3.9, -2, 1.7, 4.2); q.fillStyle = '#2a2d36'; q.strokeStyle = '#0a0b0f'; q.lineWidth = 0.8; q.beginPath(); q.ellipse(3.2, 0, 1.35, 4.5, 0, 0, TAU); q.fill(); q.stroke(); q.strokeStyle = '#7d8696'; q.lineWidth = 0.5; q.beginPath(); q.ellipse(2.95, 0, 0.7, 3.4, 0, 2, 4.4); q.stroke();
+    q.fillStyle = '#17181e'; q.strokeStyle = '#050507'; q.lineWidth = 0.8; q.beginPath(); q.roundRect(-13, -1.9, 15, 3.8, 1.2); q.fill(); q.stroke(); q.fillStyle = '#c0222c'; for (let i = 0; i < 5; i++) { const x = -11 + i * 2.7; q.beginPath(); q.moveTo(x - 1, 0); q.lineTo(x, -1.45); q.lineTo(x + 1, 0); q.lineTo(x, 1.45); q.closePath(); q.fill(); } q.fillStyle = '#8b93a2'; q.fillRect(-13.6, -1.9, 1.3, 3.8);
+  });
+}
+function dpArmas(g) {
+  const o = RFX.find(q => q.k === 'gesto' && q.g === 'katanas' && q.q === g.o), u = o ? Math.min(1, o.t / o.life / 0.62) : 1, e = 1 - (1 - u) ** 3, im = dpKatana(), T = 52;
+  for (const s of [-1, 1]) { const a = s * (0.42 + 2.1 * (1 - e)), d = 13 + 4 * Math.sin(Math.PI * e), x = d * Math.cos(a), y = d * Math.sin(a) + s * 2; ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.scale(1, s); ctx.drawImage(im, -T, -T, T * 2, T * 2); ctx.restore(); hhand(x, y, '#111827'); }
+}
