@@ -10,6 +10,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Display;
 import android.view.View;
@@ -45,7 +46,7 @@ public class Principal extends Activity {
   // OJO: no cambiar nunca SITIO ni el nombre del paquete, o se perderían las partidas guardadas. Es un dominio reservado para esto: no existe en internet.
   static final String SITIO = "https://appassets.androidplatform.net/", RAW = "https://raw.githubusercontent.com/Biithh/Jueguecito/", PAGINA = "https://biithh.github.io/Jueguecito/";
   private static final int ELIGE = 1, GUARDA = 2;
-  private static Juego juego;
+  private static Juego juego; private static final long[] caidas = { -99999, -99999 };
   private WebView web; private ValueCallback<Uri[]> elige; private String texto; private boolean parada;
 
   @SuppressLint({ "SetJavaScriptEnabled", "AddJavascriptInterface" })
@@ -84,10 +85,10 @@ public class Principal extends Activity {
   @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) entera(); }
 
   // al salir se para todo (juego y sonido), salvo si se está jugando con un amigo: ahí se sigue mientras Android deje
-  @Override protected void onStop() { super.onStop(); parada = true; web.evaluateJavascript("typeof net==='object'&&!!net.role", r -> { if (parada && !"true".equals(r) && web != null) web.onPause(); }); }
+  @Override protected void onStop() { super.onStop(); parada = true; if (web != null) web.evaluateJavascript("typeof net==='object'&&!!net.role", r -> { if (parada && !"true".equals(r) && web != null) web.onPause(); }); }
   @Override protected void onStart() { super.onStart(); parada = false; if (web != null) web.onResume(); }
   @Override protected void onDestroy() { juego.oye(null); WebView w = web; web = null; if (w != null) { ((ViewGroup) w.getParent()).removeView(w); w.destroy(); } super.onDestroy(); }
-  @SuppressWarnings("deprecation") @Override public void onBackPressed() { web.evaluateJavascript("window.__atras?__atras():'sale'", r -> { if (r != null && r.contains("sale")) moveTaskToBack(true); }); }
+  @SuppressWarnings("deprecation") @Override public void onBackPressed() { if (web != null) web.evaluateJavascript("window.__atras?__atras():'sale'", r -> { if (r != null && r.contains("sale")) moveTaskToBack(true); }); }
 
   // ---------------------------------------------------------------- archivos elegidos y guardados (exportar e importar la partida)
   @Override protected void onActivityResult(int q, int r, Intent i) {
@@ -131,7 +132,10 @@ public class Principal extends Activity {
     @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest q) {   // nada de salir a otras páginas dentro del juego: un enlace se abre en el navegador
       Uri u = q.getUrl(); if (u.toString().startsWith(SITIO)) return false; if (q.hasGesture() && "https".equals(u.getScheme())) try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { /* sin navegador */ } return true;
     }
-    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) { if (v == web) recreate(); return true; }   // si Android mata el proceso que dibuja, se vuelve a abrir
+    @Override public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {   // si Android mata el proceso que dibuja, se vuelve a abrir; si pasa tres veces en un minuto se explica, en vez de reabrirse sin parar
+      if (v != web) return true; long t = SystemClock.elapsedRealtime(); boolean mucho = t - caidas[0] < 60000; caidas[0] = caidas[1]; caidas[1] = t; if (!mucho) { recreate(); return true; }
+      caidas[0] = caidas[1] = -99999; new AlertDialog.Builder(Principal.this).setCancelable(false).setMessage("El juego se ha cerrado varias veces seguidas. Cierra otras aplicaciones y actualiza «Android System WebView» en Play Store. Tu partida está guardada.").setPositiveButton("Volver a abrir", (q, k) -> recreate()).show(); return true;
+    }
   }
 
   private static final Map<String, String> TIPOS = new HashMap<>();
