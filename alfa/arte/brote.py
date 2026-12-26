@@ -71,12 +71,13 @@ def helada():   # placa de hielo de radio 140 (celda 0) y su corona de cristales
         if len(P) > 1: B(glow(.9), True).add(tube(P, w, 6), '#e6f7ff')
     for k in range(6): raja(R(-14, 14), R(-14, 14), k*TAU/6+R(-.4, .4), R(80, 135), .95)
     for k in range(9): a = R(0, TAU); d = R(50, 110); raja(math.cos(a)*d, math.sin(a)*d, R(0, TAU), R(24, 60), .55, 1)
-def corona():
-    n = 26
+def corona():   # muro de cristales en dos filas: los altos fuera, tumbados hacia afuera, y un pie de cristales cortos por dentro
+    n = 34
     for i in range(n):
-        a = (i+R(-.35, .35))*TAU/n; g = R(.55, 1.15)*(1.25 if i % 5 == 0 else 1); d = R(112, 124); X, Y = math.cos(a)*d, math.sin(a)*d
-        aguja(X, Y, a+R(-.25, .25), R(.75, 1.05), 44*g, 8.5*g, random_col(['#6cb9e4', '#8fd0ee', '#5aa7d8']))
-        for s in (-1, 1): aguja(X+R(-5, 5), Y+R(-5, 5), a+s*R(.35, .8), R(.7, 1.1), 26*g, 5.4*g, random_col(['#a5dcf4', '#7cc4ea']))
+        a = (i+R(-.3, .3))*TAU/n; g = R(.6, 1.0)*(1.32 if i % 4 == 0 else 1); d = R(110, 119); X, Y = math.cos(a)*d, math.sin(a)*d
+        aguja(X, Y, a+R(-.22, .22), R(.6, .95), 45*g, 9.4*g, random_col(['#6cb9e4', '#8fd0ee', '#4a97cf', '#c4ecfb']))
+        for s in (-1, 1): aguja(X+R(-5, 5), Y+R(-5, 5), a+s*R(.35, .8), R(.7, 1.1), 27*g, 5.8*g, random_col(['#a5dcf4', '#7cc4ea', '#e2f7ff']))
+    for i in range(46): a = (i+R(-.4, .4))*TAU/46; d = R(101, 109); aguja(math.cos(a)*d, math.sin(a)*d, a+R(-.9, .9), R(.15, .6), R(11, 21), R(3.4, 6), random_col(['#d9f4ff', '#8fd0ee', '#5aa7d8']))
 def marfil(): return mat('marfil', .28, noise=.14, nscale=.12, ao=.95, coat=.6)
 def encia(): return mat('encia', .3, noise=.3, nscale=.12, ao=.95, coat=.8)
 def quijada():   # media quijada: arco de encía con los colmillos hacia dentro (-y); la otra mitad es su espejo
