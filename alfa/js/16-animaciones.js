@@ -152,7 +152,7 @@ function drawAnimFx(Q, x, y, layer) {
       case 'cast': case 'summon': if (Q.c.id !== 'psiquico' && Q.c.id !== 'shinobi') runeCircle(x, y + 4, r * (A.k === 'summon' ? 2.6 : 1.9) * easeOut(Math.min(1, p * 3)), col, t * 2, Math.sin(p * Math.PI)); break;
       case 'power': if (hit) { dustRing(x, y, r * (1.2 + post * 2.4), (1 - post) * 0.8); efOnda(ctx, x, y, r * (1.2 + easeOut(post) * 4), post * 0.95, col, (1 - post) * 0.95, true); ctx.globalAlpha = 1; } break;
       case 'stomp': case 'slam': if (hit) { const fx = A.k === 'slam' ? x + Math.cos(a) * r * 2.6 : x, fy = A.k === 'slam' ? y + Math.sin(a) * r * 2.6 : y + 6;
-          efGrieta(ctx, fx, fy, r * 2.7, Math.min(1, (1 - post) * 2.6), a, Math.min(1, post * 5)); dustRing(fx, fy, r * (1 + post * 2.6), (1 - post) * 0.9); }
+          efGrietaDe(P, ctx, fx, fy, r * 2.7, Math.min(1, (1 - post) * 2.6), a, Math.min(1, post * 5)); dustRing(fx, fy, r * (1 + post * 2.6), (1 - post) * 0.9); }
         else if (A.k === 'stomp') { const up = Math.sin(pre * Math.PI * 0.85); ctx.globalAlpha = 0.5 - up * 0.12; const s = r * (1.25 + up * 0.35); ctx.drawImage(cdSoft('0,0,0'), x + up * 10 - s, y + 4 + up * 16 - s, s * 2, s * 2); ctx.globalAlpha = 1; }
         break;
       case 'vanish': for (let k = 0; k < 9; k++) { const aa = k * TAU / 9 + k, rr = r * (0.6 + p * 1.6); ctx.globalAlpha = (1 - p) * 0.8; efBocanada(ctx, x + Math.cos(aa) * rr, y + Math.sin(aa) * rr, r * (0.65 + p * 0.6), p, k % 2 ? '#7d8698' : '#a3abba', (1 - p) * 0.95, k); } break;

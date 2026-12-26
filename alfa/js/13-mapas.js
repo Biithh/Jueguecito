@@ -1708,7 +1708,7 @@ function drawZone(z, cx, cy) {
   if (z.type === 'evoz' && z.fx === 'gbtrap') { drawGbTrap2(z, cx, cy); return; }
   if (z.type === 'evoz' && z.fx === 'pjframe') { drawPjBig(z, cx, cy); return; }
   if (z.type === 'spikes') { drawSilkTrap(z, cx, cy); return; }
-  if (z.type === 'cracks' && artGet('fx-grieta')) { efGrieta(ctx, z.x - cx, z.y - cy, z.r * 1.08, Math.min(1, (z.life - z.t) * 1.4), z.ang || 0, Math.min(1, z.t * 7)); return; }
+  if (z.type === 'cracks' && artGet('fx-grieta')) { efGrietaDe(z.o, ctx, z.x - cx, z.y - cy, z.r * 1.08, Math.min(1, (z.life - z.t) * 1.4), z.ang || 0, Math.min(1, z.t * 7)); return; }
   if (z.type === 'tornado' && z.fx === 'sonic') { drawSonicTornado(z, cx, cy); return; }
   ctx.save();
   if (z.type === 'smoke' && (!z.o || z.o.c.id === 'sombra') && P && players.some(q => q.c.id === 'sombra')) { drawBatSmoke(z, cx, cy); return; }

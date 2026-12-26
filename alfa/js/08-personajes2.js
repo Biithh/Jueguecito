@@ -157,7 +157,7 @@ function mechSelfDestruct() {
     rings.push({ x: mx, y: my, r: 0, max: R * 1.3, t: 0, life: 0.7, color: '#fbcfe8' });
     burst(mx, my, '#f9a8d4', 60, 700, 6); dvBoomFx(mx, my, R);
     if (decals.length > 220) decals.shift();
-    decals.push({ x: mx, y: my, r: 90, color: '#1c1917', t: 0, rot: 0 });
+    decals.push({ pj: P.c.id, x: mx, y: my, r: 90, color: '#1c1917', t: 0, rot: 0 });
     game.shake = 24; game.flash = Math.max(game.flash, 0.25);
     sfx('nuke');
   });
@@ -244,7 +244,7 @@ function updateCharExtras(dt) {
       for (const e of enemies) if (!e.dead && d2(e.x, e.y, ch.x, ch.y) < (ch.r + e.r) ** 2) stun(e, 1.2);
       rings.push({ x: ch.x, y: ch.y, r: 0, max: ch.r * 1.3, t: 0, life: 0.6, color: '#111827' });
       if (decals.length > 220) decals.shift();
-      decals.push({ x: ch.x, y: ch.y, r: ch.r * 0.45, color: '#1c1917', t: 0, rot: 0 });
+      decals.push({ pj: P.c.id, x: ch.x, y: ch.y, r: ch.r * 0.45, color: '#1c1917', t: 0, rot: 0 });
       game.shake = Math.max(game.shake, 20); sfx('punch');
     }
   }

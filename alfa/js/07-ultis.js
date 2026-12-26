@@ -434,7 +434,7 @@ function useUlt() {
 
 function explosionAt(x, y, base, radius, color, quiet) {
   radius = radius || 95;
-  rings.push({ x, y, r: 0, max: radius, t: 0, life: EF_BOOM, color: color || '#fb923c' });
+  rings.push({ x, y, r: 0, max: radius, t: 0, life: EF_BOOM, color: color || '#fb923c', pj: P && P.c ? P.c.id : '' });
   burst(x, y, color || '#fb923c', Math.min(30, 8 + radius / 10), radius * 2.2, 3);
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (radius + e.r) * (radius + e.r)) damageEnemy(e, base);

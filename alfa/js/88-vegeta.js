@@ -79,7 +79,7 @@ function vgBigBangBoom(x, y, R, blue) {   // explosión (marca sincronizada + ad
 }
 function vgBoomGround(m, cx, cy) {   // cráter: suelo quemado con grietas brillantes que se apagan
   const g = ctx, f = m.t / m.life, x = m.x - cx, y = m.y - cy, R = m.r, al = f < 0.6 ? 1 : 1 - (f - 0.6) / 0.4;
-  g.save(); efGrieta(g, x, y, R * 0.95, al, m.seed, Math.min(1, m.t * 9));
+  g.save(); efGrietaDe(m.o, g, x, y, R * 0.95, al, m.seed, Math.min(1, m.t * 9));
   g.globalCompositeOperation = 'lighter'; g.strokeStyle = m.blue ? '#38bdf8' : '#93c5fd'; g.lineCap = 'round';
   for (let i = 0; i < 9; i++) { const a = vgH(i, m.seed + 3) * TAU, L = R * (0.4 + 0.45 * vgH(i, m.seed + 4)); g.globalAlpha = al * (1 - f) * 0.9; g.lineWidth = 3 * (1 - f) + 1; g.beginPath(); g.moveTo(x + Math.cos(a) * R * 0.15, y + Math.sin(a) * R * 0.15); g.lineTo(x + Math.cos(a + 0.15) * L * 0.55, y + Math.sin(a + 0.15) * L * 0.55); g.lineTo(x + Math.cos(a - 0.05) * L, y + Math.sin(a - 0.05) * L); g.stroke(); }
   g.globalAlpha = 0.6 * Math.max(0, 1 - f * 2.5); g.drawImage(rkGlowSpr(VG_BLUE), x - R * 1.3, y - R * 1.3, R * 2.6, R * 2.6);

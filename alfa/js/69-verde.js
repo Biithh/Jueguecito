@@ -41,7 +41,7 @@ function hkRocks(x, y, n, sp, a0, spread, big) { if (OPT.fx === 'bajo') n = Math
 function hkDust(x, y, n, R, sp, life) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.3, 0.3), d = rand(0.3, 1) * R; rfx({ k: 'hkdust', x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: Math.cos(a) * sp * rand(0.5, 1), vy: Math.sin(a) * sp * rand(0.5, 1), drag: 0.12, life: (life || 1) * rand(0.8, 1.3), s: rand(26, 44) }); } }
 function hkStar(x, y, s, a) { rfx({ k: 'hkstar', x, y, s, a: a || 0, life: 0.22 }); }
 function hkText(x, y, txt, s, col, line) { rfx({ k: 'hktxt', x, y, txt, s, col, line, life: 0.9 }); }
-function hkCrater(x, y, r, life) { kfx({ k: 'hkcrater', x, y, r, life: life || 4, v: Math.floor(Math.random() * 4), rot: Math.random() * TAU }); }
+function hkCrater(x, y, r, life) { kfx({ k: 'hkcrater', pj: P && P.c ? P.c.id : '', x, y, r, life: life || 4, v: Math.floor(Math.random() * 4), rot: Math.random() * TAU }); }
 
 // ---------------------------------------------------------------- puñetazos (básico)
 function hkPunch(hits) {
@@ -123,7 +123,7 @@ function drawVerdeGround(cx, cy) {
   for (const o of KFX) {
     if (o.k !== 'hkcrater' && o.k !== 'hkcone' && o.k !== 'hkstep') continue;
     const f = o.t / o.life, al = Math.min(1, o.t / 0.06) * (f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1), x = o.x - cx, y = o.y - cy;
-    if (o.k === 'hkcrater') { if (artGet('fx-grieta')) { if (!zones.some(z => z.type === 'cracks' && Math.abs(z.x - o.x) + Math.abs(z.y - o.y) < 40)) efGrieta(g, x, y, o.r * 1.1, al, o.rot, Math.min(1, o.t / 0.14)); continue; } const s = o.r * 2 * (o.t < 0.12 ? 0.7 + rkBack(o.t / 0.12) * 0.3 : 1); g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -s / 2, -s / 2, s, s); g.restore(); }
+    if (o.k === 'hkcrater') { if (artGet('fx-grieta')) { if (!zones.some(z => z.type === 'cracks' && Math.abs(z.x - o.x) + Math.abs(z.y - o.y) < 40)) efGrietaDe({ c: { id: o.pj } }, g, x, y, o.r * 1.1, al, o.rot, Math.min(1, o.t / 0.14)); continue; } const s = o.r * 2 * (o.t < 0.12 ? 0.7 + rkBack(o.t / 0.12) * 0.3 : 1); g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -s / 2, -s / 2, s, s); g.restore(); }
     else if (o.k === 'hkcone') { const grow = rkOut(Math.min(1, o.t / 0.35)), S = o.R * 2.1; g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(o.a); g.beginPath(); g.arc(0, 0, o.R * grow * 1.05, 0, TAU); g.clip(); g.drawImage(hkConeSpr(), -S / 2, -S / 2, S, S); const lw = OPT.fx === 'bajo' ? 8 : 20; for (let i = 0; i < lw; i++) { const b = (srnd(i, 3031) - 0.5) * 1.5, d = o.R * (0.12 + 0.86 * Math.sqrt(srnd(i, 3032))) * grow; efPiedra(g, Math.cos(b) * d, Math.sin(b) * d, 5 + 12 * srnd(i, 3033) * (1 - d / o.R * 0.5), i, i * 1.7 + grow * 4, 1); } g.restore(); }
     else if (o.k === 'hkstep') { g.save(); g.globalAlpha = al * 0.8; g.translate(x, y); g.rotate(o.rot); g.drawImage(hkCraterSpr(o.v), -14, -14, 28, 28); g.restore(); }
   }
