@@ -52,6 +52,8 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Mapas**: tiendas de tres formas, islote del faro con casa y huerto, nubes de cubos con volumen, pantallas de Shibuya sin repetir y puente de basalto en el Reino de Fuego.
 - **Habilidades**: repasadas las segundas habilidades. Rehechas la trenza de Gemini, la bola de aire de Aang, la barrera de Shang-Chi, las Espadas del caos, la jaula de Linterna Verde, la escopeta de fuego, la seda de Hornet y el rayo de los ojos.
 - **Combate**: cada jefe dispara un proyectil propio y cada personaje rompe el suelo a su manera.
+- **Rincones nuevos**: mercado de Cubos con tres oficios, campamento de una expedición en el Glaciar, laboratorio de la Nave con un tanque roto y su rastro, charcos de lluvia en la época medieval y croquet y carretilla en los jardines de la base.
+- **Retratos**: los 138 caben enteros en los menús (se cortaban diez, entre ellos el pico de Steve y las cuchillas de Eren y Depredador). Cuchillos del Chef y del Impostor modelados.
 - **Sin probar**: gráfica y móvil reales, sonido de oído y conexión real.
 
 ## Alfa · Ronda 32 del evaluador: nota 9,78 y su lista corregida (25-12-2026)
