@@ -1,4 +1,5 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Retoques pequeños en la base.
 - Quitado el borde que resaltaba a tu personaje cuando te rodeaban.
 - Los mapas abiertos ya no se cortan en seco: valla electrificada en el Jurásico, cerca de troncos en el Camping, verja en Halloween, cañón en el desierto, muro de hielo en la nieve… 13 mapas con su propio cierre.
 - Diez técnicas rehechas: Tron deshace en cubos, el control del tiempo de Shadow, el vinilo de Lúcio, el Hadouken de Ryu, el portal de Rick, Clippy, el vuelo de Desdentao, el pico de Steve y los giros con arma grande de Reaper, Link, Finn y Eren.
