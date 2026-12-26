@@ -295,3 +295,21 @@ function bfBoom(g, E, x, y, u) {
   g.globalCompositeOperation = 'source-over'; for (let i = 0; i < (low ? 7 : 20); i++) { const a = i * 2.39996 + E.k * 8, v = 0.55 + 0.6 * srnd(i, 8861), d = E.R * v * (0.25 + 0.95 * o), s = (0.9 + 1.5 * srnd(i, 8862)) * (1 - u), X = Math.cos(a) * d, Y = Math.sin(a) * d - 26 * Math.sin(Math.PI * Math.min(1, u * 1.2)) * srnd(i, 8863), L = s * (2 + 7 * (1 - o)); g.save(); g.translate(X, Y); g.rotate(a); g.globalAlpha = al; for (const [z, c] of [[1.9, 'rgba(24,150,70,.45)'], [1, i % 3 ? '#a8ffbe' : '#ffffff']]) { g.fillStyle = c; g.beginPath(); g.moveTo(-L * 2.2 * z, 0); g.quadraticCurveTo(0, -s * 1.3 * z, s * z, -s * 0.5 * z); g.quadraticCurveTo(s * 1.6 * z, 0, s * z, s * 0.5 * z); g.quadraticCurveTo(0, s * 1.3 * z, -L * 2.2 * z, 0); g.fill(); } g.restore(); }   // gotas de plasma
   g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }
+
+// ---------------------------------------------------------------- Grok «Respuesta sarcástica»: tres carcajadas en onda, cada una con sus «JA» de bulto montados encima, más grandes cuanto más lejos
+function gkJa() {
+  return efEstHoja('gkja', 192, (q, h) => {
+    q.font = 'italic 900 92px Inter, "Segoe UI", system-ui, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.lineJoin = 'round'; q.fillStyle = q.strokeStyle = '#05070c'; q.lineWidth = 20; for (let i = 7; i >= 0; i--) q.strokeText('JA', i * 0.9, i * 1.3);
+    for (let i = 7; i > 0; i--) { q.fillStyle = i > 5 ? '#27304a' : '#46557d'; q.fillText('JA', i * 0.9, i * 1.3); } const G = q.createLinearGradient(0, -h * 0.36, 0, h * 0.36); G.addColorStop(0, '#ffffff'); G.addColorStop(0.55, '#f1f5fb'); G.addColorStop(1, '#b5c4e2'); q.fillStyle = G; q.fillText('JA', 0, 0);
+  });
+}
+function gkRisa(g, x, y, o) {
+  const low = OPT.fx === 'bajo', im = gkJa(), A = 0.7; g.save(); g.translate(x, y); g.rotate(o.a); g.lineCap = g.lineJoin = 'round';
+  for (let i = 0; i < 3; i++) {
+    const u = clamp((o.t - i * 0.14) / 0.68, 0, 1); if (u <= 0 || u >= 1) continue; const R = 34 + 262 * (1 - (1 - u) ** 2), al = Math.min(1, (1 - u) * 3.2, u * 12);
+    for (let j = 0; j < (low ? 1 : 3); j++) { const r = R - j * 11; if (r < 20) continue; const T = new Path2D(), N = 40; for (let k = 0; k <= N; k++) { const c = -A + 2 * A * k / N, d = r + (6 - j) * (1 - u) * Math.sin(k * 1.15 + i * 2 + o.t * 34); T.lineTo(Math.cos(c) * d, Math.sin(c) * d); }
+      g.globalAlpha = al * (0.55 - j * 0.15); g.strokeStyle = '#0b1220'; g.lineWidth = 7 - j * 2; g.stroke(T); g.globalAlpha = al * (0.95 - j * 0.28); g.strokeStyle = j ? '#a9bbdd' : '#ffffff'; g.lineWidth = 3.4 - j; g.stroke(T); }
+    const n = i === 1 ? 2 : 3, s = (17 + 25 * u) * (1 + 0.13 * Math.sin(o.t * 30 + i * 2) * (1 - u)); for (let k = 0; k < n; k++) { const c = (k - (n - 1) / 2) * 0.46, d = R - 16 - 6 * u; g.save(); g.translate(Math.cos(c) * d, Math.sin(c) * d); g.rotate(-o.a + (srnd(i * 5 + k, 973) - 0.5) * 0.5 + 0.12 * Math.sin(o.t * 26 + k * 2)); g.globalAlpha = al; g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
+  }
+  g.restore(); g.globalAlpha = 1;
+}

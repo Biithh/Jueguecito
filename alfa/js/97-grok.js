@@ -65,7 +65,7 @@ function gkThread() {   // evolución «Hilo»: otra publicación sale hacia atr
 function gkSarcasm() {
   const hit = coneHit(300, 1.4, 25 * P.wDmg, 40, false); for (const e of hit) stun(e, 1.5);
   hit.slice(0, 5).forEach((e, i) => rfx({ k: 'gkquip', x: e.x, y: e.y, o: e, life: 1.4, s: GK_QUIPS[(Math.random() * GK_QUIPS.length) | 0] }));
-  rfx({ k: 'gkcone', x: P.x, y: P.y, a: P.angle, life: 0.8 }); rkGlow(P.x + Math.cos(P.angle) * 60, P.y + Math.sin(P.angle) * 60, 90, 0.2, GK_W);
+  rfx({ k: 'gkcone', x: P.x, y: P.y, a: P.angle, life: 1 }); rkGlow(P.x + Math.cos(P.angle) * 60, P.y + Math.sin(P.angle) * 60, 90, 0.2, GK_W);
   game.shake = Math.max(game.shake, 5); sfx('zap');
 }
 
@@ -172,11 +172,8 @@ aiReg('gk', {
     } else if (k === 'gkend') {   // «¡VIRAL!» al acabar los saltos
       const s = f < 0.2 ? rkBack(f / 0.2) * 1.1 : 1.1, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1; g.save(); g.translate(x, y - 56 - f * 14); g.scale(s, s); g.globalAlpha = al;
       g.font = '900 16px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#000'; const txt = o.n >= 4 ? '¡VIRAL!' : 'Publicado'; g.strokeText(txt, 0, 0); g.fillStyle = '#f8fafc'; g.fillText(txt, 0, 0); g.restore();
-    } else if (k === 'gkcone') {   // la respuesta sale como un abanico de líneas de texto blancas
-      for (let i = 0; i < (OPT.fx === 'bajo' ? 2 : 3); i++) { const u = clamp((o.t - i * 0.09) / 0.5, 0, 1); if (u > 0 && u < 1) efArco(g, x, y, 24 + 276 * rkOut(u), u, ['#ffffff', '#9fb4d8', '#e6ecf8'][i], (1 - u) * 0.95, o.a, 0.7); }
-      g.save(); g.font = 'italic 900 20px "Trebuchet MS", "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; for (let i = 0; i < 9; i++) {   // la carcajada: «JA» que salen rodando y crecen con la distancia
-        const u = clamp((o.t - i * 0.035) / 0.6, 0, 1); if (u <= 0 || u >= 1) continue; const v = o.a - 0.58 + (i % 5) * 0.29 + (srnd(i, 971) - 0.5) * 0.16, d = 36 + (190 + 80 * srnd(i, 972)) * rkOut(u), z = 0.5 + 0.75 * rkOut(u); g.save(); g.translate(x + Math.cos(v) * d, y + Math.sin(v) * d - Math.abs(Math.sin(u * 9 + i)) * 12); g.rotate((srnd(i, 973) - 0.5) * 0.9 + 0.25 * Math.sin(u * 10 + i)); g.scale(z, z); g.globalAlpha = Math.min(1, (1 - u) * 3);
-        g.lineWidth = 6; g.strokeStyle = '#05070c'; g.strokeText('JA', 0, 0); const q = g.createLinearGradient(0, -10, 0, 10); q.addColorStop(0, '#ffffff'); q.addColorStop(1, '#a9b8d6'); g.fillStyle = q; g.fillText('JA', 0, 0); g.restore(); } g.restore();
+    } else if (k === 'gkcone') {   // la carcajada
+      gkRisa(g, x, y, o);   // 162-alardes.js
     } else if (k === 'gkquip') {   // bocadillo sarcástico encima del mob aturdido
       const e = o.o, bx = (e && !e.dead ? e.x - o.x : 0) + x, by = (e && !e.dead ? e.y - o.y : 0) + y - (e ? e.r : 14) - 18, s = f < 0.12 ? rkBack(f / 0.12) : 1, al = f > 0.78 ? 1 - (f - 0.78) / 0.22 : 1;
       g.save(); g.translate(bx, by); g.scale(s, s); g.globalAlpha = al; g.font = '800 10px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(o.s).width + 14;
