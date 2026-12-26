@@ -738,6 +738,8 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Charcos de la época medieval**: `charcos.py` los compone sobre la foto **sin charcos** y sigue las juntas del empedrado. No lo pases dos veces sobre la misma foto.
   - **Tanques de la Nave**: cada espécimen está en la foto y `148-nave.js` recorta su círculo y lo gira. El cuarto está roto y vacío a propósito.
   - **Arma de mano nueva**: función en `arte/manos.py` al final de `LISTA`, `ESC=2 python -B manos.py x.png piezas`, `manos.py monta x.png` y su nombre en `MANOS` (`js/153-manos.js`). Si el arma cambia de tamaño, cambia también la caja del personaje en `AV_CAJA` (`js/14-aspecto.js`) o el retrato la corta.
+  - **Estación**: `vida()` en `arte/estrella.py` es el último paso y tiene una función por sector (`v_hangar`, `v_puente`…). Las torretas de monedas salen de `FT_DATA.estrella.torretas` (`gen()` en `146-fotos.js`): la peana está en la foto y la cabeza la dibuja `drawTurrets`. El anfitrión avisa de las encendidas con `sendTurrets()` y en `propsMsg().tu`. Un mapa modelado que pierda objetos que se usan (torretas, metro, cuadros) hay que devolvérselos en su `gen()`.
+  - **Coliseo**: `juegos()` en `arte/coliseo.py` es el último paso (coloso caído, jaula, patio, escorpión, metas). El león y los aprendices los mueve `FT.coliseo.ground`.
   - **Emblema propio**: dibuja la silueta en `arte/datos-emblemas.json` (`formas`, caja de 512) y vuelve a pasar `emblemas.js` y `emblemas.py`. La granada es nuestra.
 
 ### Cómo se ejecuta, se prueba y se publica
