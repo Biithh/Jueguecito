@@ -2946,3 +2946,9 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Jefes y menús**: muro de aurora por jefe, Coloso rehecho, un símbolo por logro, bestiario con pistas, 48 iconos de mejora y juego completo en móvil vertical.
 - **Ataques**: repaso del ataque básico de los 138 y de las habilidades más flojas. Daños y recargas, iguales.
 - **Sin probar**: móvil y gráfica reales, sonido de oído y partidas en línea con conexión real.
+
+## Alfa · Ronda 34: armas de mano, técnicas flojas y tiendas (26-12-2026)
+- **Tiendas de campaña** de lona cosida en Desierto, Cristal, Nieve, Jurásico, Sanctum, Ooo y Bosque, además del Camping.
+- **Reino Helado**: en una ventana estrecha de ordenador la barra de progreso baja a una segunda fila y la ayuda de teclas ya no queda tapada.
+- **Hojas nuevas**: katanas de Deadpool (se desenvainan desde la espalda), Tanjiro y Enten; cuchillas a segmentos de Eren. La escopeta de Doom Slayer se adelanta para que se vea entera.
+- **Técnicas rehechas** (solo aspecto): «Tun tun tun» (el suelo suena como un tronco hueco), BFG (plasma con latigazos y cúpula hueca, sin humo) y la carcajada de Grok.

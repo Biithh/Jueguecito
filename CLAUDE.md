@@ -692,6 +692,10 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - Armas: `alHilos` (estela pegada al filo), `HELD_GIRO` y `av` (giro del arma en la mano), `mnPico`/`mnBrazos`/`mnBarre` (pico de Steve), `alYoyos`, `alRato`, `tzCuerpo`, `EF_PORTAL`.
   - Menús: `conMas` avisa de que hay más abajo (lo llama `openPanel`); `hudBarra`; `esTxt` pone la coma decimal y los espacios que no se parten (`ES_UNI`). En móvil no hay barras de C ni de definitiva: van en los botones.
   - `mapa.py` `tienda`: cada paño lleva sus propios vértices para que la raya de la lona salga limpia.
+- **Ronda 34 (26-12-2026, alfa)**. Lo que hay que saber al añadir cosas:
+  - Katanas: `alKatana(clave, C)` en `js/162-alardes.js` hace la hoja una vez por clave (la mano en el centro, la punta a +x); `fnKatana(L, {id, …})` la usa en las fichas. `AL_ACERO` son los colores del acero corriente. `alCuter()` es la hoja a segmentos.
+  - `EF_BFG` es otro color reservado de explosión: `efBooms` se lo pasa a `bfBoom`. No uses `#4ade83` para otra cosa.
+  - Desierto, Sanctum y Ooo se empaquetan con `empaquetar.py mapa foto.png 84 .935`; sin ese último número sus claros salen quemados.
 
 ### Cómo se ejecuta, se prueba y se publica
 - **Ejecutar**: abrir `index.html` en el navegador (funciona con `file://`) o servir la carpeta
