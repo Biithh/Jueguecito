@@ -884,7 +884,7 @@ function volume(x, y, R, rim) {
 }
 const VIS_SCALE = 1.2;   // los personajes se dibujan un poco más grandes de lo que mide su cuerpo real
 // contorno de luz del personaje cuando lo rodean o lo tapa el humo: su propia silueta, engordada y hueca (nada de círculos)
-const SI = { k: 0, t: -1, hum: 0, a: null, b: null, on: 0 }, SI_L = 190;
+const SI = { k: 0, t: -1, hum: 0, a: null, b: null, c: null, d: null, on: 0 }, SI_L = 190;
 function siMide() {   // 0 = se ve de sobra; 1 = rodeado del todo
   if (SI.t === game.t) return SI.k; const dt = clamp(game.t - SI.t, 0, 0.1); SI.t = game.t; SI.on = 0; if (game.lobby || P.dead) return SI.k = 0;
   let n = 0; for (const e of enemies) if (!e.dead) { const d = Math.hypot(e.x - P.x, e.y - P.y) - e.r; if (d < 95) n += e.r > 30 ? 2 : 1; }
@@ -893,11 +893,13 @@ function siMide() {   // 0 = se ve de sobra; 1 = rodeado del todo
 }
 function siContorno(c, AV, x, y) {
   const q = OPT.fx === 'bajo' ? 1 : 1.5, N = Math.ceil(SI_L * q), o = AV[3], z = o.scale || 1; if (z > 1.5) return;   // de gigante no hace falta
-  if (!SI.a || SI.a.width !== N) { SI.a = document.createElement('canvas'); SI.b = document.createElement('canvas'); SI.a.width = SI.a.height = SI.b.width = SI.b.height = N; }
+  if (!SI.a || SI.a.width !== N) for (const k of 'abcd') { SI[k] = document.createElement('canvas'); SI[k].width = SI[k].height = N; }
   const A = SI.a.getContext('2d'), B = SI.b.getContext('2d'), H = SI_L / 2; A.setTransform(1, 0, 0, 1, 0, 0); A.globalCompositeOperation = 'source-over'; A.globalAlpha = 1; A.clearRect(0, 0, N, N); A.setTransform(q, 0, 0, q, 0, 0);
   withCtx(A, () => { ctx.save(); try { drawAvatar(c, H + AV[0] - x, H + AV[1] - y, AV[2], Object.assign({}, o, { sinSombra: true })); } catch (e) { } ctx.restore(); });
   A.setTransform(1, 0, 0, 1, 0, 0); A.globalAlpha = 1; A.globalCompositeOperation = 'source-in'; A.fillStyle = '#fffbe9'; A.fillRect(0, 0, N, N);
-  const ro = r => { for (let i = 0; i < 12; i++) B.drawImage(SI.a, Math.cos(i * TAU / 12) * r * q, Math.sin(i * TAU / 12) * r * q); }; B.globalCompositeOperation = 'source-over'; B.clearRect(0, 0, N, N); ro(6.2); B.globalCompositeOperation = 'source-in'; B.fillStyle = shade(efHondo(efTono(c.color)), -0.45); B.fillRect(0, 0, N, N); B.globalCompositeOperation = 'source-over'; ro(3.4); B.globalCompositeOperation = 'destination-out'; B.drawImage(SI.a, 0, 0); SI.on = 1;   // filo claro y, por fuera, otro oscuro de su color: como una pegatina, se lee sobre cualquier montón
+  const C = SI.c.getContext('2d'), D = SI.d.getContext('2d'), ro = (G, im, r, n, a0) => { for (let i = 0; i < n; i++) G.drawImage(im, Math.cos(a0 + i * TAU / n) * r * q, Math.sin(a0 + i * TAU / n) * r * q); };
+  C.clearRect(0, 0, N, N); ro(C, SI.a, 1.85, 4, 0); D.clearRect(0, 0, N, N); ro(D, SI.c, 1.85, 4, TAU / 8);   // se ensancha en dos pasos cortos y el borde de fuera parte de lo ya ensanchado: 15 copias en vez de 24
+  B.globalCompositeOperation = 'source-over'; B.clearRect(0, 0, N, N); ro(B, SI.d, 2.8, 6, 0); B.globalCompositeOperation = 'source-in'; B.fillStyle = shade(efHondo(efTono(c.color)), -0.45); B.fillRect(0, 0, N, N); B.globalCompositeOperation = 'source-over'; B.drawImage(SI.d, 0, 0); B.globalCompositeOperation = 'destination-out'; B.drawImage(SI.a, 0, 0); SI.on = 1;   // filo claro y, por fuera, otro oscuro de su color: como una pegatina, se lee sobre cualquier montón
   ctx.save(); ctx.globalAlpha *= SI.k * 0.7; ctx.drawImage(cdSoft('6,8,18'), x - 58, y - 56, 116, 116); ctx.globalAlpha = Math.min(1, SI.k) * 0.95; ctx.drawImage(SI.b, x - H, y - H, SI_L, SI_L); ctx.restore();
 }
 function siEncima(cx, cy) {   // el humo pinta después: el contorno se repasa por encima
