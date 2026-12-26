@@ -1,5 +1,6 @@
 # Saca las fotos de los mapas a 2 píxeles por unidad y las corta en baldosas (img/arte/mapas/<mapa>/ij.webp), que el juego pide según hacen falta (js/baldosas.js).
 #   python nitidez.py carpeta_modelos [mapas…]     carpeta_modelos: la de Real-ESRGAN para ncnn (realesr-animevideov3-x2.param y .bin, github.com/xinntao/Real-ESRGAN)
+#       ANTES=carpeta con la foto anterior: solo rehace las baldosas que han cambiado
 #   python nitidez.py carpeta_modelos hojas [hojas…]     lo mismo para las hojas de piezas, sobre el propio archivo
 # Entrada: img/arte/<mapa>.webp (1,2 px por unidad). Cada baldosa cubre 640 unidades y lleva 8 px de más por cada lado para que no se vean las juntas.
 import sys, os, re, glob, time
@@ -25,6 +26,17 @@ def mapa(n, ancho):
         for j in range(-(-H // P)):
             q = f'{d}/{i}{j}.webp'; Image.fromarray(g[j * P:min(H, j * P + P) + 2 * B, i * P:min(W, i * P + P) + 2 * B]).save(q, quality=80, method=5); peso += os.path.getsize(q)
     print(n, W, H, 'alfa' if alfa else '', f'{peso / 1e6:.1f} MB', f'{time.time() - t:.0f} s', flush=True)
+def cambios(n, ancho, antes):   # solo las baldosas que han cambiado respecto a la foto anterior: un minuto en vez de cinco
+    from PIL import ImageChops
+    t = time.time(); f = Image.open(f'{FOTOS}/{n}.webp'); o = Image.open(f'{antes}/{n}.webp'); assert f.size == o.size, 'otro tamaño: rehacer entera'; W = round(ancho * E); H = round(f.height * W / f.width); k = f.width / W; P = L * E; alfa = f.convert('RGBA').getchannel('A'); alfa = None if alfa.getextrema()[0] > 250 else alfa; f = f.convert('RGB'); d = ImageChops.difference(f, o.convert('RGB')).convert('L').filter(ImageFilter.GaussianBlur(2)); hechas = []
+    for i in range(-(-W // P)):
+        for j in range(-(-H // P)):
+            c = [max(0, int((i * P - B) * k)), max(0, int((j * P - B) * k)), min(f.width, int(((i + 1) * P + B) * k) + 1), min(f.height, int(((j + 1) * P + B) * k) + 1)]
+            if d.crop(c).getextrema()[1] < 9: continue
+            M = 24; e = [max(0, c[0] - M), max(0, c[1] - M), min(f.width, c[2] + M), min(f.height, c[3] + M)]; r = f.crop(e); w, h = round(r.width / k), round(r.height / k); g = Image.blend(r.resize((w, h), Image.BICUBIC), doble(r).resize((w, h), Image.LANCZOS), .86).filter(ImageFilter.UnsharpMask(1.1, 45, 2))
+            if alfa: g.putalpha(alfa.crop(e).resize((w, h), Image.LANCZOS))
+            q = f'{A}/img/arte/mapas/{n}/{i}{j}.webp'; T = Image.open(q).size; a = np.asarray(g); x0, y0 = round(i * P - B - e[0] / k), round(j * P - B - e[1] / k); a = np.pad(a, ((B * 2, B * 2), (B * 2, B * 2), (0, 0)), 'edge')[y0 + B * 2:, x0 + B * 2:][:T[1], :T[0]]; assert a.shape[:2] == (T[1], T[0]), (a.shape, T); Image.fromarray(a).save(q, quality=80, method=5); hechas.append(f'{i}{j}')
+    print(n, len(hechas), 'baldosas:', *hechas, f'{time.time() - t:.0f} s', flush=True)
 def suma(z, r):   # suma de la ventana de radio r alrededor de cada punto
     for e in (0, 1): z = np.moveaxis(z, e, 0); k = np.cumsum(np.concatenate([np.zeros((r + 1,) + z.shape[1:]), z, np.zeros((r,) + z.shape[1:])]), 0); z = np.moveaxis(k[2 * r + 1:] - k[:-2 * r - 1], 0, e)
     return z
@@ -45,4 +57,4 @@ if len(sys.argv) > 2 and sys.argv[2] == 'hojas':
         if not n.endswith('-s'): hoja(n)
     sys.exit()
 todos = [os.path.basename(q)[:-7] for q in sorted(glob.glob(A + '/img/arte/*-s.webp'))]; todos = [n for n in todos if os.path.exists(f'{FOTOS}/{n}.webp')]
-for n in sys.argv[2:] or todos: mapa(n, CAJA.get(n) or (2200 if n.startswith('era_') else 3200))
+for n in sys.argv[2:] or todos: an = CAJA.get(n) or (2200 if n.startswith('era_') else 3200); cambios(n, an, os.environ['ANTES']) if os.environ.get('ANTES') else mapa(n, an)

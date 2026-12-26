@@ -1,4 +1,10 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Quitado el borde que resaltaba a tu personaje cuando te rodeaban.
+- Los mapas abiertos ya no se cortan en seco: valla electrificada en el Jurásico, cerca de troncos en el Camping, verja en Halloween, cañón en el desierto, muro de hielo en la nieve… 13 mapas con su propio cierre.
+- Diez técnicas rehechas: Tron deshace en cubos, el control del tiempo de Shadow, el vinilo de Lúcio, el Hadouken de Ryu, el portal de Rick, Clippy, el vuelo de Desdentao, el pico de Steve y los giros con arma grande de Reaper, Link, Finn y Eren.
+- Cada logro tiene su propio símbolo y enseña cuánto te falta. El bestiario va por secciones, con la silueta de lo que no has visto y una pista de dónde encontrarlo.
+- Más de cien iconos nuevos para las mejoras, y la pausa las enseña casi todas de un vistazo.
+- Mapas con novedades: medallón del Coliseo, plazoleta de la Nieve, huerta del Camping, cabañas de El Claro y el salto del río del Bosque.
 - Arreglado: con el motor gráfico propio salía un cuadro blanco encima de tu personaje cuando te rodeaban.
 - La base cambia con la época del año: Navidad (ahora mismo), Halloween, primavera y verano. En Opciones puedes elegir la que quieras.
 - Halloween: siempre de noche, con murciélagos, tumbas, un caldero y fantasmas que se tapan la cara si los miras.
@@ -6,7 +12,6 @@
 - Verano: playa, palmeras, flotadores en el estanque y una pelota para darle patadas.
 - Navidad: prados nevados, abetos con adornos de medio multiverso, luces, muñecos de nieve y un trenecito.
 - Mario saca el champiñón de un bloque y crece, la granada de Bakugo deslumbra de verdad y Badeline sale de un espejo que estalla.
-- Cuando te rodea una horda, tu personaje se destaca para que no lo pierdas de vista.
 - En el móvil se puede jugar de pie: el marcador y las opciones caben, y los textos hablan de los botones de la pantalla.
 - Motor gráfico propio: el juego ya no depende del navegador para dibujar y usa tu tarjeta gráfica directamente. Mucho más fluido.
 - Medidor de fluidez: en Ajustes o con la tecla F3. También puedes copiar un informe para saber qué frena el juego.

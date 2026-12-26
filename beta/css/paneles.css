@@ -44,7 +44,7 @@
 .pzq b{display:block;font:900 21px/1.1 var(--fu)}.pzq span{color:var(--pg);font-size:13px;font-weight:600}
 .pzd{display:flex;gap:7px;margin-left:auto}.pzd div{text-align:center;padding:7px 11px;border-radius:12px;background:var(--po);min-width:56px}.pzd b{font-size:18px;font-variant-numeric:tabular-nums}.pzd small{color:var(--pg);font-size:11px;font-weight:700}
 #pause .uplist{max-width:none;max-height:none;overflow:visible;display:block;text-align:left;font-size:14px;color:#e6e2fa}
-#pause .pzm{display:flex;flex-wrap:wrap;gap:6px;max-height:min(180px,26vh);overflow:auto;margin-top:10px}#pause .pzm span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border:0;border-radius:10px;background:var(--pp);font-size:13px;font-weight:700;color:#e6e2fa!important}#pause .pzm .mico{--s:24px}.pzv{color:var(--pg);font-size:13px;font-weight:600}
+#pause .pzm{display:grid;grid-template-columns:repeat(auto-fill,minmax(146px,1fr));gap:5px;max-height:min(236px,32vh);overflow:auto;margin-top:10px}#pause .pzm span{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 4px;border:0;border-radius:10px;background:var(--pp);font-size:13px;font-weight:700;color:#e6e2fa!important}#pause .pzm .mico{--s:24px}.pzv{color:var(--pg);font-size:13px;font-weight:600}
 /* ---------- logros y bestiario */
 #achPanel,#perkPanel,#synPanel{--an:1080px}#achPanel .pcaja,#perkPanel .pcaja,#synPanel .pcaja{height:calc(100dvh - 24px)}
 .pcaja .achs,.pcaja .synlist{flex:1 1 auto!important;min-height:0;overflow:auto;max-width:none;max-height:none;width:auto;padding:2px 6px 6px 2px;align-content:start}
@@ -154,3 +154,5 @@
 #options .opt.entera{flex-flow:column nowrap;align-items:stretch;gap:8px;padding-bottom:9px}
 #options .opt.entera .seg{flex:none;display:grid;grid-template-columns:repeat(3,1fr);width:100%;box-sizing:border-box}
 #options .opt.entera .seg button{min-width:0;text-align:center}
+
+#pause .pzm span{min-width:0;font-size:12.5px;line-height:1.15;padding:3px 8px 3px 3px}@media (max-width:760px) and (orientation:portrait){#pause .pzm{max-height:min(300px,36vh)}#pause .pzm span{font-size:12px}}

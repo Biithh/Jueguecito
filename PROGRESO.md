@@ -3,6 +3,11 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Segunda tanda de ideas de la alfa (26-12-2026, beta)
+- Hecho a nuestra manera: diez técnicas, símbolo y progreso de cada logro, bestiario por secciones, iconos de mejora, pausa en rejilla, 13 lindes de mapa y salto del río. Fotos al día de Bosque, Camping, El Claro, Coliseo y Nieve.
+- No adaptado porque la beta ya lo tenía igual o mejor: Coloso (jefe), muralla del jefe, Capitán América, Genji, Topo, Kai, Hulk, MrBeast, Kirby, Shang-Chi, Lobezno, Mechamaru… ni lo que es de su base o de su Deshielo (cascada, colmenas, castillos).
+- **Sin comprobar**: tarjeta gráfica y móvil reales.
+
 ## Cuatro estilos de la base (26-12-2026, beta)
 - Navidad, Halloween, primavera y verano (`js/estilos-base.js`), por fecha o a mano en Opciones. Suelo, árboles, objetos, guirnaldas, tiempo y vecinos propios de cada uno; también en el menú.
 - Probado: se llega a todo a pie en los cuatro, pelota sin colarse en nada, ordenador y móvil de pie, y en línea el invitado ve el estilo del anfitrión.

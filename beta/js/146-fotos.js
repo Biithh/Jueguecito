@@ -26,7 +26,7 @@ function ftGen() {   // lo que choca: igual en todos los jugadores, así que al 
   if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
 function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro
-function ftPreload(k) { Baldosas.trae(k); }
+function ftPreload(k) { Baldosas.trae(k); if (FT_LINDE[k]) artGet('linde-' + FT_LINDE[k]); }
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 function ftFloor(cx, cy) {
   const g = ctx, F = FT[curBiome], t = game.t, low = OPT.fx === 'bajo';
@@ -75,6 +75,37 @@ function ftNoria(g, x, y, k, rot, t, w) {   // rueda de molino modelada: 6 fotog
 let ftAirT = 0;
 const hayDebajo = (x, y, w, h) => { for (const e of enemies) if (!e.dead && Math.abs(e.x - x) < w + e.r * 0.4 && Math.abs(e.y - y) < h + e.r * 0.4) return true; return false; };   // ¿tapa algún enemigo esta pieza alta? entonces se aclara
 const domTapa = (x, y, r) => zones.some(z => ((z.type === 'domain' && z.hp > 0) || z.type === 'concert' || z.fx === 'hqdom') && z.t < z.life && d2(z.x, z.y, x, y) < (z.r + r * 0.6) ** 2) || players.some(q => q.frField && q.frField.t > 0 && d2(q.frField.x, q.frField.y, x, y) < (q.frField.R + r * 0.6) ** 2);   // dentro de un dominio o de un escenario no asoman las copas del mapa
+// salto de agua visto desde arriba: hebras que aceleran al caer por el borde, espuma que rompe al pie y ondas que se abren río abajo. (x, y) = centro del borde, W = medio ancho, L = lo que cae, C = lo que corre la espuma
+let ftHebras = null;
+function ftHebra() {   // 160 × 512 que casa por arriba y por abajo (y se repite a los 256): cortina de agua con mechones largos de tres tonos
+  if (ftHebras) return ftHebras; const c = ftHebras = document.createElement('canvas'); c.width = 160; c.height = 512; const g = c.getContext('2d'); g.fillStyle = '#4fb0c4'; g.fillRect(0, 0, 160, 512);
+  for (const [n, col, w0, w1] of [[16, '#3593ab', 8, 14], [22, '#8bd6e2', 7, 13], [20, '#d3f3f8', 5, 10], [12, '#ffffff', 3, 6]]) for (let i = 0; i < n; i++) { const x = srnd(i, 7100 + n) * 160, y = srnd(i, 7101 + n) * 256, l = 90 + srnd(i, 7102 + n) * 140, w = w0 + srnd(i, 7103 + n) * (w1 - w0); g.fillStyle = col; for (const d of [-256, 0, 256]) for (const e of [-160, 0, 160]) { g.beginPath(); g.moveTo(x + e, y + d); g.bezierCurveTo(x + e + w, y + d + l * .2, x + e + w, y + d + l * .7, x + e, y + d + l); g.bezierCurveTo(x + e - w, y + d + l * .7, x + e - w, y + d + l * .2, x + e, y + d); g.fill(); } }
+  return c;
+}
+function ftCascada(g, x, y, W, L, C, t, low) {
+  const h = ftHebra(), n = low ? 10 : 22, lab = u => 7 * (1 - u * u) + 2.5 * Math.sin(u * 5 + 1), pie = u => L + 7 * (1 - u * u) + 3 * Math.sin(u * 9 + t * 3) + 2 * Math.sin(u * 17 - t * 5); g.save(); g.translate(x, y);
+  g.globalAlpha = .6; g.drawImage(cdSoft('6,40,52'), -W * 1.15, L * .5, W * 2.3, L * 1.3); g.globalAlpha = 1;
+  g.save(); g.beginPath(); for (let j = 0; j <= 20; j++) { const u = j / 10 - 1; j ? g.lineTo(u * W * .94, lab(u) - 5) : g.moveTo(u * W * .94, lab(u) - 5); } for (let j = 20; j >= 0; j--) { const u = j / 10 - 1; g.lineTo(u * W, pie(u)); } g.closePath(); g.clip();
+  for (let i = 0; i < n; i++) { const f = i / n, H = (L + 16) / n, k = 7.5 * 22 / n * (1 - f * .55); g.drawImage(h, 0, ((Math.sqrt(f) * 190 - t * 190) % 256 + 256) % 256, 160, k, -W, -6 + f * (L + 16), W * 2, H + .8); }   // al caer acelera: cada franja estira más el agua
+  const G = g.createLinearGradient(0, -4, 0, L); G.addColorStop(0, 'rgba(20,90,110,.6)'); G.addColorStop(.28, 'rgba(255,255,255,.16)'); G.addColorStop(.62, 'rgba(20,90,110,.08)'); G.addColorStop(1, 'rgba(255,255,255,.4)'); g.fillStyle = G; g.fillRect(-W, -8, W * 2, L + 20); for (const e of [-1, 1]) { const S = g.createLinearGradient(e * W, 0, e * W * .72, 0); S.addColorStop(0, 'rgba(14,74,92,.85)'); S.addColorStop(1, 'rgba(14,74,92,0)'); g.fillStyle = S; g.fillRect(e > 0 ? W * .72 : -W, -8, W * .28, L + 20); } g.restore();
+  g.globalAlpha = .9; g.strokeStyle = '#e4fbff'; g.lineWidth = 2.6; g.lineCap = 'round'; for (const [u0, u1] of [[-.86, -.42], [-.26, .2], [.4, .8]]) { g.beginPath(); for (let j = 0; j <= 6; j++) { const u = u0 + (u1 - u0) * j / 6; j ? g.lineTo(u * W, lab(u) - 1) : g.moveTo(u * W, lab(u) - 1); } g.stroke(); }   // el filo por donde se vuelca
+  for (let i = 0, N = low ? 9 : 22; i < N; i++) { const f = (t * .74 + i * .7549) % 1, u = (i * .5698 % 1) * 2 - 1 + (srnd(i, 7203) - .5) * .2, r = (7 + srnd(i, 7204) * 9) * (.6 + 1.2 * Math.sin(Math.PI * Math.min(1, f * 1.25))); g.globalAlpha = .9 * (1 - f) * Math.min(1, f * 6); ftEspuma(g, u * W * (.92 - f * .1), L * .92 + f * C * (.35 + srnd(i, 7205) * .5), r, i); }   // borbotones que nacen al pie y se van río abajo
+  if (!low) for (let i = 0; i < 4; i++) { const f = (t * .42 + i / 4) % 1; g.globalAlpha = .5 * (1 - f) * Math.min(1, f * 5); g.strokeStyle = '#d8f8ff'; g.lineWidth = 3.4 * (1 - f) + .8; g.beginPath(); for (let j = 0; j <= 18; j++) { const u = j / 9 - 1, Y = L + 10 + f * C * .95 + 9 * (1 - u * u) + 3 * Math.sin(u * 7 + i * 2 + t * 2); j ? g.lineTo(u * W * .86, Y) : g.moveTo(u * W * .86, Y); } g.stroke(); }
+  g.restore(); g.globalAlpha = 1;
+}
+let ftEsp = null;
+function ftEspuma(g, x, y, r, i) {   // borbotón: racimo de burbujas con cuerpo (tres formas guardadas)
+  if (!ftEsp) { ftEsp = [0, 1, 2].map(k => { const c = document.createElement('canvas'); c.width = c.height = 64; const q = c.getContext('2d'); for (const [col, d, e] of [['#5fb6c6', 2.6, 1.1], ['#dff7fb', 0, 1], ['#ffffff', -2, .62]]) for (let j = 0; j < 9; j++) { const a = j * TAU / 8 + k, m = j === 8 ? 0 : 13 + srnd(j, 7300 + k) * 6; q.fillStyle = col; q.beginPath(); q.arc(32 + Math.cos(a) * m + d * .5, 32 + Math.sin(a) * m + d, (7 + srnd(j, 7310 + k) * 5) * e, 0, TAU); q.fill(); } return c; }); }
+  g.drawImage(ftEsp[i % 3], x - r, y - r, r * 2, r * 2);
+}
+// lindes (arte/lindes.py): lo que cierra cada mapa abierto. Tira de 800 × 170 repetida por los cuatro bordes, con lo alto hacia fuera; va a ras de suelo, así que nadie queda tapado
+const FT_LINDE = { bosque: 'bosque', camping: 'camping', jurasico: 'jurasico', cementerio: 'cementerio', pantano: 'pantano', reino: 'reino', cristal: 'cristal', sanctum: 'cristal', desierto: 'desierto', nieve: 'nieve', ooo: 'nieve', cubos: 'cubos', namek: 'namek' };
+function ftLinde(cx, cy) {
+  const k = FT_LINDE[curBiome]; if (!k || dhOn()) return; const g = ctx, W = WORLD.w, H = WORLD.h, M = 74; if (cx > M && cy > M && cx + VW < W - M && cy + VH < H - M) return; const im = artGet('linde-' + k); if (!im) return;
+  for (const [vis, x, y, a, L, d, lar] of [[cy < M, 0, 0, 0, W, cx, VW], [cx + VW > W - M, W, 0, Math.PI / 2, H, cy, VH], [cy + VH > H - M, W, H, Math.PI, W, W - cx - VW, VW], [cx < M, 0, H, -Math.PI / 2, H, H - cy - VH, VH]]) { if (!vis) continue;
+    g.save(); g.translate(x - cx, y - cy); g.rotate(a); g.globalAlpha = .6; g.drawImage(cdSoft('0,0,0'), 0, 128, 256, 128, d - 60, -8, lar + 120, 62); g.globalAlpha = 1;   // la sombra que echa hacia dentro
+    for (let q = Math.max(-1, Math.floor((d - 60) / 800)); q * 800 < Math.min(d + lar + 60, L + 120); q++) g.drawImage(im, q * 800 - .3, -110, 800.6, 170); g.restore(); }
+}
 function ftAir(cx, cy) {
   const g = ctx, t = game.t, F = FT[curBiome], low = OPT.fx === 'bajo', D = FT_DATA[curBiome], paso = 1 - Math.exp(-clamp(t - (ftAirT || 0), 0, 0.2) * 17); ftAirT = t; g.save(); g.translate(-cx, -cy);   // las copas se abren en unas décimas en cuanto hay alguien debajo, y se cierran más despacio
   for (let i = 0; i < D.copa.length; i++) { const T = D.copa[i], [x, y, r, k, s] = T; if (!cdSee(x, y, r + 30)) continue; const C = (F.copa && F.copa[k]) || FT_COPA[k]; if (!C || Terreno.caido(g, i, T.al ?? 1)) continue; const near = players.some(Q => !Q.dead && Q === me && d2(Q.x, Q.y, x, y) < (r * 0.95 * (C[2] || 1) + 8) ** 2) || (game.inv && d2(game.inv.x, game.inv.y, x, y) < (r + 150) ** 2) || (game.res && d2(game.res.x, game.res.y, x, y) < (r + 84) ** 2) || (game.portal && (d2(game.portal.x, game.portal.y, x, y) < (r + 80) ** 2 || d2(game.portal.x, game.portal.y - 122, x, y) < (r * .9 + 100) ** 2)), ocu = !near && enemies.some(e => !e.dead && d2(e.x, e.y, x, y) < (r * 0.92 * (C[2] || 1) + e.r * 0.4) ** 2), dom = domTapa(x, y, r) || (game.cj && d2(game.cj.x, game.cj.y, x, y) < (r + 260) ** 2), to = dom ? 0 : near || ocu ? 0.28 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * (to < T.al ? paso : paso * 0.35); if (T.al < 0.01) continue; g.globalAlpha = T.al; const [sx, sy] = C[1](s); ftPiece(g, C[0], sx, sy, 256, 256, x + Math.sin(t * 0.8 + i * 1.7) * 2.4, y + Math.cos(t * 0.7 + i) * 1.6, r / 100 * (1 + 0.01 * Math.sin(t * 1.1 + i))); }
@@ -296,7 +327,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
         for (let i = 0; i < 16; i++) { const a = i * TAU / 16 + 0.1, f = 0.5 + 0.5 * Math.sin(t * 1.6 - i * 0.8); g.globalAlpha = (on ? 0.65 : 0.15) * f; g.drawImage(cdSoft('110,205,255'), 1600 + Math.cos(a) * 150 - 17, 1520 + Math.sin(a) * 150 - 17, 34, 34); }
         if (on && !low) for (let i = 0; i < 12; i++) { const f = (t * 0.35 + srnd(i, 621)) % 1, a = srnd(i, 622) * TAU + f; g.globalAlpha = Math.sin(Math.PI * f); g.fillStyle = '#d8f0ff'; g.beginPath(); g.arc(1604 + Math.cos(a) * (14 + 22 * (1 - f)), 1512 + Math.sin(a) * (12 + 18 * (1 - f)) - f * 46, 1.8, 0, TAU); g.fill(); } g.restore(); g.globalAlpha = 1; }
       if (!low && cdSee(1560, 2700, 330)) for (let i = 0; i < 5; i++) { const a = t * (0.14 + srnd(i, 631) * 0.1) * (i % 2 ? -1 : 1) + i * 1.3, ra = 80 + srnd(i, 632) * 70, rb = 40 + srnd(i, 633) * 40; cdFish(g, 1600 + Math.cos(a) * ra, 2760 + Math.sin(a) * rb, Math.atan2(Math.cos(a) * rb * (i % 2 ? -1 : 1), -Math.sin(a) * ra * (i % 2 ? -1 : 1)), 0.9, ['#d8a23a', '#8fae6a', '#e8763a'][i % 3], '#fff3d6', Math.sin(t * 7 + i)); }
-      if (!low && cdSee(2430, 760, 120)) for (let i = 0; i < 22; i++) { const f = (t * 0.9 + srnd(i, 641)) % 1, u = srnd(i, 642) * 2 - 1; g.globalAlpha = 0.7 * Math.sin(Math.PI * f); g.strokeStyle = '#ffffff'; g.lineWidth = 2.2; g.beginPath(); g.moveTo(2430 + u * 60, 726 + f * 46); g.lineTo(2430 + u * 61, 738 + f * 50); g.stroke(); } g.globalAlpha = 1;   // el salto del río
+      if (cdSee(2430, 780, 170)) ftCascada(g, 2430, 708, 63, 50, 100, t, low);   // el salto del río
     },
     air(g, t, low) {
       ftCopon(g, t, 'bosque-roble', 430, 1560, 660, 270, 250);
@@ -951,7 +982,7 @@ let shTren = () => {};
     ground(g, t, low) {
       for (const [x, y, r, k] of FT_DATA.cubos.liq || []) if (cdSee(x, y, 60)) for (let i = 0; i < (low ? 1 : 3); i++) {   // destellos y burbujas cuadradas
         const c = t * (k ? 0.7 : 0.45) + srnd(i, x + y), f = c % 1, n = Math.floor(c) * 7 + i + x, px = x + (srnd(n, y) - 0.5) * r * 1.3, py = y + (srnd(n, y + 1) - 0.5) * r * 1.3; g.globalAlpha = Math.sin(Math.PI * f) * (k ? 0.95 : 0.5); g.fillStyle = k ? (f < 0.5 ? '#ffe27a' : '#ff9a3a') : '#eafcff'; const w = k ? 5 + Math.floor(f * 3) * 5 : 5; g.fillRect(Math.floor(px / 5) * 5, Math.floor(py / 5) * 5, k ? w : 15, k ? w : 5); }
-      g.globalAlpha = 1; g.fillStyle = '#f6feff'; for (let i = 0; i < (low ? 24 : 80); i++) { const f = (t * 0.32 + srnd(i, 2101)) % 1, y = 350 + f * 660, x = 2000 + (y - 600) * 0.35 + (srnd(i, 2102) - 0.5) * 76; if (cdSee(x, y, 10)) { g.globalAlpha = 0.75; sq(g, x, y, i % 3 ? 5 : 10); } }   // cascada
+      g.globalAlpha = 1; g.fillStyle = '#f6feff'; for (let i = 0; i < (low ? 24 : 80); i++) { const f = (t * 0.32 + srnd(i, 2101)) % 1, y = 350 + f * 660, x = 2000 - (Math.floor(y / 40) * 40 + 20 - 600) * 0.35 + (srnd(i, 2102) - 0.5) * 70; if (cdSee(x, y, 10)) { g.globalAlpha = 0.75; sq(g, x, y, i % 3 ? 5 : 10); } }   // cascada
       if (cdSee(2140, 1010, 120)) for (let i = 0; i < 18; i++) { const f = (t * 0.9 + srnd(i, 2103)) % 1, a = srnd(i, 2104) * TAU; g.globalAlpha = 0.8 * (1 - f); sq(g, 2130 + Math.cos(a) * f * 60, 1020 + Math.sin(a) * f * 36, 10); }
       if (cdSee(1600, 1600, 120)) for (let i = 0; i < 16; i++) { const f = (t * 0.8 + i / 16) % 1, a = i * 2.4, r = f * 52; g.globalAlpha = 0.85 * (1 - f * 0.6); g.fillStyle = i % 2 ? '#ffffff' : '#a8ecf8'; sq(g, 1600 + Math.cos(a) * r, 1600 + Math.sin(a) * r - Math.sin(Math.PI * f) * 14, 5); }
       g.globalAlpha = 1;

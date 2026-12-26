@@ -888,7 +888,6 @@ function drawAvatar(c, x, y, a, o) {
     const R = c.r * o.scale * Math.min(1, Estilo.esc(c));   // halo oscuro: separa al personaje del suelo
     const al = 0.38 * (1 - Andares.dame(o, o.t || 0).h); if (al > 0.02) { ctx.fillStyle = `rgba(0,0,0,${al.toFixed(2)})`; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill(); }   // en el aire no hay suelo pegado
   }
-  if(sceneQ)Destaca.borde(c,x,y,a,o);   // rodeado: borde que lo despega del montón (destaca.js)
   const figura=Figuras.draw(c,x,y,a,o);   // las figuras nuevas ya traen su luz: el volumen redondo las dejaba bajo un cristal
   if(!figura){
    drawAvatarRaw(c,x,y,a,o);
@@ -2143,7 +2142,7 @@ function render() {
   const cx = cam.x + sx, cy = cam.y + sy;
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (glaciar.js)
   else if (curBiome === 'base') { cdFloor(cx, cy); drawLobbyFloor(cx, cy); }   // la base tiene su propio suelo entero (ciudadela.js)
-  else if (ftOn()) { ftFloor(cx, cy); drawProps(cx, cy); }   // mapa fotografiado (146-fotos.js)
+  else if (ftOn()) { ftFloor(cx, cy); ftLinde(cx, cy); drawProps(cx, cy); }   // mapa fotografiado (146-fotos.js)
   else {
   if (!Suelo.TAPADO.has(curBiome)) Suelo.pinta(cx, cy);   // el suelo, guardado por baldosas (suelos.js)
   drawMapFloor(cx, cy);
