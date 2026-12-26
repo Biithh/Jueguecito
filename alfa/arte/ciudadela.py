@@ -465,11 +465,18 @@ def jardines(R):   # lo que da vida al césped: siega a franjas, margaritas, y e
         if any((x-a)**2+(y-b)**2 < 90 for a, b in NEN): continue
         NEN.append((x, y)); am = RNG.random() < .22; flower(x, y, 9.5, RNG.uniform(3.6, 5.2), '#ffd84a' if am else '#ffffff', '#f0a020' if am else '#ffc928', 5 if am else 9)
     M_ = lambda f, x, y, a: grupo(f, x, y, 0, a)
-    def croquet():
-        for x, y, a in ((-74, -16, .2), (-34, 18, -.3), (10, -18, .1), (52, 14, .5)): M_(lambda: B(mt, True).add(tube([(0, -10, 0), (0, -10, 15), (0, -6, 20), (0, 0, 21.5), (0, 6, 20), (0, 10, 15), (0, 10, 0)], 1.7, 8), '#fffdf6'), x, y, a)
-        for x, y, c in ((-52, 4, '#e23b4a'), (-6, 6, '#2f7fd8'), (28, -4, '#ffc62e'), (70, 26, '#2f9a58')): B(gl, True).add(tr(ball(6.4, 18), x, y, 12), c); B(gl, True).add(tr(tr(torus(6.3, .9, 22, 6), tilt=('X', .7)), x, y, 12), '#fff6e0')
-        B(wd, True).add(tube([(74, -22, 14), (30, -34, 15)], 2, 8), '#d8a868'); B(wd, True).add(tube([(24, -46, 14), (34, -22, 14)], 5.4, 14), '#a8562f'); B(gl, True).add(tube([(26.4, -40, 14), (27.6, -37, 14)], 5.7, 14), '#e23b4a')
-        for i, c in enumerate(('#e23b4a', '#ffc62e', '#2f7fd8', '#fffdf6')): B(gl, True).add(tr(cyl(3.4, 6, 14, .6), 84, -4, 4+i*6), c)
+    def croquet():   # los aros van inclinados hacia el sur: de canto, vistos desde arriba, serían una raya
+        def aro(c):
+            L = [(-11, 0, 5), (-11, 9, 13), (-9.6, 15, 18), (-5.6, 19.4, 21), (0, 21, 22), (5.6, 19.4, 21), (9.6, 15, 18), (11, 9, 13), (11, 0, 5)]; B(mt, True).add(tube(suave_(L), 1.75, 10), '#fffdf6'); [B(gl, True).add(tr(cyl(3.1, 4, 14, 1), s*11, -.5, 5), c) for s in (-1, 1)]; B(gl, True).add(tube(suave_(L)[22:27], 2.3, 10), c)
+        V = ((-58, -26, .12, '#e23b4a'), (-30, 0, -.2, '#2f7fd8'), (2, -27, .1, '#ffc62e'), (42, 0, -.15, '#2f9a58')); [M_(lambda: aro(c), x, y, a) for x, y, a, c in V]
+        for x, y, c in ((-52, 14, '#e23b4a'), (-6, 22, '#2f7fd8'), (14, 6, '#ffc62e'), (62, 22, '#2f9a58')): B(gl, True).add(tr(ball(6.8, 20), x, y, 12), c); B(gl, True).add(tr(tr(torus(6.7, .9, 24, 6), tilt=('X', .7)), x, y, 12), '#fff6e0')
+        def mazo():
+            B(wd, True).add(tube([(8, 0, 14), (58, 0, 13)], 2.2, 10), '#d8a868'); B(cl, True).add(tube([(44, 0, 13.4), (59, 0, 13)], 2.9, 10), '#e23b4a'); B(wd, True).add(tube([(0, -15, 14), (0, 15, 14)], 6.6, 18), '#9a4e2a')
+            for s in (-1, 1): B(mt, True).add(tube([(0, s*15, 14), (0, s*12.6, 14)], 7, 18), '#e8c060'); B(gl, True).add(tube([(0, s*8, 14), (0, s*6, 14)], 6.9, 18), '#fffdf6')
+        M_(mazo, 32, -27, .06)
+        def estaca():   # la meta, tumbada de un golpe, con sus franjas de color
+            C5 = ('#e23b4a', '#ffc62e', '#2f7fd8', '#2f9a58', '#fffdf6'); [B(gl, True).add(tube([(k*6.4, 0, 13), (k*6.4+6.5, 0, 13)], 3.5, 14), c) for k, c in enumerate(C5)]; B(gl, True).add(tr(ball(4.8, 16), 35, 0, 13), '#e8c060'); B(wd, True).add(tube([(0, 0, 13), (-10, 0, 12)], 3.4, 12, .6), '#d8a868')
+        M_(estaca, 82, -4, .9)
     def merienda():
         n, m, q = 9, 7, 9.4
         for i in range(n):
@@ -486,12 +493,15 @@ def jardines(R):   # lo que da vida al césped: siega a franjas, margaritas, y e
         B(wd, True).add(tube([(-34, 0, 14), (26, 0, 14)], 1.3, 8), '#8a5a2c'); B(wd, True).add(tube([(6, -23, 14), (6, 23, 14)], 1.3, 8), '#8a5a2c'); L = [(-34-k*7, 9*math.sin(k*.75), 12) for k in range(11)]; B(cl, True).add(tube(L, 1, 6), '#fffdf6')
         for k in range(2, 11, 2): x, y, z = L[k]; [B(cl).add(tr(prism([(0, 0), (s*8, -4.6), (s*8, 4.6)] if s > 0 else [(0, 0), (-8, 4.6), (-8, -4.6)], 0, 2, .3), x, y, z, rot=1.2), C4[(k//2) % 4]) for s in (-1, 1)]
         Q = suave_([(6, 0, 14), (30, -20, 11), (52, -8, 11), (44, 16, 11), (62, 22, 11), (74, 6, 12)]); B(cl, True).add(tube(Q, .7, 6), '#fffdf6'); B(wd, True).add(tube([(70, -4, 13), (78, 16, 13)], 3, 12), '#c98b4a'); B(cl, True).add(tube([(72.4, 2, 13), (75.8, 10.5, 13)], 5.4, 14), '#fff3e0')
+    def plantel(x, y, z, c, r):   # una mata lista para plantar: corona de hojas y tres flores que se distinguen
+        for k in range(9): a = k*TAU/9+RNG.uniform(-.2, .2); q = r*RNG.uniform(1.15, 1.45); B(leaf(), True).add(tr(prism([(0, 0), (q*.5, -q*.3), (q, 0), (q*.5, q*.3)], 0, 1, .2), x, y, z+.6*(k % 3), rot=a, tilt=('Y', -.2)), pick(['#4f9a3c', '#6bb84a', '#3f8a34'], .06))
+        for k in range(3): a = k*TAU/3+RNG.uniform(0, 1); flower(x+math.cos(a)*r*.56, y+math.sin(a)*r*.56, z+4.4+k*.7, r*.62, c, '#ffc928' if c != '#ffd35c' else '#e8842a', 6)
     def jardinero():
-        def carretilla(): B(mt).add(prism([(-20, -15), (14, -17), (24, -9), (24, 9), (14, 17), (-20, 15)], 13, 27, 3), '#3f8f6a'); B(soil()).add(prism([(-17, -12), (13, -14), (21, -7), (21, 7), (13, 14), (-17, 12)], 24, 28.4, 1), '#4a3222'); [B(wd, True).add(tube([(20, s*7, 10), (-22, s*16, 15), (-50, s*17, 22)], 2.2, 8), '#b9803f') for s in (-1, 1)]; [B(cl, True).add(tube([(-44, s*16.8, 20.8), (-52, s*17, 22.6)], 3, 10), '#2a2430') for s in (-1, 1)]; B(soil(), True).add(tr(tr(torus(7.5, 3.4, 24, 8), tilt=('X', math.pi/2)), 32, 0, 9), '#2a2a30'); [bush(a, b, 7.4, 27, leafs=4, dens=.14, flowers=([c, '#fff6e0'], .42)) for a, b, c in ((-9, -5, '#ff5a7a'), (4, 6, '#ffd35c'), (14, -5, '#a78bfa'), (-8, 7, '#ff9a4a'), (3, -8, '#ffffff'), (15, 6, '#ff7ab8'))]
+        def carretilla(): B(mt).add(prism([(-20, -15), (14, -17), (24, -9), (24, 9), (14, 17), (-20, 15)], 13, 27, 3), '#3f8f6a'); B(soil()).add(prism([(-17, -12), (13, -14), (21, -7), (21, 7), (13, 14), (-17, 12)], 24, 28.4, 1), '#4a3222'); [B(wd, True).add(tube([(20, s*7, 10), (-22, s*16, 15), (-50, s*17, 22)], 2.2, 8), '#b9803f') for s in (-1, 1)]; [B(cl, True).add(tube([(-44, s*16.8, 20.8), (-52, s*17, 22.6)], 3, 10), '#2a2430') for s in (-1, 1)]; B(soil(), True).add(tr(tr(torus(7.5, 3.4, 24, 8), tilt=('X', math.pi/2)), 32, 0, 9), '#2a2a30'); [plantel(a, b, 27, c, 5.4) for a, b, c in ((-11, -7, '#ff5a7a'), (3, 8, '#ffd35c'), (14, -6, '#a78bfa'), (-11, 7, '#ff9a4a'), (2, -7, '#ffffff'), (15, 6, '#ff7ab8'))]
         M_(carretilla, 6, -4, .25)
         def regadera(): B(mt, True).add(tr(lathe([(10, 0), (10.6, 16), (8, 18), (7.4, 15), (.5, 14)], 28), 0, 0, 8), '#4f8fd0'); B(mt, True).add(tube([(9, 0, 13), (19, 0, 21), (27, 0, 26)], 2.6, 10, 1.8), '#4f8fd0'); B(mt, True).add(tr(tr(cyl(5.6, 2, 18, .6), tilt=('Y', .7)), 28, 0, 26), '#c8d4e2'); B(mt, True).add(tube([(-10, 0, 12), (-19, 0, 20), (-10, 0, 27), (4, 0, 25)], 1.7, 8), '#3a70ac')
         M_(regadera, -58, 6, 2.5)
-        for x, y, c, f in ((56, -20, '#c9683f', '#ff5a7a'), (72, -8, '#d8784f', '#ffd35c'), (60, 14, '#b95a34', '#ffffff')): B(stone(), True).add(tr(lathe([(6.4, 0), (8.6, 14), (9.8, 14), (9.8, 17), (7.6, 17), (7, 12), (.5, 12)], 24), x, y, 6), c); bush(x, y, 6.6, 18, leafs=3.8, dens=.15, flowers=([f, '#fff6e0'], .4))
+        for x, y, c, f in ((56, -20, '#c9683f', '#ff5a7a'), (72, -8, '#d8784f', '#ffd35c'), (60, 14, '#b95a34', '#ffffff')): B(stone(), True).add(tr(lathe([(6.4, 0), (8.6, 14), (9.8, 14), (9.8, 17), (7.6, 17), (7, 12), (.5, 12)], 24), x, y, 6), c); plantel(x, y, 18, f, 6.6)
         B(wd, True).add(tube([(-28, 26, 13), (-14, 24, 13)], 2, 8), '#a8562f'); B(mt).add(tr(prism([(0, -4), (12, -3), (17, 0), (12, 3), (0, 4)], 12, 13.6, .4), -14, 24, 0, rot=-.14), '#c8d4e2')
     seed(402); grupo(croquet, 640, 470, 0, 0, 1.25); seed(403); grupo(merienda, 1430, 470, 0, .14, 1.2); seed(404); grupo(cometa, 660, 1246, 0, -.12, 1.15); seed(405); grupo(jardinero, 1392, 1248, 0, 0, 1.15)
 def suave_(P): P = [np.array(p, float) for p in P]; o = []; Q = [P[0]]+P+[P[-1]]; [o.extend([tuple(.5*((2*b)+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t**3)) for t in np.linspace(0, 1, 7)[:-1]]) for a, b, c, d in zip(Q, Q[1:], Q[2:], Q[3:])]; return o+[tuple(P[-1])]
