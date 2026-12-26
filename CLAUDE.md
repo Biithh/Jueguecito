@@ -708,6 +708,15 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - El contorno del personaje (`siContorno`) son 15 copias en anillo; más copias cuestan y no se notan.
   - Hojas hechas con numpy, sin Blender, en segundos: `arte/lamina.py` (lámina y flor de hielo) y `arte/esfera.py` (la bola de Wrecking Ball: 12 fases que se repiten cada 120°; la luz la pone el juego encima porque la hoja gira con el rumbo). `arte/manada.py` (los lobos) sí usa Blender.
   - `alRafaga` (puños de Luffy), `aiReg('pk')` (Mob), `aiReg('nm')` (los puntos de Pac-Man) y `aiReg('lb')` (la manada) están en `js/162-alardes.js`. Lo que pintan nunca se sale del alcance real del golpe.
+- **Ronda 35 (26-12-2026, alfa)**. Lo que hay que saber al añadir cosas:
+  - **Agua**: el material `water()` de `kit.py` tiene fondo, orilla y brisa. Se dibuja con `pool(región, z, water(…), fondo, paso)`; un `slab(…, water())` no se registra. Para rehacer solo el agua de un mapa: `AGUA=<carpeta> python -B <mapa>.py x.png 1.2 28` y luego `python -B pega_agua.py foto.png <carpeta> salida.png`. Un hueco se registra con `hoyo()` **antes** de crear el suelo; si no, la hierba lo tapa y queda un obstáculo invisible (pasó en el Claro).
+  - **Base**: la foto (`ciudadela.py`) guarda siempre su canal alfa: sin él el cielo sale negro. `nevada.py` aparta la nieve en montones (`mont`), deja velo (`velo`) y suelo mojado (`moja`).
+  - **Tiendas**: `tienda(…, tipo='raya'|'lisa'|'cono'|'cob')`. **Lona o matas en un mapa hecho**: saca las matas de encima con un filtro, sin tocar el azar.
+  - **Épocas de la Agencia** (`js/147-epocas.js`): fuera del mapa va el túnel del tiempo (`tunel`). `pedir` recorta de la foto los pedazos del borde: los pegados siguen el suelo en espejo, sin costura, y los demás flotan (`pedazos`). La tumba de Egipto es `eg_foso` en `agencia.py`.
+  - **Hojas nuevas** en `arte/`: `balas.py` (`FO_BALA`, proyectil propio de cada jefe), `crateres.py` (`EF_GR`, suelo roto con la luz de cada poder: `efGrietaDe`), `orga.py` (ser cósmico de Gunter), `alas.py` (`efAla`), `planeta.py` (planeta y luna de la Estación), `nube_cubos.py`. En `brote.py`: `PIEZA=lanza|corona|jaula`.
+  - **Definitivas y árboles**: `cast(q, 2)` llama a `ftClaro(q)` y las copas de alrededor se apartan mientras dura.
+  - **Rayo de los ojos**: `efOjosRayo`. **Espadas del caos**: `chaosCola`, `drawChaosBlade`, `drawChaosSwing`. **Invencible volando**: `ivCuerpo`. **Aang**: `aaBola`. **Gemini**: `gnflash` y `gntrail` (dos estrellas y una trenza).
+  - **Emblema propio**: dibuja la silueta en `arte/datos-emblemas.json` (`formas`, caja de 512) y vuelve a pasar `emblemas.js` y `emblemas.py`. La granada es nuestra.
 
 ### Cómo se ejecuta, se prueba y se publica
 - **Ejecutar**: abrir `index.html` en el navegador (funciona con `file://`) o servir la carpeta

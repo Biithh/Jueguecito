@@ -31,6 +31,17 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## 25-12-2026: la beta pasa a ser el juego principal y se actualiza sola
 - La raíz carga el juego de `beta/`. Programa de Windows con actualización desde el menú (probado con Electron en Linux y un servidor que falla a propósito; en Windows, sin probar). Release única preparada en `herramientas/exe/release.yml`; falta que el usuario la active desde la web.
 
+## Alfa · Ronda 34 del evaluador: nota 9,79 y su lista corregida (26-12-2026)
+- **Obstáculo invisible corregido** en el Claro: la charca de los patos existía pero la tapaba la hierba. Ahora se ve, con nenúfares y juncos.
+- **Agua nueva** en la base, el Reino Helado, las épocas y todos los mapas que tienen agua: fondo, orilla y brisa, sin la red blanca de antes.
+- **Épocas de la Agencia**: cada una es un trozo de historia arrancado, con el borde roto y pedazos flotando en el túnel del tiempo. Egipto tiene una tumba a medio desenterrar.
+- **Estación**: planeta con mares, continentes, nubes, noche y halo, y una luna.
+- **Base de Navidad**: nieve apartada a pala, con montones y suelo mojado.
+- **Mapas**: tiendas de tres formas, islote del faro con casa y huerto, nubes de cubos con volumen, pantallas de Shibuya sin repetir y puente de basalto en el Reino de Fuego.
+- **Habilidades**: repasadas las segundas habilidades. Rehechas la trenza de Gemini, la bola de aire de Aang, la barrera de Shang-Chi, las Espadas del caos, la jaula de Linterna Verde, la escopeta de fuego, la seda de Hornet y el rayo de los ojos.
+- **Combate**: cada jefe dispara un proyectil propio y cada personaje rompe el suelo a su manera.
+- **Sin probar**: gráfica y móvil reales, sonido de oído y conexión real.
+
 ## Alfa · Ronda 32 del evaluador: nota 9,78 y su lista corregida (25-12-2026)
 - **Fallo grave corregido**: el Vestuario en móvil vertical se tapaba con las monedas.
 - **Reino de Fuego**: suelo nuevo. Las placas cambian de tamaño y color según lo cerca que estén de la lava; hay ceniza, árboles abrasados, obsidiana y respiraderos. El puente del castillo acaba en tierra firme.

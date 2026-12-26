@@ -154,13 +154,50 @@ def casab(x, y, nx, ny, tj, muro='yeso', puerta=1, chim=True):   # casa de bloqu
     cx, cy = (x+w*.27, y-d*.2) if eje else (x+w*.2, y-d*.27); chim and (bloque(cx, cy, 90, 26, 26, k*18+26, 'ladrillo'), bloque(cx, cy, 116+k*18, 32, 32, 7, 'roca2'), bloque(cx, cy, 123+k*18, 14, 14, 1, '#1c1512'), DATA.setdefault('humo', []).append([round(cx), round(cy)]))
     s = puerta; bloque(x, y+s*(d/2+8), 0, 34, 16, 8, 'adoquin'); bloque(x, y+s*(d/2+16), 58, 46, 22, 5, tj); [B(glow(2.6)).add(tr(cbox(22, 10, 2, .4), x+a*w*.3, y+s*(d/2+13), 1), '#ffd488') for a in ()]; luz(x, y+s*(d/2+26), 110, '255,205,130', .1); [(bloque(x+a*w*.32, y+s*(d/2+7), 20, 30, 10, 9, 'tronco'), [bloque(x+a*w*.32-10+e*5, y+s*(d/2+7), 29, 5, 6, 6, RNG.choice(['#e8383a', '#ffd83a', '#ff8ac0', '#4f8a3a'])) for e in range(5)]) for a in (-1, 1)]
     wall(x-w/2-2, y-d/2-2, w+4, d+4)
+def mercado():   # tres oficios con la mercancía a la vista y el mosaico de la fuente
+    seed(77); L = lambda k: ['#d8403a', '#e8a82a', '#3f7fd0'][k]
+    for q in range(-6, 7):   # mosaico: dos vueltas de losa vidriada alrededor del pilón
+        for a in (-1, 1):
+            for r, cs in ((100, ('#46708f', '#b9b4a4')), (120, ('#b9b4a4', '#a5804a'))):
+                if abs(q)*20 > r: continue
+                c = cs[abs(q) % 2]
+                for X, Y in ((1600+q*20, 1600+a*r), (1600+a*r, 1600+q*20)):
+                    if (X, Y) in VIS: continue
+                    VIS.add((X, Y)); bloque(X, Y, 0, 19.4, 19.4, 1.6, c, t=4.8); bloque(X, Y, 1.6, 8, 8, .5, cs[1-abs(q) % 2], t=4)
+    def toldo(x, y, w, d, z, cs, n):   # paño escalonado con la caída de festones por delante
+        for e in range(n):
+            q = w/n; X = x-w/2+(e+.5)*q; [bloque(X, y-d/2+(k+.5)*d/3, z-k*4, q, d/3, 5, cs[e % len(cs)]) for k in range(3)]; bloque(X, y+d/2+1.5, z-14, q, 3, 7 if e % 2 else 10, cs[e % len(cs)])
+    def palos(x, y, w, d, h): [bloque(x+a*w/2, y+b*d/2, 0, 5, 5, h, 'tronco') for a in (-1, 1) for b in (-1, 1)]
+    # frutería: cajas inclinadas de fruta por colores, sandía abierta y una balanza de oro
+    x, y = 1420, 1560; palos(x, y-12, 76, 26, 64); toldo(x, y-15, 88, 27, 66, ('#d8403a', '#f4f1ea'), 8)
+    for e, cs in enumerate((('#e8383a', '#c82a34'), ('#f29a2a', '#ffb23a'), ('#7ac04a', '#5aa838'), ('#ffd83a', '#f0c020'), ('#8a4ac8', '#6a34a8'))):
+        X = x-33+e*16.5; bloque(X, y+12, 0, 15.5, 24, 16, 'tabla'); bloque(X, y+12, 16, 15.5, 24, 6, '#7a5230'); bloque(X, y+12, 21, 12.5, 21, 2, '#4a3220'); [bloque(X+a*4.4, y+4.5+b*4.6+RNG.uniform(-.4, .4), 22+RNG.uniform(0, 2), 4, 4, 4+RNG.uniform(0, 2), RNG.choice(cs), t=4) for a in (-1, 0, 1) for b in range(4)]
+    bloque(x-55, y+16, 0, 20, 20, 15, '#3f8a3a'); [bloque(x-55+q*7, y+16, 14.6, 3, 20, .8, '#2f6a2c') for q in (-1, 1)]; bloque(x-55, y-6, 0, 18, 15, 8, '#3f8a3a', '#e8403a'); [bloque(x-55+a*4, y-6+b*4, 8, 1.8, 1.8, .6, '#2a1a18') for a, b in ((-1, 0), (0, 1), (1, -1), (1, 1), (-1, -1))]
+    # floristería: toldo a cuadros, cubos de flores y un rosal que trepa por el palo
+    x, y = 1420, 1690; palos(x, y-12, 76, 26, 64); toldo(x, y-15, 88, 27, 66, ('#3f7fd0', '#8fc0f0', '#f4f1ea', '#8fc0f0'), 8); bloque(x, y+4, 0, 82, 16, 18, 'tabla'); bloque(x, y+20, 0, 82, 16, 9, 'tabla')
+    for r, (Y, z) in enumerate(((y+4, 18), (y+20, 9))):
+        for e in range(6):
+            X = x-34+e*13.6; c = [['#ff5a8a', '#ffb0d0'], ['#ffd83a', '#fff2a0'], ['#a06af0', '#d0b0ff'], ['#ff7a3a', '#ffc08a'], ['#ffffff', '#ffe89a'], ['#e8383a', '#ff9a8a']][(e*(r+1)+r*2) % 6]; bloque(X, Y, z, 10, 10, 7, '#b8623c'); bloque(X, Y, z+7, 9, 9, 2.4, 'hv')
+            for a, b in ((-3, -3), (3, -3), (0, 0), (-3, 3), (3, 3)): bloque(X+a, Y+b, z+8, 3.6, 3.6, 5+RNG.uniform(0, 4), c[(a+b != 0)*1], t=3.6)
+    [bloque(x+38+RNG.uniform(-5, 5), y-24+k*6, 58-k*5, 7, 7, 7, 'hv') or bloque(x+38+RNG.uniform(-5, 5), y-24+k*6, 66-k*5, 3.6, 3.6, 3, '#ff5a8a', t=3.6) for k in range(6)]; bloque(x-55, y+14, 0, 16, 16, 12, '#8a929c', '#58aee0'); bloque(x-55, y-6, 0, 14, 14, 8, '#b8623c'); [bloque(x-55+a*4, y-6+b*4, 8, 5, 5, 5+RNG.uniform(0, 5), RNG.choice(['#a06af0', '#ffffff', '#ff5a8a'])) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+    wall(1354, 1545, 24, 42); wall(1354, 1675, 24, 42); wall(1828, 1474, 16, 50)
+    # herrería: medio tejado de pizarra con chimenea, horno encendido, yunque, temple y herramientas al sol
+    x, y = 1780, 1500; palos(x, y-12, 76, 26, 64); [bloque(x, y-27+k*9, 70-k*5, 90, 9, 6, 'roca2' if k % 2 else '#4a505c') for k in range(4)]; bloque(x-28, y-20, 60, 20, 20, 32, 'ladrillo'); bloque(x-28, y-20, 91, 12, 12, 1.6, '#1a1412')
+    bloque(x-28, y+13, 0, 26, 24, 26, 'roca2'); B(glow(5)).add(tr(cbox(15, 13, 2, .2), x-28, y+14, 25.6), '#ff7a1a'); [B(glow(7)).add(tr(cbox(3.4, 3.4, 2, .2), x-28+a, y+14+b, 27.4), '#ffd25a') for a, b in ((-4, 2), (3, -3), (1, 3), (-2, -3))]; [bloque(x-28+a*10.5, y+13, 26, 5, 24, 4, '#5a626c') for a in (-1, 1)]; luz(x-28, y+16, 120, '255,140,60', .24)
+    bloque(x+5, y+16, 0, 16, 14, 13, 'tronco'); bloque(x+5, y+16, 13, 11, 8, 5, '#3f4650'); bloque(x+5, y+16, 18, 27, 10, 6, '#7a828e'); bloque(x+20, y+16, 19.5, 6, 5, 4, '#7a828e', t=3); bloque(x+2, y+16, 24, 15, 3, 1.6, '#ffb04a', t=3)
+    bloque(x+34, y+14, 0, 20, 20, 18, 'tabla', '#4a9ac8'); [bloque(x+34+a*9.4, y+14, 18, 2.6, 21, 2, 'tronco') for a in (-1, 1)]; [bloque(x+34, y+14+b*9.4, 18, 21, 2.6, 2, 'tronco') for b in (-1, 1)]
+    bloque(x+56, y-2, 0, 14, 46, 9, 'tabla')
+    for k, c in enumerate(('#58d8d0', '#d8dce2', '#ffd24a')): Y = y-17+k*15; bloque(x+56, Y, 9, 3, 11, 2, '#8a5a34', t=3); bloque(x+56, Y-5, 9.4, [12, 3.4, 9][k], [3, 9, 6][k], 2.4, c, t=3)
+VIS = set()
 def aldea():
-    seed(5); casab(1220, 1440, 4, 3, 'teja'); casab(2010, 1340, 4, 4, 'tejaz', 'ladrillo'); casab(2030, 1900, 5, 3, 'tejam'); casab(1960, 1610, 2, 2, 'tejav', 'tabla', chim=False) if False else None
+    global cara; seed(5); casab(1220, 1440, 4, 3, 'teja'); casab(2010, 1340, 4, 4, 'tejaz', 'ladrillo'); casab(2030, 1900, 5, 3, 'tejam'); casab(1960, 1610, 2, 2, 'tejav', 'tabla', chim=False) if False else None
     # fuente: pilón de adoquín con columna y agua que rebosa
     x, y = 1600, 1600; ag = mat('aguab', .05, noise=.02, ao=.25, coat=1); PH = np.array([lin(c) for c in ('#5fc0d8', '#74cfe2', '#50b0ca', '#e8fcff')]); [bloque(x+a*70, y, 0, 20, 160, 26, 'roca', 'adoquin') or bloque(x, y+a*70, 0, 120, 20, 26, 'roca', 'adoquin') for a in (-1, 1)]; cara((x-60, y-60, 18), (120, 0, 0), (0, 120, 0), PH[NR.choice(4, 576, p=[.4, .3, .2, .1])], 24, 24, ag); bloque(x, y, 0, 40, 40, 56, 'roca', 'roca'); cara((x-15, y-15, 58), (30, 0, 0), (0, 30, 0), PH[NR.choice(4, 36, p=[.3, .3, .1, .3])], 6, 6, ag); [bloque(x+a*18, y+b*18, 56, 10, 10, 10, 'oro') for a in (-1, 1) for b in (-1, 1)]; wall(x-82, y-82, 164, 164)
     for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)): farolb(1600+a*230, 1600+b*230); [bloque(1600+a*230+q*a*-44, 1600+b*262, 0, 40, 26, 16, 'roca2', '#5a3a20') for q in (0, 1)]; [bloque(1600+a*230+q*a*-44+e*10-12, 1600+b*262+f*9, 16, 8, 8, RNG.choice((8, 12)), RNG.choice(['#e8383a', '#ffd83a', '#ff8ac0', '#ffffff', '#4f8a3a'])) for q in (0, 1) for e in range(4) for f in (-1, 0, 1)]
+    c0 = cara; cara = lambda *a, **k: None   # el azar de los puestos de antes se gasta igual: así el resto del mapa no se mueve
     for x, y, c in ((1420, 1560, '#d8403a'), (1420, 1690, '#3f7fd0'), (1780, 1500, '#e8a82a')):   # puestos con toldo de lana a rayas
         bloque(x, y, 0, 80, 46, 24, 'tabla'); [bloque(x-32+e*13, y+16, 24, 11, 11, 9, RNG.choice(['#e8383a', '#f29a2a', '#7ac04a', '#ffd83a', '#a05ac8'])) for e in range(6)]; [bloque(x-36+e*12, y-6, 72, 12, 48, 5, [c, 'lana'][e % 2]) for e in range(7)]; [bloque(x+a*38, y+b*22-4, 0, 6, 6, 72, 'tronco') for a in (-1, 1) for b in (-1, 1)]; wall(x-42, y-30, 84, 56)
+    cara = c0; st, sn = RNG.getstate(), NR.bit_generator.state; mercado(); RNG.setstate(st); NR.bit_generator.state = sn
     # huerta con surcos, acequia y espantapájaros
     X, Y = 1215, 2020
     for r in range(4):
