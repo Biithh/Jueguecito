@@ -439,15 +439,11 @@ function drawNight(cx, cy) {
   if (ftOn() && FT[curBiome].noche) { ctx.save(); ctx.translate(-cx, -cy); FT[curBiome].noche(ctx, game.t, n, OPT.fx === 'bajo'); ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   if (me && me.dead) return; ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Noche · apunta para alumbrar', VW / 2, 118); ctx.textAlign = 'left';
 }
-// el barco se inclina: el agua barre la cubierta hacia el lado que baja, con espuma, y ese lado se oscurece
+// el barco se inclina: el lado que baja se oscurece (el agua que entra por la borda y barre la cubierta la pinta FT.barco.ground, pegada al casco)
 function drawShipTilt() {
   const t = game.tilt || 0; if (curBiome !== 'barco' || Math.abs(t) < 0.04) return; const k = Math.min(1, Math.abs(t)), dir = Math.sign(t);
   ctx.save();
   const g = ctx.createLinearGradient(dir > 0 ? VW : 0, 0, dir > 0 ? 0 : VW, 0); g.addColorStop(0, `rgba(8,40,70,${0.6 * k})`); g.addColorStop(0.35, `rgba(8,40,70,${0.18 * k})`); g.addColorStop(0.7, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${0.08 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-  ctx.strokeStyle = `rgba(224,242,254,${0.55 * k})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round';   // regueros de agua corriendo por la cubierta
-  for (let i = 0; i < 26; i++) { const ph = (game.t * (0.5 + (i % 5) * 0.12) + i * 0.137) % 1, y = (i * 97.3) % VH, x = dir > 0 ? ph * VW : (1 - ph) * VW, L = 40 + (i % 4) * 22; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * L, y + 4); ctx.stroke(); }
-  ctx.globalAlpha = 1; const ex = dir > 0 ? VW : 0;   // espuma entrando por la borda baja
-  for (let i = 0; i < 9; i++) { const y = (i + 0.5) * VH / 9, w = (50 + 40 * Math.sin(game.t * 2.2 + i * 1.7)) * k; ctx.fillStyle = `rgba(240,249,255,${0.5 * k})`; ctx.beginPath(); ctx.ellipse(ex, y, w, VH / 14, 0, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
 
@@ -708,7 +704,7 @@ const WAGONS = ['loco', 'pasaje', 'pasaje', 'cafeteria', 'pasaje', 'equipaje', '
 const WAGON_L = 300;   // se calcula en trainWagons()
 function trainWagons() { const L = 300, out = []; let y = TRAIN.y0; for (const k of WAGONS) { const len = k === 'loco' ? 380 : 270; out.push({ k, y0: y, y1: y + len }); y += len + TRAIN.gap; } return out; }
 const TRAIN_W = trainWagons(), TRAIN_Y1 = TRAIN_W[TRAIN_W.length - 1].y1;
-const SHIP = { x: 1600, y: 1600, a: 600, b: 1360 };   // a: medio ancho, b: medio largo (la proa mira hacia arriba)
+const SHIP = { x: 1600, y: 1600, a: 626, b: 1384 };   // a: medio ancho, b: medio largo (la proa mira hacia arriba)
 function onPlatform(x, y, m) {
   m = m || 0;
   if (curBiome === 'tren') return x > TRAIN.x0 + m && x < TRAIN.x1 - m && y > TRAIN.y0 + 140 + m && y < TRAIN_Y1 - m;
