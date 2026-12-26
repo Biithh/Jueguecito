@@ -57,18 +57,45 @@ def leaf(): return mat('leaf', .6, noise=.0, ao=.35, trans=.3)
 def gloss(): return mat('gloss', .22, noise=.05, ao=.4, coat=.6)
 def glow(k=6): return mat('glow%g' % k, .5, noise=0, ao=0, emit=k)
 def soil(): return mat('soil', .95, noise=.3, nscale=4, bump=.8, bscale=16)
-def water(name='agua', deep='#0c5a78', shallow='#3fb7c4', foam='#d8fbff', scale=2.4, wave=.35, rough=.06):
+def water(name='agua', deep='#0c5a78', shallow='#3fb7c4', foam='#d8fbff', scale=2.4, wave=.35, rough=.06, red=0):
+    # Col.r = orilla (1) → fondo (0). Hondo oscuro a manchas, orilla clara, hebras de luz suaves (ruido plegado, no celdas) y espuma rota pegada a la piedra. red>0: red de celdas (hielo agrietado, chocolate)
     if name in MATS: return MATS[name]
-    m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree.nodes; L = m.node_tree.links; b = n['Principled BSDF']; geo = n.new('ShaderNodeNewGeometry'); at = n.new('ShaderNodeAttribute'); at.attribute_name = 'Col'   # Col.r = orilla (1) → fondo (0)
-    warp = n.new('ShaderNodeTexNoise'); warp.inputs['Scale'].default_value = 1.6; L.new(geo.outputs['Position'], warp.inputs['Vector']); ad = n.new('ShaderNodeVectorMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = (.5, .5, .5); L.new(warp.outputs['Color'], ad.inputs[0]); L.new(geo.outputs['Position'], ad.inputs[2])
-    v = n.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = scale; L.new(ad.outputs[0], v.inputs['Vector'])
-    ln = n.new('ShaderNodeMapRange'); ln.inputs[1].default_value = 0; ln.inputs[2].default_value = .09; ln.inputs[3].default_value = .5; ln.inputs[4].default_value = 0; L.new(v.outputs['Distance'], ln.inputs[0])
-    # la espuma no es una red igual por todas partes: manda cerca de la orilla y a manchas; en lo hondo casi no hay
-    zn = n.new('ShaderNodeTexNoise'); zn.inputs['Scale'].default_value = .85; zn.inputs['Detail'].default_value = 3; L.new(geo.outputs['Position'], zn.inputs['Vector']); zr = n.new('ShaderNodeMapRange'); [setattr(zr.inputs[i], 'default_value', q) for i, q in ((1, .4), (2, .62), (3, .1), (4, 1))]; L.new(zn.outputs['Fac'], zr.inputs[0]); mu = n.new('ShaderNodeMath'); mu.operation = 'MULTIPLY'; L.new(ln.outputs[0], mu.inputs[0]); L.new(zr.outputs[0], mu.inputs[1])
-    c1 = n.new('ShaderNodeMix'); c1.data_type = 'RGBA'; c1.inputs[6].default_value = (*lin(deep), 1); c1.inputs[7].default_value = (*lin(shallow), 1); sep = n.new('ShaderNodeSeparateColor'); L.new(at.outputs['Color'], sep.inputs[0]); L.new(sep.outputs[0], c1.inputs[0])
-    c2 = n.new('ShaderNodeMix'); c2.data_type = 'RGBA'; c2.inputs[7].default_value = (*lin(foam), 1); L.new(c1.outputs[2], c2.inputs[6]); L.new(mu.outputs[0], c2.inputs[0]); L.new(c2.outputs[2], b.inputs['Base Color'])
-    b.inputs['Roughness'].default_value = rough; w = n.new('ShaderNodeTexNoise'); w.inputs['Scale'].default_value = 5; L.new(geo.outputs['Position'], w.inputs['Vector']); bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = wave; bp.inputs['Distance'].default_value = .05; L.new(w.outputs['Fac'], bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
-    MATS[name] = m; return m
+    m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree.nodes; L = m.node_tree.links; b = n['Principled BSDF']; geo = n.new('ShaderNodeNewGeometry').outputs['Position']; at = n.new('ShaderNodeAttribute'); at.attribute_name = 'Col'; sep = n.new('ShaderNodeSeparateColor'); L.new(at.outputs['Color'], sep.inputs[0]); orl = sep.outputs[0]
+    def ns(sc, det=3, vec=None, dist=0):
+        q = n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = sc; q.inputs['Detail'].default_value = det; q.inputs['Distortion'].default_value = dist; L.new(vec or geo, q.inputs['Vector']); return q
+    def ma(op, a, c=None, d=None):
+        q = n.new('ShaderNodeMath'); q.operation = op
+        for k, v in enumerate((a, c, d)):
+            if v is None: continue
+            if isinstance(v, (int, float)): q.inputs[k].default_value = v
+            else: L.new(v, q.inputs[k])
+        return q.outputs[0]
+    def mr(v, a, c, d=0, e=1):
+        q = n.new('ShaderNodeMapRange'); q.interpolation_type = 'SMOOTHSTEP'
+        for k, x in ((1, a), (2, c), (3, d), (4, e)): q.inputs[k].default_value = x
+        L.new(v, q.inputs[0]); return q.outputs[0]
+    def mx(f, a, c):
+        q = n.new('ShaderNodeMix'); q.data_type = 'RGBA'; L.new(f, q.inputs[0])
+        for k, v in ((6, a), (7, c)):
+            if isinstance(v, str): q.inputs[k].default_value = (*lin(v), 1)
+            else: L.new(v, q.inputs[k])
+        return q.outputs[2]
+    wp = n.new('ShaderNodeVectorMath'); wp.operation = 'MULTIPLY_ADD'; wp.inputs[1].default_value = (.45, .45, .45); L.new(ns(1.1, 1).outputs['Color'], wp.inputs[0]); L.new(geo, wp.inputs[2]); W = wp.outputs[0]
+    man = ns(.8, 4, W).outputs['Fac']; dep = ma('ADD', orl, ma('MULTIPLY', ma('SUBTRACT', man, .5), ma('MULTIPLY_ADD', orl, -.5, 1.0)))   # manchas de fondo
+    dk = tuple(v*.62 for v in lin(deep)); c0 = n.new('ShaderNodeMix'); c0.data_type = 'RGBA'; c0.inputs[6].default_value = (*dk, 1); c0.inputs[7].default_value = (*lin(deep), 1); L.new(mr(dep, -.12, .28), c0.inputs[0])
+    col = mx(mr(dep, .02, .92), c0.outputs[2], shallow)
+    # cantos del lecho: se adivinan donde cubre poco
+    ca = n.new('ShaderNodeTexVoronoi'); ca.inputs['Scale'].default_value = 7; L.new(W, ca.inputs['Vector']); sc_ = n.new('ShaderNodeSeparateColor'); L.new(ca.outputs['Color'], sc_.inputs[0]); lec = ma('MULTIPLY', ma('MULTIPLY', mr(orl, .3, .95), mr(ca.outputs['Distance'], .55, .2)), ma('MULTIPLY_ADD', sc_.outputs[0], .3, .02)); col = mx(lec, col, '#'+''.join('%02x' % int(255*(v*.45 if v < .0031308*2 else v**(1/2.2)*.8)) for v in dk))
+    # rizos de brisa: crestas cortas y tumbadas, a rachas; y un velo muy tenue de luz en lo hondo
+    mp = n.new('ShaderNodeMapping'); mp.vector_type = 'POINT'; mp.inputs['Rotation'].default_value = (0, 0, .35); mp.inputs['Scale'].default_value = (1, 3.1, 1); L.new(W, mp.inputs['Vector']); zo = mr(ns(.75, 2).outputs['Fac'], .44, .64)
+    r1 = mr(ns(scale*1.15, 2, mp.outputs[0]).outputs['Fac'], .585, .70); r2 = mr(ns(scale*2.6, 2, mp.outputs[0]).outputs['Fac'], .60, .70); h1 = ma('ABSOLUTE', ma('SUBTRACT', ns(scale*.5, 1, W).outputs['Fac'], .5))
+    lz = ma('ADD', ma('ADD', ma('MULTIPLY', r1, .15), ma('MULTIPLY', r2, .13)), ma('MULTIPLY', mr(h1, .05, 0), .035)); lz = ma('MULTIPLY', lz, ma('MULTIPLY_ADD', zo, .82, .18))
+    if red:
+        v = n.new('ShaderNodeTexVoronoi'); v.feature = 'DISTANCE_TO_EDGE'; v.inputs['Scale'].default_value = scale; L.new(W, v.inputs['Vector']); lz = ma('MULTIPLY', mr(v.outputs['Distance'], .09, 0), ma('MULTIPLY', zo, red))
+    es = ma('MULTIPLY', mr(ma('ADD', orl, ma('MULTIPLY', ma('SUBTRACT', ns(5.5, 4, W).outputs['Fac'], .5), .55)), .84, 1.02), .55)   # espuma rota de la orilla
+    L.new(mx(ma('MINIMUM', ma('ADD', lz, es), .8), col, foam), b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value = rough; w = ns(5, 2); w2 = ns(1.7, 2, W); bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = wave; bp.inputs['Distance'].default_value = .05; L.new(ma('ADD', ma('MULTIPLY', w.outputs['Fac'], .55), w2.outputs['Fac']), bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    m['agua'] = 1; MATS[name] = m; return m
 def glass(tint='#dff4ff', rough=.02):
     k = 'glass' + tint
     if k in MATS: return MATS[k]
@@ -317,7 +344,9 @@ def letters(txt, x, y, r, a0, size, z, h, m, col, font=None, step=None, flip=Fal
         cu.materials.append(mm)
 def rug(region, z, col, trim, w=6, in_=5):   # alfombra con cenefa
     slab(region, z, z+2, col, cloth(), b=1); a = region.buffer(-in_); slab(a.difference(a.buffer(-w)), z+1, z+3, trim, cloth(), b=.5)
+AGUAS = []   # (región, material) de cada agua: con AGUA=carpeta, shoot solo fotografía esas zonas y guarda sus orillas (arte/pega_agua.py las pega)
 def pool(region, z, m, depth=45, step=5):   # agua: malla fina recortada a la región; Col.r = cercanía a la orilla
+    if m.get('agua'): AGUAS.append((region, m.name))
     shapely.prepare(region); x0, y0, x1, y1 = region.bounds; step = max(1.5, min(step, (x1-x0)/14, (y1-y0)/14)); cells = [sbox(x, y, x+step, y+step) for x in np.arange(x0, x1, step) for y in np.arange(y0, y1, step)]; V, F, D = [], [], []; bd = region.boundary
     for c in cells:
         q = c if region.contains(c) else c.intersection(region)
@@ -348,6 +377,13 @@ def start(sun=4.2, elev=50, az=-135, sky=(.42, .55, .8), skyk=.75, warm=(1, .86,
 def lamp(x, y, z, col='#ffb45e', e=6, r=6):
     l = bpy.data.lights.new('l', 'POINT'); l.energy = e; l.color = lin(col); l.shadow_soft_size = r/100; o = bpy.data.objects.new('l', l); o.location = (x/100, -y/100, z/100); bpy.context.scene.collection.objects.link(o)
 def shoot(out, x0, y0, x1, y1, k=1, samples=48, alpha=False, expo=0, look='Medium Contrast', only=None, hide=()):
+    if os.environ.get('AGUA'):
+        import json; d = os.environ.pop('AGUA'); os.makedirs(d, exist_ok=True); no = os.environ.get('NO', 'hielo2').split(','); full = sbox(x0, y0, x1, y1); R = [(g.intersection(full), n) for g, n in AGUAS if n not in no]; R = [(g, n) for g, n in R if g.area > 400]; C = []
+        for g in polys(unary_union([g.buffer(14) for g, _ in R])):
+            a, b, e, f = g.bounds; nx, ny = max(1, round((e-a)/620)), max(1, round((f-b)/620)); C += [q for i in range(nx) for j in range(ny) for q in [sbox(a+(e-a)*i/nx, b+(f-b)*j/ny, a+(e-a)*(i+1)/nx, b+(f-b)*(j+1)/ny)] if q.intersects(g)] if g.area < .55*(e-a)*(f-b) else [sbox(a, b, e, f)]
+        cj = [[max(x0, int(q.bounds[0])), max(y0, int(q.bounds[1])), min(x1, int(q.bounds[2])+1), min(y1, int(q.bounds[3])+1)] for q in C]; json.dump({'k': k, 'x0': x0, 'y0': y0, 'cajas': cj, 'aguas': [[n, [[[[round(x, 1), round(y, 1)] for x, y, *_ in an.coords] for an in (p.exterior, *p.interiors)] for p in polys(g)]] for g, n in R]}, open(d+'/aguas.json', 'w')); print('AGUAS', len(R), 'cajas', cj, flush=True)
+        for i, q in enumerate(cj): shoot('%s/%d.png' % (d, i), *q, k, samples, alpha, expo, look, only, hide)
+        return
     flush(); s = bpy.context.scene; w, h = x1-x0, y1-y0; c = bpy.data.cameras.new('c'); c.type = 'ORTHO'; c.ortho_scale = max(w, h)/100; c.clip_end = 200; o = bpy.data.objects.new('c', c); o.location = ((x0+x1)/200, -(y0+y1)/200, 60); s.collection.objects.link(o); s.camera = o
     for cl in bpy.data.collections:   # capas: «only» se ve sola (lo demás sigue dando luz y sombra); el resto oculta sus capas aparte
         vis = cl.name == only if only else cl.name not in hide

@@ -48,12 +48,20 @@ def revolver():   # tambor, cañón largo con cinta y percutor
     culata(-46, -26, 14, 11, '#6b2f5c', gloss()); cj(-28, 8, 13, 16, '#8a95a4', None, 3); B(metal(), True).add(tr(lathe([(9, 0), (11, 2), (11, 18), (9, 20)], 12), -20, 0, 15, rot=math.pi/2, tilt=('X', math.pi/2)), '#aab6c4'); tubo(4, 46, 5, '#8a95a4', 0, 16); cj(4, 44, 4, 4, '#5a6675', None, 1, 20); boca(43, 5.6, 0, 16); cj(-33, -27, 4, 5, NG, None, 1, 20); cj(41, 44, 2.4, 4, '#6aff7a', glow(2), .6, 24)
 def pluma():   # estilográfica: cuerpo negro lacado, anillo de oro y plumín
     eje([(5, 0), (7.4, 3), (8, 14), (7.8, 48), (7, 58)], gloss(), '#1c2029', 24, 0, 14, -50); tubo(-22, -18, 8.8, '#ffc83c', m=laton()); tubo(4, 8, 8, '#ffc83c', m=laton()); cj(-46, -20, 2.6, 2.6, '#ffc83c', laton(), .8, 21.6); hoja_([(48, 0), (22, 8.6), (8, 6), (8, -6), (22, -8.6)], 6, '#ffd257', 13); B(gloss(), True).add(tr(cyl(1.8, 1, 14, .3), 20, 0, 19), '#1c2029'); cj(20, 44, .9, .8, '#5a3c08', None, .2, 19)
+def bfg():   # el gran cañón de Doom Slayer: cuerpo ancho gris verdoso, bobinas laterales y boca con el plasma cargado (hoja aparte: fx-bfg)
+    A, D, C = '#7d8a80', '#4d5852', '#a4b0a4'
+    cj(-46, 12, 40, 18, D, None, 5); cj(-40, 6, 30, 10, A, None, 4, 17); cj(-34, -8, 17, 5, C, None, 2, 26); [cj(-30+k*7, -27+k*7, 13, 1.4, '#20262b', None, .4, 31) for k in range(4)]
+    eje([(17, 0), (22, 4), (22, 24), (25, 28), (25, 38), (20, 42)], metal(), A, 36, 0, 16, 8); [tubo(x, x+3.4, 24, D, 0, 16, metal(), 36) for x in (14, 22)]; eje([(25.6, 0), (25.6, 3)], gloss(), '#c98a2a', 36, 0, 16, 38); eje([(18, 0), (17, 1)], glow(5), '#7dffa0', 32, 0, 16, 50); eje([(9, 0), (8, 1)], glow(9), '#eafff0', 24, 0, 16, 51.4)
+    for s in (-1, 1):
+        cj(-26, 16, 9, 12, D, None, 2.4, 6, s*24); [B(glow(3.4), True).add(tr(torus(4.2, 1.5, 20, 7), -20+k*9, s*24, 19), '#6dff94') for k in range(4)]; cj(-44, -30, 7, 9, '#2c3436', None, 2, 8, s*19)
+    cj(-6, 3, 9, 3, '#6dff94', glow(4), 1, 27); cj(-52, -44, 26, 10, '#2c3436', None, 3, 4)
 LISTA = [fusil, escopeta, pistola, subfusil, recortada, jeringa, obra, llave, altavoz, pintura, portales, canon, protones, baculo, revolver, pluma]
 def piezas(out):
     for i, f in enumerate(LISTA): seed(60+i); grupo(f, 65+(i % 8)*130, 65+(i//8)*130)
     shoot(out, 0, 0, 1040, 260, float(os.environ.get('ESC', 1.4)), 40, alpha=True, expo=-.2)
+def solo(out): seed(80); grupo(bfg, 65, 65); shoot(out, 0, 0, 130, 130, 2, 48, alpha=True, expo=-.2)
 def monta(png):   # contorno oscuro como el de los personajes y la hoja metida en js/153-manos.js (dentro del código, para que en archivo local se pueda esculpir)
     from PIL import Image, ImageFilter; import io, base64
     i = Image.open(png).convert('RGBA'); a = i.getchannel('A').point(lambda v: 255 if v > 90 else 0).resize((i.width*2, i.height*2)).filter(ImageFilter.MaxFilter(17)).filter(ImageFilter.GaussianBlur(1.6)).resize(i.size, Image.LANCZOS); o = Image.new('RGBA', i.size, (18, 20, 28, 0)); o.putalpha(a); o.alpha_composite(i)
     b = io.BytesIO(); o.save(b, 'WEBP', quality=88, method=6); p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../js/153-manos.js'); t = open(p, encoding='utf8').read(); k = "const MANOS_IMG = '"; j = t.index(k)+len(k); open(p, 'w', encoding='utf8').write(t[:j]+'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()+t[t.index("'", j):]); print(len(b.getvalue()), 'bytes')
-if __name__ == '__main__': monta(sys.argv[2]) if sys.argv[1] == 'monta' else correr('manos', [], {'piezas': piezas})
+if __name__ == '__main__': monta(sys.argv[2]) if sys.argv[1] == 'monta' else correr('manos', [], {'piezas': piezas, 'bfg': solo})
