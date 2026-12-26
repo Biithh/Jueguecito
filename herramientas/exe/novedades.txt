@@ -1,5 +1,9 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
-- Navidad en la base: prados nevados, abetos con adornos de medio multiverso, luces, muñecos de nieve y un trenecito (del 8 de diciembre al 6 de enero).
+- La base cambia con la época del año: Navidad (ahora mismo), Halloween, primavera y verano. En Opciones puedes elegir la que quieras.
+- Halloween: siempre de noche, con murciélagos, tumbas, un caldero y fantasmas que se tapan la cara si los miras.
+- Primavera: cerezos en flor, molinillos, mariposas y conejos que corren a su madriguera.
+- Verano: playa, palmeras, flotadores en el estanque y una pelota para darle patadas.
+- Navidad: prados nevados, abetos con adornos de medio multiverso, luces, muñecos de nieve y un trenecito.
 - Mario saca el champiñón de un bloque y crece, la granada de Bakugo deslumbra de verdad y Badeline sale de un espejo que estalla.
 - Cuando te rodea una horda, tu personaje se destaca para que no lo pierdas de vista.
 - En el móvil se puede jugar de pie: el marcador y las opciones caben, y los textos hablan de los botones de la pantalla.

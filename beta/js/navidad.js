@@ -1,9 +1,9 @@
 'use strict';
-// =============================================================== Navidad entre mundos: la base del 8 de diciembre al 6 de enero (según la fecha del aparato). Solo adorno
+// =============================================================== Navidad entre mundos: uno de los cuatro estilos de la base (js/estilos-base.js). Solo adorno
 // Los prados amanecen nevados, dos abetos con adornos de medio multiverso, guirnaldas de luces entre las farolas, muñecos de nieve, regalos y un trenecito que da
-// vueltas al cristal del Reino Helado (se para si te pones en la vía). Dibujos: beta/arte/navidad.py y nieve_base.py. En otra fecha: Navidad.on = true y volver a la base.
+// vueltas al cristal del Reino Helado (se para si te pones en la vía). Dibujos: beta/arte/navidad.py y nieve_base.py. La nieve del suelo va con las baldosas (n<ij>).
 const Navidad = (() => {
-  const h = new Date(), on = h.getMonth() === 11 && h.getDate() >= 8 || h.getMonth() === 0 && h.getDate() <= 6;
+  const on = false;   // lo enciende js/estilos-base.js
   const ABETOS = [[1912, 338, 88], [470, 972, 64]], VIA = [2170, 1430, 205], HILOS = [[0, 1], [1, 2], [2, 3], [4, 5], [6, 7], [8, 9], [10, 11], [12, 13], [14, 15], [3, 19], [22, 23]], LUZ = ['255,92,76', '255,214,96', '108,232,140', '104,184,255', '255,150,224'];
   const COSAS = [[0, 1912, 430, .42, .1], [1, 536, 1002, .34, -.2], [2, 660, 742, .5, 0], [3, 1130, 1322, .5, 0], [4, 2420, 1545, .52, -.45], [5, 938, 474, .36, 0], [5, 1142, 474, .36, 0], [1, 2392, 470, .42, .3]];   // pieza, x, y, tamaño, giro
   const SOL = [[660, 750, 17], [1130, 1330, 17], [2420, 1545, 30], [1912, 430, 24], [2392, 470, 24], [470, 972, 10]];
@@ -11,7 +11,6 @@ const Navidad = (() => {
   const T = { a: 0, v: 1, u: -1 }, HUMO = [];
   function suelo(g, t) {   // va encima de la foto y debajo de todo lo demás
     if (!Navidad.on) return;
-    for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const x = i * 640 - 300, y = j * 575 - 300; if (!cdSee(x + 320, y + 288, 320)) continue; const im = artGet(`ciudadela/n${i}${j}`); if (im) g.drawImage(im, x, y, 640, 575); }
     if (cdSee(VIA[0], VIA[1], 235)) { const im = artGet('navidad-via'); if (im) g.drawImage(im, VIA[0] - 230, VIA[1] - 230, 460, 460); }
     for (const [i, x, y, k, a] of COSAS) if (cdSee(x, y, 90)) { g.globalAlpha = .4; sombra(g, x, y, 92 * k); g.globalAlpha = 1; pieza(g, i, x, y, k, a); }
     tren(g, t); const n = cdHora(t)[0]; if (n > .05) for (const [x, y, r] of ABETOS) CD.luces.push([x, y, r * 2.6, '255,222,160', n * (.9 + .1 * Math.sin(t * 2.1 + x))]);

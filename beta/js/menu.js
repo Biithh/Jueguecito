@@ -18,8 +18,11 @@ const Menu = (() => {
   // ---------------------------------------------------------------- materiales que se preparan una vez
   const lienzo = (w, h) => { const c = document.createElement('canvas'); c.width = max(1, Math.round(w)); c.height = max(1, Math.round(h)); return c; };
   function foto(n) {
-    if (M.im[n]) return M.im[n]; const im = artGet(n); if (n !== 'isla' || !Navidad.on || !im) return M.im[n] = im;
+    if (M.im[n]) return M.im[n]; const im = artGet(n), es = Temporada.k; if (n !== 'isla' || !es || !im) return M.im[n] = im; if (es !== 'navidad') return islaDe(im, es);
     const v = artGet('nieve-isla'), a = artGet('navidad-arbol'); if (!v || !a) return null; const c = lienzo(im.naturalWidth, im.naturalHeight), q = c.getContext('2d'), k = c.width / 3200; q.drawImage(im, 0, 0); q.drawImage(v, 0, 0, c.width, c.height); for (const [x, y, r] of [[1912, 338, 88], [470, 972, 64]]) { const z = r / 150 * 190 * k; q.drawImage(a, (x + 300) * k - z, (y + 300) * k - z, z * 2, z * 2); } return M.im.isla = c;   // en Navidad, nevada
+  }
+  function islaDe(im, es) {   // la isla con el suelo y los árboles de la temporada
+    const v = artGet('suelo-' + es); if (!v || !artGet('estilo-' + es)) return null; const c = lienzo(im.naturalWidth, im.naturalHeight), q = c.getContext('2d'), k = c.width / 3200; q.drawImage(im, 0, 0); q.drawImage(v, 0, 0, c.width, c.height); q.scale(k, k); q.translate(300, 300); for (const T of CD_TREES) Temporada.copa(q, T, T[0], T[1], T[2] * 1.15, T[0], 1); return M.im.isla = c;
   }
   function mide() {
     const w = innerWidth, h = innerHeight, r = min(devicePixelRatio || 1, bajo() ? 1 : 1.5) * (M.lento > 1 ? .75 : 1); if (w === W && h === H && r === R && fondo) return;
@@ -158,7 +161,7 @@ const Menu = (() => {
     const u = M.u, t = M.t, C = camara(u);
     if (!M.dir && M.ini > 1.2 && (M.prox -= dt) < 0 && !quieto.matches) { nace(); M.prox = bajo() ? 1.9 : M.H.length > 3 ? 1.4 : .95; }
     g.setTransform(R, 0, 0, R, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; const tiembla = M.sacude * 5 + 5 * sin(PI * u) * (M.dir ? 1 : 0); g.translate(sin(t * 71) * tiembla, cos(t * 83) * tiembla);
-    cielo(t, u); pinta(C, t, u); g.globalAlpha = 1; if (u < .3) { g.save(); vuela(C, t, dt, u); g.restore(); } if (u < .6) { Navidad.copos(g, W, H, t, 0, 0, bajo() ? 40 : 110); g.globalAlpha = 1; }
+    cielo(t, u); pinta(C, t, u); g.globalAlpha = 1; if (u < .3) { g.save(); vuela(C, t, dt, u); g.restore(); } if (u < .6) { Temporada.clima(g, W, H, t, 0, 0, bajo() ? 40 : 110); g.globalAlpha = 1; }
     if (pat && u < .4 && !bajo()) { g.save(); g.globalAlpha = .13 * (1 - u / .4); g.translate(-t * 34 - M.sx * 40, -t * 12 - M.sy * 26); g.scale(3.2, 3.2); g.fillStyle = pat; g.fillRect((t * 34 + M.sx * 40 - 60) / 3.2, (t * 12 + M.sy * 26 - 60) / 3.2, (W + 120) / 3.2, (H + 120) / 3.2); g.restore(); }   // jirones por delante
     if (u < 1) { g.globalAlpha = 1 - S(u / .55); if (g.globalAlpha > .01) g.drawImage(velo, -8, -8, W + 16, H + 16); }
     if (u < .3 && !(M.dir < 0)) { g.globalAlpha = 1; vuelaDelante(t); titulo(t, dt, u); }

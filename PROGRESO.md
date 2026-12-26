@@ -3,6 +3,11 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Cuatro estilos de la base (26-12-2026, beta)
+- Navidad, Halloween, primavera y verano (`js/estilos-base.js`), por fecha o a mano en Opciones. Suelo, árboles, objetos, guirnaldas, tiempo y vecinos propios de cada uno; también en el menú.
+- Probado: se llega a todo a pie en los cuatro, pelota sin colarse en nada, ordenador y móvil de pie, y en línea el invitado ve el estilo del anfitrión.
+- **Sin comprobar**: tarjeta gráfica y móvil reales.
+
 ## Ideas de la alfa adaptadas a la beta (25-12-2026)
 - Hecho a nuestra manera: Navidad en la isla, móvil en vertical, textos con los botones de la pantalla, borde del personaje en las hordas y tres técnicas que casi no se veían (champiñón de Mario, granada de Bakugo, espejo de Badeline).
 - Probado: los 330 personajes con el motor propio sin errores; en línea (dos páginas), el invitado ve las técnicas nuevas y las máquinas de Grok, Meta AI, Perplexity e Ingeniero.

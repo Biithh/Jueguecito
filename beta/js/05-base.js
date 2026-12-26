@@ -511,11 +511,11 @@ function showGameOver(quit) {
   showOverlay('over');
 }
 function openOptions(pausa) {   // pausa === true: desde la pausa de una partida (al volver sigue en pausa)
-  $('optVol').value = OPT.vol; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optHabla').value = OPT.habla === 'no' ? 'no' : 'si'; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optNumj').value = OPT.numj === 'no' ? 'no' : 'si'; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = fxReal || 'alto'; $('optRes').value = OPT.res || 'auto'; $('optMed').value = OPT.med || 'no';
+  $('optVol').value = OPT.vol; $('optBase').value = OPT.base || 'auto'; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optHabla').value = OPT.habla === 'no' ? 'no' : 'si'; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optNumj').value = OPT.numj === 'no' ? 'no' : 'si'; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = fxReal || 'alto'; $('optRes').value = OPT.res || 'auto'; $('optMed').value = OPT.med || 'no';
   $('options').classList.toggle('enpartida', pausa === true); if (pausa === true) showOverlay('options'); else openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
-for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optVoices', 'voices', true], ['optHabla', 'habla', false], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optNumj', 'numj', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optMed', 'med', false], ['optFx', 'fx', false], ['optRes', 'res', false]]) {
+for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optVoices', 'voices', true], ['optHabla', 'habla', false], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optNumj', 'numj', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optMed', 'med', false], ['optFx', 'fx', false], ['optRes', 'res', false], ['optBase', 'base', false]]) {
   $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); if (key === 'vol') sfx('pickup'); });
 }
 $('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !== 'netguest') { tutoStart(); closePanel(); } });

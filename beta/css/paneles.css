@@ -146,3 +146,8 @@
 #medidor canvas{display:block;width:100%;height:46px;margin-top:6px;border-radius:5px;background:rgba(255,255,255,.05)}
 #options .inf{margin:2px 0 4px;font-size:12px;opacity:.75;text-align:left}#btnInforme{grid-column:1/-1}
 @media(max-height:500px){#medidor.todo{left:110px;top:64px;bottom:auto;width:206px;padding:5px 9px}#medidor.todo p:nth-of-type(n+2),#medidor canvas{display:none}}
+
+/* ajuste con muchos botones: el texto arriba y los botones debajo, en filas de tres */
+#options .opt.entera{flex-flow:column nowrap;align-items:stretch;gap:8px;padding-bottom:9px}
+#options .opt.entera .seg{flex:none;display:grid;grid-template-columns:repeat(3,1fr);width:100%;box-sizing:border-box}
+#options .opt.entera .seg button{min-width:0;text-align:center}
