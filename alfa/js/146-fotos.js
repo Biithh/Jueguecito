@@ -18,7 +18,7 @@ function ftGen() {   // lo que choca: igual en todos los jugadores, así que al 
 }
 function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro
 const FT_HOJA = new Set('barco bosque camping cementerio ciudad claro coliseo cristal cubos desierto estrella hogwarts jurasico laberinto namek nave nieve ooo pantano reino sanctum shibuya super tren'.split(' '));
-function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); if (FT_HOJA.has(k)) artGet(k + '-piezas'); if (FT_LINDE[k]) artGet('linde-' + FT_LINDE[k]); for (const c of Object.values(FT[k].copa || {})) artGet(c[0]); } }   // foto, miniatura y hojas de piezas y copas: así nada aparece de golpe con la partida empezada
+function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); if (FT_HOJA.has(k)) artGet(k + '-piezas'); if (FT_LINDE[k]) for (const b of [].concat(FT_LINDE[k])) artGet('linde-' + (Array.isArray(b) ? b[1] : b)); for (const c of Object.values(FT[k].copa || {})) artGet(c[0]); } }   // foto, miniatura y hojas de piezas y copas: así nada aparece de golpe con la partida empezada
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 const FT_TEL = { v: 1, t: null };
 function ftTelon(cx, cy) {   // telón de entrada: el mapa se descubre desde quien juega en cuanto su foto y sus piezas están listas (como mucho, segundo y medio)
@@ -76,12 +76,13 @@ function ftNoria(g, x, y, k, rot, t, w) {   // rueda de molino modelada: 6 fotog
   g.restore(); g.globalAlpha = 1;
 }
 // lindes (arte/lindes.py): en los mapas abiertos la cámara asoma un poco por fuera del mundo y enseña qué lo cierra
-const FT_LINDE = { jurasico: 'selva', camping: 'pinar', namek: 'arrecife', cubos: 'cubos' };
+const FT_LINDE = { jurasico: 'selva', camping: 'pinar', namek: 'arrecife', cubos: 'cubos', bosque: 'bosque', nieve: 'nieve', desierto: 'desierto', cementerio: 'halloween', pantano: 'pantano', sanctum: 'lunar', cristal: 'gruta', reino: 'seto', ciudad: 'obras', ooo: [[0, 'nieve'], [600, 'dulce'], [1350, 'bosque'], [2070, 'gruta'], [2600, 'basalto']] };   // una lista: por los lados el linde cambia con la región (desde qué y)
 function ftLinde(g, cx, cy) {   // baldosa de 800 × 150 repetida por cada borde a la vista; la sombra cae hacia dentro
-  const k = FT_LINDE[curBiome]; if (!k) return; const im = artGet('linde-' + k), W = WORLD.w, H = WORLD.h, M = 70; if (!im) return;
-  for (const [vis, x, y, a, L, d] of [[cy < M, 0, 0, 0, W, cx], [cx + VW > W - M, W, 0, Math.PI / 2, H, cy], [cy + VH > H - M, W, H, Math.PI, W, W - cx - VW], [cx < M, 0, H, -Math.PI / 2, H, H - cy - VH]]) { if (!vis) continue;
+  const k = FT_LINDE[curBiome]; if (!k) return; const W = WORLD.w, H = WORLD.h, M = 70, B = Array.isArray(k) ? k : [[0, k]], U = B.length - 1;
+  for (const [vis, x, y, a, L, d, T] of [[cy < M, 0, 0, 0, W, cx, [[0, W, B[0][1]]]], [cx + VW > W - M, W, 0, Math.PI / 2, H, cy, B.map((b, i) => [b[0], i < U ? B[i + 1][0] : H, b[1]])], [cy + VH > H - M, W, H, Math.PI, W, W - cx - VW, [[0, W, B[U][1]]]], [cx < M, 0, H, -Math.PI / 2, H, H - cy - VH, B.map((b, i) => [i < U ? H - B[i + 1][0] : 0, H - b[0], b[1]])]]) { if (!vis) continue;
     const lar = a === 0 || a === Math.PI ? VW : VH; g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 0.7; g.drawImage(cdSoft('0,0,0'), 0, 128, 256, 128, d - 40, -30, lar + 80, 66); g.globalAlpha = 1;
-    for (let q = Math.floor((d - 40) / 800); q * 800 < Math.min(d + lar + 40, L + 800); q++) g.drawImage(im, q * 800 - 0.3, -126, 800.6, 150); g.restore(); }
+    for (const [t0, t1, n] of T) { const im = artGet('linde-' + n), u0 = Math.max(d - 40, t0 || -800), u1 = Math.min(d + lar + 40, t1 < L ? t1 : L + 800); if (!im || u1 <= u0) continue; if (U) { g.save(); g.beginPath(); g.rect(u0, -130, u1 - u0, 160); g.clip(); }
+      for (let q = Math.floor(u0 / 800); q * 800 < u1; q++) g.drawImage(im, q * 800 - 0.3, -126, 800.6, 150); if (U) g.restore(); } g.restore(); }
 }
 let ftAirT = 0;
 const hayDebajo = (x, y, w, h) => { for (const e of enemies) if (!e.dead && Math.abs(e.x - x) < w + e.r * 0.4 && Math.abs(e.y - y) < h + e.r * 0.4) return true; return false; };   // ¿tapa algún enemigo esta pieza alta? entonces se aclara
