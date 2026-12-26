@@ -2152,7 +2152,17 @@ const spriteCache = new Map();
 const bichosListos = new Map();
 function bichoListo(tip, r) {   // al ver un tipo de enemigo por primera vez, sus fotogramas, su destello y sus trozos se preparan a ratos
   const R = Math.round(r), k = tip + '|' + R, t = performance.now(); if (t - (bichosListos.get(k) || -1e9) < 40000) return; bichosListos.set(k, t); let i = 0;
-  Fogon.cola('bicho' + k, () => { if (i === 10) { if (Pulido.trozos) Pulido.trozos(tip, r); return; } enemySprite(tip, r, false, i); enemySprite(tip, r, true, i); i += OPT.fx === 'bajo' ? 2 : 1; return false; });
+  Fogon.cola('bicho' + k, () => { if (i === 10) { if (Pulido.trozos) Pulido.trozos(tip, r); return; } if (!bichoPaso(tip, R, i)) return false; if (!Motor.on) enemySprite(tip, r, true, i); i += OPT.fx === 'bajo' ? 2 : 1; return false; });
+}
+// Un dibujo de enemigo a trozos (silueta, caja y cuerpo), para que ninguno se pase de lo que cabe en un fotograma. Devuelve true cuando ya está
+const enMedio = new Map();
+function bichoPaso(tip, R, i) { const k = tip + '|' + R + '|' + i; if (spriteCache.b === curBiome && spriteCache.has(k)) return true; if (enMedio.size > 12) enMedio.clear(); const m = enMedio.get(k); if (!m) { enMedio.set(k, bichoSilueta(tip, R, i)); return false; } if (m.S && !enemyCajas.has(tip + '|' + R)) { enemyCaja(tip, R, m.S, Math.ceil(m.S / 2), m.pinta); return false; } enemySprite(tip, R, false, i); return true; }
+// Los enemigos que van a salir en esta oleada y en la siguiente se dibujan antes de que lleguen: en el viaje, en el descanso y en los ratos libres
+const olaDe = { g: null, w: -1, b: '' };
+function bichosDeOleada() {
+  if (!game || game.lobby || game.vs || game.mode === 'hielo' || game.mode === 'jefes' || olaDe.g === game && olaDe.w === game.wave && olaDe.b === curBiome) return; olaDe.g = game; olaDe.w = game.wave; olaDe.b = curBiome;
+  const k = rule('gigantes') ? 1.5 : rule('mini') ? .65 : 1, paso = OPT.fx === 'bajo' ? 2 : 1, tam = (r, q) => Math.max(7, Math.round((q ? Math.round(r * 1.3) : r) * k)), b = curBiome, T = new Set(); for (const w of [Math.max(1, game.wave), game.wave + 1]) for (const [t, p] of listaTipos(w)) if (p > 0 && ETYPES[t] && !(Fauna.es && Mapas.cual({ type: t }))) T.add(t);
+  for (const elite of [0, 1]) for (const t of T) for (let n = 0; n < Horda.tonos(t); n++) { const tip = n ? t + ':' + n : t, R = tam(ETYPES[t].r, elite); let i = 0; Fogon.luego('ola' + b + tip + '|' + R, () => { if (curBiome !== b || !game || game.lobby) return; while (i < 10 && spriteCache.b === b && spriteCache.has(tip + '|' + R + '|' + i)) i += paso; if (i >= 10) return; if (bichoPaso(tip, R, i)) i += paso; return i < 10 ? false : undefined; }); }
 }
 // Qué trozo de la casilla ocupa un enemigo, en píxeles de su sombra. Se mira UNA vez por tipo y tamaño en un lienzo pequeño que vive en la memoria del procesador
 // (willReadFrequently). Nunca leer un lienzo normal con getImageData mientras se juega: la tarjeta gráfica tiene que terminar todo lo pendiente y el juego se para
@@ -2166,34 +2176,36 @@ function enemyCaja(type, r, S, n, pinta) {
 }
 let spriteBudget = 99;   // dibujos nuevos que caben en este fotograma (render lo repone): así una oleada nueva no da tirones
 function ENEMY_LUZ() { const s = (BIOMES[curBiome] || {}).grade || '', x = /^#(..)(..)(..)(..)$/.exec(s), m = x ? [0, ...x.slice(1, 4).map(v => parseInt(v, 16)), 0.3] : /([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(s); return m ? `rgba(${m[1]},${m[2]},${m[3]},${Math.min(0.2, m[4] * 0.45).toFixed(3)})` : ''; }
+function cajaDe(g, N) { const D = new Uint32Array(g.getImageData(0, 0, N, N).data.buffer); let a = N, b = N, c = -1, d = -1; for (let i = 0, y = 0; y < N; y++) for (let x = 0; x < N; x++, i++) if (D[i]) { if (x < a) a = x; if (x > c) c = x; if (y < b) b = y; d = y; } if (c < 0) return null; a = Math.max(0, a - 1); b = Math.max(0, b - 1); return [a, b, Math.min(N, c + 2) - a, Math.min(N, d + 2) - b]; }
 const spriteK = () => MOBILE ? Math.min(2, Math.max(1.25, Math.ceil(DPR * ZOOM * 4) / 4)) : 2;   // píxeles por unidad: en el móvil, los que su pantalla enseña
+const enemyLapiz = (type, S, R, t) => (h, f) => Horda.paint(h, type, S / 2, S / 2, R, t.body || t.color, t.dark, false, f * TAU);
+function bichoSilueta(type, r, fr) {   // su silueta: un filo finísimo del tono oscuro del bicho (en el propio dibujo) y, aparte, la sombra que deja en el suelo
+  const t = ETYPES[type.split(':')[0]], R = r * Horda.talla(type, r), S = Math.ceil(R * 3.7 + 12), c = document.createElement('canvas'), K = spriteK(), N = Math.ceil(S * K), LEE = Motor.on ? { willReadFrequently: true } : undefined;   // con el motor propio los dibujos pequeños viven en la memoria normal: se suben a la gráfica una sola vez y sin esperas
+  c.width = c.height = N; const g = c.getContext('2d', LEE), p = enemyLapiz(type, S, R, t), pinta = (h, f = fr / 10) => p(h, f); g.scale(N / S, N / S); if (type === 'jefe') return { c, g, S, N, R, t, LEE, pinta, so: null };
+  const m = enemySprite.m || (enemySprite.m = document.createElement('canvas')); m.width = m.height = N; const h = m.getContext('2d', LEE); h.scale(N / S, N / S); Horda.sinLuz = true; pinta(h); Horda.sinLuz = false;
+  h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = Horda.tinta(type, t.dark); h.fillRect(0, 0, N, N); g.globalAlpha = 0.6; for (let k = 0; k < 6; k++) g.drawImage(m, Math.cos(k * TAU / 6) * 0.6, Math.sin(k * TAU / 6) * 0.6, S, S); g.globalAlpha = 1;
+  const so = document.createElement('canvas'); so.width = so.height = Math.ceil(S / 2); const q = so.getContext('2d', LEE); q.globalAlpha = 0.2; for (let k = 0; k < 9; k++) q.drawImage(m, (k % 3 - 1) * 1.1, (Math.floor(k / 3) - 1) * 1.1, so.width, so.width); q.globalCompositeOperation = 'source-in'; q.globalAlpha = 1; q.fillStyle = '#080510'; q.fillRect(0, 0, so.width, so.width);
+  if (LEE) { g.getImageData(0, 0, 1, 1); q.getImageData(0, 0, 1, 1); }   // que se dibuje ya: si no, se acumula para el paso siguiente
+  return { c, g, S, N, R, t, LEE, pinta, so };
+}
 function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de andar (Horda.frame)
-  if (spriteCache.b !== curBiome) { spriteCache.clear(); bichosListos.clear(); spriteCache.b = curBiome; }   // la luz del mapa va pintada en el dibujo
+  if (spriteCache.b !== curBiome) { spriteCache.clear(); bichosListos.clear(); enMedio.clear(); spriteCache.b = curBiome; }   // la luz del mapa va pintada en el dibujo
   r = Math.round(r); let so = null;
   if (!ETYPES[type.split(':')[0]]) { let v = enemySprite.v; if (!v) { v = enemySprite.v = { cv: document.createElement('canvas'), S: 8, so: null }; v.cv.width = v.cv.height = 16; } return v; }   // lo que no es un enemigo de verdad (el hielo del glaciar) no tiene dibujo
   const base = type + '|' + r + '|', key = base + fr + (flash ? 'f' : '');
   let sp = spriteCache.get(key);
   if (sp) return sp;
-  if (!flash && spriteBudget <= 0) for (let k = 1; k < 10; k++) { sp = spriteCache.get(base + (fr + k) % 10); if (sp) return sp; }
-  const t = ETYPES[type.split(':')[0]], R = r * Horda.talla(type, r), S = Math.ceil(R * 3.7 + 12), c = document.createElement('canvas'), K = spriteK(), N = Math.ceil(S * K);
-  c.width = c.height = N;
-  const g = c.getContext('2d');
-  if (flash) {   // versión clara del golpe: la misma imagen, aclarada
-    g.drawImage(enemySprite(type, r, false, fr).cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,250,240,.9)'; g.fillRect(0, 0, N, N);
-  } else {
-    g.scale(N / S, N / S); spriteBudget--;
-    const pinta = (h, f = fr / 10) => Horda.paint(h, type, S / 2, S / 2, R, t.body || t.color, t.dark, false, f * TAU);
-    if (type !== 'jefe') {   // su silueta: un filo finísimo del tono oscuro del bicho y, aparte, la sombra que deja en el suelo
-      const m = enemySprite.m || (enemySprite.m = document.createElement('canvas')); m.width = m.height = N; const h = m.getContext('2d'); h.scale(N / S, N / S); Horda.sinLuz = true; pinta(h); Horda.sinLuz = false;
-      h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = Horda.tinta(type, t.dark); h.fillRect(0, 0, N, N); g.globalAlpha = 0.6; for (let k = 0; k < 6; k++) g.drawImage(m, Math.cos(k * TAU / 6) * 0.6, Math.sin(k * TAU / 6) * 0.6, S, S); g.globalAlpha = 1;
-      so = document.createElement('canvas'); so.width = so.height = Math.ceil(S / 2); const q = so.getContext('2d'); q.globalAlpha = 0.2; for (let k = 0; k < 9; k++) q.drawImage(m, (k % 3 - 1) * 1.1, (Math.floor(k / 3) - 1) * 1.1, so.width, so.width); q.globalCompositeOperation = 'source-in'; q.globalAlpha = 1; q.fillStyle = '#080510'; q.fillRect(0, 0, so.width, so.width);
-      const n = so.width, C = enemyCaja(type, r, S, n, pinta); if (C) { const [x0, y0, w, h2] = C, k = S / n, c2 = document.createElement('canvas'); c2.width = w; c2.height = h2; c2.getContext('2d').drawImage(so, -x0, -y0); so = { cv: c2, x: x0 * k - S / 2, y: y0 * k - S / 2, w: w * k, h: h2 * k }; } else so = null;   // solo el trozo que tiene algo: así cuesta la mitad
-    }
-    pinta(g);
-    const luz = type !== 'jefe' && ENEMY_LUZ(); if (luz) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = luz; g.fillRect(0, 0, N, N); }   // un velo con la luz del mapa: están dentro de él
+  if (!flash && (spriteBudget <= 0 || !Fogon.cabe())) for (let k = 1; k < 10; k++) { sp = spriteCache.get(base + (fr + k) % 10); if (sp) return sp; }
+  if (flash) {   // versión clara del golpe: la misma imagen, aclarada (solo con el dibujo del navegador)
+    const de = enemySprite(type, r, false, fr), N = de.cv.width, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = N; g.drawImage(de.cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,250,240,.9)'; g.fillRect(0, 0, N, N); sp = { cv: c, S: de.S, so: null }; spriteCache.set(key, sp); return sp;
   }
+  const t0 = performance.now(), M = enMedio.get(key) || bichoSilueta(type, r, fr), { c, g, S, N, LEE, pinta } = M; so = M.so; enMedio.delete(key); spriteBudget--;
+  if (so) { const n = so.width, C = enemyCaja(type, r, S, n, pinta); if (C) { const [x0, y0, w, h2] = C, k = S / n, c2 = document.createElement('canvas'); c2.width = w; c2.height = h2; c2.getContext('2d', LEE).drawImage(so, -x0, -y0); so = { cv: c2, x: x0 * k - S / 2, y: y0 * k - S / 2, w: w * k, h: h2 * k }; } else so = null; }   // solo el trozo que tiene algo: así cuesta la mitad
+  pinta(g);
+  const luz = type !== 'jefe' && ENEMY_LUZ(); if (luz) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = luz; g.fillRect(0, 0, N, N); }   // un velo con la luz del mapa: están dentro de él
+  if (LEE) c._caja = cajaDe(g, N);   // sin el margen vacío: ocupa la mitad en la gráfica
   if (spriteCache.size > 900) { let n = 150; for (const k of spriteCache.keys()) { if (!n--) break; spriteCache.delete(k); } }   // los más viejos, no todos de golpe
-  sp = { cv: c, S, so }; spriteCache.set(key, sp);
+  sp = { cv: c, S, so }; spriteCache.set(key, sp); Fogon.gasta(performance.now() - t0);
   return sp;
 }
 let enemGiro = 0;   // lo que gira el enemigo que se está dibujando (en el aire, agarrado…): su barra y sus letras van siempre derechas
@@ -2271,7 +2283,7 @@ function drawEnemyRaw(e, cx, cy) {
   const fl = Pulido.flash(e); if (!e._vis) { e._vis = 1; bichoListo(tip, r); }
   const fie = Mapas.cual(e); if (fie) Mapas.fiera(e, fie, ang, fl); else ctx.drawImage(e.golden ? Mapas.dorado(sp.cv) : sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S);
   if (e.stoneT) Propios.stoneBody(e, sp, r, e.type + Math.round(r) + '|' + fr);   // petrificado por Medusa
-  if (fl > 0 && !fie) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; ctx.drawImage((spriteCache.has(tip + '|' + Math.round(r) + '|' + fr + 'f') || Fogon.cabe() ? Fogon.mide(() => enemySprite(tip, r, true, fr)) : sp).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
+  if (fl > 0 && !fie) { const ga = ctx.globalAlpha; ctx.globalAlpha = ga * fl; if (Motor.on) { Motor.blanco = true; ctx.drawImage(sp.cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); Motor.blanco = false; } else ctx.drawImage((spriteCache.has(tip + '|' + Math.round(r) + '|' + fr + 'f') || Fogon.cabe() ? Fogon.mide(() => enemySprite(tip, r, true, fr)) : sp).cv, -sp.S / 2, -sp.S / 2, sp.S, sp.S); ctx.globalAlpha = ga; }
   ctx.restore();
   if (e.golden) Mapas.brillos(e, x, y);
   if (e.slow > 0) { ctx.strokeStyle = 'rgba(125,211,252,.8)'; ctx.lineWidth = 2; aro(ctx, x, y, r + 3); }

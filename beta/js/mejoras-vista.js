@@ -6,7 +6,7 @@ const Mejoras = (() => {
   const { min, max, sin, cos, PI, hypot, random } = Math, TAU2 = PI * 2, sat = x => min(1, max(0, x)), S = x => { x = sat(x); return x * x * (3 - 2 * x); };
   const calma = matchMedia('(prefers-reduced-motion: reduce)'), poco = () => calma.matches || OPT.fx === 'bajo';
   const ORD = ['sword', 'burst', 'crosshair', 'fast', 'reload', 'ammo', 'boot', 'heart', 'heartplus', 'magnet', 'bolt', 'bomb', 'snow', 'drop', 'pierce', 'multi', 'shield', 'book', 'hourglass', 'flame', 'reach', 'clones', 'star', 'moneda'];
-  const IMG = new Image(), idx = k => { const i = ORD.indexOf(k); return i < 0 ? 22 : i; }; let lista = false; const memo = new Map(); IMG.onload = () => { lista = true; }; IMG.src = 'img/arte/iconos.webp';
+  const IMG = new Image(), idx = k => { const i = ORD.indexOf(k); return i < 0 ? 22 : i; }; let lista = false; const memo = new Map(); IMG.onload = () => { (Motor.on ? Motor.trae(IMG, IMG.src) : Promise.resolve()).then(() => { lista = true; }); }; IMG.src = 'img/arte/iconos.webp';
   const hex = c => { const m = /^#(..)(..)(..)/.exec(c || ''); return m ? [1, 2, 3].map(i => parseInt(m[i], 16)) : [148, 163, 184]; }, tono = (c, k) => `rgb(${hex(c).map(v => Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))})`;
   // ---------------------------------------------------------------- iconos
   // símbolos de las mejoras propias y de los logros: silueta clara con borde oscuro, teñida una vez por celda y color

@@ -20,7 +20,7 @@ const Emblemas = (() => {
     g.save(); g.beginPath(); g.arc(R, R, R - 18, 0, TAU); g.clip(); g.fillStyle = A; g.beginPath(); g.ellipse(R - 14, R - 22, R * .82, R * .74, -.5, 0, TAU); g.fill();   // luz arriba a la izquierda, con borde limpio
     if (M) { g.save(); g.translate(R, R); M[1](g); g.restore(); }   // lo dibuja el propio personaje
     else if (e !== undefined) {
-      const L = N * .68, o = (N - L) / 2, tinta = col => { const m = document.createElement('canvas'); m.width = m.height = N; const h = m.getContext('2d'); h.drawImage(im, e % C * S, (e / C | 0) * S, S, S, o, o, L, L); h.globalCompositeOperation = 'source-in'; h.fillStyle = col; h.fillRect(0, 0, N, N); return m; };
+      const L = N * .68, o = (N - L) / 2, tinta = col => { const m = document.createElement('canvas'); m.width = m.height = N; const h = m.getContext('2d'); h.drawImage(im._nb || im, e % C * S, (e / C | 0) * S, S, S, o, o, L, L); h.globalCompositeOperation = 'source-in'; h.fillStyle = col; h.fillRect(0, 0, N, N); return m; };
       const neg = tinta('#0a0816'), luz = tinta(cl), som = tinta(apagado ? '#6b7388' : mez(v, [255, 255, 255], .42)); for (let a = 0; a < 12; a++) g.drawImage(neg, cos(a / 12 * TAU) * 5, sin(a / 12 * TAU) * 5 + 2); g.drawImage(som, 0, 0);
       const h = luz.getContext('2d'); h.globalCompositeOperation = 'destination-in'; h.beginPath(); h.moveTo(0, 0); h.lineTo(N, 0); h.lineTo(N, N * .4); h.quadraticCurveTo(N * .5, N * .52, 0, N * .74); h.fill(); g.drawImage(luz, 0, 0);
     } else { g.lineWidth = 4; Pulsos.glyph(g, c, [0, 2, 1][i], R, R, 44, ic); }

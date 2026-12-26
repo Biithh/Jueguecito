@@ -3,6 +3,12 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Rendimiento, segunda tanda (26-12-2026, beta)
+- Órdenes a la gráfica por fotograma: Ciudad de 276 a 107, Volcán de 327 a 133 y Bosque de unas 150 a 64-75.
+- Oleada 6 en el Bosque, tamaño de móvil, solo procesador: fotograma normal de 7,9 a 5,0 ms; fotogramas de más de 12 ms, de 109 a 17; el peor, de 52 a 23 ms. Volcán con Thor: de 4,1 a 3,3 ms y de 18 a 8 lentos. Ciudad en 1920×1080: dos pasadas: de 8,3 a 6,9 y de 9,0 a 7,5 ms; lentos, de 122 a 95 y de 194 a 102. **El peor pico no mejora con claridad** (de 36 a 49 ms en una, de 37 a 34 en la otra). En el descanso cada fotograma cuesta ~3 ms más, porque ahí se prepara la oleada.
+- Misma imagen: enemigos con 0 píxeles distintos y partidas restadas (Bosque, Ciudad, Bifröst y Pantano) con diferencia media por debajo de 0,5 sobre 255, salvo un instante del Pantano (1,70): el reflejo del agua entra algo después al llegar.
+- Probado: los 331 personajes sin errores, pérdida de la gráfica, aplicación simulada, online simulado y dibujo del navegador. Sin probar: móvil y gráfica de verdad.
+
 ## Fluidez en el móvil (26-12-2026, beta)
 - Causa principal: el velo oscuro de los bordes se rehacía y se subía a la gráfica en cada fotograma, porque en el móvil el ancho de la pantalla lleva decimales y la comparación nunca coincidía.
 - Además: choques con objetos por zonas (mismo resultado, comprobado en 33 mapas), hoja de humo y explosiones que solo sube el trozo nuevo, pantalla de una sola pasada aunque haya capas, cifras compuestas dígito a dígito, suelo y enemigos a la resolución de su pantalla.

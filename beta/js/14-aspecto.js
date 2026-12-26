@@ -2133,7 +2133,7 @@ function cabezaBala(b, x, y, a) {
 const max1 = v => Math.max(1.002, v);
 function render() {
   if (Motor.on) Motor.entero(); Fulgor.begin();
-  Pulido.begin();Nuevas.nuevo();spriteBudget=MOBILE||OPT.fx==='bajo'?1:2;
+  Pulido.begin();Nuevas.nuevo();spriteBudget=MOBILE||OPT.fx==='bajo'?1:2;bichosDeOleada();
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   cineZ = Jefes.zoom() * VersusVista.zoom(); if (cineZ > 1.001) { const q = DPR * ZOOM; ctx.setTransform(q * cineZ, 0, 0, q * cineZ, (1 - cineZ) * VW / 2 * q, (1 - cineZ) * VH / 2 * q); } else cineZ = 1;   // la cámara se acerca al jefe
   const caeC = Caida.camara(cam.x, cam.y); if (caeC) { const q = DPR * ZOOM; cineZ = max1(caeC[0]); ctx.setTransform(q * caeC[0], 0, 0, q * caeC[0], caeC[1] * q, caeC[2] * q); }   // has caído: la cámara va hacia ti (caida.js)

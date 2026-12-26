@@ -317,6 +317,12 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - Choques: `solidosCerca(x, y)` (`13-mapas.js`), nunca un bucle por todos los `solids` y por enemigo. `toLocaleString` no se usa en partida (`miles` en `pulido.js`).
   - En el móvil: `spriteK()` y `esc()` de `baldosas.js` dan la resolución justa, y `NZ_NIVEL` baja antes. En el navegador de Android el motor propio va encendido, con seguro (`asedio_motor_cae`); en iPhone dibuja el navegador.
   - Medir siempre en un tamaño de móvil (844×390 a 2,6 y de pie) y leyendo un fotograma cada vez con `Motor.entrega()`; las capturas del lienzo se copian justo después de dibujar o salen negras.
+- **Menos órdenes y sin tirones (26-12-2026, 2.ª tanda)**. Todo esto dibuja exactamente lo mismo; no hay que deshacerlo:
+  - Los dibujos de 320 px o menos que no cambian van juntos en **hojas comunes** (`HM`, `enHoja`), los rellenos con huecos se reparten en triángulos (`estrellada`, `orejas`) y, si la gráfica tiene `WEBGL_blend_func_extended`, todas las mezclas van en la misma orden (`Motor.dos`). Quien cree un dibujo pequeño con márgenes vacíos le pone `cv._caja = [x, y, ancho, alto]`: en la gráfica solo ocupa eso.
+  - `m0…`, `x0…`, `px…` del motor viven en `MT`, `CJ`, `PU` y `DT` (listas de decimales): sueltos dejaban 1 MB de basura por fotograma. Nada de `Object.assign`, `{...S}` ni destructurar dentro del motor.
+  - **Lo caro se prepara antes**: `Fogon.luego(clave, fn)` es la cola de lo que no corre prisa. `bichosDeOleada()` (`13-mapas.js`) deja hechos los enemigos de esta oleada y la siguiente; `listaTipos(w)` (`10-enemigos.js`) dice cuáles pueden salir. Un dibujo de enemigo se hace en pasos (`bichoSilueta`, `enemyCaja`, `enemySprite`).
+  - `Motor.trae(imagen, url)` abre una hoja grande en otro hilo y la sube por franjas (`artGet` ya lo hace). `ctx.trama(cv)` = `createPattern` sin copia, solo para el lienzo del motor. `Motor.blanco` = destello del golpe sin otra copia del enemigo.
+  - Letra que cambia de tamaño en cada fotograma: pedirla a un tamaño fijo y usar `ctx.scale` (`textsDraw`).
 - **Probarlo sin gráfica**: `asedio_motor = 'propio'` y Chromium con `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. Comparar los dos motores con la misma semilla y el mismo reloj y restar las imágenes: lo normal es una diferencia media de 3-5 sobre 255 (bordes y letras).
 
 ### Beta 2.0 (`beta/`, 15-12-2026)

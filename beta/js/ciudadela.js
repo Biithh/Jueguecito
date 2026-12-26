@@ -19,10 +19,11 @@ const cdWalls = () => { const W = WORLD.w, H = WORLD.h; return [[0, 0, W, 58], [
 const ARTS = {};
 function artGet(name) {   // hoja de dibujos: se pide al usarla por primera vez; mientras llega devuelve null
   let im = ARTS[name];
-  if (!im) { im = ARTS[name] = new Image(); im.onerror = () => { im.bad = true; }; im.src = 'img/arte/' + name + '.webp'; if (im.decode) im.decode().then(() => { im.ok = true; }, () => { im.ok = !im.bad && im.naturalWidth > 0; }); else im.onload = () => { im.ok = true; }; }
+  if (!im) { im = ARTS[name] = new Image(); im.onerror = () => { im.bad = true; }; im.src = 'img/arte/' + name + '.webp'; if (im.decode) im.decode().then(() => name === 'emblemas' ? artAbre(im) : Motor.on ? Motor.trae(im, im.src) : 0).then(() => { im.ok = true; }, () => { im.ok = !im.bad && im.naturalWidth > 0; }); else im.onload = () => { im.ok = true; }; }
   return im.ok ? im : null;
 }
 function ftPiece(g, name, sx, sy, sw, sh, x, y, k = 1, rot = 0) { const im = artGet(name); if (!im) return; const K = im.naturalWidth / 1040; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(k, k); g.drawImage(im, (sx - sw / 2) * K, (sy - sh / 2) * K, sw * K, sh * K, -sw / 2, -sh / 2, sw, sh); g.restore(); }   // hojas de piezas: 1040 px de ancho a escala 1
+const artAbre = im => PUEDE_BLOB ? bajaBlob(im.src).then(b => createImageBitmap(b)).then(b => { im._nb = b; setTimeout(() => { b.close(); im._nb = null; }, 60000); }, () => {}) : 0;   // abierta en otro hilo durante un minuto: recortar de ella no para el juego
 const cdLienzo = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
 const cdSoft = rgb => rkSpr('cdsoft' + rgb, 128, (g, S) => { const c = S / 2, q = g.createRadialGradient(c, c, 0, c, c, c); for (const [f, a] of [[0, 1], [0.2, 0.78], [0.45, 0.38], [0.7, 0.12], [1, 0]]) q.addColorStop(f, `rgba(${rgb},${a})`); g.fillStyle = q; g.fillRect(0, 0, S, S); });   // luz suave sin el núcleo blanco
 const cdTono = rgb => rgb.split(',').map(v => Math.round(v / 24) * 24).map(v => Math.min(255, v)).join(',');   // redondea los colores que cambian sin parar, para no llenar la memoria de luces

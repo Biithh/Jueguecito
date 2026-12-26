@@ -241,7 +241,7 @@ const Horda=(()=>{
  const tinta=(type,dark)=>mixc((palettes[type]||[0,dark||'#2a1a30'])[1],'#0c0814',.55);
  const API={tinta,paint,guardian,names,frame,palettes,kit,mixc,mas,swing,talla,sinLuz:false};let vez=0;
  // tono de cada uno (solo aspecto) y zarpazo: a tu lado se echa atrás y se lanza, en vez de quedarse pegado sin hacer nada
- API.tono=e=>{const n=TONOS[e.type];if(!n)return e.type;const v=e._to??(e._to=vez++%n);return v?e.type+':'+v:e.type};
+ API.tono=e=>{const n=TONOS[e.type];if(!n)return e.type;const v=e._to??(e._to=vez++%n);return v?e.type+':'+v:e.type};API.tonos=t=>TONOS[t]||1;
  API.zarpa=(e,T)=>{if(!e.t.dmg||e.t.ranged||e.stun>0||e.frozen>0||e.type==='babosa'||!T||T.dead)return 0;const d=Math.hypot(T.x-e.x,T.y-e.y)-e.r-T.r;if(d>26)return 0;const u=(e.wob/8*1.5)%1,k=Math.min(1,(26-d)/14);return e.r*k*(u<.3?-.22*sin(u/.3*PI/2):u<.42?-.22+.72*(u-.3)/.12:u<.8?.5*(1-(u-.42)/.38):0)};
  return API
 })();

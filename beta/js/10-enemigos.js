@@ -387,17 +387,17 @@ function spawnEnemy(type, pos) {
   Fauna.nuevo(e);
   return e;
 }
-function pickType(w) {
-  const list = [
+function listaTipos(w) {
+  return [
     ['zombi', 5], ['corredor', w >= 2 ? 3 : 0], ['murcielago', w >= 2 ? 2.2 : 0], ['escupidor', w >= 2 ? 1.5 : 0],
     ['babosa', w >= 3 ? 1.8 : 0], ['arana', w >= 3 ? 2 : 0], ['tanque', w >= 3 ? Math.min(0.5 + w * 0.1, 1.6) : 0],
     ['kamikaze', w >= 4 ? 1.5 : 0], ['arquero', w >= 4 ? 1.4 : 0], ['fantasma', w >= 6 ? 1.5 : 0],
     ['chaman', w >= 6 ? 0.6 : 0], ['golem', w >= 7 ? 0.7 : 0],
     ['saltador', w >= 3 ? 1.1 : 0], ['blindado', w >= 4 ? 1.1 : 0], ['mortero', w >= 5 ? 0.8 : 0], ['tambor', w >= 5 ? 0.6 : 0], ['nigromante', w >= 7 ? 0.5 : 0],
     ...Fauna.lista(w),
-  ].map(([k, wt]) => ({ k, w: wt }));
-  return pickWeighted(list).k;
+  ];
 }
+function pickType(w) { return pickWeighted(listaTipos(w).map(([k, wt]) => ({ k, w: wt }))).k; }
 function spawnTick(dt) {
   game.spawnT -= dt;
   if (game.spawnT > 0) return;

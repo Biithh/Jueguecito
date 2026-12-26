@@ -375,6 +375,7 @@ const Pulido=(()=>{
  // a mano: toLocaleString llegaba a costar 9 ms en un solo fotograma
  const miles=v=>{v=round(v);const s=String(v);return v<1e4||v>1e15||v!==v?s:s.replace(/\B(?=(\d{3})+$)/g,'.')},grande=(v,crit)=>min(21,10.5+1.6*Math.log2(1+v/26))*(crit?1.22:1);
  const size=(d,crit)=>min(23,11.5+2*Math.log2(1+d/26))*(crit?1.25:1);
+ const NF={13:'900 13px Segoe UI, sans-serif',20:'900 20px Segoe UI, sans-serif',30:'900 30px Segoe UI, sans-serif'};
  function textsDraw(cx,cy){
   ctx.textAlign='center';ctx.lineJoin='round';const cajas=[];
   for(const t of texts){if(t.discoveries&&game.cj)continue;
@@ -389,8 +390,10 @@ const Pulido=(()=>{
    if(t.j){const q=sat((u-t.u0-.3)/.6);x+=t.side*t.w;y-=16+t.size*.2+26*q*(2-q);const h=t.size*1.02,a=t.size*.36*t.txt.length;let o=0;   // si pisa a otro, sube un renglón
     for(let k=0;k<7&&cajas.some(c=>abs(c[0]-x)<c[2]+a&&abs(c[1]-(y-o))<(c[3]+h)*.5);k++)o+=h*.55;cajas.push([x,y-o,a,h]);t.oy=t.oy===undefined?o:t.oy+(o-t.oy)*.25;y-=t.oy}else{x+=t.side*t.w*w;y+=40*u-24*w+26*u*u}
    if(t.crit&&p<.2&&!low){pow(x,y-s*.34,min(24,s*.95)*(1+p*1.6),.3,'#ff7a1c','#ffd84a',(1-p/.2)*.8,t.w)}
-   ctx.globalAlpha=o;ctx.font=`900 ${round(s)}px Segoe UI, sans-serif`;ctx.lineWidth=max(3.4,s*.24);ctx.strokeStyle=INK;ctx.strokeText(t.txt,x,y);
-   if(!few||t.crit){ctx.fillStyle=t.crit?'#ff8a1f':'#a9b6d6';ctx.fillText(t.txt,x,y+max(1,s*.07))}ctx.fillStyle=t.crit?'#ffe45c':'#ffffff';ctx.fillText(t.txt,x,y)
+   // la letra se pide siempre a tres tamaños fijos y se escala: así las cifras ya hechas sirven para todos los números (antes cada tamaño nuevo se dibujaba y se subía a la gráfica)
+   const B=s<15?13:s<23?20:30,k=s/B;ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+   ctx.globalAlpha=o;ctx.font=NF[B];ctx.lineWidth=max(3.4,B*.24);ctx.strokeStyle=INK;ctx.strokeText(t.txt,0,0);
+   if(!few||t.crit){ctx.fillStyle=t.crit?'#ff8a1f':'#a9b6d6';ctx.fillText(t.txt,0,max(1,s*.07)/k)}ctx.fillStyle=t.crit?'#ffe45c':'#ffffff';ctx.fillText(t.txt,0,0);ctx.restore()
   }
   ctx.globalAlpha=1
  }
