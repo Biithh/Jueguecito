@@ -14,17 +14,22 @@ function wbMuzzle() { P._wbB = ((P._wbB || 0) + 1) % 4; const a = P.angle, s = P
 function drawWbBall(Q, x, y) {
   const g = ctx, R = Q.r * 1.25, st = Q._wb || (Q._wb = { roll: 0, px: Q.x, py: Q.y, dir: 0 }), dx = Q.x - st.px, dy = Q.y - st.py, d = Math.hypot(dx, dy);
   if (d > 0.1) { st.dir = Math.atan2(dy, dx); st.roll += d / R; } st.px = Q.x; st.py = Q.y;
-  g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 4, y + R * 0.7, R * 1.05, R * 0.5, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
-  if (d > 2) { g.save(); g.globalAlpha = 0.25; g.strokeStyle = '#e2e8f0'; g.lineWidth = 2; for (let i = -1; i <= 1; i++) { const ox = -Math.sin(st.dir) * i * R * 0.6, oy = Math.cos(st.dir) * i * R * 0.6; g.beginPath(); g.moveTo(x - Math.cos(st.dir) * R + ox, y - Math.sin(st.dir) * R + oy); g.lineTo(x - Math.cos(st.dir) * (R + 26) + ox, y - Math.sin(st.dir) * (R + 26) + oy); g.stroke(); } g.restore(); }   // líneas de velocidad
-  const gr = g.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R); gr.addColorStop(0, '#e2e8f0'); gr.addColorStop(0.5, '#94a3b8'); gr.addColorStop(1, '#334155');
-  g.fillStyle = gr; g.strokeStyle = '#0f172a'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.stroke();
-  g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.translate(x, y); g.rotate(st.dir);   // placas que ruedan en la dirección de la marcha
-  const ph = (st.roll % (Math.PI / 2)) / (Math.PI / 2); g.strokeStyle = 'rgba(15,23,42,.65)'; g.lineWidth = 2;
-  for (let k = -2; k <= 2; k++) { const u = (k + ph) / 2.2, xx = Math.sin(u * Math.PI / 2) * R; if (Math.abs(u) > 1) continue; g.beginPath(); g.ellipse(xx, 0, R * 0.12 * Math.cos(u * Math.PI / 2) + 0.5, R, 0, 0, TAU); g.stroke(); }
-  g.beginPath(); g.moveTo(-R, 0); g.lineTo(R, 0); g.stroke();
-  for (let k = -1; k <= 1; k += 2) { const u = (k * 0.5 + ph * 0.5), xx = Math.sin(u * Math.PI / 2) * R * 0.7; if (Math.abs(u) <= 1) { g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(xx, -R * 0.45, 2.5, 0, TAU); g.arc(xx, R * 0.45, 2.5, 0, TAU); g.fill(); } }   // luces amarillas
-  g.restore();
-  g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.45, R * 0.4, R * 0.15, -0.6, 0, TAU); g.fill();
+  g.save(); g.globalAlpha = 0.5; g.drawImage(cdSoft('0,0,0'), x - R * 1.15, y - R * 0.75, R * 2.9, R * 2.6);
+  if (d > 1) { g.lineCap = 'round'; for (let i = -2; i <= 2; i++) { const w = i * R * 0.38, r0 = R * 0.7, L = R * (0.9 + 0.7 * srnd(i + 2 + Math.floor(game.t * 18) * 5, 7511)), ax = x - Math.sin(st.dir) * w, ay = y + Math.cos(st.dir) * w, ca = Math.cos(st.dir), sa = Math.sin(st.dir); g.globalAlpha = 0.55; g.strokeStyle = i % 2 ? '#ffd9a0' : '#f4f8ff'; g.lineWidth = 4; efPua(g, ax - ca * r0, ay - sa * r0, ax - ca * (r0 + L), ay - sa * (r0 + L)); } } g.restore();   // el aire que deja atrás
+  const im = artGet('fx-esfera'); if (im) {   // bola modelada (arte/esfera.py): doce fases de giro que se repiten cada 120°, mirando al rumbo
+    const q = im.naturalWidth / 960, P3 = TAU / 3, n = Math.floor(((st.roll % P3 + P3) % P3) / P3 * 12) % 12, S = R * 1.07; g.save(); g.globalAlpha = 1; g.imageSmoothingQuality = 'high'; g.translate(x, y); g.rotate(st.dir); g.drawImage(im, (n % 6) * 160 * q, (n > 5) * 160 * q, 160 * q, 160 * q, -S, -S, S * 2, S * 2); g.restore();
+    g.save(); g.beginPath(); g.arc(x, y, R * 0.97, 0, TAU); g.clip(); const G = g.createRadialGradient(x - R * 0.42, y - R * 0.5, R * 0.05, x - R * 0.15, y - R * 0.2, R * 1.3); G.addColorStop(0, 'rgba(255,255,255,.62)'); G.addColorStop(0.22, 'rgba(255,255,255,.12)'); G.addColorStop(0.5, 'rgba(12,20,44,0)'); G.addColorStop(1, 'rgba(12,16,40,.72)'); g.fillStyle = G; g.fillRect(x - R, y - R, R * 2, R * 2); g.restore();
+  } else {
+    const gr = g.createRadialGradient(x - R * 0.35, y - R * 0.4, R * 0.1, x, y, R); gr.addColorStop(0, '#e2e8f0'); gr.addColorStop(0.5, '#94a3b8'); gr.addColorStop(1, '#334155');
+    g.fillStyle = gr; g.strokeStyle = '#0f172a'; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill(); g.stroke();
+    g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.translate(x, y); g.rotate(st.dir);   // placas que ruedan en la dirección de la marcha
+    const ph = (st.roll % (Math.PI / 2)) / (Math.PI / 2); g.strokeStyle = 'rgba(15,23,42,.65)'; g.lineWidth = 2;
+    for (let k = -2; k <= 2; k++) { const u = (k + ph) / 2.2, xx = Math.sin(u * Math.PI / 2) * R; if (Math.abs(u) > 1) continue; g.beginPath(); g.ellipse(xx, 0, R * 0.12 * Math.cos(u * Math.PI / 2) + 0.5, R, 0, 0, TAU); g.stroke(); }
+    g.beginPath(); g.moveTo(-R, 0); g.lineTo(R, 0); g.stroke();
+    for (let k = -1; k <= 1; k += 2) { const u = (k * 0.5 + ph * 0.5), xx = Math.sin(u * Math.PI / 2) * R * 0.7; if (Math.abs(u) <= 1) { g.fillStyle = '#fbbf24'; g.beginPath(); g.arc(xx, -R * 0.45, 2.5, 0, TAU); g.arc(xx, R * 0.45, 2.5, 0, TAU); g.fill(); } }   // luces amarillas
+    g.restore();
+    g.fillStyle = 'rgba(255,255,255,.4)'; g.beginPath(); g.ellipse(x - R * 0.35, y - R * 0.45, R * 0.4, R * 0.15, -0.6, 0, TAU); g.fill();
+  }
   if (d > 1.5 && Math.random() < 0.6) { const b = st.dir + Math.PI + rand(-0.5, 0.5); rkSparks(Q.x - Math.cos(st.dir) * R * 0.8, Q.y - Math.sin(st.dir) * R * 0.8 + R * 0.4, 1, 220, WB_ORANGE, b, 0.2); }
   if (d > 1.5) { st.n = (st.n || 0) + 1; if (st.n % 3 === 0) kfx({ k: 'wbskid', x: Q.x, y: Q.y + R * 0.3, a: st.dir, life: 2.2 }); }   // surcos en el suelo
 }
