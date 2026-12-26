@@ -784,7 +784,7 @@ const Figuras=(()=>{
    el(14,5,4.7,8,steel());fist(14,11+(s===1?r*4:0),'#93835e')
   });
   at(14,7+r*4,1,.13+(o.big?heldSwingRot(o.pl)?.rot||0:0)*.68,()=>{
-   tr('M-4 -4H4V3H-4Z',night());pair(()=>tr('M1 1L1 16L3 11V1Z',steel(),ink,.7))
+   tr('M-4 -4H4V3H-4Z',night());tr('M-5 1H5L4 5H-4Z','#6d5230',ink,.8);pair(()=>{tr('M1.2 3L1 13L2 14L1.5 18L2.6 19L2.4 23Q3.4 28 6.6 31Q7.4 24 6 17Q5 9 4.6 3Z',steel(),ink,1);tr('M3.4 4L4.6 3Q5 9 6 17Q7.4 24 6.6 31Q5 26 4.6 18Z','#f2f8ff',null);ln('M2.6 5V12','#3d4a5c',.8)})
   });
   tr('M-12 -4Q-11 -15 0 -13Q12 -14 12 -3L10 4L6 5L4 12L0 14L-5 12L-7 5L-10 4Z',steel());
   pair(()=>{

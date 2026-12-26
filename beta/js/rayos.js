@@ -187,8 +187,8 @@ const Rayos = (() => {
     },
     // Superman: visión térmica. Hilo al rojo blanco, aire que tiembla y suelo fundido
     termica(L, h, t) {
-      luz(); brillo(L * .5, 0, L * .55, '#ff2a00', .6 * A, h * 3.4); tinta(); masa(L, () => h * .8, '#ff2b0a', .9, 60); masa(L, () => h * .5, '#ff9a2e', 1, 60); masa(L, () => h * .22, '#fffbe6', 1, 60);
-      luz(); if (!few()) for (const s of [-1, 1]) for (let j = 1; j < 3; j++) hilo(L, (u, x) => s * h * (1.2 + j * .8) + sin(x * .06 - t * 16 + j * 2) * h * .5, '#ff7a3c', 1, .3); brillo(L, 0, h * 4.4, '#ff8a2a', .95 * A); disco(L, 0, h * 1.1, '#fff2c8', 1);
+      luz(); brillo(L * .5, 0, L * .55, '#ff2a00', .6 * A, h * 3.4); tinta(); masa(L, () => h * 1.5, '#7d0312', .95, 60); masa(L, () => h * 1.2, '#ff1f1a', 1, 60); masa(L, () => h * .72, '#ff7a55', 1, 60); masa(L, () => h * .36, '#fff3ea', 1, 60);
+      luz(); brillo(L, 0, h * 4.4, '#ff8a2a', .95 * A); disco(L, 0, h * 1.1, '#fff2c8', 1);
     },
     // Iron Man: Unirrayo. Limpio, de bordes paralelos, con el reactor abierto y destello de lente
     unirrayo(L, h, t) {

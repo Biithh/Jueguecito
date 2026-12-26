@@ -203,12 +203,7 @@ function sqAir(Q, cx, cy) {
   }
   if (Q.sqOrb > 0) {   // remolino de anillos alrededor
     const fin = Math.min(1, Q.sqOrb / 0.3), st = Math.min(1, (3.5 - Q.sqOrb) / 0.25), k0 = Math.min(fin, st);
-    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.28 * k0; g.strokeStyle = `rgb(${SQ_B})`; g.lineWidth = 16;
-    aro(g, x, y, SQ_ORB_R);
-    g.globalAlpha = 0.6 * k0; g.lineWidth = 2; g.strokeStyle = `rgb(${SQ_BL})`;
-    for (let k = 0; k < 10; k++) { const a = game.t * 6.5 + k * TAU / 10; g.beginPath(); g.arc(x, y, SQ_ORB_R, a - 0.5, a); g.stroke(); }
-    g.restore();
-    for (let k = 0; k < 10; k++) { const [px, py] = sqOrbPos(Q, k); const rr = SQ_ORB_R * k0; const a = game.t * 6.5 + k * TAU / 10; g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); sqRing(g, 9, 0.8, game.t * 14); g.restore(); void px; void py; }
+    Nuevas.F.anillos(x, y, SQ_ORB_R, k0, game.t);   // nuevas-18.js
   }
   if (Q.sqUlt > 0) {   // halo de los diez anillos que se van soltando
     const el = SQ_ULT_T - Q.sqUlt, gone = Math.min(10, Math.floor(Math.max(0, el - 0.65) / 0.17) + (el >= 0.65 ? 1 : 0)), back = el > SQ_ULT_T - 0.45;

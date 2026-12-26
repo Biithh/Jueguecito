@@ -368,7 +368,7 @@ function glConstructFx(Q) {
 // ---------------------------------------------------------------- jaula de energía (C): jaula de pájaro vista desde arriba
 function glCageFx(Q, cx, cy, air) {
   const c = Q.glCage, dt = game.t - c.t; if (!(dt >= 0 && dt < 2.35)) return;
-  const g = ctx, x = c.x - cx, y = c.y - cy, R = 200, n = OPT.fx === 'bajo' ? 14 : 22, gone = clamp((dt - 2.05) / 0.3, 0, 1), al = 1 - gone;
+  const g = ctx, x = c.x - cx, y = c.y - cy, R = 200, n = OPT.fx === 'bajo' ? 10 : 14, gone = clamp((dt - 2.05) / 0.3, 0, 1), al = 1 - gone;
   if (!c.start && dt < 0.2) { c.start = true; rkRing(c.x, c.y, 20, R, 0.35, 6, GL_G, 0); }
   if (!air) {   // en el suelo: aro de la base y luz dentro
     const bp = Math.min(1, dt / 0.25);
@@ -382,13 +382,13 @@ function glCageFx(Q, cx, cy, air) {
     return;
   }
   // cúpula de barrotes con algo de perspectiva: cada barrote sube desde el aro del suelo y se curva hasta el aro de arriba
-  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.globalCompositeOperation = 'source-over'; g.lineCap = 'round'; g.lineJoin = 'round';
   const H = 130, K = 0.34, PM = 1.4, pt = (a, ph) => [x + Math.cos(a) * R * Math.cos(ph), y + Math.sin(a) * R * Math.cos(ph) - H * Math.sin(ph) * K];
   for (let i = 0; i < n; i++) {
     const a = i / n * TAU - Math.PI / 2, bp = rkOut(clamp((dt - 0.04 - i * 0.012) / 0.18, 0, 1)); if (bp <= 0) continue;
     if (gone > 0 && glH(i, 3) < gone * 1.4) continue;
     const far = Math.sin(a) < 0 ? 0.75 : 1;   // los de detrás, un poco más apagados
-    for (const [lw, col, a2] of [[7, GL_G, 0.26], [2.4, GL_L, 0.95]]) {
+    for (const [lw, col, a2] of [[8, '4,48,28', 0.8], [5.2, '32,190,92', 0.95], [1.9, '196,255,206', 0.9]]) {
       g.globalAlpha = a2 * al * far * (gone > 0 ? 0.7 : 1); g.strokeStyle = `rgb(${col})`; g.lineWidth = lw; g.beginPath();
       for (let j = 0; j <= 7; j++) { const q = pt(a, PM * bp * j / 7); if (!j) g.moveTo(q[0], q[1]); else g.lineTo(q[0], q[1]); }
       g.stroke();
@@ -397,7 +397,7 @@ function glCageFx(Q, cx, cy, air) {
   }
   const rp2 = clamp((dt - 0.3) / 0.2, 0, 1);
   if (rp2 > 0) {   // aros de la cúpula, aro de arriba con el gancho y el símbolo
-    for (const ph of [0.45, 0.95]) { const r = R * Math.cos(ph), cy2 = y - H * Math.sin(ph) * K; g.globalAlpha = 0.75 * al * rp2; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2; g.beginPath(); g.ellipse(x, cy2, r, r * 0.97, 0, 0, TAU); g.stroke(); g.globalAlpha = 0.2 * al * rp2; g.strokeStyle = `rgb(${GL_G})`; g.lineWidth = 7; g.stroke(); }
+    for (const ph of [0.45, 0.95]) { const r = R * Math.cos(ph), cy2 = y - H * Math.sin(ph) * K; for (const [lw, col] of [[6.6, '4,48,28'], [4.2, '32,190,92'], [1.5, '196,255,206']]) { g.globalAlpha = 0.95 * al * rp2; g.strokeStyle = `rgb(${col})`; g.lineWidth = lw; g.beginPath(); g.ellipse(x, cy2, r, r * 0.97, 0, 0, TAU); g.stroke(); } }
     const tr = R * Math.cos(PM), tx = x, ty = y - H * Math.sin(PM) * K;
     g.globalAlpha = 0.9 * al * rp2; g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 3.5; aro(g, tx, ty, tr);
     g.globalAlpha = 0.3 * al * rp2; g.fillStyle = `rgb(${GL_G})`; g.fill();

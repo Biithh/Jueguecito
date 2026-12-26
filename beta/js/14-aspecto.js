@@ -2113,8 +2113,7 @@ function cabezaBala(b, x, y, a) {
     case 'gjpurple': drawGjPurple(b, x, y, a); break;
     case 'boomerang': if (P && P.c.id === 'sombra') { drawBatarang(b, x, y); break; } drawBoomerangShape(x, y, b.r, b.rot); break;
     case 'spear': {   // la aguja blanca con su hilo fino hasta Espina (se ve que la lanza y la recoge)
-      const own = b.o || P; if (own && own.c && own.c.id === 'espina') { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.quadraticCurveTo((own.x - (b.x - x) + x) / 2 + Math.sin(game.t * 9) * 6, (own.y - (b.y - y) + y) / 2, x, y); ctx.stroke(); ctx.restore(); }
-      drawSpearShape(x, y, b.ret ? a + Math.PI : a, 1); break;
+      Nuevas.F.agujaSeda(b, x, y, a); break;   // nuevas-18.js
     }
     case 'fire':
       ctx.fillStyle = '#f97316'; circle(x, y, b.r * 1.3); ctx.fill();

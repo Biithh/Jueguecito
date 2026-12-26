@@ -40,7 +40,7 @@ AIB.gemtw = {
 };
 
 // ---------------------------------------------------------------- habilidad: Destello (teletransporte que estalla en los dos extremos)
-function gnBlast(x, y, R, dmg) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) damageEnemy(e, dmg); rfx({ k: 'gnflash', x, y, life: 0.5, R }); rkRing(x, y, 10, R, 0.35, 4, GN_V, 0); rkGlow(x, y, R, 0.25, GN_B); rkSparks(x, y, 6, 280, GN_P); }
+function gnBlast(x, y, R, dmg) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) damageEnemy(e, dmg); rfx({ k: 'gnflash', x, y, life: 0.42, R, ro: P._gnR = 1 - (P._gnR || 0) }); rkRing(x, y, 10, R, 0.35, 4, GN_V, 0); rkGlow(x, y, R, 0.25, GN_B); rkSparks(x, y, 6, 280, GN_P); }
 function gnAbility() {
   const sx = P.x, sy = P.y, R = 110 * (P.gnBig || 1), dmg = 45 * P.wDmg;
   gnBlast(sx, sy, R, dmg); H.tele(300, '#9b72cb');
@@ -147,12 +147,9 @@ aiReg('gn', {
       g.globalAlpha = 0.5 * (1 - f); gnStar(g, x, y, R, o.rot + f * 0.8); g.fillStyle = gnGrad(g, x, y, R); g.fill(); g.globalAlpha = 0.8 * (1 - f); gnStar(g, x, y, R * 0.4, o.rot + 0.785 - f * 0.8); g.fillStyle = `rgb(${GN_W})`; g.fill();
       g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${GN_W})`; g.lineWidth = 1.5; gnStar(g, x, y, R, o.rot + f * 0.8); g.stroke();
     } else if (k === 'gnflash') {   // destello del teletransporte: estrella en degradado enorme
-      const R = o.R * (0.3 + rkOut(f) * 0.9); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * (1 - f); gnStar(g, x, y, R, f * 1.2); g.fillStyle = gnGrad(g, x, y, R); g.fill();
-      g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = `rgb(${GN_W})`; g.lineWidth = 2; g.stroke();
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 * (1 - f); gnStar(g, x, y, R * 0.3, -f * 1.2); g.fillStyle = `rgb(${GN_W})`; g.fill();
+      Nuevas.F.gemelas(g, x, y, o.R, f, o.ro);
     } else if (k === 'gntrail') {   // estela de destellitos entre la salida y la llegada
-      g.globalCompositeOperation = 'lighter'; const tx = o.tx - o.x + x, ty = o.ty - o.y + y;
-      for (let i = 0; i <= 8; i++) { const u = i / 8, s = (6 + 6 * Math.sin(u * Math.PI)) * (1 - f); g.globalAlpha = 0.9 * (1 - f); gnStar(g, x + (tx - x) * u, y + (ty - y) * u, s, f * 3 + i); g.fillStyle = `rgb(${i % 2 ? GN_P : GN_B})`; g.fill(); }
+      Nuevas.F.trenza(g, x, y, o.tx - o.x + x, o.ty - o.y + y, f);
     } else if (k === 'gnmine') {   // la gemela que espera y estalla
       const R = 14 + 6 * Math.sin(f * 30) * f; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(GN_P), x - R * 2.5, y - R * 2.5, R * 5, R * 5);
       g.globalAlpha = 1; gnStar(g, x, y, R, f * 6); g.fillStyle = gnGrad(g, x, y, R); g.fill();

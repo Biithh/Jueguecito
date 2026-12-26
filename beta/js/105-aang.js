@@ -206,12 +206,8 @@ function aaGround(Q, cx, cy) {
   if ((Q.aaSw | 0) !== st.sw) { st.sw = Q.aaSw | 0; aaSwitchFx(Q); }
   if (Q.aaScoot > 0) {   // bola de aire bajo los pies
     if (!st.sc) { st.sc = 1; rkRing(Q.x, Q.y, 6, 46, 0.3, 3, '226,240,255', 0); }
-    const k = Math.min(1, Q.aaScoot / 0.25), R = 30 * k;
-    g.save(); g.globalAlpha = 0.25 * k; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 3, y + 11, R * 1.05, R * 0.5, 0, 0, TAU); g.fill();
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 * k; g.drawImage(rkGlowSpr('226,240,255'), x - R * 1.8, y - R * 1.8, R * 3.6, R * 3.6);
-    g.globalAlpha = 0.9 * k; g.strokeStyle = '#ffffff'; g.lineCap = 'round';
-    for (let i = 0; i < 4; i++) { const a = t * 16 + i * TAU / 4; g.lineWidth = 2.4 - i * 0.3; g.beginPath(); g.arc(x, y, R * (0.55 + i * 0.13), a, a + 2.2); g.stroke(); }
-    g.restore();
+    const k = Math.min(1, Q.aaScoot / 0.25, (3 - Q.aaScoot) / 0.18), vx = Q.x - (st.lx ?? Q.x), vy = Q.y - (st.ly ?? Q.y), v = Math.min(1, Math.hypot(vx, vy) / 3); if (v > 0.1) st.va = Math.atan2(vy, vx);
+    st.vv = (st.vv || 0) + (v - (st.vv || 0)) * 0.12; Nuevas.F.bolaAire(x, y, k * (1 + 0.03 * Math.sin(t * 9)), t, st.va ?? Q.angle, st.vv);   // nuevas-18.js
     if (Math.random() < 0.5) { const mv = Math.hypot(Q.x - (st.lx ?? Q.x), Q.y - (st.ly ?? Q.y)) > 0.5, ba = (mv ? Math.atan2(Q.y - st.ly, Q.x - st.lx) : (Q.angle || 0)) + Math.PI + rand(-0.6, 0.6); rfx({ k: 'aagust', x: Q.x + Math.cos(ba) * 30, y: Q.y + Math.sin(ba) * 30, a: ba, life: 0.3, sm: 1 }); }
     st.lx = Q.x; st.ly = Q.y;
   } else if (st.sc) { st.sc = 0; rkRing(Q.x, Q.y, 10, 40, 0.3, 2, '226,240,255', 0); }

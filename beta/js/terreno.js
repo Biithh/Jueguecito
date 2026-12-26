@@ -47,15 +47,15 @@ const Terreno = (() => {
   function ponClip(P) { const m = ctx.getTransform(); ctx.setTransform(B.a, 0, 0, B.a, B.e - CX * B.a, B.f - CY * B.a); ctx.clip(P); ctx.setTransform(m); }
   // ---------------------------------------------------------------- cráteres (los llama Crater.pon)
   const NADA = {};
-  function lugar() { const m = ctx.getTransform(); return [(m.e - B.e) / B.a + CX, (m.f - B.f) / B.a + CY, hypot(m.a, m.b) / B.a, atan2(m.b, m.a)]; }
+  function lugar() { const m = ctx.getTransform(); if (!on || !B) return [m.e / DPR + cam.x, m.f / DPR + cam.y, 1, 0]; return [(m.e - B.e) / B.a + CX, (m.f - B.f) / B.a + CY, hypot(m.a, m.b) / B.a, atan2(m.b, m.a)]; }
   function crater(R, al, s, k, brasa) {   // devuelve el recorte de ese cráter (o null) y se fija en si merece quedarse
     if (!on || ctx !== mainCtx) return null; const [x, y, e, a] = lugar(), r = R * e;
-    if (!brasa && al >= .5 && r >= 44 && k >= .85) { const c = round(x / 5) + ',' + round(y / 5) + ',' + round((s || 0) * 10); let v = vistos.get(c); if (!v) vistos.set(c, v = { x, y, r, s: s || 0, a, t: game.t }); v.r = max(v.r, r); v.u = game.t; if (v.q && v.q.h) return NADA; }   // ya está grabado en el suelo: no se pinta dos veces
+    if (!brasa && al >= .5 && r >= 44 && k >= .85) { const c = round(x / 5) + ',' + round(y / 5) + ',' + round((s || 0) * 10); let v = vistos.get(c); if (!v) { const o = Crater.dueno(); vistos.set(c, v = { x, y, r, s: s || 0, a, t: game.t, tp: o ? o.tp : 0, c: o && !o.b ? o.c : null }); } v.r = max(v.r, r); v.u = game.t; if (v.q && v.q.h) return NADA; }   // ya está grabado en el suelo: no se pinta dos veces
     return dentro ? null : camino(x, y, r * 1.25);
   }
   function charco(x, y, R) { if (!piso || dentro || ctx !== mainCtx) return null; const [X, Y, e, a] = lugar(), c = cos(a) * e, s = sin(a) * e; return camino(X + x * c - y * s, Y + x * s + y * c, R * e * 1.05); }   // lo mismo para las salpicaduras (charcos.js)
   function mira() {   // un cráter quieto que lleva un momento a la vista se queda; el que sigue a alguien por el mapa, no
-    for (const [k, v] of vistos) { const d = v.u - v.t; if (v.ok) { if (game.t - v.u > 1) vistos.delete(k); continue; } if (d > .3 || (game.t - v.u > .1 && d > .12)) { v.ok = true; const q = { k: 0, x: v.x, y: v.y, r: v.r, s: v.s, a: v.a }; if (nueva(q)) v.q = q; } else if (game.t - v.u > .4) vistos.delete(k); }
+    for (const [k, v] of vistos) { const d = v.u - v.t; if (v.ok) { if (game.t - v.u > 1) vistos.delete(k); continue; } if (d > .3 || (game.t - v.u > .1 && d > .12)) { v.ok = true; const q = { k: 0, x: v.x, y: v.y, r: v.r, s: v.s, a: v.a, tp: v.tp, c: v.c, tv: v.t }; if (nueva(q)) v.q = q; } else if (game.t - v.u > .4) vistos.delete(k); }
   }
   function kfxNueva(o) {   // grietas con dibujo propio
     if (!game || curBiome === 'base') return;
@@ -100,7 +100,7 @@ const Terreno = (() => {
   }
   function dibuja(g, q, al, bajo) {
     g.save(); if (q.P) g.clip(q.P); const TI = TIERRA[mio().k];
-    if (q.k === 0) { g.translate(q.x, q.y); g.rotate(q.a); if (TI) { const m = tierra(TI, abs(floor(q.s)) % 3), r = q.r * .78; g.globalAlpha = al; g.drawImage(m, -r, -r, r * 2, r * 2); } g.globalAlpha = 1; dentro = true; try { withCtx(g, () => Crater.pon(q.r, .9 * al, q.s, 1)); } finally { dentro = false; } }
+    if (q.k === 0) { g.translate(q.x, q.y); g.rotate(q.a); if (TI) { const m = tierra(TI, abs(floor(q.s)) % 3), r = q.r * .78; g.globalAlpha = al; g.drawImage(m, -r, -r, r * 2, r * 2); } g.globalAlpha = 1; dentro = true; try { withCtx(g, () => Crater.con({ tp: q.tp || 0 }, () => Crater.pon(q.r, .9 * al, q.s, 1))); } finally { dentro = false; } }
     else if (q.k === 1) for (let i = 0; i < 7; i++) { const P = []; let b = q.a + (i / 6 - .5) * 2, px = q.x, py = q.y; const L = q.r / 1.1 * (.75 + srnd(q.s, i) * .3); for (let k = 0; k <= 10; k++) { P.push([px, py]); b += (srnd(q.s, i * 20 + k) - .5) * .28; px += cos(b) * L / 10; py += sin(b) * L / 10; } if (TI) { g.globalAlpha = al * .5; for (let k = 1; k < 9; k += 2) { const e = 26 * (1 - k / 13); g.drawImage(tierra(TI, k % 3), P[k][0] - e, P[k][1] - e, e * 2, e * 2); } } grieta(g, P, 13 - (i % 3) * 2, al); }
     else if (q.k === 2) for (const [a, segs] of q.c) grieta(g, [[q.x + cos(a) * q.r0, q.y + sin(a) * q.r0], ...segs.map(([u, o]) => { const d = q.r0 + (q.r1 - q.r0) * u; return [q.x + cos(a + o) * d, q.y + sin(a + o) * d]; })], 7, al);
     g.restore();
@@ -134,6 +134,7 @@ const Terreno = (() => {
     B = ctx.getTransform(); CX = cx; CY = cy; on = piso = true; mira(); if (cola.length) cola = cola.filter(([t, q]) => game.t < t || void nueva(q)); const M = mapas.get(M0); if (!M) return; const g = ctx, fijo = hornos();
     g.save(); g.translate(-cx, -cy); let v = 0;
     for (const q of M.L) { if (q.h) continue; const f = sat((game.t - q.t0) / .4); if (fijo && f >= 1) { q.h = 1; graba(q.x, q.y, q.r * 1.3, k => dibuja(k, q, 1)); } if (cdSee(q.x, q.y, q.r * 1.2) && v++ < 26) dibuja(g, q, sua(f)); }
+    for (const q of M.L) { const l = q.c && q.k === 0 && q.r > 40 ? 1 - (game.t - q.tv) / 1.7 : 0; if (l <= .02 || l > 1 || !cdSee(q.x, q.y, q.r)) continue; g.save(); g.translate(q.x, q.y); g.rotate(q.a); Crater.con({ tp: q.tp }, () => Crater.luz(q.r, q.c, .8 * l, q.s, 1, q.tp)); g.restore(); }   // la luz del poder se apaga cuando la huella ya está en el suelo
     for (const q of M.rot || []) if (!q.h) { if (fijo && game.t > q.t0 + .1) { q.h = 1; graba(q.x, q.y, q.r * 3, k => dibujaTrasto(k, q)); } if (cdSee(q.x, q.y, 60)) dibujaTrasto(g, q); }
     g.restore(); g.globalAlpha = 1;
   }
@@ -159,5 +160,5 @@ const Terreno = (() => {
       ctx.save(); ponClip(o._cl); puesto = dentro = true; if (sabe === undefined) { ult = o; cuenta = 0; viejo = {}; for (const k of OPS) { const q = mainCtx[k]; viejo[k] = Object.prototype.hasOwnProperty.call(mainCtx, k) ? q : null; mainCtx[k] = function (...a) { cuenta++; return q.apply(this, a); }; } } return R;
     } };
   };
-  return { grieta, NADA, manda, abre, finPiso, cierra, crater, charco, ponClip, caido, hornea, kfxNueva, red, camino, nueva: q => nueva(Object.assign({ k: 0, a: 0, s: 1 }, q)), get M() { return mapas; }, get rt() { return game && game.rt; } };
+  return { grieta, NADA, manda, lugar, abre, finPiso, cierra, crater, charco, ponClip, caido, hornea, kfxNueva, red, camino, nueva: q => nueva(Object.assign({ k: 0, a: 0, s: 1 }, q)), get M() { return mapas; }, get rt() { return game && game.rt; } };
 })();

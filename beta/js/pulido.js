@@ -300,8 +300,15 @@ const Pulido=(()=>{
   roca(H){H.V('M14 -4L7 -14L-6 -13L-14 -4L-12 8L-2 14L10 11L15 3Z','#d2ccd6','#5d5468',0,0,16,2.6);H.L('M-6 -13L-1 -3L-12 8M-1 -3L10 11M-1 -3L14 -4','#3a3344',1.5,.55);H.O('M7 -14L-1 -3L-6 -13Z','#ffffff66',null)},
   terron(H){H.V('M13 -5L6 -14L-7 -12L-15 -2L-10 10L2 14L12 9L15 2Z','#d68a3a','#5a2c18',0,0,16,2.6);H.D(-4,-3,2.6,'#7a3f1e',null);H.D(5,4,2,'#7a3f1e',null);H.D(4,-7,1.6,'#ffd08a',null);H.L('M-9 4L-3 7','#ffd08a',1.6,.6)},
   acido(H){H.O('M15 0Q14 13 0 14Q-8 13 -13 6Q-22 5 -25 0Q-20 -3 -14 -5Q-9 -13 0 -14Q14 -13 15 0Z','#8fd62f','#150d20',2.6);H.D(2,0,10.5,H.lit(3,-2,11,'#e6ff8a','#8fd62f'),null);H.D(6,-5,3,'#ffffff',null);H.D(-3,5,2.4,'#5c9c1a',null);H.D(5,6,1.5,'#5c9c1a',null)},
+  // La gema del Guardián, el pedrusco al rojo de la Bestia, los ojos del Ojo, el cuarzo de la Torre y las púas del erizo de fuego
+  gema(H){H.O('M-34 0Q-18 -8 -8 -7L-8 7Q-18 8 -34 0Z','#f7b5ff',null);H.O('M19 0L8 -12H-6L-15 0L-6 12H8Z','#c026d3','#26062e',2.6);H.O('M8 -12H-6L-3 -5H5Z','#f5a8ff',null);H.O('M-6 -12L-15 0H-6L-3 -5Z','#fbd3ff',null);H.O('M8 -12L19 0H9L5 -5Z','#e45cf2',null);H.O('M-3 -5H5L9 0L5 5H-3L-6 0Z','#ea7cf6',null);H.O('M19 0H9L5 5L8 12Z','#8d15a0',null);H.O('M-6 12H8L5 5H-3Z','#6f0f80',null);H.L('M-3 -5H5L9 0L5 5H-3L-6 0ZM-3 -5L-6 -12M5 -5L8 -12M9 0H19M-6 0H-15M5 5L8 12M-3 5L-6 12','#ffe3ff',.9,.6);H.O('M-5 -9L1 -10L-2 -6Z','#ffffff',null)},
+  esquirla(H){H.O('M-30 0Q-16 -6 -6 -5L-6 5Q-16 6 -30 0Z','#f7b5ff',null);H.O('M21 0L4 -8L-14 -5L-9 0L-14 5L4 8Z','#c93fdc','#26062e',2.6);H.O('M21 0L4 -8L-14 -5L-9 0Z','#f7b0ff',null);H.O('M21 0L4 -8L1 0Z','#ffe6ff',null);H.L('M-9 0H20','#ffffff',1.1,.7)},
+  ascua(H){H.V('M14 -5L6 -14L-7 -12L-15 -3L-11 9L1 14L12 9L16 2Z','#7a5a4c','#33201f',0,0,16,2.6);H.O('M6 -14L-7 -12L-3 -5Z','#a98772',null);H.L('M-15 -3L-5 -1L-1 5L1 14M-5 -1L-3 -8L-7 -12M-1 5L8 2L16 2M8 2L6 -6L14 -5','#c2320a',4);H.L('M-15 -3L-5 -1L-1 5L1 14M-5 -1L-3 -8L-7 -12M-1 5L8 2L16 2M8 2L6 -6L14 -5','#ffb02e',2);H.D(-1,2,1.8,'#fff3b8',null)},
+  ojo(H){H.L('M-11 0Q-19 -6 -24 -1T-36 -3','#26060d',6.4);H.L('M-10 -4Q-17 -11 -26 -9M-10 5Q-18 12 -28 8','#26060d',4.6);H.L('M-11 0Q-19 -6 -24 -1T-36 -3','#d9405a',3.8);H.L('M-10 -4Q-17 -11 -26 -9M-10 5Q-18 12 -28 8','#b32b46',2.2);H.D(0,0,14,H.lit(3,-3,15,'#fffdf4','#e8c4b8'),'#26060d',2.6);H.L('M-12 -5Q-6 -6 -3 -10M-13 2Q-8 1 -5 4M-9 10Q-6 6 -1 9M-2 -13Q-3 -9 0 -8','#d9405a',1.3,.85);H.D(6,0,7.6,'#7a1626',null);H.D(6.4,0,6.4,H.lit(5,-2,7,'#ffb52e','#e0461f'),null);H.O('M10.6 0Q7.4 -5 4.2 0Q7.4 5 10.6 0Z','#180308',null);H.D(3,-4.6,2.3,'#ffffff',null)},
+  cuarzo(H){H.O('M-32 0Q-16 -8 -6 -6L-6 6Q-16 8 -32 0Z','#d9c6ff',null);H.O('M-4 -5L-12 -14L-15 -7L-10 -1Z','#8f6af0','#1b0f38',2.4);H.O('M-4 5L-10 13L-15 9L-11 2Z','#6d45d6','#1b0f38',2.4);H.O('M22 -1L11 -8L-12 -6L-16 0L-12 6L11 7Z','#8b63f2','#1b0f38',2.6);H.O('M22 -1L11 -8L-12 -6L-16 0L10 -1Z','#cdb9ff',null);H.O('M22 -1L11 -8L10 -1Z','#f3ecff',null);H.L('M-15 0L10 -1L11 7','#efe6ff',1,.6)},
+  pua(H){H.O('M24 0L-2 -6.5Q-13 -8 -18 -3L-20 0L-18 3Q-13 8 -2 6.5Z','#efd9ad','#2a160f',2.6);H.O('M24 0L-2 -6.5Q-13 -8 -18 -3L-20 0Z','#fff8e6',null);H.O('M-8 -7.4Q-14 -7 -18 -3L-20 0L-18 3Q-14 7 -8 7.4Q-11 0 -8 -7.4Z','#b4552b',null);H.L('M-4 0H22','#ffffff',1.1,.7)},
   craneo(H){H.O('M-30 0Q-16 -15 -2 -12L-2 12Q-16 15 -30 0Z','#8b5cf6',null);H.O('M-22 0Q-12 -9 -2 -7L-2 7Q-12 9 -22 0Z','#e0ccff',null);H.at(0,0,-Math.PI/2,()=>{H.V('M-12 0Q-12.6 -11 0 -12Q12.6 -11 12 0L8.6 6.6L6.6 14H-6.6L-8.6 6.6Z','#fff8ea','#b3a0a8',0,-1,16,2.6);H.two(()=>{H.O('M1.6 1Q9.6 -4 9.4 2Q8 7 4 6Q1.8 4.6 1.6 1Z','#150d20',null);H.D(5.4,2.4,1.7,'#d08bff',null)});H.L('M-3 9.6V14M0 9.6V14M3 9.6V14','#150d20',1.5)})}
- },who={'#7dd3fc9':'hielo','#d6d3d19':'roca','#d6d3d110':'roca','#d977069':'terron','#bef2646':'acido','#c4b5fd8':'craneo','#e9d5ff10':'craneo','#fb923c9':'fuego','#f973169':'fuego'},shots=new Map();
+ },who={'#7dd3fc9':'hielo','#d6d3d19':'roca','#d6d3d110':'roca','#d977069':'terron','#bef2646':'acido','#c4b5fd8':'craneo','#e9d5ff10':'craneo','#fb923c9':'fuego','#f973169':'fuego','#e879f98':'gema','#f0abfc7':'esquirla','#fdba748':'ascua','#fb71859':'ojo','#c4b5fd7':'cuarzo','#fff3dc6':'pua'},shots=new Map();
  function shot(form){
   let c=shots.get(form);if(c)return c;
   c=document.createElement('canvas');c.width=c.height=144;const g=c.getContext('2d');g.translate(80,72);g.scale(2,2);g.lineJoin=g.lineCap='round';forms[form](Horda.kit(g,'#fff','#888'));shots.set(form,c);return c
@@ -315,10 +322,10 @@ const Pulido=(()=>{
    ctx.restore();return
   }
   if(form&&!low){
-   const k=b.r/16*1.12,spin=form==='roca'||form==='terron',a=spin?now()*7+(b._id||0):atan2(b.vy,b.vx);
+   const k=b.r/16*1.12,spin=form==='roca'||form==='terron'||form==='ascua',a=spin?now()*7+(b._id||0):atan2(b.vy,b.vx);
    ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+3,y+b.r+6,b.r*.95,b.r*.5,0,0,T);ctx.fill();
-   if(!spin)stamp('glow',b.color,x,y,b.r*2.3,.5);
-   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(k,k);ctx.drawImage(shot(form),-40,-36,72,72);ctx.restore();return
+   if(!spin){stamp('glow',b.color,x,y,b.r*2.3,.5);ctx.globalAlpha=1}
+   ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(k,k*(form==='ojo'?1-.8*max(0,sin(now()*3.1+(b._id||0)*1.7)-.93)/.07:1));ctx.drawImage(shot(form),-40,-36,72,72);ctx.restore();return
   }
   const a=atan2(b.vy,b.vx),v=hypot(b.vx,b.vy),t=now();
   ctx.fillStyle='rgba(0,0,0,.3)';ctx.beginPath();ctx.ellipse(x+3,y+b.r+6,b.r*.95,b.r*.5,0,0,T);ctx.fill();

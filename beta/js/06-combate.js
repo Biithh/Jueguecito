@@ -105,6 +105,7 @@ function shootGun() {
       knock: c.knock, pb: P.pointBlank > 0, style: dragon ? 'fire' : c.bstyle, bounce: c.id === 'rayo', mk: c.id === 'mechakaiju' ? 1 : 0,
       burn: dragon ? 18 : c.id === 'huesos' ? 4 * (P.karma || 1) * P.wDmg : P.burnKnives ? 10 : sprout ? 7 * P.wDmg : 0, dotT: sprout ? 5 : 3, dotCol: sprout ? '#4ade80' : c.id === 'huesos' ? '#d946ef' : null, slow: P.inkSlow || c.id === 'escarcha' || c.id === 'aracnido' ? (c.id === 'aracnido' ? 1.5 : 1.2) : 0, frost: c.id === 'escarcha' });
   }
+  if (dragon) Nuevas.F.llamarada();   // nuevas-18.js
   stats.shots++;
   P.recoil = 1;
   if ((c.bstyle === 'tracer' || dragon)&&!Bocas.profile(P)) for (let i = 0; i < 3; i++) {

@@ -224,9 +224,9 @@ aiReg('gk', {
       for (let i = 0; i < 7; i++) { const a = -0.6 + i * 0.2, L0 = R * 0.35, L1 = R * (0.6 + ((i * 37) % 10) / 30); g.globalAlpha = 0.7 * al; g.lineWidth = 2.5; g.beginPath(); g.moveTo(Math.cos(a) * L0, Math.sin(a) * L0); g.lineTo(Math.cos(a) * L1, Math.sin(a) * L1); g.stroke(); }
       g.globalAlpha = al; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, R, -0.7, 0.7); g.stroke(); g.restore();
     } else if (k === 'gkquip') {   // bocadillo sarcástico encima del mob aturdido
-      const e = o.o, bx = (e && !e.dead ? e.x - o.x : 0) + x, by = (e && !e.dead ? e.y - o.y : 0) + y - (e ? e.r : 14) - 18, s = f < 0.12 ? rkBack(f / 0.12) : 1, al = f > 0.78 ? 1 - (f - 0.78) / 0.22 : 1;
+      const e = o.o, bx = (e && !e.dead ? e.x - o.x : 0) + x, by = (e && !e.dead ? e.y - o.y : 0) + y - (e ? e.r : 14) - 37, s = f < 0.12 ? rkBack(f / 0.12) : 1, al = f > 0.78 ? 1 - (f - 0.78) / 0.22 : 1;
       g.save(); g.translate(bx, by); g.scale(s, s); g.globalAlpha = al; g.font = '800 10px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(o.s).width + 14;
-      g.fillStyle = '#000'; aiRR(g, -w / 2, -9, w, 18, 9); g.fill(); g.strokeStyle = '#f8fafc'; g.lineWidth = 1.4; g.stroke(); g.beginPath(); g.moveTo(-4, 8.5); g.lineTo(0, 14); g.lineTo(4, 8.5); g.fill(); g.stroke();
+      g.fillStyle = '#000'; aiRR(g, -w / 2, -9, w, 18, 9); g.fill(); g.strokeStyle = '#f8fafc'; g.lineWidth = 1.4; g.stroke(); g.beginPath(); g.moveTo(-4, 8.5); g.lineTo(0, 15); g.lineTo(4, 8.5); g.fill(); g.stroke();   // por encima de la cifra de daño
       g.fillStyle = '#f8fafc'; g.fillText(o.s, 0, 0.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (k === 'gkbeam') {   // disparo del cañón: sale de la boca, se afina y se deshace desde atrás
       const tx = o.tx - o.x + x, ty = o.ty - o.y + y, L = Math.hypot(tx - x, ty - y), al = 1 - f, a = Math.atan2(ty - y, tx - x), z = L * Math.max(0, f - 0.35) / 0.65, w = 7 * al + 1;

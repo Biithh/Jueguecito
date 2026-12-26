@@ -88,6 +88,7 @@ function ivFlightDraw(Q, cx, cy) {
   g.rotate(-t * 1.2); g.strokeStyle = `rgba(${IV_W},${0.9 * k})`; g.lineWidth = 2.5;
   for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(18, 0); g.lineTo(40, 0); g.stroke(); }
   g.restore();
+  Nuevas.F.planea(Q, mx, my, el, last);   // nuevas-18.js: se le ve planear por encima
   g.save(); g.font = '900 14px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = 'rgba(0,0,0,.7)'; const tx = `Q para caer · ${f.t.toFixed(1)} s`; g.strokeText(tx, mx, my - 34); g.fillStyle = '#fde68a'; g.fillText(tx, mx, my - 34); g.restore();
 }
 

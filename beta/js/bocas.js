@@ -289,6 +289,7 @@ const Bocas=(()=>{
  // el arma, antes que el brazo y el puño (Figuras.draw)
  function arma(c,o,A,B){
   if(Caida.suelta(()=>arma(c,o,A,B)))return;
+   if(c.id==='verdugo'&&o.pl&&typeof game!=='undefined'&&game&&game.t-(o.pl.bfgT??-9)<1.1&&game.t>=o.pl.bfgT&&!(o.pl.berserk>0)){const q=(game.t-o.pl.bfgT)/1.1,h=agarre('verdugo',1,o.pl);ctx.save();ctx.translate((h?h.x:14)*.72,(h?h.y:20)-1-9*Math.max(0,1-q*4)-10*Math.max(0,q-.85)/.15);ctx.rotate(Math.PI);Nuevas.F.bfg();ctx.restore();return}   // la C: BFG en vez de la escopeta (nuevas-18.js)
    const q=o.pl,p=perfil(c,q);if(!p||c.skin||p.type==='saber'||p.type==='eye'||!fixed.has(c.id)||brazoCanon.has(c.id))return;
    for(const side of lados(p)){const h=agarre(c.id,side,q);ctx.save();ctx.translate(p.x*side,p.y+(h?h.y-p.y+(mango[p.type]||12):0));weapon(p.type,p.y,A,B);ctx.restore()}
  }
