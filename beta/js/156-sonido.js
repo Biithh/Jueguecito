@@ -195,7 +195,7 @@ function auSalida(a) {   // mesa de mezclas: todo pasa por un compresor suave y 
 }
 function auEco(a, seg, brillo) { const n = Math.floor(seg * a.sampleRate), B = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = B.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const u = i / n; y += (Math.random() * 2 - 1 - y) * brillo * (1 - 0.6 * u); d[i] = y * Math.exp(-6 * u) * (i < 300 ? i / 300 : 1); } } return B; }
 function auToca(n, vol, ritmo, dest, espera) {
-  const a = SFX.ctx, L = AU_BUF[n]; auPide(n); if (!L || !L.length) return false; if ((AU_VIVOS[n] || 0) > 5) return true; const s = a.createBufferSource(), g = a.createGain(); s.buffer = L[Math.floor(Math.random() * L.length)]; s.playbackRate.value = (ritmo || 1) * (0.96 + Math.random() * 0.08); g.gain.value = vol; s.connect(g); g.connect(dest || auSalida(a)); AU_VIVOS[n] = (AU_VIVOS[n] || 0) + 1; s.onended = () => { AU_VIVOS[n]--; }; s.start(a.currentTime + (espera || 0)); return true;
+  const a = SFX.ctx, L = AU_BUF[n]; auPide(n); if (ensayando) return true; if (!L || !L.length) return false; if ((AU_VIVOS[n] || 0) > 5) return true; const s = a.createBufferSource(), g = a.createGain(); s.buffer = L[Math.floor(Math.random() * L.length)]; s.playbackRate.value = (ritmo || 1) * (0.96 + Math.random() * 0.08); g.gain.value = vol; s.connect(g); g.connect(dest || auSalida(a)); AU_VIVOS[n] = (AU_VIVOS[n] || 0) + 1; s.onended = () => { AU_VIVOS[n]--; }; s.start(a.currentTime + (espera || 0)); return true;
 }
 const auMatN = m => { const n = Estallidos.LISTA[m] || 'fuego'; return AU_DEMAT[n] || n; };
 const auMat = () => { let m = 0; try { if (P && P.c) m = Estallidos.mia() | 0; } catch (e) { } return auMatN(m); };   // de qué está hecho lo que hace el jugador actual
@@ -204,7 +204,7 @@ function auPropio(c) {   // su ataque básico: el de la lista, o el de su «soun
   if (AU_PROPIO[c.id]) return AU_PROPIO[c.id]; if (c.sound === 'punch') return ['pesado', 'nudillos'].includes(Andares.de(c, {}).n) ? 'maza' : 'jab'; if (c.sound === 'magic') return AU_DEMAGIA[auMatId(c.id)] || 'magic'; return null;
 }
 function auRayo(m, dur, vol, ritmo) {   // rayo sostenido: el bucle de su materia mientras dura
-  const a = SFX.ctx, n = 'r_' + m; if (!AU_BUF[n]) { auPide(n); return false; } const t = a.currentTime, s = a.createBufferSource(), g = a.createGain(), v = vol; s.buffer = AU_BUF[n][0]; s.loop = true; s.playbackRate.value = ritmo;
+  const a = SFX.ctx, n = 'r_' + m; if (!AU_BUF[n]) { auPide(n); return false; } if (ensayando) return true; const t = a.currentTime, s = a.createBufferSource(), g = a.createGain(), v = vol; s.buffer = AU_BUF[n][0]; s.loop = true; s.playbackRate.value = ritmo;
   g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(v, t + .06); g.gain.setValueAtTime(v, t + Math.max(.07, dur - .22)); g.gain.linearRampToValueAtTime(.0001, t + dur + .06); s.connect(g); g.connect(auSalida(a)); s.start(t, Math.random() * 1.5); s.stop(t + dur + .1); return true;
 }
 function auSfx(type, arg) {   // lo llama sfx(): devuelve true si ya ha sonado aquí

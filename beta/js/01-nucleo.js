@@ -41,7 +41,9 @@ const angDiff = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
 const fmtTime = s => { s = Math.floor(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
 const pct = v => (Math.round(v * 1000) / 10) + '%';
 const $ = id => document.getElementById(id);
+let ensayando = false;   // true mientras la pantalla de carga ensaya una partida de mentira (precarga.js): ni se guarda ni suena nada
 function store(key, val) {
+  if (ensayando && val !== undefined) return null;
   try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch (e) { return null; }
   return null;
 }
@@ -61,7 +63,7 @@ function withCtx(c2, fn) { const old = ctx; ctx = c2; try { fn(); } finally { ct
 // =============================================================== sonido (sintetizado, sin archivos)
 const SFX = { ctx: null, muted: store('asedio_mute') === '1', last: {}, noise: null };
 function audio() {
-  if (SFX.muted) return null;
+  if (SFX.muted || ensayando) return null;
   try {
     if (!SFX.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
@@ -200,6 +202,7 @@ function kiChargeSound(on) {
   } catch (e) { }
 }
 function sfx(type, arg) {
+  if (ensayando) { if (SFX.ctx && !SFX.muted && type !== 'voice') try { auSfx(type, arg); } catch (e) { } return; }   // solo lo deja calculado
   if (net.role === 'host' && game) netRecordSfx(type, arg);
   if (P && me && P !== me && PERSONAL_SFX.has(type)) return;   // los avisos personales del otro jugador no suenan aquí
   if (type === 'voice') { sayLine(arg); return; }   // frase mítica con voz sintetizada

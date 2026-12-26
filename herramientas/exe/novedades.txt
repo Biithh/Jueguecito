@@ -1,4 +1,6 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Pantalla de carga antes de cada partida: la cápsula vuela hasta que tu personaje, sus técnicas, el mapa y los enemigos están preparados. Así no hay tirones la primera vez que usas algo.
+- Al abrir el juego, el botón «Jugar» enseña cómo se carga la base y se entra con todo listo.
 - Mucho más fluido en el ordenador y en el móvil, con la misma calidad de imagen: la tarjeta gráfica recibe menos de la mitad de órdenes en cada fotograma.
 - Menos tirones al llegar una oleada: los enemigos se preparan antes de que aparezcan, durante el viaje y el descanso.
 - Los mapas, el agua, los iconos y las explosiones se cargan poco a poco en segundo plano, sin parar el juego la primera vez que se ven.

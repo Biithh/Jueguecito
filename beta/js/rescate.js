@@ -25,7 +25,7 @@ const Rescate = (() => {
       const [X, Y] = Caida.pose(me); if (e > .3) for (const o of enemies) { const d = hypot(o.x - X, o.y - Y) || 1; if (d < 330 && !o.dead && o.type !== 'jefe') { const v = (330 - d) * 1.5 * dt; o.x += (o.x - X) / d * v; o.y += (o.y - Y) / d * v; o.wob += dt * 9; } }   // el viento de las turbinas aparta a los que hacían corro
       paso1(1, ENTRA - .06, () => sfx('rescable')); paso1(2, PILLA, () => sfx('resclac')); paso1(3, TIRA, () => sfx('restira'));
       if (e >= TA) { const g = fn; f = 2; e = 0; hechos = 0; fn = null; try { g(); } catch (err) { console.error(err); } if (!game || game === juego || (state !== 'playing' && state !== 'netguest')) { acaba(); return; } juego = game; game.banner = 0; game.shake = 0; updateCam(); }
-    } else if (f === 2) { if (game.waiting) { juego = game; if (reloj > 25) acaba(); return; } if (e >= TB && (Capsula.lista() || (viste += dt) > 6)) { otros = otros.filter(o => players.some(q => q !== me && q.idx === o.idx)); updateCam(); f = 3; e = 0; hechos = 0; sfx('resllega'); } }
+    } else if (f === 2) { Fogon.paso(MOBILE ? 14 : 10); if (game.waiting) { juego = game; if (reloj > 25) acaba(); return; } if (e >= TB && (Capsula.lista() || (viste += dt) > 6)) { otros = otros.filter(o => players.some(q => q !== me && q.idx === o.idx)); updateCam(); f = 3; e = 0; hechos = 0; sfx('resllega'); } }
     else { paso1(1, SUELTA, () => sfx('ressuelta')); paso1(2, TOCA, () => { toca(); }); if (e >= TC) acaba(); }
   }
   function toca() {   // pies en el suelo: polvo, un golpecito y el control

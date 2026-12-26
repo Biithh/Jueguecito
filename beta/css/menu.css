@@ -28,6 +28,9 @@ body.enmenu #btnAMenu{display:none}
 #mp #mpAjustes:is(:hover,:focus) svg{transform:rotate(90deg)}
 @media(max-height:520px) and (orientation:landscape){#mp nav{gap:9px}#mp button{height:50px;font-size:18px}#mp #mpJugar{height:62px;font-size:25px}}
 @media(prefers-reduced-motion:reduce){#mp button,#mp button:after{animation:none!important;transition-duration:.01s!important}}
+/* mientras se carga la base (js/precarga.js) el botón se va llenando */
+#mp #mpJugar.carga:after{animation:none;background:linear-gradient(90deg,#a85cff,#7a2cf0 calc(var(--pc,0)*100%),transparent calc(var(--pc,0)*100%)),linear-gradient(180deg,#2b2170,#160f45)}#mp #mpJugar span{font-variant-numeric:tabular-nums}
+body.precarga #touchUI,body.precarga #labPanel{display:none!important}
 /* actualizar (js/actualiza.js, solo en el programa) */
 #mp #mpNueva[hidden]{display:none}#mp #mpNueva{color:#f2ffe9;transition-delay:.18s}#mp #mpNueva i{margin-left:auto;font:800 15px/1 "Segoe UI",Inter,system-ui,sans-serif;letter-spacing:0;color:#d5ffb8}
 #mp #mpNueva:before{background:linear-gradient(170deg,#d9ff8a,#3f9a2a)}#mp #mpNueva:after{background:linear-gradient(90deg,#4fbf35 calc(var(--v,0)*100%),transparent calc(var(--v,0)*100%)),linear-gradient(180deg,#2c7a2a,#134a1c)}#mp #mpNueva svg{width:25px;height:25px;margin:0 2px}

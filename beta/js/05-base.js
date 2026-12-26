@@ -552,6 +552,7 @@ $('btnMenu').addEventListener('click', () => { if (state === 'netguest') Enlace.
 
 // =============================================================== controles
 window.addEventListener('keydown', e => {
+  if (Precarga.on) return;   // pantalla de carga
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') { SFX.muted = !SFX.muted; store('asedio_mute', SFX.muted ? '1' : '0'); }
   const num = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Digit6: 5, Digit7: 6, Digit8: 7, Digit9: 8, Digit0: 9,

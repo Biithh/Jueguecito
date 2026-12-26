@@ -2986,3 +2986,10 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Asedio.apk**: aplicación propia que baja el juego la primera vez y se actualiza con el botón del menú, igual que el `.exe`. Motor de dibujo propio encendido, pantalla completa, todos los hercios de la pantalla, botón atrás, exportar e importar la partida.
 - «Turno en el Crustáceo», más llevadero al final. «¿Quién es ese personaje?»: siluetas enteras y foco que enseña un trozo, más pequeño cada vez.
 - **Sin probar**: la aplicación en un móvil de verdad (fluidez, sonido y juego en línea).
+
+## Beta · Pantalla de carga (26-12-2026)
+- `js/precarga.js`: la base se carga bajo el menú y cada partida se prepara durante el vuelo de la cápsula, con un ensayo escondido de las técnicas del personaje.
+- Medido (solo procesador, seis partidas, primeras veces de ataque, habilidad, C y ulti): fotogramas de más de 16 ms, de 29 a 2; el peor, de 40 a 17 ms. La entrada tarda entre 2 y 3,5 s de carga; de la cápsula al suelo, unos 7-9 s (antes 5-7,5).
+- Comprobado: todos los personajes, los siete modos, expedición, nave, vuelta a la base, jugador nuevo, en línea simulado, los dos motores, ordenador y móvil. Durante el ensayo no se guarda nada.
+- Arreglado: el aviso de los rayos decía «Mueve el ratón» en el móvil.
+- **Sin probar**: en un móvil y un ordenador de verdad.

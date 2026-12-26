@@ -158,7 +158,7 @@ const Menu = (() => {
     mide(); hornea(); if (isla && foto('titulo') || M.t > 6) M.ini += dt * (quieto.matches ? 9 : 1); if (M.ini > 1.45 && !M.dir) raiz.classList.add('lista');
     M.sx += (M.mx - M.sx) * min(1, dt * 3); M.sy += (M.my - M.sy) * min(1, dt * 3); M.sacude = max(0, M.sacude - dt * 5);
     if (M.dir) { M.u = sat(M.u + M.dir * dt / (quieto.matches ? .5 : M.dir > 0 ? 2.05 : 1.3)); if (M.dir < 0 && M.u <= 0) { M.dir = 0; M.ini = .5; } }
-    const u = M.u, t = M.t, C = camara(u);
+    if (M.quiere && Precarga.base) jugar(); const u = M.u, t = M.t, C = camara(u);
     if (!M.dir && M.ini > 1.2 && (M.prox -= dt) < 0 && !quieto.matches) { nace(); M.prox = bajo() ? 1.9 : M.H.length > 3 ? 1.4 : .95; }
     g.setTransform(R, 0, 0, R, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; const tiembla = M.sacude * 5 + 5 * sin(PI * u) * (M.dir ? 1 : 0); g.translate(sin(t * 71) * tiembla, cos(t * 83) * tiembla);
     cielo(t, u); pinta(C, t, u); g.globalAlpha = 1; if (u < .3) { g.save(); vuela(C, t, dt, u); g.restore(); } if (u < .6) { Temporada.clima(g, W, H, t, 0, 0, bajo() ? 40 : 110); g.globalAlpha = 1; }
@@ -177,7 +177,8 @@ const Menu = (() => {
     M.dir = 0; M.on = false; M.cerrando = performance.now(); document.body.classList.remove('enmenu'); raiz.classList.add('fuera'); sfx('mpllega'); if (me) { const c = me.c.color; for (const [m, v] of [[70, .35], [130, .5]]) rings.push({ x: me.x, y: me.y, r: 6, max: m, t: 0, life: v, color: c }); burst(me.x, me.y, c, 16, 190); game.shake = max(game.shake || 0, 7); }
     setTimeout(() => { if (M.on) return; raiz.hidden = true; raiz.classList.remove('fuera'); isla = tapa = nubes = pat = null; M.im = {}; M.H = []; cvm.width = cvm.height = 1; W = 0; }, 320);
   }
-  function jugar() { if (!M.on || M.dir > 0) return; M.oye = true; if (M.ini < 2) M.ini = 2; M.dir = 1; raiz.classList.add('sale'); raiz.classList.remove('lista'); keys.clear(); try { render(); } catch (e) { } sfx('mpcae'); }   // el primer dibujo de la base se hace ahora, tapado
+  function jugar() { if (!M.on || M.dir > 0) return; M.oye = true; if (!Precarga.base) { M.quiere = true; return; } M.quiere = false;   // si aún se está cargando la base, entra sola en cuanto acabe
+    if (M.ini < 2) M.ini = 2; M.dir = 1; raiz.classList.add('sale'); raiz.classList.remove('lista'); keys.clear(); try { render(); } catch (e) { } sfx('mpcae'); }   // el primer dibujo de la base se hace ahora, tapado
   function abre(directo) {
     if (M.on || net.role) return; Object.assign(M, { on: true, t: 0, ini: directo ? 0 : .2, u: directo ? 0 : 1, dir: directo ? 0 : -1, H: [], P: [], dada: 0, prox: 1.5, n: 0, sem: floor(Math.random() * 999), mx: 0, my: 0, luz: 0 });
     raiz.hidden = false; raiz.classList.remove('fuera', 'sale', 'lista'); document.body.classList.add('enmenu'); cvm.style.opacity = directo ? 1 : 0; if (lobbyPanel) closePanel(); keys.clear(); mouse.down = false; if (!directo) { M.oye = true; sfx('mpsube'); }

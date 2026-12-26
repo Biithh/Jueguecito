@@ -104,7 +104,7 @@ window.nexo=(()=>{
        if(state!=='gameover')closePanel();
        const ida=()=>{try{curMode='normal';OPT.map=myth?'maravillas':'bosque';newGame(lastCharIdx);if(!nave)Capsula.cae();game.ruta=true;banner('Expedición · 1/5',BIOMES[curBiome].name)}
        finally{curMode=prev;OPT.map=m}},nave=state==='gameover';
-       if(nave)Rescate.va(ida);else ida()
+       if(nave)Rescate.va(ida);else{mapaSig=myth?'maravillas':'bosque';Precarga.va(ida)}
      });
      option(net.role?'Desconecta el online para jugar · Volver':'Volver',()=>{})
    }

@@ -323,6 +323,11 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Lo caro se prepara antes**: `Fogon.luego(clave, fn)` es la cola de lo que no corre prisa. `bichosDeOleada()` (`13-mapas.js`) deja hechos los enemigos de esta oleada y la siguiente; `listaTipos(w)` (`10-enemigos.js`) dice cuáles pueden salir. Un dibujo de enemigo se hace en pasos (`bichoSilueta`, `enemyCaja`, `enemySprite`).
   - `Motor.trae(imagen, url)` abre una hoja grande en otro hilo y la sube por franjas (`artGet` ya lo hace). `ctx.trama(cv)` = `createPattern` sin copia, solo para el lienzo del motor. `Motor.blanco` = destello del golpe sin otra copia del enemigo.
   - Letra que cambia de tamaño en cada fotograma: pedirla a un tamaño fijo y usar `ctx.scale` (`textsDraw`).
+- **Precarga (26-12-2026, beta)**: `js/precarga.js` (`Precarga`). Todo no cabe en memoria, así que se prepara lo que se va a ver.
+  - **Al abrir**: `Precarga.menu(dt)` dibuja la base escondida bajo el menú y el botón «Jugar» enseña el porcentaje; si se pulsa antes, entra solo al acabar.
+  - **Al salir en la cápsula**: `Precarga.va(fn)`. Primero un **ensayo** (una partida de mentira, tapada por el cielo, en la que el personaje usa ataque, habilidad, C y ulti; una vez por personaje y aspecto) y luego `fn` (`newGame` y `Capsula.cae`), que se dibuja sin moverse hasta `Precarga.lista()` (suelo y colas de `Fogon`). Topes de 9 s y 7 s. En línea y con la nave no hay ensayo, pero se espera igual a `lista()`.
+  - `ensayando` (`01-nucleo.js`) es `true` solo durante cada paso del ensayo: `store` no guarda, `sfx` solo deja calculado el sonido y no salen avisos. **Lo que guarde algo sin pasar por `store`, o suene sin pasar por `sfx`/`audio()`, tiene que mirarlo.**
+  - Algo nuevo que se calcule la primera vez que se usa queda cubierto solo si sale en el ensayo; si no, `Fogon.luego` o `AIX[id].prepara`.
 - **Probarlo sin gráfica**: `asedio_motor = 'propio'` y Chromium con `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader`. Comparar los dos motores con la misma semilla y el mismo reloj y restar las imágenes: lo normal es una diferencia media de 3-5 sobre 255 (bordes y letras).
 
 ### Beta 2.0 (`beta/`, 15-12-2026)

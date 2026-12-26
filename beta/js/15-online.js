@@ -864,7 +864,8 @@ function nitidezAuto(s) {   // s: segundos de verdad desde el fotograma anterior
 let antesT = 0;
 function frame(now, manual) {
   const dt = Math.min(0.05, Math.max(0, (now - lastT) / 1000)), enMenu = !manual && typeof Menu !== 'undefined' && Menu.on;
-  if (enMenu) { let solo = true; try { solo = Menu.cuadro(dt); } catch (err) { console.error(err); Menu.on = false; document.body.classList.remove('enmenu'); $('mp').hidden = true; } Fogon.paso(4); if (solo) { lastT = now; requestAnimationFrame(frame); return; } }   // menú principal: el juego de debajo espera
+  if (enMenu) { let solo = true; try { solo = Menu.cuadro(dt); } catch (err) { console.error(err); Menu.on = false; document.body.classList.remove('enmenu'); $('mp').hidden = true; } Precarga.menu(dt); Fogon.paso(Precarga.base ? 4 : 9); if (solo) { lastT = now; requestAnimationFrame(frame); return; } }   // menú principal: el juego de debajo espera
+  if (Precarga.on) { let ya = true; try { ya = Precarga.cuadro(dt); } catch (err) { console.error(err); } lastT = now; if (!ya) { if (!manual) requestAnimationFrame(frame); return; } }   // pantalla de carga (precarga.js)
   if (!manual && !enMenu) nitidezAuto((now - lastT) / 1000);
   lastT = now;
   // si el ordenador va justo un buen rato, se dibujan menos partículas (y se vuelve a lo normal cuando va bien)

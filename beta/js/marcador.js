@@ -68,7 +68,7 @@ const Marcador = (() => {
   // solo lo que de verdad ayuda en ese momento (nada de «recargando» ni de repetir la tecla)
   function pista(Q) {
     const c = Q.c, L = Q.abCd <= 0;
-    if (Q.breath) return Q.breath.phase === 'charge' ? '¡Cargando el rayo!' : 'Mueve el ratón para apuntar'; if (Q.solo) return `¡Solo! ${Q.solo.t.toFixed(1)} s`; if (Q.boost > 0) return `¡Turbo! ${Q.boost.toFixed(1)} s`; if (Q.spinCharge) return `Cargando ${Q.spinCharge.t.toFixed(1)} / 6 s · suelta`; if (Q.rush) return '¡Arrasando!';
+    if (Q.breath) return Q.breath.phase === 'charge' ? '¡Cargando el rayo!' : MOBILE ? 'Mueve el dedo para apuntar' : 'Mueve el ratón para apuntar'; if (Q.solo) return `¡Solo! ${Q.solo.t.toFixed(1)} s`; if (Q.boost > 0) return `¡Turbo! ${Q.boost.toFixed(1)} s`; if (Q.spinCharge) return `Cargando ${Q.spinCharge.t.toFixed(1)} / 6 s · suelta`; if (Q.rush) return '¡Arrasando!';
     if (c.id === 'tinta') return 'Disparo: ' + INK_SHOTS[Q.shotIdx].name; if (c.id === 'mercenario') return 'Arma: ' + Q.mode; if (conAnillo(Q)) return AIX[c.id]?.objetos ? 'Mantén para elegir otra' : `Objeto: ${FORGE[Q.forgeSel].name} · mantén para cambiar`; if (c.id === 'centella' && L) return 'Mantén y suelta'; if (c.id === 'gloton') return Q.inhale ? '¡Aspirando!' : 'Mantén para aspirar';
     if (c.id === 'aracnido' && !c.skin) return Q.web ? 'Suelta para salir disparado' : 'Mantén para balancearte'; if (c.id === 'capitan') return Q.web ? 'Ataca para lanzarte girando' : 'Mantén para engancharte'; if (c.id === 'topo') return Q.burrow ? 'Bajo tierra · pulsa para salir' : ''; if (c.id === 'mancha') return Q.submerged ? '¡Buceando! Nadie te toca' : 'Mantén encima de tu pintura'; if (c.id === 'tahur' && Q.slotSpin) return '¡Girando los rodillos!';
     if (Q.ult >= 1) return MOBILE ? '' : '¡Ulti lista! Pulsa Q'; return '';
@@ -97,7 +97,7 @@ const Marcador = (() => {
   }
   // ------------------------------------------------------------------ avisos pequeños: logros y bestiario, en una esquina y de uno en uno
   const COLA = []; let foto = new Map();
-  function avisa(o) { const u = COLA.find(q => o.g && q.g === o.g && q.t < .9 * q.L); if (u && o.g) { u.n = (u.n || 1) + 1; u.tit = o.varios(u.n); u.cv = o.cv || u.cv; u.t = min(u.t, .5); return; } COLA.push({ t: 0, L: 3.4, ...o }); if (COLA.length > 4) COLA.splice(0, COLA.length - 4); }
+  function avisa(o) { if (ensayando) return; const u = COLA.find(q => o.g && q.g === o.g && q.t < .9 * q.L); if (u && o.g) { u.n = (u.n || 1) + 1; u.tit = o.varios(u.n); u.cv = o.cv || u.cv; u.t = min(u.t, .5); return; } COLA.push({ t: 0, L: 3.4, ...o }); if (COLA.length > 4) COLA.splice(0, COLA.length - 4); }
   function pintaAvisos(dt) {
     if (!COLA.length || game.du) return; const g = ctx, chico = MOBILE || VW < 780, w = chico ? 212 : 268, h = chico ? 40 : 52, n = Object.keys(P.upgrades || {}).length, base = chico ? VH - 44 : VH - 22 - filas(n) * 30; let y = base - h;
     for (let i = COLA.length; i--;) if ((COLA[i].t += dt) > COLA[i].L) COLA.splice(i, 1);
