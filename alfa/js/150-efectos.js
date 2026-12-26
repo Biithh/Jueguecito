@@ -1405,7 +1405,7 @@ function efTextos(cx, cy) {   // cifras y avisos del combate: ninguno se escribe
     const [dx, dy] = TX_HUECO[ok]; t._hu = ok; if (t._ox === undefined) { t._ox = dx * W; t._oy = dy * H; } else { t._ox += (dx * W - t._ox) * 0.45; t._oy += (dy * H - t._oy) * 0.45; }
     B.push([X + t._ox - W / 2, Y + t._oy - H * 0.42, X + t._ox + W / 2, Y + t._oy + H * 0.42]); V[i].push(1);
   } }
-  for (const o of RFX) if (o.k === 'cbtxt') cbTxtPon(g, o, o.x - cx, o.y - cy); else if (o.k === 'mpword') mpWordPon(g, o, o.x - cx, o.y - cy);   // rótulos propios de Caballo de Aura y Rigby
+  for (const o of RFX) if (o.k === 'cbtxt') cbTxtPon(g, o, o.x - cx, o.y - cy); else if (o.k === 'mpword') mpWordPon(g, o, o.x - cx, o.y - cy); else if (o.k === 'gkcone') gkRisa(g, o.x - cx, o.y - cy, o, true);   // rótulos propios de Caballo de Aura, Rigby y Grok
   for (const [t, x, y, v] of V) if (v) efTexto(g, t, x + t._ox, y + t._oy);
 }
 function efTexto(g, t, x, y) {   // número de daño o aviso: salta con rebote, los números se abren en abanico y los críticos llevan un estallido detrás

@@ -283,6 +283,56 @@ def detalles():
     x, y = 1330, 2560; [bloque(x, y+s*(34-k*10), 0+k*13+(s < 0)*.4, 90, 20, 14, ['#d8403a', 'lana'][k % 2]) for k in range(4) for s in (-1, 1)]; solcaja(x, y, 92, 88); X = x+110; [bloque(X+a*14, y+b*14, 0, 24 if b == 0 else 8, 8 if b == 0 else 24, 8, 'tronco') for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]; DATA['fuego'].append([X, y, 11]); sol(X, y, 18); luz(X, y, 190, '255,160,70', .3); lamp(X, y, 30, '#ff9a40', 10, 8)
     x, y = 1090, 1210; bloque(x, y, -14, 100, 44, 12, 'tabla'); bloque(x, y, -2, 84, 30, 1, 'tronco'); [bloque(x, y+s*20, -2, 100, 6, 9, '#c8443a') for s in (-1, 1)]; [bloque(x+s*48, y, -2, 6, 44, 9, '#c8443a') for s in (-1, 1)]; [bloque(x+q, y, -1, 9, 32, 5, 'tabla') for q in (-18, 16)]
     for x, y in ((2560, 2960), (1130, 2300), (2960, 1400)): z = hc(x, y); libre_(x, y) and (bloque(x, y, z, 38, 28, 20, 'tabla', 'tabla'), [bloque(x+q, y, z, 5, 29, 21, '#3a3d45') for q in (-12, 12)], bloque(x, y+14, z+10, 8, 4, 9, 'oro'), sol(x, y, 21))
+def cumbre():   # lo alto de la montaña (no se pisa): abetos nevados, campamento de escaladores, charca helada con pesca y escalera de tablas hasta la mina
+    st, ns = RNG.getstate(), NR.bit_generator.state; seed(191); D0 = {k: len(v) for k, v in DATA.items() if isinstance(v, list)}; plano = lambda x, y, r=1: len({ZT[a, b] for a in range(int(x)//U-r, int(x)//U+r+1) for b in range(int(y)//U-r, int(y)//U+r+1) if 0 <= a < N and 0 <= b < N}) == 1
+    hielo = mat('hielob', .12, noise=.03, ao=.3, coat=1); ocup = [(2600, 520, 170), (2740, 70, 150), (2600, 640, 66), (2590, 720, 66), (2570, 800, 66), (2530, 880, 66), (2480, 960, 66)]
+    def abeto(x, y, k):   # tres pisos de ramas cuadradas con la nieve encima de cada uno
+        z = hc(x, y); bloque(x, y, z, 12, 12, 30, 'tronco'); q = 14
+        for lv, r in enumerate((3, 2, 2, 1, 0)[2-k if k < 2 else 0:]):
+            for a in range(-r, r+1):
+                for b in range(-r, r+1):
+                    if abs(a)+abs(b) > r+(r > 1) or (abs(a)+abs(b) == r+1 and RNG.random() < .35): continue
+                    bloque(x+a*q, y+b*q, z+22+lv*17, q, q, 14, 'hp', 'nieve' if RNG.random() < .42+.12*lv else 'hp', t=4.7)
+    P = []
+    for _ in range(3000):
+        i, j = RNG.randrange(48, N-2), RNG.randrange(1, 27); x, y = i*U+20, j*U+20
+        if TIP[i, j] != 'nieve' or any(math.hypot(x-a, y-b) < r+34 for a, b, r in ocup) or any(math.hypot(x-a, y-b) < 92 for a, b in P) or fnoise(np.array([x*1.]), np.array([y*1.]), .006, 44)[0] < -.12: continue
+        P.append((x, y)); abeto(x+RNG.choice((-5, 0, 5)), y+RNG.choice((-5, 0, 5)), RNG.choice((0, 1, 2, 2)))
+        if len(P) > 25: break
+    for _ in range(500):   # peñas que asoman entre la nieve y agujas de hielo
+        i, j = RNG.randrange(48, N-2), RNG.randrange(1, 27); x, y = i*U+20, j*U+20
+        if TIP[i, j] != 'nieve' or any(math.hypot(x-a, y-b) < r for a, b, r in ocup) or any(math.hypot(x-a, y-b) < 70 for a, b in P): continue
+        P.append((x, y)); z = hc(x, y)
+        if RNG.random() < .6: [bloque(x+a, y+b, z, w, w, h, 'roca2', 'nieve' if RNG.random() < .5 else 'roca') for a, b, w, h in ((0, 0, 25, 22), (15, 10, 15, 12), (-15, 5, 10, 8))]
+        else: [bloque(x+a, y+b, z, w, w, h, '#a4dcf4', '#d4f3ff', hielo) for a, b, w, h in ((0, 0, 15, 52), (12, 6, 10, 30), (-10, 8, 10, 36), (4, -11, 10, 22))]
+        if len(P) > 46: break
+    x, y = 2740, 70; z = hc(x, y)   # charca helada: placas de hielo con grietas, agujero para pescar, caña y cubo
+    for a in range(-6, 7):
+        for b in range(-3, 4):
+            if (a/6.4)**2+(b/3.6)**2 > 1+RNG.uniform(-.12, .06) or hc(x+a*20, y+b*20) != z: continue
+            bloque(x+a*20, y+b*20, z, 20, 20, 1, RNG.choice(['#7cc4e8', '#8fd0ee', '#6db8e0', '#9ddaf4']), m=hielo)
+    for a, b, n_ in ((-70, -20, 9), (20, 25, 8), (60, -25, 6)):
+        X, Y = x+a, y+b
+        for _ in range(n_): bloque(X, Y, z+1, 5, 5, .5, '#e8f8ff'); X += RNG.choice((5, 5, 0)); Y += RNG.choice((-5, 5, 0))
+    bloque(x-10, y+5, z+1, 25, 25, .6, '#173a5c', m=hielo); [bloque(x-10+a*15, y+5+b*15, z+1, 10, 10, 5, 'nieve') for a in (-1, 0, 1) for b in (-1, 0, 1) if a or b]; [bloque(x+10+k*7, y+16+k*3, z+8+k*2, 8, 4, 3, 'tronco') for k in range(7)]; bloque(x+70, y+36, z+1, 16, 16, 14, '#8a929c', '#3f86b8'); bloque(x+44, y+44, z+1, 22, 22, 14, 'tabla')
+    x, y = 2600, 520   # campamento
+    for X, Y, c in ((x-75, y-25, '#e8782a'), (x+75, y-15, '#3f7fd0')):
+        z = hc(X, Y); [bloque(X, Y+s*(32-k*8), z+k*11+(s < 0)*.4, 80, 16, 12, c if k % 3 else 'lana') for k in range(5) for s in (-1, 1)]; [bloque(X+RNG.randrange(-7, 8)*5, Y+s*RNG.choice((8, 16)), z+46+s*.3+_*.7, 10, 8, 2, 'nieve') for s in (-1, 1) for _ in range(3)]
+        [bloque(X+a*52, Y+b*40, z, 5, 5, 8, 'tronco') for a in (-1, 1) for b in (-1, 1)]
+    X, Y = x, y+30; z = hc(X, Y); [bloque(X+a*14, Y+b*14, z, 24 if b == 0 else 8, 8 if b == 0 else 24, 8, 'tronco') for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]; B(glow(3)).add(tr(cbox(16, 16, 6, 1), X, Y, z), '#ff8a2a'); [bloque(X+a, Y+b, z, w, d, 12, 'tronco', 'tabla') for a, b, w, d in ((0, 45, 50, 12), (-48, 10, 12, 40))]; DATA['fuego'].append([X, Y, 10]); luz(X, Y, 170, '255,160,70', .24); lamp(X, Y, z+30, '#ff9a40', 1.6, 8)
+    X, Y = x+5, y-95; z = hc(X, Y); bloque(X, Y, z, 24, 24, 10, 'roca2', 'nieve'); bloque(X, Y, z+10, 7, 7, 130, 'tronco'); bloque(X, Y, z+140, 10, 10, 6, 'oro'); [bloque(X+8+k*10, Y+round(math.sin(k*.9)*3)*2, z+96+k*.3, 10, 26, 4, '#d8403a' if (k//2) % 2 == 0 else 'lana') for k in range(7)]   # bandera de la cumbre
+    X, Y = x+110, y+70; z = hc(X, Y); bloque(X, Y, z, 32, 32, 22, 'nieve'); bloque(X, Y, z+22, 22, 22, 18, 'nieve'); bloque(X, Y+1, z+20, 26, 26, 5, '#d8403a'); bloque(X+4, Y+17, z+18, 7, 14, 4, '#d8403a'); bloque(X, Y+14, z+32, 5, 12, 4, '#f08a2a'); [bloque(X+a, Y+8, z+40, 4, 4, 1.5, '#1a1518') for a in (-5, 5)]; bloque(X, Y-3, z+40, 18, 18, 9, '#3a3d45'); bloque(X, Y-3, z+40, 26, 26, 2, '#3a3d45'); [bloque(X+s*(20+k*6), Y+k*2, z+20+k*2, 6, 4, 4, 'tronco') for s in (-1, 1) for k in range(3)]   # muñeco de nieve
+    X, Y = x-130, y+60; z = hc(X, Y); [bloque(X, Y+s*11, z+2, 70, 5, 4, '#c8443a') for s in (-1, 1)]; [bloque(X+k*14, Y, z+6, 9, 30, 3, 'tabla') for k in range(-2, 3)]; bloque(X-10, Y, z+9, 26, 20, 15, '#3f8a5a'); bloque(X+16, Y+2, z+9, 16, 16, 11, '#e8a82a'); [bloque(X+40+k*8, Y+(k % 2)*3, z+2, 8, 3, 2, '#d8b888') for k in range(5)]   # trineo cargado
+    X = 2600; Y0 = 600   # escalera de tablas con pasamanos hasta la boca de la mina
+    for k in range(0, 44):
+        Y = Y0+k*10; xq = X-5*round(k*k*.0215)+5*round(math.sin(k*.2)*2); z = max(hc(xq+a, Y+b) for a in (-22, 0, 22) for b in (-3, 3)); bloque(xq, Y, z+.5, 44, 7, 4, 'tabla'); k % 6 == 0 and [bloque(xq+s*25, Y, z, 6, 6, 24, 'tronco', 'nieve' if TIP[int(xq)//U, int(Y)//U] == 'nieve' else 'tronco') for s in (-1, 1)]; [bloque(xq+s*25, Y, z+18, 2.5, 10, 2.5, '#d8b888') for s in (-1, 1)]
+    for P_ in (((2600, 435), (2650, 300), (2720, 200), (2735, 130)), ((2540, 590), (2470, 640), (2400, 660), (2330, 600))):   # huellas en la nieve
+        L = LineString(P_); n_ = int(L.length/15)
+        for k in range(n_):
+            p, q = L.interpolate(k*15), L.interpolate(k*15+2); a = math.atan2(q.y-p.y, q.x-p.x); u, v = p.x-math.sin(a)*(6 if k % 2 else -6), p.y+math.cos(a)*(6 if k % 2 else -6); TIP[int(u)//U, int(v)//U] == 'nieve' and bloque(u//5*5+2.5, v//5*5+2.5, hc(u, v), 5, 5, .5, '#a9bed8')
+    for k, n_ in D0.items():   # solo adorno: ni choca ni cambia los datos, salvo la hoguera y su luz
+        if k in ('sol', 'wall'): del DATA[k][n_:]
+    RNG.setstate(st); NR.bit_generator.state = ns
 # ---------------------------------------------------------------- piezas: copas, animales y aldeanos de cubos (miran a +x)
 def bicho(c, L, W, H, pata='#3a2c24', cab=None, hoc='#f0c0b0'):
     [bloque(a*(L/2-6), b*(W/2-5), 0, 9, 9, 14, pata, t=4.5) for a in (-1, 1) for b in (-1, 1)]; bloque(0, 0, 13, L, W, H, c, t=4.5); bloque(L/2+8, 0, 18+H*.3, 22, W*.68, 19, cab or c, t=4.4); bloque(L/2+20, 0, 20+H*.3, 5, W*.36, 8, hoc); [bloque(L/2+15, s*W*.24, 36.6+H*.3-19+19, 4, 4, 1.2, '#1a1518') for s in (-1, 1)]; [bloque(L/2+2, s*W*.4, 30+H*.3, 7, 6, 5, cab or c) for s in (-1, 1)]
@@ -307,4 +357,4 @@ def bloques(out):   # bloques sueltos del combate (12-dibujo.js), 5 celdas de 60
                 if h > 0: bloque(-17.5+i*5, -17.5+j*5, 30, 5, 5, h, vena if vena and not borde[i, j] and RNG.random() < .3 else q)
     for i, a in enumerate((('tierra', 'hierba', 2), ('roca', 'roca', 2, 1), ('arena2', 'arena', 1, 1), ('tierra', 'otono', 2), ('roca', 'roca2', 2, 1, 'oro'))): seed(140+i); grupo(lambda: uno(*a), 30+i*60, 30)
     shoot(out, 0, 0, 300, 60, 3, 48, alpha=True)
-if __name__ == '__main__': correr('cubos', [terreno_, bosque, aldea, templo, mina, detalles], {'piezas': piezas, 'bloques': bloques}, hide=('sombra_copa',))
+if __name__ == '__main__': correr('cubos', [terreno_, bosque, aldea, templo, mina, detalles, cumbre], {'piezas': piezas, 'bloques': bloques}, hide=('sombra_copa',))

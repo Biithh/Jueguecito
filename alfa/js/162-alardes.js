@@ -317,13 +317,13 @@ function gkJa() {
     for (let i = 7; i > 0; i--) { q.fillStyle = i > 5 ? '#27304a' : '#46557d'; q.fillText('JA', i * 0.9, i * 1.3); } const G = q.createLinearGradient(0, -h * 0.36, 0, h * 0.36); G.addColorStop(0, '#ffffff'); G.addColorStop(0.55, '#f1f5fb'); G.addColorStop(1, '#b5c4e2'); q.fillStyle = G; q.fillText('JA', 0, 0);
   });
 }
-function gkRisa(g, x, y, o) {
+function gkRisa(g, x, y, o, ja) {   // con «ja» solo las letras: las pinta efTextos (150-efectos.js), por encima de las copas
   const low = OPT.fx === 'bajo', im = gkJa(), A = 0.7; g.save(); g.translate(x, y); g.rotate(o.a); g.lineCap = g.lineJoin = 'round';
   for (let i = 0; i < 3; i++) {
     const u = clamp((o.t - i * 0.14) / 0.68, 0, 1); if (u <= 0 || u >= 1) continue; const R = 34 + 262 * (1 - (1 - u) ** 2), al = Math.min(1, (1 - u) * 3.2, u * 12);
-    for (let j = 0; j < (low ? 1 : 3); j++) { const r = R - j * 11; if (r < 20) continue; const T = new Path2D(), N = 40; for (let k = 0; k <= N; k++) { const c = -A + 2 * A * k / N, d = r + (6 - j) * (1 - u) * Math.sin(k * 1.15 + i * 2 + o.t * 34); T.lineTo(Math.cos(c) * d, Math.sin(c) * d); }
+    if (!ja) for (let j = 0; j < (low ? 1 : 3); j++) { const r = R - j * 11; if (r < 20) continue; const T = new Path2D(), N = 40; for (let k = 0; k <= N; k++) { const c = -A + 2 * A * k / N, d = r + (6 - j) * (1 - u) * Math.sin(k * 1.15 + i * 2 + o.t * 34); T.lineTo(Math.cos(c) * d, Math.sin(c) * d); }
       g.globalAlpha = al * (0.55 - j * 0.15); g.strokeStyle = '#0b1220'; g.lineWidth = 7 - j * 2; g.stroke(T); g.globalAlpha = al * (0.95 - j * 0.28); g.strokeStyle = j ? '#a9bbdd' : '#ffffff'; g.lineWidth = 3.4 - j; g.stroke(T); }
-    const n = 2, s = (19 + 27 * u) * (1 + 0.13 * Math.sin(o.t * 30 + i * 2) * (1 - u)); for (let k = 0; k < n; k++) { const c = (k - 0.5) * [0.72, 1.12, 0.86][i], d = R - 16 - 6 * u; g.save(); g.translate(Math.cos(c) * d, Math.sin(c) * d); g.rotate(-o.a + (srnd(i * 5 + k, 973) - 0.5) * 0.5 + 0.12 * Math.sin(o.t * 26 + k * 2)); g.globalAlpha = al; g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
+    if (!ja) continue; const n = 2, s = (19 + 27 * u) * (1 + 0.13 * Math.sin(o.t * 30 + i * 2) * (1 - u)); for (let k = 0; k < n; k++) { const c = (k - 0.5) * [0.72, 1.12, 0.86][i], d = R - 16 - 6 * u; g.save(); g.translate(Math.cos(c) * d, Math.sin(c) * d); g.rotate(-o.a + (srnd(i * 5 + k, 973) - 0.5) * 0.5 + 0.12 * Math.sin(o.t * 26 + k * 2)); g.globalAlpha = al; g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
   }
   g.restore(); g.globalAlpha = 1;
 }
