@@ -45,7 +45,7 @@ function drawKfx(cx, cy, layer) {
     } else if (layer === 0 && o.k === 'crack') {   // grietas radiales (coletazo y explosión)
       const x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.2));
       const gr = !(o.r0 > o.r1 * 0.3) && !zones.some(z => z.type === 'cracks' && Math.abs(z.x - o.x) + Math.abs(z.y - o.y) < 40) && efGrieta(g, x, y, Math.min(o.r1, 190), Math.min(1, (1 - f) * 2.2), o.c[0][0], Math.min(1, o.t / 0.2));   // losas levantadas en el centro
-      if (!gr || o.hot) o.c.forEach((c, i) => { const P = [[x + Math.cos(c[0]) * o.r0, y + Math.sin(c[0]) * o.r0]]; for (const s of c[1]) { const d = o.r0 + (o.r1 - o.r0) * s[0] * grow; P.push([x + Math.cos(c[0] + s[1]) * d, y + Math.sin(c[0] + s[1]) * d]); }
+      if (!gr || o.hot) o.c.forEach((c, i) => { if (gr && o.c.length > 10 && i % 2) return; const P = [[x + Math.cos(c[0]) * o.r0, y + Math.sin(c[0]) * o.r0]]; for (const s of c[1]) { const d = o.r0 + (o.r1 - o.r0) * s[0] * grow; P.push([x + Math.cos(c[0] + s[1]) * d, y + Math.sin(c[0] + s[1]) * d]); }
         const sd = i * 7 + Math.round(c[0] * 50); efFisura(g, efQuiebra(P, sd), clamp((o.r1 - o.r0) * 0.05, 3, 8), Math.min(1, (1 - f) * 1.8) * (gr ? 0.6 : 0.9), sd, o.hot, Math.max(0, 1 - f * 1.6)); });
     } else if (layer === 0 && o.k === 'crater') {   // cráter quemado de la explosión
       const x = o.x - cx, y = o.y - cy, a = Math.min(1, o.t / 0.3) * (1 - Math.max(0, (f - 0.6) / 0.4));

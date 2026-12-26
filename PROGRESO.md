@@ -3014,3 +3014,11 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Habilidades** (solo aspecto): bomba del Lich con nube y calavera, Makankosappo, Giga Drill Break, tarta del Chef, definitiva de Link, puntería de Sans, yunques de Bugs.
 - **Cambios que se notan al jugar**: los muebles nuevos de la Estación y el Coliseo chocan (algo más de cobertura), y en el Barco se pisa un poco más de cubierta.
 - **Sin probar**: móvil y gráfica reales, sonido de oído y partidas en línea con conexión real.
+
+## Alfa · Mapas sin huecos: Cubos, Bosque y Jurásico (26-12-2026)
+- **Cubos**: la montaña nevada tiene cumbre (abetos, agujas de hielo, charca de pesca y campamento de escaladores). No se pisa: solo se ve.
+- **Bosque**: siete rincones con su senda: osera, prado de colmenas, ciervo de bronce, carromato de un viajero, tronco caído, pozo de los deseos y ajedrez de piedra. Los habitan un oso, un caballo, un viajero y abejas.
+- **Jurásico**: siete rincones: pozas termales con dos géiseres y pasarela, torre de guardabosques, autobús de la visita volcado, esqueleto de cuello largo, tocón de ámbar, peñasco con nido y huellas llenas de lluvia.
+- **Detalles**: charcos medievales con ondas, ruinas carbonizadas en el Reino de Fuego y bomba del Lich más ligera.
+- **Se nota al jugar**: los objetos nuevos chocan y las sendas quitan algún árbol, así que cambia un poco la cobertura en el Bosque y el Jurásico.
+
