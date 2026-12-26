@@ -26,7 +26,7 @@ HEROES.cazador = { head: '#4d4a30', suit: '#5a5734', line: '#16150c', fist: '#3f
     for (let k = 1; k <= 4; k++) { const px = -r * 0.3 - r * 0.7 * k / 5, py = -r * 0.95 + r * 1.75 * k / 5; hpoly([[px - 1.6, py], [px - 4.5, py + 1.2], [px + 1.6, py]], '#f5f0dc', '#3b3426', 0.6); }   // colmillos
   },
   weapon(g) {
-    const r = g.r, Q = g.o.pl, ext = 13 + (g.rc || 0) * 9;
+    const r = g.r, Q = g.o.pl, ext = 21 + (g.rc || 0) * 9;
     for (const s of [-1, 1]) { hcirc(-5, s * r * 0.95, 1.7, '#2f2d1b'); hcirc(-1, s * r * 0.75, 1.2, '#2f2d1b'); hcirc(-7, s * r * 0.72, 1.1, '#2f2d1b'); }   // manchas de la piel
     // cañón del hombro izquierdo: plegado, o alzado y cargado con la mejora
     const up = Q && Q.shoulder > 0;
@@ -35,9 +35,9 @@ HEROES.cazador = { head: '#4d4a30', suit: '#5a5734', line: '#16150c', fist: '#3f
     if (up) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(g.t * 8); ctx.drawImage(rkGlowSpr('96,165,250'), L - 13, cy - 7, 14, 14); ctx.restore(); }
     // guantelete derecho con dos cuchillas dentadas
     const gy = r * 0.62;
-    for (const sy of [gy - 2.2, gy + 2.2]) {
-      ctx.beginPath(); ctx.moveTo(10, sy - 1.3); for (let k = 13; k < 10 + ext - 4; k += 4) { ctx.lineTo(k, sy - 1.3); ctx.lineTo(k + 2, sy - 2.8); }
-      ctx.lineTo(10 + ext, sy); ctx.lineTo(10, sy + 1.3); ctx.closePath(); ctx.fillStyle = '#e2e8f0'; ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 0.8; ctx.stroke();
+    for (const q of [-1, 1]) {   // hojas largas, curvadas y con el lomo dentado
+      const sy = gy + q * 4.2, X = 10 + ext, B = new Path2D(); B.moveTo(9, sy - q * 1.9); B.quadraticCurveTo(10 + ext * 0.6, sy - q * 1.6, X, sy - q * 0.6); B.quadraticCurveTo(10 + ext * 0.7, sy + q * 1.9, 9 + ext * 0.62, sy + q * 2); for (let k = 9 + ext * 0.62; k > 12; k -= 3.4) { B.lineTo(k - 1, sy + q * 3.5); B.lineTo(k - 3.4, sy + q * 1.9); } B.closePath();
+      ctx.lineJoin = 'round'; ctx.strokeStyle = '#0f141d'; ctx.lineWidth = 2.4; ctx.stroke(B); ctx.fillStyle = '#c9d3df'; ctx.fill(B); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(11, sy - q * 1.1); ctx.quadraticCurveTo(10 + ext * 0.6, sy - q * 0.9, X - 2, sy - q * 0.5); ctx.stroke();
     }
     hrect(3, gy - 4, 9, 8, '#71717a', '#18181b', 1, 2); ctx.fillStyle = '#b08d57'; ctx.fillRect(5, gy - 4, 1.6, 8); ctx.fillRect(8.5, gy - 4, 1.6, 8);
     hhand(9, -r * 0.62, '#4d4a30', '#16150c');

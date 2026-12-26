@@ -188,7 +188,7 @@ def arroyo():   # arroyo helado que nace del estanque rojo y baja al sur: placa 
         for a, b, s in [(-60, -14, 15), (18, 12, 19), (70, -16, 12)]: monton(a, b, s, 24-abs(a)*.12, .22)
     grupo(en, X, Y, gz(X-110, Y)-2, .06); [solcaja(X, Y+q*33, 200, 9, .06) for q in (-1, 1)]
 def lenadores():   # campamento de leñadores: tienda de pieles, troncos apilados, sierra de banco, tocones con el hacha clavada, trineo y lumbre
-    x, y = LEN; tienda(x-96, y-70, 124, 100, .3, '#a8794a', '#e9dcc0', 58); monton(x-120, y-78, 26, gz(x, y)+44, .3); tienda(x+110, y-86, 104, 86, -.35, '#7f3f36', '#e9dcc0', 52); fogata(x+4, y+4, 20)
+    x, y = LEN; tienda(x-96, y-70, 126, 112, .5, '#a8794a', '#f3ead6', 58, tipo='cono'); monton(x-120, y-78, 26, gz(x, y)+44, .3); tienda(x+110, y-86, 112, 90, 2.5, '#8a3a34', '#f3ead6', 54, tipo='lisa'); fogata(x+4, y+4, 20)
     for a in (.3, 1.57, 2.84): X, Y = x+4+math.cos(a)*62, y+4+math.sin(a)*52; B(wood(), True).add(tr(tr(tr(cyl(10, 58, 12, 1), 0, 0, 0, tilt=('Y', math.pi/2)), -29, 0, 0), X, Y, gz(X, Y)+8, rot=a+math.pi/2), '#7a5638'); solcaja(X, Y, 58, 20, a+math.pi/2, 0)
     def pila():
         for f, n in enumerate((6, 5, 4)):

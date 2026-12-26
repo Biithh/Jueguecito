@@ -83,7 +83,7 @@ const HEROES = {
     face(g) { const r = g.r; hrect(r * 0.42, -r * 0.55, 4.5, r * 1.1, '#0f172a', null, 0, 1.5); hrect(r * 0.2, -1, r * 0.3, 2, '#94a3b8'); } },
   espina: { head: '#fef3c7', suit: '#7f1d1d', line: '#14532d',
     back(g) { const sw = Math.sin(g.t * 3) * 0.15; hpoly([[0, -g.r], [-g.r * 1.7, -g.r * 0.9 + sw * 6], [-g.r * 2.0, 0], [-g.r * 1.7, g.r * 0.9 + sw * 6], [0, g.r]], '#991b1b', '#450a0a', 1.3); },
-    weapon(g) { if (!g.o.thrown) { ctx.save(); ctx.translate(6, g.r * 0.85); drawSpearShape(0, 0, 0, 0.85); ctx.restore(); } hhand(2, g.r * 0.85, '#fef3c7'); hhand(10, -g.r * 0.8, '#fef3c7'); },
+    weapon(g) { if (!g.o.thrown) { ctx.save(); ctx.translate(9, g.r * 0.85); drawSpearShape(0, 0, -0.12, 1); ctx.restore(); } hhand(2, g.r * 0.85, '#fef3c7'); hhand(10, -g.r * 0.8, '#fef3c7'); },
     top(g) { const r = g.r; hpoly([[r * 0.6, -r * 0.95], [-r * 0.2, -r * 1.05], [-r * 1.75, 0], [-r * 0.2, r * 1.05], [r * 0.6, r * 0.95], [r * 0.25, 0]], '#166534', '#14532d', 1.5); },
     face(g) { const r = g.r; hell(r * 0.55, 0, 4, r * 0.55, 0, '#1c1917'); for (const s of [-1, 1]) hcirc(r * 0.6, s * r * 0.28, 1.6, '#4ade80'); } },
   chef: { head: SKIN.claro, suit: '#fafafa', line: '#d6d3d1',
@@ -279,7 +279,7 @@ const HEROES = {
     top(g) { const r = g.r; hair(r, '#111827', 0.95); hrect(-r * 0.95, -r * 0.4, r * 0.4, r * 0.8, '#1f2937'); },
     face(g) { const r = g.r; for (const s2 of [-1, 1]) { hell(r * 0.66, s2 * r * 0.3, 1.2, 2.4, 0, '#0b0d10'); ctx.strokeStyle = '#0b0d10'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(r * 0.5, s2 * r * 0.15); ctx.lineTo(r * 0.55, s2 * r * 0.48); ctx.stroke(); } } },
   verdugo: { head: '#3f6212', suit: '#4d7c0f', line: '#1a2e05',
-    weapon(g) { const b = g.rc * 5, fury = g.o.berserk; if (fury) { for (const s2 of [-1, 1]) hhand(12, s2 * g.r * 0.7, '#4d7c0f', '#ef4444', 5.5); return; } const bf = g.o.pl && g.o.pl.bfgT > game.t && artGet('fx-bfg'); if (bf) { const q = clamp((g.o.pl.bfgT - game.t - 0.72) / 0.28, 0, 1) * 9; ctx.drawImage(bf, -4 - q, -31, 62, 62); hhand(8 - q, g.r * 0.72, '#4d7c0f', '#1a2e05', 5); hhand(22 - q, -g.r * 0.74, '#4d7c0f', '#1a2e05', 5); return; }   /* mientras dispara el BFG lo lleva en las manos */ if (!hArma('recortada', 27 - b, g.r * 0.22, 46)) { hrect(2 - b, -5, 32, 10, '#374151', '#111827', 1.5, 2); hrect(30 - b, -4.5, 6, 4, '#111827'); hrect(30 - b, 0.5, 6, 4, '#111827'); hrect(2 - b, -3, 10, 6, '#78350f'); } hhand(13, g.r * 0.62, '#4d7c0f', '#1a2e05', 4.5); hhand(29 - b, -g.r * 0.12, '#4d7c0f', '#1a2e05', 4.5); },
+    weapon(g) { const b = g.rc * 5, fury = g.o.berserk; if (fury) { for (const s2 of [-1, 1]) hhand(12, s2 * g.r * 0.7, '#4d7c0f', '#ef4444', 5.5); return; } const bf = g.o.pl && g.o.pl.bfgT > game.t && artGet('fx-bfg'); if (bf) { const q = clamp((g.o.pl.bfgT - game.t - 0.72) / 0.28, 0, 1) * 9; ctx.drawImage(bf, -4 - q, -31, 62, 62); hhand(8 - q, g.r * 0.72, '#4d7c0f', '#1a2e05', 5); hhand(22 - q, -g.r * 0.74, '#4d7c0f', '#1a2e05', 5); return; }   /* mientras dispara el BFG lo lleva en las manos */ if (!hArma('recortada', 27 - b, g.r * 0.22, 46)) { hrect(2 - b, -5, 32, 10, '#374151', '#111827', 1.5, 2); hrect(30 - b, -4.5, 6, 4, '#111827'); hrect(30 - b, 0.5, 6, 4, '#111827'); hrect(2 - b, -3, 10, 6, '#78350f'); } for (const [x0, y0, x1, y1] of [[-1, g.r * 0.92, 11 - b * 0.6, g.r * 0.56], [1, -g.r * 0.9, 27 - b, -g.r * 0.2]]) { ctx.lineCap = 'round'; for (const [c, w] of [['#141f06', 10.5], ['#567a20', 8], ['#7ba035', 2.4]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0 - (w < 3 ? 1.8 : 0)); ctx.lineTo(x0 + (x1 - x0) * 0.72, y0 + (y1 - y0) * 0.72 - (w < 3 ? 1.8 : 0)); ctx.stroke(); } ctx.lineCap = 'butt'; hhand(x1, y1, '#31401a', '#0d1405', 5.2); ctx.strokeStyle = 'rgba(190,214,130,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x1, y1, 3.4, 3.6, 5.2); ctx.stroke(); } },
     top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.9, '#4d7c0f', '#1a2e05', 1.5); hrect(-r * 0.6, -r * 0.15, r * 0.9, r * 0.3, '#365314'); },
     face(g) { const r = g.r; hpoly([[r * 0.25, -r * 0.6], [r * 0.95, -r * 0.3], [r * 0.95, r * 0.3], [r * 0.25, r * 0.6]], '#fbbf24', '#78350f', 1); ctx.save(); ctx.globalCompositeOperation = 'lighter'; hpoly([[r * 0.4, -r * 0.4], [r * 0.85, -r * 0.2], [r * 0.85, r * 0.2], [r * 0.4, r * 0.4]], 'rgba(253,230,138,.4)'); ctx.restore(); } },
   huesos: { head: '#f1f5f9', suit: '#1d4ed8', line: '#475569',   // Sans (103-sans.js)
@@ -441,7 +441,7 @@ Object.assign(HEROES, {
     face(g) { const r = g.r; for (const s of [-1, 1]) hell(r * 0.42, s * r * 0.34, 3.4, 5.2, 0, '#0b0d10'); } },
   espina: { head: '#f8fafc', suit: '#b91c1c', line: '#7f1d1d', fist: '#1c1917',   // máscara blanca con dos cuernos rectos y capa roja
     back(g) { const sw = Math.sin(g.t * 3) * 0.15; hpoly([[g.r * 0.2, -g.r * 1.05], [-g.r * 1.7, -g.r * 0.95 + sw * 6], [-g.r * 2.0, 0], [-g.r * 1.7, g.r * 0.95 + sw * 6], [g.r * 0.2, g.r * 1.05]], '#b91c1c', '#450a0a', 1.3); },
-    weapon(g) { if (!g.o.thrown) { ctx.save(); ctx.translate(6, g.r * 0.85); drawSpearShape(0, 0, 0, 0.85); ctx.restore(); } hhand(2, g.r * 0.85, '#1c1917'); hhand(10, -g.r * 0.8, '#1c1917'); },
+    weapon(g) { if (!g.o.thrown) { ctx.save(); ctx.translate(9, g.r * 0.85); drawSpearShape(0, 0, -0.12, 1); ctx.restore(); } hhand(2, g.r * 0.85, '#1c1917'); hhand(10, -g.r * 0.8, '#1c1917'); },
     top(g) { const r = g.r; for (const s of [-1, 1]) hpoly([[-r * 0.2, s * r * 0.3], [-r * 1.9, s * r * 0.75], [-r * 0.1, s * r * 0.62]], '#f8fafc', '#94a3b8', 1); },
     face(g) { const r = g.r; for (const s of [-1, 1]) hpoly([[r * 0.25, s * r * 0.15], [r * 0.75, s * r * 0.3], [r * 0.3, s * r * 0.6]], '#0b0d10'); } },
   titan: { head: SKIN.claro, suit: '#facc15', line: '#0b1f5c', fist: '#1d4ed8',   // Invincible: traje amarillo, hombros, guantes y antifaz azules (95-invencible.js)
@@ -1238,12 +1238,12 @@ function drawBoomerangShape(x, y, s, rot) {
   ctx.fill(); ctx.stroke();
   ctx.restore();
 }
-function drawSpearShape(x, y, rot, sc) {   // aguja blanca de Espina
-  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(sc || 1, sc || 1);
-  ctx.fillStyle = '#e5e7eb'; ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(-18, -1.4); ctx.lineTo(10, -1.8); ctx.lineTo(24, 0); ctx.lineTo(10, 1.8); ctx.lineTo(-18, 1.4); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.fillStyle = '#ffffff'; ctx.fillRect(-14, -0.5, 30, 1);
-  ctx.fillStyle = '#cbd5e1'; ctx.beginPath(); ctx.arc(-18, 0, 2.4, 0, TAU); ctx.fill();   // ojo de la aguja
-  ctx.restore();
+function drawSpearShape(x, y, rot, sc) {   // la aguja de Hornet: acero largo y afilado con nervio central, ojo por donde pasa la seda y un lazo rojo
+  const im = efEstHoja('aguja', 256, (q, h) => {
+    q.scale(h / 60, h / 60); q.lineJoin = q.lineCap = 'round'; const P = new Path2D('M-17 -2.1 C-6 -3 4 -3.3 12 -2.9 C19 -2.4 24 -1.2 29 0 C24 1.2 19 2.4 12 2.9 C4 3.3 -6 3 -17 2.1 Z'), O = new Path2D(); O.ellipse(-21, 0, 5, 3.7, 0, 0, TAU);
+    q.strokeStyle = '#141a26'; q.lineWidth = 3; q.stroke(P); q.lineWidth = 4.6; q.stroke(O); q.strokeStyle = '#dfe6f0'; q.lineWidth = 2; q.stroke(O); const G = q.createLinearGradient(0, -3.2, 0, 3.2); G.addColorStop(0, '#ffffff'); G.addColorStop(0.46, '#e4eaf3'); G.addColorStop(0.54, '#97a4b8'); G.addColorStop(1, '#c3ccd9'); q.fillStyle = G; q.fill(P);
+    q.strokeStyle = 'rgba(40,52,74,.55)'; q.lineWidth = 0.5; q.beginPath(); q.moveTo(-15, 0); q.lineTo(26, 0); q.stroke(); q.fillStyle = '#d42536'; q.strokeStyle = '#4c0812'; q.lineWidth = 0.7; q.beginPath(); q.roundRect(-16.4, -3.1, 3.6, 6.2, 1); q.fill(); q.stroke();
+  }), k = 30 * (sc || 1); ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(im, -k, -k, k * 2, k * 2); ctx.restore();
 }
 
 function drawBeam(ox, oy, ang, len, w, intensity, palette, taper) {
@@ -2220,8 +2220,10 @@ efJeringa(ctx, x, y, a, 34, b); break;
     case 'gjpurple': drawGjPurple(b, x, y, a); break;
     case 'boomerang': if (P && P.c.id === 'sombra') { drawBatarang(b, x, y); break; } drawBoomerangShape(x, y, b.r, b.rot); break;
     case 'spear': {   // la aguja blanca con su hilo fino hasta Espina (se ve que la lanza y la recoge)
-      const own = b.o || P; if (b.color === '#bae6fd') { efCarambano(ctx, b, x, y, a, 48, 9.5); break; } if (own && own.c && own.c.id === 'espina') { ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(own.x - (b.x - x), own.y - (b.y - y)); ctx.quadraticCurveTo((own.x - (b.x - x) + x) / 2 + Math.sin(game.t * 9) * 6, (own.y - (b.y - y) + y) / 2, x, y); ctx.stroke(); ctx.restore(); }
-      drawSpearShape(x, y, b.ret ? a + Math.PI : a, 1); break;
+      const own = b.o || P; if (b.color === '#bae6fd') { efCarambano(ctx, b, x, y, a, 48, 9.5); break; } if (own && own.c && own.c.id === 'espina') { const X = own.x - (b.x - x), Y = own.y - (b.y - y), hx = b.ret ? a + Math.PI : a, ex = x - Math.cos(hx) * 30, ey = y - Math.sin(hx) * 30, D = Math.hypot(ex - X, ey - Y) || 1, nx = -(ey - Y) / D, ny = (ex - X) / D, T = new Path2D(), n = Math.max(6, Math.min(26, Math.round(D / 14)));   // la seda: un hilo que ondea desde la mano hasta el ojo de la aguja
+        for (let i = 0; i <= n; i++) { const u = i / n, w = Math.sin(u * Math.PI) * (b.ret ? 13 : 6) * Math.sin(u * 7 - game.t * 16); T.lineTo(X + (ex - X) * u + nx * w, Y + (ey - Y) * u + ny * w); } ctx.save(); ctx.lineJoin = ctx.lineCap = 'round'; for (const [c, w] of [['rgba(60,20,34,.55)', 4.2], ['#ffffff', 2.1]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(T); }
+        if (OPT.fx !== 'bajo') for (let k = 3; k > 0; k--) { ctx.globalAlpha = 0.3 - k * 0.07; drawSpearShape(x - Math.cos(a) * k * 15, y - Math.sin(a) * k * 15, hx, 1.45); } ctx.globalAlpha = 0.9; ctx.translate(x, y); ctx.rotate(a); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; for (const q of [-1, 1]) { ctx.beginPath(); ctx.moveTo(40, q * 3); ctx.quadraticCurveTo(22, q * 10, -14, q * 13); ctx.stroke(); } ctx.restore(); }
+      drawSpearShape(x, y, b.ret ? a + Math.PI : a, own && own.c && own.c.id === 'espina' ? 1.45 : 1); break;
     }
     case 'fire':
       if ((b.o || P) && (b.o || P).c.id === 'respiro' && efTajoFuego(b, x, y, a)) break;

@@ -100,7 +100,7 @@ def mina():
     B(soil()).add(prism(irreg(Point(x+120, y-262).buffer(96), -10, 10, 4), z-2, z+2, .3), '#0c0914'); wall(x+30, y-350, 180, 110)
     for i in range(4): yy = y-296+i*34; [B(wood()).add(tr(cbox(15, 15, 62, 2), x+120+s*52, yy, z), pick(['#8a6448', '#7a583f'])) for s in (-1, 1)]; B(wood()).add(tr(cbox(132, 15, 13, 2), x+120, yy, z+62), pick(['#9a7252', '#8a6448']))
     lamp(x+120, y-180, 44, '#ffb85a', 9, 8); luz(x+120, y-180, 190, '255,180,90', .25)
-    for a, b, w, d, r, c in [(-250, -150, 96, 84, .3, '#c9a27a'), (-280, 60, 92, 80, -.15, '#a88ac2'), (-120, -260, 88, 78, .1, '#8ab0b8')]: tienda(x+a, y+b, w, d, r, c)
+    for a, b, w, d, r, c in [(-250, -150, 96, 84, .3, '#c9a27a'), (-280, 60, 92, 80, -.15, '#a88ac2'), (-120, -260, 88, 78, .1, '#8ab0b8')]: tienda(x+a, y+b, w, d, r, c, '#efe2c4', 50, tipo={'#a88ac2': 'cono', '#c9a27a': 'cob'}.get(c, 'lisa'))
     fogata(x-150, y-40); [B(wood(), True).add(tube([(x-150+math.cos(a)*56-math.sin(a)*24, y-40+math.sin(a)*52+math.cos(a)*24, z+8), (x-150+math.cos(a)*56+math.sin(a)*24, y-40+math.sin(a)*52-math.cos(a)*24, z+8)], 8, 10), '#7a583f') for a in (.6, 2.4, 4.3)]
     # torno con noria de cubos y cinta de cribado
     X, Y = x+30, y+60; ringstones(X, Y, 44, 62, 16, z, 16, RO); B(soil()).add(tr(cyl(44, 2, 32, .3), X, Y, z+3), '#0c0914'); [B(wood()).add(tr(cbox(14, 14, 74, 2), X+s*62, Y, z), '#8a6448') for s in (-1, 1)]; B(wood(), True).add(tube([(X-74, Y, z+72), (X+74, Y, z+72)], 8, 12), '#7a583f'); [B(cloth(), True).add(tr(tr(torus(9.4, 1.7, 20, 6), 0, 0, 0, tilt=('Y', math.pi/2)), X-15+i*3.4, Y, z+72), '#d9bf8f') for i in range(10)]; barrel(X+4, Y, 14, 24, z+22); sol(X, Y, 62); [sol(X+s*62, Y, 12) for s in (-1, 1)]

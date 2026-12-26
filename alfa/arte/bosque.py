@@ -144,7 +144,7 @@ def torre():   # torre de vigía derrumbada y su muro
             if 3 < i < 6 and n > 7: continue
             for k in range(int(f)+1): B(stone()).add(tr(cbox(29, 30-k*2, 14, 3), p.x, p.y, gz(p.x, p.y)-3+k*14, rot=an+RNG.uniform(-.05, .05)), pick(PIED))
             sol(p.x, p.y, 17)
-    tienda(x-70, y-262, 96, 80, -.3, '#8a5a3a', '#d8c090'); fogata(x+40, y-196, 17); [toc(x+40+math.cos(a)*56, y-196+math.sin(a)*56, 13) for a in (.4, 2.2, 4.3)]; caja(x-146, y-250, 28, .3); barril(x-150, y-216); musgo(Point(x, y).buffer(330), .008)
+    tienda(x-70, y-262, 104, 84, -.3, '#7d5236', '#d8c090', tipo='cob'); fogata(x+40, y-196, 17); [toc(x+40+math.cos(a)*56, y-196+math.sin(a)*56, 13) for a in (.4, 2.2, 4.3)]; caja(x-146, y-250, 28, .3); barril(x-150, y-216); musgo(Point(x, y).buffer(330), .008)
 def estanque():   # estanque de nenúfares con embarcadero y sauce
     x, y = EST; g = irreg(unary_union([Point(x, y).buffer(190), Point(x+190, y+70).buffer(130), Point(x-170, y+90).buffer(110)]).buffer(-40).buffer(40), -12, 16, 23, 46); mu = sbox(x-28, y-215, x+28, y-70)
     lago(g, water('estb', '#1c5a4e', '#5fc4a0', '#efffe8', scale=1.5), 'agua', orilla=['#8f9486', '#7a8076', '#a6ab9b'], corte=26, prof=46, puentes=mu.buffer(4), s=(8, 17))

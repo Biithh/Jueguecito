@@ -126,7 +126,7 @@ def coloso():   # estatua gigantesca de bloques tallados, caída de espaldas y m
         for i in range(7): B(st).add(tr(rock(RNG.uniform(6, 13), .7), 40+RNG.uniform(-12, 12), RNG.uniform(-34, 34), 4), pick(C))
     ox, oy = x-250, y+190; grupo(obelisco, ox, oy, gz(ox, oy)-3, .9); sol(ox, oy, 34); [sol(ox+math.cos(.9)*d, oy+math.sin(.9)*d, 24) for d in (70, 110, 150, 190)]
     # campamento de arqueólogos a sus pies
-    for a, b, r, c1 in [(-60, 420, .3, '#c9a066'), (230, 330, -.5, '#8a5a3a')]: tienda(x+a, y+b, 96, 78, r, c1)
+    for a, b, r, c1 in [(-60, 420, .3, '#c9a066'), (230, 330, -.5, '#8a5a3a')]: tienda(x+a, y+b, 100, 82, r, c1, '#efdcb4', 48, tipo='cob' if a < 0 else 'cono')
     X, Y = x+90, y+430; [B(wood()).add(tr(cbox(6, 6, 22, 1), X+a, Y+b, gz(X, Y)), '#8a5a2b') for a in (-28, 28) for b in (-14, 14)]; B(wood()).add(tr(cbox(70, 40, 5, 1.4), X, Y, gz(X, Y)+22), '#b98448'); B(cloth()).add(tr(cbox(40, 26, 1, .2), X-6, Y, gz(X, Y)+27, rot=.1), '#f0ddb0'); B(gold(), True).add(tr(ball(5, 10), X+24, Y+4, gz(X, Y)+31), '#ffcf5a'); solcaja(X, Y, 70, 40); fogata(x+30, y+510, 16)
     for a, b in [(330, 40), (300, -120), (-330, 60)]: X, Y = x+a, y+b; z = gz(X, Y); [B(wood(), True).add(tube([(X+q*24, Y+p*20, z-3), (X+q*17, Y+p*15, z+96)], 3, 7), '#a9753f') for q in (-1, 1) for p in (-1, 1)]; B(wood()).add(tr(cbox(48, 42, 4, 1), X, Y, z+94), '#c08a4e'); [B(wood(), True).add(tube([(X-20, Y+22-k*.4, z+12+k*14), (X+20, Y+22-k*.4, z+12+k*14)], 1.8, 6), '#8a5a2b') for k in range(6)]; sol(X, Y, 30)   # andamios
 def oasis():

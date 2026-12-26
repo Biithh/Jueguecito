@@ -113,7 +113,41 @@ def casa(x, y, w, d, rot=0, tejado=('#c8553d', '#b84a36', '#d66a4a', '#a84032'),
         gable(-w/2, -d/2, w/2, d/2, z, h, cols=tejado, over=over, tile=tile, ridge=ridge, walls=muro)
         if chimenea: s = 1 if w >= d else 0; cx, cy = (w*.3, d*.18) if s else (w*.18, d*.3); B(stone()).add(tr(cbox(15, 15, z+h+12, 2), cx, cy), '#a78f7c'); B(stone()).add(tr(cbox(19, 19, 5, 1.5), cx, cy, z+h+12), '#8d7868'); B(soil()).add(tr(cbox(9, 9, 1, .2), cx, cy, z+h+17), '#1c1512')
     grupo(en, x, y, gz(x, y), rot); solcaja(x, y, w+4, d+4, rot)
-def tienda(x, y, w, d, rot, c1, c2='#e9dcc0', h=46):   # tienda de campaña de lona a dos aguas, con costuras, vientos y entrada
+def viento(x0, y0, z0, x1, y1): B(cloth(), True).add(tube([(x0, y0, z0), ((x0+x1)/2, (y0+y1)/2, z0*.42), (x1, y1, 1)], .8, 4), '#d8cbb0'); B(wood()).add(tr(cyl(2.3, 7, 6, .6), x1, y1, -1), '#6b4526')   # cuerda tensa y su estaca
+def malla(f, nu, nv, col, m=None, dos=True):   # paño: f(u, v) → punto; con dos caras para que no salga negro del revés
+    V = [f(i/nu, j/nv) for i in range(nu+1) for j in range(nv+1)]; F = [[a, a+1, a+nv+2, a+nv+1] for i in range(nu) for j in range(nv) for a in [i*(nv+1)+j]]; p, q, r = (np.array(V[k]) for k in F[len(F)//2][:3]); F = F if np.cross(q-p, r-q)[2] > 0 else [f_[::-1] for f_ in F]; B(m or cloth(), True).add((np.array(V, float), F), col)
+def t_lisa(w, d, h, c1, c2):   # a dos aguas, de lona lisa: faldón de refuerzo, remiendos y la boca abierta con las hojas recogidas
+    P = lambda u, q, s: ((u-.5)*w*(1+.05*q)+(-.16*w*(1-q)**2 if u > .97 else 0), s*d/2*q**.92, h*(1-q)-(5+1.6*math.cos(u*TAU*2.5))*math.sin(q*math.pi)); Z = lambda p, k: (p[0], p[1], p[2]+k); c0 = lin(c1); bo = '#120d0b'
+    B(mat('boca', .95), True).add(prism(Polygon([(w*.3, -d*.4), (w*.53, -d*.46), (w*.53, d*.46), (w*.3, d*.4)]), 0, 2, .4), bo)
+    for s in (-1, 1):
+        for i in range(4): malla(lambda u, v: P(.21*(i+u), v*(1-.0), s), 6, 10, c0*(1.06, .93, 1.02, .97)[i]); B(cloth(), True).add(tube([Z(P(.21*(i+1), k/9, s), .5) for k in range(10)], .7, 5), c0*.5) if i < 4 else None
+        malla(lambda u, v: Z(P(.84*u, .8+.2*v, s), 1.1), 14, 3, lin(c2)*.92); malla(lambda u, v: Z(P(.84*u, .1*v, s), 1.2), 14, 2, lin(c2)*.92)
+        malla(lambda u, v: (w*.34+w*.21*u*(1-v*.35), s*(d*.5*v**.9*(1-.1*u)+u*4*(1-v)), h*(1-v)*(1-.12*u)+1.5*math.sin(u*9+v*4)), 8, 10, c0*1.12); B(cloth(), True).add(tube([(w*(.55-.07*v), s*(d*.45*v**.9+4*(1-v)), h*(1-v)*.9+1) for v in np.linspace(.08, 1, 9)], 2.5, 7), lin(c2))
+        for u in (.02, .42, .82): p = P(u, .97, s); viento(p[0], p[1], 7, p[0]+(u-.42)*w*.16, s*d*.72)
+    q = .5; malla(lambda u, v: Z(P(.3+.13*u, .34+.24*v, -1), 1.3), 4, 4, lin(c2)*.8); [B(cloth(), True).add(tube([Z(P(.3+.13*u0, .34+.24*v0, -1), 1.8), Z(P(.3+.13*u1, .34+.24*v1, -1), 1.8)], .6, 4), '#3a2c20') for u0, v0, u1, v1 in ((0, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 1), (0, 1, 0, 0))]
+    B(wood(), True).add(tube([(-w/2-9, 0, h+1.5), (w*.52, 0, h+1.5)], 2.3, 7), '#6b4526'); B(cloth(), True).add(tr(cbox(w*.16, d*.42, 3, 1.4), w*.55, 0, 1), jit(c2, .05)); viento(-w/2-6, 0, h, -w*.74, 0)
+def t_cono(w, d, h, c1, c2):   # cónica: gajos cosidos, corona de palos que asoman por el agujero del humo, boca con las hojas atadas y vientos alrededor
+    n = 12; h = h*1.35; sc = lambda a, r: (math.cos(a)*w/2*r, math.sin(a)*d/2*r); c0 = lin(c1); aro = lambda a: 1+.045*abs(math.cos(a*n/2))
+    B(mat('boca', .95), True).add(prism(Polygon([(0, 0), *[sc(a, .97) for a in np.linspace(-.42, .42, 6)]]), 0, h*.2, .4), '#120d0b')
+    for i in range(n):
+        a0 = (i+.5)*TAU/n; a1 = a0+TAU/n
+        if i == n-1: continue
+        f = lambda u, v: (*sc(a0+(a1-a0)*u, (.12+.88*v)*(1-(1-aro(a0+(a1-a0)*u))*v)), h*(1-v)**1.12-3*math.sin(u*math.pi)*math.sin(v*math.pi)+2); malla(f, 6, 10, c0*(1+.05*(-1)**i)); malla(lambda u, v: (*f(u, .84+.16*v)[:2], f(u, .84+.16*v)[2]+1.2), 6, 2, lin(c2)); malla(lambda u, v: (*f(u, .42+.05*v)[:2], f(u, .42+.05*v)[2]+1), 6, 1, lin(c2)*.8); B(cloth(), True).add(tube([(*sc(a1, .12+.88*v), h*(1-v)**1.12+2.6) for v in np.linspace(0, 1, 9)], .7, 5), c0*.45)
+    for s in (-1, 1): malla(lambda u, v: (*sc(s*(TAU/n/2+.03+.2*u), .14+.88*v), h*(1-v)**1.12+3+3*math.sin(u*math.pi)), 5, 8, c0*1.14); B(cloth(), True).add(tube([(*sc(s*(TAU/n/2-.02), .16+.88*v), h*(1-v)**1.12+4) for v in np.linspace(0, 1, 8)], 2.5, 7), lin(c2)); 
+    B(mat('boca', .95), True).add(tr(cyl(w*.05, 2, 12, .3), 0, 0, h+1), '#120d0b')
+    for k in range(6): a = k*TAU/6+.3; B(wood(), True).add(tube([(math.cos(a)*w*.06, math.sin(a)*w*.06, h-4), (-math.cos(a)*w*.13, -math.sin(a)*w*.13, h+22)], 1.9, 6), pick(['#7a5230', '#6b4526', '#8a6238'], .05))
+    for k in range(1, n, 2): a = k*TAU/n+.26; p = sc(a, .95); q = sc(a, 1.3); viento(p[0], p[1], 9, q[0], q[1]) if abs(math.sin(a/2)) > .25 else None
+    B(cloth(), True).add(tr(cbox(w*.2, d*.26, 3, 1.4), w*.55, 0, 1), jit(c2, .05))
+def t_cob(w, d, h, c1, c2):   # cobertizo: una sola lona que cae hacia atrás, sujeta delante por dos palos, con remiendos y la cama asomando
+    h = h*.95; c0 = lin(c1); L = lambda u, v: ((u-.5)*w*(1-.07*math.sin(v*math.pi)), -d*.5+d*.74*v+(5*math.sin(u*math.pi) if v > .98 else 0), h*(v**.8)*(1-.16*math.sin(u*math.pi)*v)+2+1.2*math.sin(u*14+v*3)); Z = lambda u, v, k: (*L(u, v)[:2], L(u, v)[2]+k)
+    B(mat('boca', .95), True).add(prism(rrect(-w*.46, -d*.1, w*.46, d*.27, 4), 0, 1.6, .4), '#1a120d'); B(cloth(), True).add(tr(cbox(w*.56, d*.24, 5, 2), -w*.12, d*.34, 1, rot=.03), jit(c2, .04)); B(cloth(), True).add(tr(cbox(w*.2, d*.2, 7, 3), -w*.3, d*.34, 4, rot=.1), '#e8dfc8'); [B(cloth(), True).add(tr(cbox(3, d*.24, 5.6, 1), -w*.12+k*w*.09, d*.34, 1.3, rot=.03), c0) for k in (0, 1, 2)]
+    malla(L, 16, 12, c0); [B(cloth(), True).add(tube([Z(u, v, .6) for v in np.linspace(0, 1, 11)], .7, 5), c0*.5) for u in (.25, .5, .75)]; malla(lambda u, v: Z(u, .92+.08*v, 1), 16, 2, lin(c2)); malla(lambda u, v: Z(u, .08*v, 1), 16, 2, lin(c2)*.85)
+    for u0, v0, a, b, c in ((.13, .3, .2, .26, lin(c2)*.8), (.6, .55, .17, .2, c0*1.35)):
+        malla(lambda u, v: Z(u0+a*u, v0+b*v, 1.2), 5, 5, c); [B(cloth(), True).add(tube([Z(u0+a*p, v0+b*q, 1.8), Z(u0+a*r, v0+b*t, 1.8)], .6, 4), '#3a2c20') for p, q, r, t in ((0, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 1), (0, 1, 0, 0))]
+    for s in (-1, 1): B(wood(), True).add(tube([(s*w*.49, d*.27, 0), (s*w*.485, d*.24, h+9)], 2.4, 7), '#7a5230'); viento(s*w*.485, d*.24, h+3, s*w*.6, d*.62); viento(s*w*.5, -d*.46, 4, s*w*.58, -d*.64)
+    viento(0, -d*.47, 4, 0, -d*.68)
+def tienda(x, y, w, d, rot, c1, c2='#e9dcc0', h=46, tipo='raya'):   # tienda de campaña con costuras, vientos y entrada: raya (dos aguas a rayas), lisa (dos aguas con boca), cono o cob (cobertizo)
+    if tipo != 'raya': st = RNG.getstate(); grupo(lambda: {'lisa': t_lisa, 'cono': t_cono, 'cob': t_cob}[tipo](w, d, h, c1, c2), x, y, gz(x, y), rot); solcaja(x, y, w*.92, d*.86, rot, 0); RNG.setstate(st); [jit(c1, .05) for _ in range(14)]; return   # el azar queda como si fuera la de rayas: lo de alrededor no se mueve
     def en():
         n = 7; m = 9; hb = 5   # paños cosidos: cada uno con sus propios vértices, para que la raya salga limpia
         P = lambda t, q, s: (t*w*(1+.05*q), s*d/2*q**.92, h*(1-q)-(4+2.4*math.cos(t*TAU*n/2))*math.sin(q*math.pi)-1.2*abs(math.sin((t+.5)*n*math.pi))**.5*q)

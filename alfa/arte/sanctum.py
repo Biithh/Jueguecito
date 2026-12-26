@@ -186,7 +186,7 @@ def moto(x, y, a, c):
     grupo(en, x, y, gz(x, y), a); sol(x, y, 20)
 def nomadas():
     x, y = GAB; fogata(x, y, 24)
-    for i, (a, d, w, h, c) in enumerate([(200, 150, 104, 82, '#7a8a5a'), (262, 165, 96, 78, '#b5793f'), (352, 172, 104, 84, '#6f5a86'), (150, 170, 92, 74, '#9a4a3f'), (92, 165, 100, 80, '#4f7a78')]): px, py = x+math.cos(r_(a))*d, y+math.sin(r_(a))*d; tienda(px, py, w, h, r_(a), c, jitc(c)); luz(px, py, 80, '255,190,110', .25)
+    for i, (a, d, w, h, c) in enumerate([(200, 150, 104, 82, '#7a8a5a'), (262, 165, 96, 78, '#b5793f'), (352, 172, 104, 84, '#6f5a86'), (150, 170, 92, 74, '#9a4a3f'), (92, 165, 100, 80, '#4f7a78')]): px, py = x+math.cos(r_(a))*d, y+math.sin(r_(a))*d; tienda(px, py, w, h, r_(a)+math.pi, c, '#dccfae', 48, tipo=('lisa', 'cob', 'cono', 'lisa', 'cono')[i]); luz(px, py, 80, '255,190,110', .25)
     for a in (20, 100, 160, 240, 300): px, py = x+math.cos(r_(a))*66, y+math.sin(r_(a))*66; z = gz(px, py); B(wood(), True).add(tr(tube([(0, -22, 8), (0, 22, 8)], 8.5, 12), px, py, z, rot=r_(a)), pick(['#8a5a34', '#74492a'])); solcaja(px, py, 17, 44, r_(a), 0)
     moto(x+138, y+34, .5, '#b5402f'); moto(x+150, y+74, .8, '#3f5a78'); [caja(x+a, y+b, 28, a) for a, b in [(-20, 118), (14, 124), (110, -120)]]; barril(x+60, y+132); pts = [(x-120, y-120), (x+30, y-190), (x+190, y-60), (x+120, y+140), (x-70, y+165), (x-190, y+30)]; [poste(*p, h=54) for p in pts]; [guirnalda(*pts[i], *pts[(i+1) % 6], z=50, n=11, caida=18) for i in range(6)]
 def jitc(c): return '#%02x%02x%02x' % tuple(min(255, int(int(c[i:i+2], 16)*1.35+18)) for i in (1, 3, 5))

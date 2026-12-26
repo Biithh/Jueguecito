@@ -139,7 +139,7 @@ function fnWings(L) {   // emblema: dos alas cruzadas, azul y blanca
 HEROES.capitan = { head: SKIN.claro, suit: '#8a5a2b', line: '#2a1a0c', fist: SKIN.claro,
   back(g) { const r = g.r; for (const s of [-1, 1]) { hrect(-r * 0.95, s * r * 1.12 - r * 0.2, r * 1.15, r * 0.4, '#8f9bab', '#1f2937', 1.2, 2); hrect(-r * 0.95, s * r * 1.12 - r * 0.2, r * 1.15, r * 0.12, '#dbe3ee'); for (const k of [0.25, 0.6]) hrect(-r * 0.95 + k * r * 1.15, s * r * 1.12 - r * 0.2, r * 0.07, r * 0.4, '#475569'); }
     fnCape(g, { len: 1.87, w: 1.12, col: '#2f6b46', dark: '#1a4029', light: '#5da178', line: '#0d2416', paint: fnWings }); },
-  weapon(g) { const r = g.r; for (const s of [-1, 1]) { ctx.save(); ctx.translate(r * 0.75, s * r * 0.75); ctx.rotate(s * 0.28 - (g.o.swinging ? s * 0.8 : 0)); ctx.scale(1, s); ctx.drawImage(alCuter(), -42, -42, 84, 84); ctx.restore(); } fnArms(g, { skin: SKIN.claro, sleeve: '#8a5a2b', cuff: '#f1f5f9' }); },
+  weapon(g) { const r = g.r; for (const s of [-1, 1]) { ctx.save(); ctx.translate(r * 0.75, s * r * 0.75); ctx.rotate(s * 0.28 - (g.o.swinging ? s * 0.8 : 0)); ctx.scale(1, s); ctx.drawImage(alCuter(), -36, -42, 84, 84); ctx.restore(); } fnArms(g, { skin: SKIN.claro, sleeve: '#8a5a2b', cuff: '#f1f5f9', x: 0.74, y: 0.78 }); for (const s of [-1, 1]) { ctx.save(); ctx.translate(r * 0.75, s * r * 0.75); ctx.rotate(s * 0.28 - (g.o.swinging ? s * 0.8 : 0)); ctx.scale(1, s); ctx.beginPath(); ctx.rect(4, -12, 14, 24); ctx.clip(); ctx.drawImage(alCuter(), -36, -42, 84, 84); ctx.restore(); } },
   top(g) { fnHair(g, 'eren', FN_EREN, ['#4a2f1c', '#2a190d', '#9a6b42', '#160c05']); },
   face(g) { fnEyes(g, { col: '#2f9e78', angry: 0.11, brow: '#2a190d', bw: 1.9 }); fnMouth(g, 0.14, -0.04); } };
 

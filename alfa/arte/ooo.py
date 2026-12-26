@@ -359,7 +359,7 @@ def pradera():
             x, y = cx+RNG.gauss(0, 34), cy+RNG.gauss(0, 24)
             if not BL.contains(Point(x, y)) and B2(np.array([x]))[0]+30 < y < B3(np.array([x]))[0]: flower(x, y, gz(x, y)+7, RNG.uniform(4, 6), RNG.choice(c))
 def campamento(x, y):   # campamento de astrónomo: tienda de noche estrellada, telescopio y hoguera
-    tienda(x-62, y-30, 98, 80, .25, '#2f4f8f', '#f3d9a0'); fogata(x+48, y+34, 15); L = [(x+4, y+62, 0), (x+88, y+70, 1), (x+98, y+2, 2)]
+    tienda(x-62, y-30, 108, 98, .45, '#2f4f8f', '#f3d9a0', 52, tipo='cono'); fogata(x+48, y+34, 15); L = [(x+4, y+62, 0), (x+88, y+70, 1), (x+98, y+2, 2)]
     for px, py, k in L: z = gz(px, py); B(wood(), True).add(tr(tube([(0, -19, 7), (0, 19, 7)], 8, 12), px, py, z, rot=[.9, -.9, 0][k]), '#8a5a34'); solcaja(px, py, 16, 38, [.9, -.9, 0][k], 0)
     tx, ty = x+52, y-52; z = gz(tx, ty); [B(wood(), True).add(tube([(tx, ty, z+34), (tx+math.cos(a)*20, ty+math.sin(a)*20, z)], 2, 6), '#7a4d24') for a in (.5, 2.6, 4.7)]; B(gold(), True).add(tube([(tx-16, ty+15, z+32), (tx+4, ty-4, z+44)], 5, 14, 6), '#e0a83a'); B(gloss(), True).add(tube([(tx+4, ty-4, z+44), (tx+26, ty-25, z+58)], 7, 14, 8), '#2f4f8f'); B(gold(), True).add(tr(torus(8.4, 1.4, 20, 8), tx+26, ty-25, z+58), '#ffd166'); sol(tx, ty, 16)
     mx, my = x-2, y+24; z = gz(mx, my)+9; B(cloth()).add(tr(cbox(44, 31, 1.4, .5), mx, my, z, rot=-.3), '#efe2c0'); B(cloth()).add(tr(cbox(38, 25, 1.6, .4), mx, my, z, rot=-.3), '#26406f'); [B(glow(1.2), True).add(tr(ball(1.2, 6), mx+RNG.uniform(-15, 15), my+RNG.uniform(-9, 9), z+2), '#fff3b0') for _ in range(18)]   # mapa del cielo

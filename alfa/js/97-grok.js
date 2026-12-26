@@ -64,7 +64,7 @@ function gkThread() {   // evolución «Hilo»: otra publicación sale hacia atr
 // ---------------------------------------------------------------- C: respuesta sarcástica
 function gkSarcasm() {
   const hit = coneHit(300, 1.4, 25 * P.wDmg, 40, false); for (const e of hit) stun(e, 1.5);
-  hit.slice(0, 5).forEach((e, i) => rfx({ k: 'gkquip', x: e.x, y: e.y, o: e, life: 1.4, s: GK_QUIPS[(Math.random() * GK_QUIPS.length) | 0] }));
+  const e = hit.sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y))[0], s = GK_QUIPS[(Math.random() * GK_QUIPS.length) | 0]; if (e) later(0.6, () => rfx({ k: 'gkquip', x: e.x, y: e.y, o: e, life: 1.5, s }));   // un solo bocadillo, cuando ya se ha oído la risa
   rfx({ k: 'gkcone', x: P.x, y: P.y, a: P.angle, life: 1 }); rkGlow(P.x + Math.cos(P.angle) * 60, P.y + Math.sin(P.angle) * 60, 90, 0.2, GK_W);
   game.shake = Math.max(game.shake, 5); sfx('zap');
 }
@@ -175,9 +175,9 @@ aiReg('gk', {
     } else if (k === 'gkcone') {   // la carcajada
       gkRisa(g, x, y, o);   // 162-alardes.js
     } else if (k === 'gkquip') {   // bocadillo sarcástico encima del mob aturdido
-      const e = o.o, bx = (e && !e.dead ? e.x - o.x : 0) + x, by = (e && !e.dead ? e.y - o.y : 0) + y - (e ? e.r : 14) - 18, s = f < 0.12 ? rkBack(f / 0.12) : 1, al = f > 0.78 ? 1 - (f - 0.78) / 0.22 : 1;
-      g.save(); g.translate(bx, by); g.scale(s, s); g.globalAlpha = al; g.font = '800 10px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(o.s).width + 14;
-      g.fillStyle = '#000'; aiRR(g, -w / 2, -9, w, 18, 9); g.fill(); g.strokeStyle = '#f8fafc'; g.lineWidth = 1.4; g.stroke(); g.beginPath(); g.moveTo(-4, 8.5); g.lineTo(0, 14); g.lineTo(4, 8.5); g.fill(); g.stroke();
+      const e = o.o, bx = (e && !e.dead ? e.x - o.x : 0) + x, by = (e && !e.dead ? e.y - o.y : 0) + y - (e ? e.r : 14) - 24, s = f < 0.12 ? rkBack(f / 0.12) : 1, al = f > 0.78 ? 1 - (f - 0.78) / 0.22 : 1;
+      g.save(); g.translate(bx, by); g.scale(s, s); g.globalAlpha = al; g.font = '800 13px Inter, "Segoe UI", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const w = g.measureText(o.s).width + 22, b = new Path2D(); b.roundRect(-w / 2, -12, w, 24, 10); const c = new Path2D(); c.moveTo(-7, 9); c.quadraticCurveTo(-3, 17, 2, 21); c.quadraticCurveTo(3, 14, 7, 9);
+      g.save(); g.translate(2, 4); g.globalAlpha = al * 0.35; g.fillStyle = '#000'; g.fill(b); g.fill(c); g.restore(); g.strokeStyle = '#f8fafc'; g.lineWidth = 4; g.stroke(b); g.stroke(c); g.fillStyle = '#0b0e14'; g.fill(b); g.fill(c);
       g.fillStyle = '#f8fafc'; g.fillText(o.s, 0, 0.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (k === 'gkbeam') {   // rayo de la torre al mob
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const tx = o.tx - o.x + x, ty = o.ty - o.y + y, al = 1 - f;
