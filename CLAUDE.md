@@ -696,6 +696,11 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - Katanas: `alKatana(clave, C)` en `js/162-alardes.js` hace la hoja una vez por clave (la mano en el centro, la punta a +x); `fnKatana(L, {id, …})` la usa en las fichas. `AL_ACERO` son los colores del acero corriente. `alCuter()` es la hoja a segmentos.
   - `EF_BFG` es otro color reservado de explosión: `efBooms` se lo pasa a `bfBoom`. No uses `#4ade83` para otra cosa.
   - Desierto, Sanctum y Ooo se empaquetan con `empaquetar.py mapa foto.png 84 .935`; sin ese último número sus claros salen quemados.
+  - `PROPIA` (en `js/fulgor.js`) lista los personajes cuya primera habilidad ya tiene efecto propio: Fulgor no les añade el motivo genérico. Al rehacer una, mete ahí su `id`.
+  - `EF_PULSO` (`#38bdf9`) es otro color reservado de explosión: la bomba de Tracer. `efSeda` es el cartucho de seda de Spider-Man.
+  - El contorno del personaje (`siContorno`) son 15 copias en anillo; más copias cuestan y no se notan.
+  - Hojas hechas con numpy, sin Blender, en segundos: `arte/lamina.py` (lámina y flor de hielo) y `arte/esfera.py` (la bola de Wrecking Ball: 12 fases que se repiten cada 120°; la luz la pone el juego encima porque la hoja gira con el rumbo). `arte/manada.py` (los lobos) sí usa Blender.
+  - `alRafaga` (puños de Luffy), `aiReg('pk')` (Mob), `aiReg('nm')` (los puntos de Pac-Man) y `aiReg('lb')` (la manada) están en `js/162-alardes.js`. Lo que pintan nunca se sale del alcance real del golpe.
 
 ### Cómo se ejecuta, se prueba y se publica
 - **Ejecutar**: abrir `index.html` en el navegador (funciona con `file://`) o servir la carpeta
