@@ -357,6 +357,15 @@ function genRooms() {
   }
 }
 function roomAt(x, y) { if (!mapRooms) return null; for (const r of mapRooms) if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return r; return null; }
+// los obstáculos que hay cerca de un punto, en el orden de siempre: mirar todos los del mapa por cada enemigo costaba hasta 4 ms por fotograma en el móvil
+const SQ = 160, SQ_M = 130, SQ_NADA = []; let sqG = null, sqDe = null, sqN = -1;
+function solidosCerca(x, y) {
+  if (sqDe !== solids || sqN !== solids.length) {
+    sqG = new Map(); sqDe = solids; sqN = solids.length;
+    for (const s of solids) { const m = s.solid + SQ_M, i1 = Math.floor((s.x + m) / SQ), j1 = Math.floor((s.y + m) / SQ); for (let i = Math.floor((s.x - m) / SQ); i <= i1; i++) for (let j = Math.floor((s.y - m) / SQ); j <= j1; j++) { const k = i * 4096 + j, l = sqG.get(k); if (l) l.push(s); else sqG.set(k, [s]); } }
+  }
+  return sqG.get(Math.floor(x / SQ) * 4096 + Math.floor(y / SQ)) || SQ_NADA;
+}
 // empuja algo fuera de los obstáculos sólidos (rocas grandes y troncos)
 function pushOutSolids(o) {
   if (mapWalls.length) pushOutWalls(o);
@@ -366,13 +375,19 @@ function pushOutSolids(o) {
     if (Math.abs(ox) >= lim || Math.abs(oy) >= lim) continue;
     if (lim - Math.abs(ox) < lim - Math.abs(oy)) o.x = b.x + Math.sign(ox || 1) * lim; else o.y = b.y + Math.sign(oy || 1) * lim;
   }
-  for (const s of solids) {
+  const x0 = o.x, y0 = o.y; if (o.r > 70 || !empujaSolidos(o, solidosCerca(x0, y0), 3600)) { o.x = x0; o.y = y0; empujaSolidos(o, solids, 1e12); }   // si le mandan lejos (cayó en medio de un bosque), se miran todos
+}
+function empujaSolidos(o, L, lejos) {
+  const x0 = o.x, y0 = o.y;
+  for (const s of L) {
     const dx = o.x - s.x, dy = o.y - s.y, min = s.solid + o.r, dd = dx * dx + dy * dy;
     if (dd < min * min) {
       const d = Math.sqrt(dd) || 1, ux = dx / d, uy = dy / d, pen = Math.min(4, min - d); o.x = s.x + ux * min; o.y = s.y + uy * min;
       if (o.c && o.moving && o._mdx !== undefined) { const h = -(ux * o._mdx + uy * o._mdy); if (h > 0.9) { if (o._slT === undefined || Math.abs(game.t - o._slT) > 0.25) o._sl = (-uy * o._mdx + ux * o._mdy) >= 0 ? 1 : -1; o._slT = game.t; const t = o._sl; o.x -= uy * t * pen * 0.9; o.y += ux * t * pen * 0.9; } }   // de frente contra un tronco: resbala por un lado en vez de quedarse clavado
+      if ((o.x - x0) ** 2 + (o.y - y0) ** 2 > lejos) return false;
     }
   }
+  return true;
 }
 function genProps() {
   setWorldSize();
@@ -2151,6 +2166,7 @@ function enemyCaja(type, r, S, n, pinta) {
 }
 let spriteBudget = 99;   // dibujos nuevos que caben en este fotograma (render lo repone): así una oleada nueva no da tirones
 function ENEMY_LUZ() { const s = (BIOMES[curBiome] || {}).grade || '', x = /^#(..)(..)(..)(..)$/.exec(s), m = x ? [0, ...x.slice(1, 4).map(v => parseInt(v, 16)), 0.3] : /([\d.]+),\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(s); return m ? `rgba(${m[1]},${m[2]},${m[3]},${Math.min(0.2, m[4] * 0.45).toFixed(3)})` : ''; }
+const spriteK = () => MOBILE ? Math.min(2, Math.max(1.25, Math.ceil(DPR * ZOOM * 4) / 4)) : 2;   // píxeles por unidad: en el móvil, los que su pantalla enseña
 function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de andar (Horda.frame)
   if (spriteCache.b !== curBiome) { spriteCache.clear(); bichosListos.clear(); spriteCache.b = curBiome; }   // la luz del mapa va pintada en el dibujo
   r = Math.round(r); let so = null;
@@ -2159,22 +2175,22 @@ function enemySprite(type, r, flash, fr = 0) {   // fr: fotograma del ciclo de a
   let sp = spriteCache.get(key);
   if (sp) return sp;
   if (!flash && spriteBudget <= 0) for (let k = 1; k < 10; k++) { sp = spriteCache.get(base + (fr + k) % 10); if (sp) return sp; }
-  const t = ETYPES[type.split(':')[0]], R = r * Horda.talla(type, r), S = Math.ceil(R * 3.7 + 12), c = document.createElement('canvas');
-  c.width = c.height = S * 2;
+  const t = ETYPES[type.split(':')[0]], R = r * Horda.talla(type, r), S = Math.ceil(R * 3.7 + 12), c = document.createElement('canvas'), K = spriteK(), N = Math.ceil(S * K);
+  c.width = c.height = N;
   const g = c.getContext('2d');
   if (flash) {   // versión clara del golpe: la misma imagen, aclarada
-    g.drawImage(enemySprite(type, r, false, fr).cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,250,240,.9)'; g.fillRect(0, 0, S * 2, S * 2);
+    g.drawImage(enemySprite(type, r, false, fr).cv, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,250,240,.9)'; g.fillRect(0, 0, N, N);
   } else {
-    g.scale(2, 2); spriteBudget--;
+    g.scale(N / S, N / S); spriteBudget--;
     const pinta = (h, f = fr / 10) => Horda.paint(h, type, S / 2, S / 2, R, t.body || t.color, t.dark, false, f * TAU);
     if (type !== 'jefe') {   // su silueta: un filo finísimo del tono oscuro del bicho y, aparte, la sombra que deja en el suelo
-      const m = enemySprite.m || (enemySprite.m = document.createElement('canvas')); m.width = m.height = S * 2; const h = m.getContext('2d'); h.scale(2, 2); Horda.sinLuz = true; pinta(h); Horda.sinLuz = false;
-      h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = Horda.tinta(type, t.dark); h.fillRect(0, 0, S * 2, S * 2); g.globalAlpha = 0.6; for (let k = 0; k < 6; k++) g.drawImage(m, Math.cos(k * TAU / 6) * 0.6, Math.sin(k * TAU / 6) * 0.6, S, S); g.globalAlpha = 1;
+      const m = enemySprite.m || (enemySprite.m = document.createElement('canvas')); m.width = m.height = N; const h = m.getContext('2d'); h.scale(N / S, N / S); Horda.sinLuz = true; pinta(h); Horda.sinLuz = false;
+      h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.fillStyle = Horda.tinta(type, t.dark); h.fillRect(0, 0, N, N); g.globalAlpha = 0.6; for (let k = 0; k < 6; k++) g.drawImage(m, Math.cos(k * TAU / 6) * 0.6, Math.sin(k * TAU / 6) * 0.6, S, S); g.globalAlpha = 1;
       so = document.createElement('canvas'); so.width = so.height = Math.ceil(S / 2); const q = so.getContext('2d'); q.globalAlpha = 0.2; for (let k = 0; k < 9; k++) q.drawImage(m, (k % 3 - 1) * 1.1, (Math.floor(k / 3) - 1) * 1.1, so.width, so.width); q.globalCompositeOperation = 'source-in'; q.globalAlpha = 1; q.fillStyle = '#080510'; q.fillRect(0, 0, so.width, so.width);
       const n = so.width, C = enemyCaja(type, r, S, n, pinta); if (C) { const [x0, y0, w, h2] = C, k = S / n, c2 = document.createElement('canvas'); c2.width = w; c2.height = h2; c2.getContext('2d').drawImage(so, -x0, -y0); so = { cv: c2, x: x0 * k - S / 2, y: y0 * k - S / 2, w: w * k, h: h2 * k }; } else so = null;   // solo el trozo que tiene algo: así cuesta la mitad
     }
     pinta(g);
-    const luz = type !== 'jefe' && ENEMY_LUZ(); if (luz) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = luz; g.fillRect(0, 0, S * 2, S * 2); }   // un velo con la luz del mapa: están dentro de él
+    const luz = type !== 'jefe' && ENEMY_LUZ(); if (luz) { g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = luz; g.fillRect(0, 0, N, N); }   // un velo con la luz del mapa: están dentro de él
   }
   if (spriteCache.size > 900) { let n = 150; for (const k of spriteCache.keys()) { if (!n--) break; spriteCache.delete(k); } }   // los más viejos, no todos de golpe
   sp = { cv: c, S, so }; spriteCache.set(key, sp);

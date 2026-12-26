@@ -2132,8 +2132,8 @@ function cabezaBala(b, x, y, a) {
 
 const max1 = v => Math.max(1.002, v);
 function render() {
-  Fulgor.begin();
-  Pulido.begin();Nuevas.nuevo();spriteBudget=OPT.fx==='bajo'?1:2;
+  if (Motor.on) Motor.entero(); Fulgor.begin();
+  Pulido.begin();Nuevas.nuevo();spriteBudget=MOBILE||OPT.fx==='bajo'?1:2;
   ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);
   cineZ = Jefes.zoom() * VersusVista.zoom(); if (cineZ > 1.001) { const q = DPR * ZOOM; ctx.setTransform(q * cineZ, 0, 0, q * cineZ, (1 - cineZ) * VW / 2 * q, (1 - cineZ) * VH / 2 * q); } else cineZ = 1;   // la cámara se acerca al jefe
   const caeC = Caida.camara(cam.x, cam.y); if (caeC) { const q = DPR * ZOOM; cineZ = max1(caeC[0]); ctx.setTransform(q * caeC[0], 0, 0, q * caeC[0], caeC[1] * q, caeC[2] * q); }   // has caído: la cámara va hacia ti (caida.js)
@@ -2502,7 +2502,7 @@ function render() {
   }
   if (game.flash > 0) Pulido.flare(cx, cy);   // fogonazo: sube la luz sin volver gris la pantalla (pulido.js)
   Trazos.abre(); Nuevas.cima(cx, cy); Trazos.cierra();
-  if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
+  if (!vignette || vignette.vw !== VW || vignette.vh !== VH) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
   drawAtmosphere(); Caida.aire(cx, cy);
   if (cineZ > 1) ctx.setTransform(DPR * ZOOM, 0, 0, DPR * ZOOM, 0, 0);

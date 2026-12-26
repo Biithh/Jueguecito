@@ -372,7 +372,8 @@ const Pulido=(()=>{
   addText(nx,ny,String(round(d)),crit?'#facc15':'#ffffff',size(d,crit),crit,.72);
   const n=texts[texts.length-1];n.num=1;n.v=d;n.crit=crit;n.pop=0;n.side=(lane=(lane+1)%4)<2?1:-1;n.w=8+lane*7;n._s=1;m.n=n;m.nt=m.np=now()
  }
- const miles=v=>round(v).toLocaleString('es-ES'),grande=(v,crit)=>min(21,10.5+1.6*Math.log2(1+v/26))*(crit?1.22:1);
+ // a mano: toLocaleString llegaba a costar 9 ms en un solo fotograma
+ const miles=v=>{v=round(v);const s=String(v);return v<1e4||v>1e15||v!==v?s:s.replace(/\B(?=(\d{3})+$)/g,'.')},grande=(v,crit)=>min(21,10.5+1.6*Math.log2(1+v/26))*(crit?1.22:1);
  const size=(d,crit)=>min(23,11.5+2*Math.log2(1+d/26))*(crit?1.25:1);
  function textsDraw(cx,cy){
   ctx.textAlign='center';ctx.lineJoin='round';const cajas=[];

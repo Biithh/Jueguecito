@@ -146,11 +146,11 @@ function makeGround() {
 }
 let vignette = null;
 function makeVignette() {
-  vignette = document.createElement('canvas'); vignette.width = Math.max(1, VW); vignette.height = Math.max(1, VH);
+  vignette = document.createElement('canvas'); vignette.vw = VW; vignette.vh = VH; const k = 0.5; vignette.width = Math.max(1, Math.ceil(VW * k)); vignette.height = Math.max(1, Math.ceil(VH * k));   // es un velo suave: a la mitad se ve igual
   const g = vignette.getContext('2d');
   const gr = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.75);
   gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.38)');
-  g.fillStyle = gr; g.fillRect(0, 0, VW, VH);
+  g.scale(k, k); g.fillStyle = gr; g.fillRect(0, 0, VW + 2, VH + 2);
 }
 window.addEventListener('resize', makeVignette);
 

@@ -3,6 +3,12 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Fluidez en el móvil (26-12-2026, beta)
+- Causa principal: el velo oscuro de los bordes se rehacía y se subía a la gráfica en cada fotograma, porque en el móvil el ancho de la pantalla lleva decimales y la comparación nunca coincidía.
+- Además: choques con objetos por zonas (mismo resultado, comprobado en 33 mapas), hoja de humo y explosiones que solo sube el trozo nuevo, pantalla de una sola pasada aunque haya capas, cifras compuestas dígito a dígito, suelo y enemigos a la resolución de su pantalla.
+- Medido en móvil simulado, sin tarjeta gráfica (844×390 y 390×844, ~65 enemigos): Bosque 16,7 → 9,0 ms por fotograma y 761 → 149 MB; Pantano 16,3 → 13,1 ms. Imagen comparada con la versión anterior: igual.
+- **Sin comprobar**: un móvil de verdad.
+
 ## Tercera tanda de ideas de la alfa (26-12-2026, beta)
 - Elegido por el usuario: Peacemaker, Tung Tung, Grok, Brigitte (bandera, sin alas) y Kirby, en `nuevas-17.js`; mismos daños. Corregido después a petición suya: Grok como antes, Sonic Boom alrededor (240 de radio en vez de cono de 300) con escudo azul de 1,6 s, y bandera pequeña a la espalda. Mapas al día: Barco, Shibuya, Bosque (agua), Camping, Cristal, Desierto, Jurásico, Nieve, Ooo, Sanctum y Súper.
 - Probado: los 330 personajes, en línea simulado, efectos en bajo y capturas de Barco, Shibuya, Bosque y Camping.

@@ -844,6 +844,8 @@ let panelN = 0;
 // durante un rato) se dibujan menos píxeles, y poco, porque se nota borroso. Cuando sobra tiempo vuelve todo a lo de siempre.
 const NZ_MAX = 1.5, NZ_PC = !!window.ASEDIO_PC;   // «Máxima»: se dibuja con más píxeles de los que tiene la pantalla y se reduce. En el programa de escritorio se sube ahí sola si va sobrado
 const NZ = { i: 0, m: 1 / 60, espera: 2, bien: 0, tarda: 15, sube: -99, antes: 0, ultimo: 0, mal: 0, t: 0 }, NZ_NIVEL = [[1, 0], [1, 1], [.9, 1], [.8, 1]], NZ_TOPE = [.0215, .0275, .0345, 9], NZ_FIJA = { maxima: NZ_MAX, alta: 1, media: .7, baja: .55 }, NZ_VUELVE = [0, 0, 1, 2];
+if (MOBILE) {   // en una pantalla pequeña unos píxeles menos apenas se notan y un tirón sí: baja antes y más
+  NZ_NIVEL.splice(0, 9, [1, 0], [1, 1], [.85, 1], [.7, 1], [.55, 1]); NZ_TOPE.splice(0, 9, .0205, .022, .024, .028, 9); NZ_VUELVE.splice(0, 9, 0, 0, 1, 2, 3); }
 if (NZ_PC) { NZ_NIVEL.unshift([NZ_MAX, 0]); NZ_TOPE.unshift(.0195); NZ_VUELVE.splice(0, 4, 0, 0, 1, 2, 3); NZ.i = 1; }
 function nitidezPon(v, fx) { const D = Math.min(window.devicePixelRatio || 1, 2); fxAuto = fx ? 'normal' : null; v = Math.min(Math.max(v, Math.min(1, .7 / D)), Math.max(1, 2 / D)); if (v !== NITIDEZ) { NITIDEZ = v; resize(); } }
 function nitidezNivel(i) { NZ.ultimo = NZ.m; NZ.i = i; NZ.espera = 1.2; NZ.prueba = i > 1 + NZ_PC ? 1.5 : 0; NZ.bien = 0; nitidezPon(...NZ_NIVEL[i]); }

@@ -6,7 +6,7 @@
 //   Fogon.cola(clave, fn)   para cuando haya un hueco. fn(hasta) devuelve false si no ha terminado y quiere seguir en el siguiente
 //   Fogon.paso(ms)          al acabar cada fotograma (frame, 15-online.js): trabaja en la cola como mucho esos milisegundos
 const Fogon = (() => {
-  const L = [], en = new Set(), TOPE = 3.5, ya = () => performance.now(); let gasto = 0;
+  const L = [], en = new Set(), TOPE = MOBILE ? 2.5 : 3.5, ya = () => performance.now(); let gasto = 0;
   const cabe = () => gasto < TOPE, mide = fn => { const t = ya(), r = fn(); gasto += ya() - t; return r; };
   const cola = (k, fn, antes) => { if (en.has(k)) return; en.add(k); if (antes) L.unshift([k, fn]); else L.push([k, fn]); };
   // al entrar alguien en la partida, lo gordo de su ulti se va preparando desde el principio

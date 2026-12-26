@@ -1,4 +1,8 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- El móvil va mucho más fluido: el juego usa cuatro o cinco veces menos memoria gráfica, dibuja la pantalla de una sola pasada y los enemigos calculan sus choques en la mitad de tiempo.
+- El motor gráfico propio funciona también al jugar desde el navegador de un Android. Si tu móvil no se lleva bien con él, vuelve solo al de siempre.
+- Si tu móvil va justo, el juego baja antes y poco a poco la nitidez para que no se note a tirones.
+- Menos tirones al salir muchos números de daño a la vez, también en el ordenador.
 - Asedio para Android: una aplicación que se instala en el móvil y se actualiza con un botón, como el programa de Windows.
 - ¿Quién es ese personaje?: las siluetas ya no salen cortadas y un foco deja ver un trocito del personaje, cada vez más pequeño.
 - Turno en el Crustáceo, más llevadero: los clientes tienen más paciencia y no se amontonan tan rápido al final.

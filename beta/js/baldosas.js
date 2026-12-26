@@ -10,7 +10,8 @@ const Baldosas = (() => {
   const T = new Map(), datos = new Map();   // clave «foto/ij» → { b: imagen abierta, est, u } · archivos ya descargados
   let cola = [], abriendo = 0, bajando = 0, n = 0;
   const mide = k => { const Z = BIOMES[k] || {}, z = Z.size || 3200; return [Z.sizeW || z, z]; }, caja = k => { const [w, h] = mide(k); return (FT_DATA[k] && FT_DATA[k].caja) || [0, 0, w, h]; };
-  const hay = k => ftOn(k) && !FT[k].sinfoto, nx = C => ceil((C[2] - C[0]) / L - .02), ny = C => ceil((C[3] - C[1]) / L - .02), esc = () => { const s = min(2, DPR * ZOOM); return s > 1.98 || abs(4 * s - round(4 * s)) > .02 ? 2 : s; };
+  const hay = k => ftOn(k) && !FT[k].sinfoto, nx = C => ceil((C[2] - C[0]) / L - .02), ny = C => ceil((C[3] - C[1]) / L - .02), esc = () => { const s = min(2, DPR * ZOOM); if (MOBILE) return min(2, max(1, ceil(s * 4 - .04) / 4));   // en el móvil, lo justo para su pantalla: la mitad de memoria y se abren antes
+    return s > 1.98 || abs(4 * s - round(4 * s)) > .02 ? 2 : s; };
   const url = q => 'img/arte/mapas/' + q + '.webp', tope = () => MOBILE ? 14 : 30;
   function anota(q, p) { let o = T.get(q); if (!o) { o = { b: null, est: 0, u: n, p }; T.set(q, o); cola.push(q); } o.u = n; if (p < o.p) o.p = p; return o; }
   function cierra(q) { const o = T.get(q); T.delete(q); if (o && o.b && o.b.close) o.b.close(); }
