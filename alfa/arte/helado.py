@@ -179,6 +179,46 @@ def columnas(col, luz_=None):   # templo que se vino abajo: basas en fila, una c
         grupo(tambor, x, y, 0, g)
     rocas([(RNG.uniform(-100, 110), RNG.uniform(-16, 70), RNG.uniform(5, 11)) for _ in range(14)], [col, mix(col, '#303040', .25)])
     if luz_: B(glow(1.6), True).add(tr(torus(11, 1.2, 30, 6), -30, -48, 88), luz_)
+def expedicion():   # el campamento de quien llegó antes: iglú de lona, trineo cargado, bandera, hoguera y la perforadora con sus testigos de hielo
+    seed(431); cl, wd, st, gl, me, nv = cloth(), wood(), stone(), gloss(), metal(), nieve_()
+    # iglú de lona: ocho gajos naranja y crema tensados entre varillas, túnel de entrada, vientos y nieve arrimada
+    X, Y, R = -62, -22, 50; n = 8
+    for k in range(n):
+        m, q = 9, 10; V, F_ = [], []
+        for i in range(m+1):
+            for j in range(q+1):
+                a = (k+j/q)*TAU/n+.2; p = i/m*1.5708; pan = 1-.055*math.sin(math.pi*j/q)*math.cos(p); V.append((X+math.cos(a)*R*math.cos(p)*pan, Y+math.sin(a)*R*math.cos(p)*pan, 42*math.sin(p)*(1-.03*math.sin(math.pi*j/q))))
+        F_ = [[i*(q+1)+j, i*(q+1)+j+1, (i+1)*(q+1)+j+1, (i+1)*(q+1)+j] for i in range(m) for j in range(q)]; B(cl, True).add((np.array(V), F_), pick([('#e8602a', '#f0e4cc')[k % 2]], .04))
+    for k in range(n): a = k*TAU/n+.2; B(gl, True).add(tube([(X+math.cos(a)*(R+.8)*math.cos(p), Y+math.sin(a)*(R+.8)*math.cos(p), 42.8*math.sin(p)) for p in np.linspace(0, 1.5, 14)], 1.3, 8), '#3a4454'); B(cl, True).add(tube([(X+math.cos(a)*R*.94, Y+math.sin(a)*R*.94, 14), (X+math.cos(a)*(R+21), Y+math.sin(a)*(R+21), 0)], .7, 6), '#f4ead0'); B(wd, True).add(tr(cyl(1.8, 8, 8, .5), X+math.cos(a)*(R+21), Y+math.sin(a)*(R+21), -2), '#6a4a2c')
+    B(cl, True).add(tr(cyl(9, 3, 24, 1.4), X, Y, 41.4), '#3a4454'); B(gl, True).add(tr(cyl(5, 1.6, 24, .5), X, Y, 44), '#9adcee')
+    for i in range(5): B(cl, True).add(tr(tr(torus(15-i*.4, 3.6, 20, 8), tilt=('Y', 1.5708)), X+R-5+i*7, Y+6, 5), ('#e8602a', '#f0e4cc')[i % 2])   # túnel de aros
+    slab(irreg(Point(X+R+34, Y+6).buffer(9), -2, 2, 4, 9, 3), 0, 1.6, '#33241c', cl, .3)
+    [B(nv, True).add(tr((ball(1, 20, True)[0]*np.array([15, 25+w, h]), ball(1, 20, True)[1]), X+math.cos(a)*(R+3), Y+math.sin(a)*(R+3), -3, rot=a), '#dfe9f7') for a, w, h in ((3.1, 10, 12), (4.75, 0, 10), (1.4, 3, 9), (3.8, -4, 8))]
+    # trineo: patines curvos, travesaños y carga atada bajo una lona
+    def trineo():
+        for s_ in (-1, 1): B(wd, True).add(tube(cur([(-46, s_*17, 2), (0, s_*17, 2), (36, s_*17, 2), (50, s_*15, 9), (54, s_*9, 17)]), 2.3, 10), '#8a5a34'); B(wd, True).add(tube([(-42, s_*14, 10), (38, s_*14, 10)], 1.8, 8), '#a8764a')
+        B(wd, True).add(tube([(54, -9, 17), (54, 9, 17)], 2, 8), '#8a5a34'); [B(wd).add(tr(cbox(6, 34, 2.4, .8), q, 0, 10), pick(['#a8764a', '#94643c'], .06)) for q in range(-40, 38, 9)]
+        B(wd).add(tr(cbox(24, 26, 17, 2), -27, 0, 12), '#b88a54'); [B(wd).add(tr(cbox(25, 2.4, 18, .6), -27, q, 12), '#8a5f36') for q in (-9, 0, 9)]; B(cl, True).add(tr((ball(1, 22, True)[0]*np.array([19, 15, 19]), ball(1, 22, True)[1]), 5, 0, 11), '#3f6f9c'); B(cl, True).add(tr(tr(cyl(6.4, 30, 18, 2), -15, 0, 0, tilt=('Y', 1.5708)), 26, 0, 17, rot=1.5708), '#c8482e'); [B(cl, True).add(tr(torus(6.6, 1, 18, 6), 0, 0, 0, tilt=('Y', 1.5708)) if False else tr(cbox(14.4, 2.2, 7, .8), 26, q, 17.6), '#f0e4cc') for q in (-8, 8)]
+        for q in (-3, 12): B(cl, True).add(tube([(q, -17, 11), (q, -11, 27), (q, 0, 31), (q, 11, 27), (q, 17, 11)], 1, 8), '#f0e4cc')
+        B(cl, True).add(tube(cur([(54, 0, 16), (72, 6, 3), (90, -4, 1.6), (108, 3, 1.4)]), 1.2, 8), '#d8c8a0')
+    grupo(trineo, 34, 48, 0, .2)
+    # hoguera apagada a medias, con olla y troncos para sentarse
+    def lumbre():
+        ringstones(0, 0, 11, 17, 9, 0, 7, ['#8494a8', '#6a7a90', '#a0b0c4']); slab(circle(0, 0, 11), 0, 1.6, '#2a2430', soil(), .3); [B(wd, True).add(tr(tr(cyl(2.6, 19, 10, 1), 0, 0, -9), math.cos(a)*3, math.sin(a)*3, 5, rot=a, tilt=('Y', 1.35)), '#3c2a22') for a in (.3, 1.5, 2.6)]; [B(glow(3), True).add(tr(ball(RNG.uniform(1.4, 2.6), 8), RNG.gauss(0, 4), RNG.gauss(0, 4), 3.4), RNG.choice(['#ff8a2a', '#ffb84a'])) for _ in range(10)]
+    grupo(lumbre, 34, -30, 6)
+    [grupo(lambda: (B(wd, True).add(tr(cyl(7, 32, 16, 1.4), -16, 0, 6, tilt=('Y', 1.5708)), '#7a5438'), slab(irreg(sbox(-13, -4.5, 13, 3.5), -1.4, 1.2, 9, 8, 3), 11, 14, '#f2f8ff', nv, 1.4)), x, y, 0, r) for x, y, r in ((32, -57, .1), (66, -34, 1.5))]
+    # bandera al viento en un hito de piedras
+    x, y = 84, -72; rocas([(x+math.cos(a)*9, y+math.sin(a)*9, 8) for a in np.linspace(0, TAU, 6)[:-1]], ['#8494a8', '#6a7a90']); B(wd, True).add(tube([(x, y, 0), (x, y, 96)], 2, 8), '#8a5a34')
+    V = []; F_ = []; nu, nv_ = 18, 6
+    for i in range(nu+1):
+        for j in range(nv_+1): u, v = i/nu, j/nv_; V.append((x+2+u*46, y+3+(v-.5)*26*(1-u*.12)+5*math.sin(u*6.5)*u+u*8, 92-u*6+4*math.sin(u*7+v*1.4)))
+    F_ = [[i*(nv_+1)+j, (i+1)*(nv_+1)+j, (i+1)*(nv_+1)+j+1, i*(nv_+1)+j+1] for i in range(nu) for j in range(nv_)]; F_ = [f[::-1] for f in F_]; [B(cl, True).add((np.array(V), [F_[k] for k in range(len(F_)) if (k // nv_ < 6) == t]), c) for t, c in ((True, '#2f4a6a'), (False, '#eeb02e'))]
+    # perforadora de trípode y testigos de hielo ordenados en su caja
+    x, y = 104, 4
+    for a in (.5, 2.6, 4.7): B(me, True).add(tube([(x+math.cos(a)*22, y+math.sin(a)*22, 0), (x, y, 58)], 2, 8), '#d8a02a')
+    slab(circle(x, y, 8), -1, .8, '#1c4a66', gl, .2); B(me, True).add(tube([(x, y, -2), (x, y, 64)], 2.6, 10), '#8a929c'); B(gl, True).add(tr(cyl(8, 10, 20, 2), x, y, 54), '#e8602a'); B(me, True).add(tube([(x-12, y+4, 60), (x+12, y-4, 60)], 1.5, 8), '#3a4454'); B(wd).add(tr(cbox(46, 27, 6, 1.4), -62, 62, 5, rot=-.12), '#8a5f36')
+    hi = mat('hielot', .1, noise=.16, coat=.8, ao=.35); [B(hi, True).add(tr(tr(cyl(3.4, 38-(k == 2)*13, 14, .8), -19, 0, 0, tilt=('Y', 1.5708)), -62+(k-1.5)*.7, 62+(k-1.5)*6.2, 13.4, rot=-.12), pick(['#8fd4ec', '#c8eefa', '#6abede'], .04)) for k in range(4)]
+    for k, a, b in ((0, 6, 14), (1, 10, 20), (0, 13, 27), (1, 17, 34), (0, 22, 41), (1, 28, 47)): slab(shapely.affinity.rotate(shapely.affinity.scale(circle(a+34+(k*2-1)*3, b-26+(k*2-1)*3, 3.4, 12), 1.5, .8), 50), 0, .4, '#a8c0da', nv, .1)   # huellas
 def menhires(col, luz_):   # corro de piedras hincadas con una losa grabada en medio
     B(stone(), True).add(tr(cyl(40, 9, 40, 3), 0, 0, -1), col); B(glow(1.3), True).add(tube([(math.cos(a)*(3+a*3.1), math.sin(a)*(3+a*3.1), 8.6) for a in np.linspace(0, 9.6, 60)], 1.5, 6), luz_)
     for k in range(9):
@@ -428,7 +468,9 @@ def deshielo():
         else: B(stone(), True).add(tr(cyl(24, 7+g0+1, 32, 2), x, y, 0), pick(PT)); B(stone(), True).add(tr(torus(17, 2, 36, 7), x, y, g0+8), '#b4c2d2'); B(glow(1.5)).add(prism(star(x, y, 12, 4.6, 6), g0+7.6, g0+9.4, .6), '#6ae0f4')   # losa del templo con copo
     def tempanos(L): [(B(mat('hielot', .1, noise=.16, coat=.8, ao=.35)).add(tr(prism(irreg(Point(0, 0).buffer(22), -4, 4, int(x+700), 13, 3).simplify(1), -8, 6, 3), x, RNG.gauss(0, 4), 0), pick(['#9adcee', '#c4eefa'])), slab(irreg(Point(x+2, 0).buffer(15), -4, 3, int(x+900), 10, 3), 5, 10, '#f2f8ff', mat('nieve', .95, noise=.04, bump=.4, bscale=40, ao=.2), 2)) for x in np.linspace(-L/2, L/2, 4)]
     cruces(tempanos)
-    for (x, y), f in zip(SITIOS, (lambda: columnas('#c4d2e2', '#6ae0f4'), lambda: ballena('#e8dcc4', mat('nieve', .95, noise=.04, bump=.4, bscale=40, ao=.2)), lambda: barca('#4a6a8a', '#9a7c5a', lambda: slab(irreg(Point(0, 0).buffer(24), -6, 8, 3, 10, 4), 3, 12, '#f2f8ff', mat('nieve', .95, noise=.04, bump=.4, bscale=40, ao=.2), 3)), lambda: menhires('#8494a8', '#6ae0f4'), lambda: columnas('#c4d2e2', '#6ae0f4'))): grupo(f, x, y, gz(x, y), RNG.uniform(-.6, .6))
+    for (x, y), f in zip(SITIOS, (None, lambda: ballena('#e8dcc4', mat('nieve', .95, noise=.04, bump=.4, bscale=40, ao=.2)), lambda: barca('#4a6a8a', '#9a7c5a', lambda: slab(irreg(Point(0, 0).buffer(24), -6, 8, 3, 10, 4), 3, 12, '#f2f8ff', mat('nieve', .95, noise=.04, bump=.4, bscale=40, ao=.2), 3)), lambda: menhires('#8494a8', '#6ae0f4'), lambda: columnas('#c4d2e2', '#6ae0f4'))):
+        if f is None: grupo(lambda: columnas('#c4d2e2', '#6ae0f4'), 9e4, 9e4, -4e3, RNG.uniform(-.6, .6)); st, sn = RNG.getstate(), NR.bit_generator.state; grupo(expedicion, x, y, gz(x, y), -.12); RNG.setstate(st); NR.bit_generator.state = sn; continue   # las ruinas de antes se levantan fuera de la foto: así el azar de lo demás no cambia
+        grupo(f, x, y, gz(x, y), RNG.uniform(-.6, .6))
 # ---------------------------------------------------------------- los castillos (460×400, centro en 230,180). Cada uno con su planta: corona de cristal, tarta de tres pisos, volcán, luna con alas y copo
 CW, CH, KX, KY = 460, 400, 230, 180
 def ov(a, b=None, n=64): b = b or a; return Polygon([(KX+math.cos(q)*a, KY+math.sin(q)*b) for q in np.linspace(0, TAU, n, endpoint=False)])
