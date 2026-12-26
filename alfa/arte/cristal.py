@@ -256,4 +256,10 @@ def piezas(out):
     for i, (f, k) in enumerate([(lambda: mina_carro(), 1.15), (enano, 2.0), (lambda: enano('#3f7ab0', '#c0622a'), 2.0), (polilla, 1.5), (golem, 1.55), (ajolote, 1.5)]): seed(700+i); grupo(f, 65+i*130+[0, -6, -6, 0, 0, 6][i], 325, 0, 0, k)
     shoot(out, 0, 0, 1040, 390, 1.4, 40, alpha=True)
 def mina_carro(): B(metal()).add(tr(cbox(54, 36, 6, 2), 0, 0, 10), '#4a4460'); slab(rrect(-31, -22, 31, 22, 5).difference(rrect(-27, -18, 27, 18, 4)), 14, 36, '#a8745a', metal()); [B(metal()).add(tr(cbox(4, 46, 24, 1), a, 0, 13), '#6b5a66') for a in (-20, 20)]; [B(cris()).add(tr(lathe([(.2, -4), (6, 0), (3.6, 3)], 6), RNG.uniform(-21, 21), RNG.uniform(-12, 12), 30+RNG.uniform(0, 7), rot=RNG.uniform(0, 6)), pick(RNG.choice([MOR, CIA, ROS]))) for _ in range(38)]
-if __name__ == '__main__': correr('cristal', [caminos, via, geoda, mina, laguna, dragon, setal, prismas, crestas, resto, suelo_], {'piezas': piezas})
+def ribera():   # cantos en el tramo del río que se quedaba con la orilla recta
+    seed(977); L = RIO.buffer(3).exterior
+    for d in np.arange(0, L.length, 15):
+        p = L.interpolate(d+RNG.uniform(-3, 3))
+        if not (1372 < p.y < 1940) or RNG.random() < .1: continue
+        r = RNG.uniform(7, 15); q = L.interpolate(d+1); n = math.atan2(q.y-p.y, q.x-p.x)+math.pi/2; o = RNG.uniform(-3, 5); X, Y = p.x+math.cos(n)*o, p.y+math.sin(n)*o; B(stone()).add(tr(rock(r, .72), X, Y, RNG.uniform(-3, 1)+r*.2, rot=RNG.uniform(0, 6)), pick(RO, .07))
+if __name__ == '__main__': correr('cristal', [caminos, via, geoda, mina, laguna, dragon, setal, prismas, crestas, resto, suelo_, ribera], {'piezas': piezas})
