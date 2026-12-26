@@ -327,3 +327,42 @@ function gkRisa(g, x, y, o) {
   }
   g.restore(); g.globalAlpha = 1;
 }
+
+// ---------------------------------------------------------------- Lobo «Aullido»: tres crestas de sonido salen del hocico y a la llamada acude la manada, lobos de luz de luna que corren hacia los hechizados (hoja fx-manada, arte/manada.py)
+function lbLobo(g, im, fr, x, y, a, s, al) { const w = im.naturalWidth / 6, h = im.naturalHeight; g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al; g.drawImage(im, fr * w, 0, w, h, -s * 0.58, -s * h / w / 2, s, s * h / w); g.restore(); }
+aiReg('lb', {
+  air(o, f, x, y, g) {
+    if (o.k !== 'lbmanada') return; const low = OPT.fx === 'bajo', im = artGet('fx-manada'), t = o.t; g.save(); g.lineCap = g.lineJoin = 'round';
+    if (!o._w) {   // cada lobo tiene su hechizado; los que sobran se reparten por donde no va nadie
+      const N = low ? 5 : 8, W = []; for (const e of enemies.filter(e => !e.dead && e.charm > 0 && d2(e.x, e.y, o.x, o.y) < 360 * 360).slice(0, N)) W.push([Math.atan2(e.y - o.y, e.x - o.x), Math.max(150, Math.hypot(e.x - o.x, e.y - o.y) + 40)]);
+      while (W.length < N) { let m = -1, b = 0; for (let i = 0; i < 24; i++) { const a = o.a + i * TAU / 24, d = Math.min(9, ...W.map(w => Math.abs(angDiff(w[0], a)))); if (d > m + 0.001) { m = d; b = a; } } W.push([b, 300]); } o._w = W;
+    }
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * Math.max(0, 1 - t * 1.6); g.drawImage(cdSoft('150,130,255'), x - 120, y - 120, 240, 240); g.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < 3; i++) {   // el aullido: crestas que tiemblan y se abren desde el hocico
+      const u = (t - i * 0.13) / 0.62; if (u <= 0 || u >= 1) continue; const R = 26 + 190 * (1 - (1 - u) ** 2), T = new Path2D(), n = low ? 24 : 48, A = 0.62 + 0.25 * u; for (let k = 0; k <= n; k++) { const q = k / n * 2 - 1, b = o.a + q * A, d = R + (3 + 6 * u) * Math.sin(q * 17 + t * 34 + i) * (1 - Math.abs(q)); T.lineTo(x + Math.cos(b) * d, y + Math.sin(b) * d); }
+      const al = Math.min(1, (1 - u) * 2.4) * Math.min(1, u * 9); g.globalAlpha = al * 0.5; g.strokeStyle = '#2b2060'; g.lineWidth = 8 * (1 - u) + 3; g.stroke(T); g.globalAlpha = al; g.strokeStyle = i % 2 ? '#c3b3ff' : '#ffffff'; g.lineWidth = 4 * (1 - u) + 1.2; g.stroke(T);
+    }
+    if (im) for (const [i, [a, L]] of o._w.entries()) {
+      const u = clamp((t - 0.16 - (i % 4) * 0.055) / 1.02, 0, 1); if (!u || u >= 1) continue; const lado = i % 2 ? 1 : -1, pos = v => { const d = 16 + (L - 16) * (v * (1.7 - 0.7 * v)), b = a + lado * 0.24 * (1 - v) ** 2; return [x + Math.cos(b) * d, y + Math.sin(b) * d]; }, p = pos(u), q = pos(Math.min(1, u + 0.02)), r = Math.atan2(q[1] - p[1], q[0] - p[0]), s = 124 * (0.62 + 0.38 * Math.min(1, u * 3)), al = Math.min(1, u * 7, (1 - u) * 3.4), fr = Math.floor(t * 15 + i * 1.7) % 6;
+      g.globalAlpha = al * 0.4; g.drawImage(cdSoft('10,6,34'), p[0] - s * 0.5 + 7, p[1] - s * 0.27 + 12, s, s * 0.6);   // va por el aire: su sombra queda abajo
+      if (!low) for (let k = 5; k > 0; k--) { const z = pos(Math.max(0, u - k * 0.035)), h = s * (0.34 - 0.03 * k); g.globalAlpha = al * (0.34 - 0.045 * k); g.drawImage(cdSoft('168,150,255'), z[0] - h, z[1] - h, h * 2, h * 2); }   // jirones de luna que deja detrás
+      if (!low) { const z = pos(Math.max(0, u - 0.07)); lbLobo(g, im, (fr + 5) % 6, z[0], z[1], r, s * 0.96, al * 0.26); }
+      lbLobo(g, im, fr, p[0], p[1], r, s, al * 0.92); g.globalCompositeOperation = 'lighter'; lbLobo(g, im, fr, p[0], p[1], r, s, al * 0.28); g.globalCompositeOperation = 'source-over';
+    }
+    g.restore();
+  },
+});
+
+function cyCopias(g, Q, cx, cy) {   // debajo de él: tres copias por lado que se abren y vuelven a su sitio
+  const o = Q._cyD, t = game.t - o.t; if (t < 0 || t > 0.56 || Q.dead) return; const C = o.ult ? ['255,70,190', '255,96,72', '190,90,255'] : ['40,226,255', '255,70,190', '255,214,40'], ab = Math.sin(Math.PI * t / 0.56) ** 0.7, a = Q.angle, co = Math.cos(a), si = Math.sin(a);
+  for (let k = OPT.fx === 'bajo' ? 2 : 3; k > 0; k--) for (const s of [-1, 1]) { const d = k * 37 * ab * s, e = k * 9 * ab; bzGhost(g, Q.x - cx - si * d - co * e, Q.y - cy + co * d - si * e, a, 1, (1 - k * 0.2) * Math.min(1, t * 14), C[k - 1], Q.c); }
+}
+// ---------------------------------------------------------------- David «Implante»: el tiempo se para. Se desdobla en copias de color que se abren a los lados y vuelven a él, y la onda es una señal digital rota a tramos
+function cyDesdoble(g, Q, cx, cy) {
+  const o = Q._cyD, t = game.t - o.t, low = OPT.fx === 'bajo'; if (t < 0 || t > 0.75 || Q.dead) { Q._cyD = null; return; } const x = o.x - cx, y = o.y - cy, C = o.ult ? ['255,70,190', '255,96,72', '190,90,255'] : ['40,226,255', '255,70,190', '255,214,40'], u = t / 0.75;
+  const R = 30 + 250 * (1 - (1 - u) ** 2.4), al = Math.min(1, (1 - u) * 1.8), q = Math.floor(game.t * 20), n = low ? 40 : 84, T = [0, 0, 0].map(() => new Path2D()); g.save(); g.lineCap = 'butt'; g.lineJoin = 'miter';   // onda digital: un aro con bloques desplazados, visto tres veces con los colores sin casar
+  T.forEach((K, m) => { for (let i = 0; i <= n; i++) { const b = Math.floor(i % n / 3), sal = srnd(q * 30 + b, 8911), d = R + (sal > 0.66 ? (sal - 0.8) * 110 : 0), a0 = i * TAU / n, X = (m - 1) * 5; K.lineTo(x + X + Math.cos(a0) * d, y + Math.sin(a0) * d); if (i < n) K.lineTo(x + X + Math.cos(a0 + TAU / n) * d, y + Math.sin(a0 + TAU / n) * d); } });
+  g.globalAlpha = al * 0.4; g.strokeStyle = '#070918'; g.lineWidth = 13 * (1 - u) + 3; g.stroke(T[1]); g.globalCompositeOperation = 'lighter'; T.forEach((K, m) => { g.globalAlpha = al * 0.85; g.strokeStyle = `rgb(${C[m]})`; g.lineWidth = 6 * (1 - u) + 1.4; g.stroke(K); }); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al; g.strokeStyle = '#ffffff'; g.lineWidth = 2 * (1 - u) + 0.5; g.stroke(T[1]);
+  if (t < 0.4) for (let i = 0; i < (low ? 4 : 9); i++) { const c = C[i % 3], w = 26 + 60 * srnd(q * 9 + i, 8914), X = Q.x - cx + (srnd(q * 9 + i, 8915) - 0.5) * 120, Y = Q.y - cy + (srnd(q * 9 + i, 8916) - 0.5) * 84; g.globalAlpha = 0.85 * (1 - t / 0.4); g.fillStyle = `rgb(${c})`; g.fillRect(X - w / 2, Y, w, 2 + 2 * srnd(i, 8917)); }   // cortes de imagen
+  g.restore(); g.globalAlpha = 1;
+}

@@ -53,8 +53,8 @@ function cyHackFx(Q) {
 
 // ---------------------------------------------------------------- Sandevistan (habilidad y Sobrecarga)
 function cySandeStart(Q) {
-  const ult = Q.fury > 0, c = ult ? CY_M : CY_G;
-  rkRing(Q.x, Q.y, Q.r, 160, 0.35, 5, c, 0); rkGlow(Q.x, Q.y, 90, 0.25, c);
+  const ult = Q.fury > 0;
+  Q._cyD = { t: game.t, x: Q.x, y: Q.y, a: Q.angle, ult };   // desdoble: lo pinta cyDesdoble
   for (let i = 0; i < 40; i++) { const a = Math.random() * TAU, d = rand(30, 320); rfx({ k: 'cyfrz', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, life: rand(1.5, 3), s: rand(1, 2.4), ult: ult ? 1 : 0 }); }   // motas suspendidas: el mundo se ha parado
 }
 function drawDavidGround(cx, cy) {
@@ -65,10 +65,11 @@ function drawDavidGround(cx, cy) {
     if (on && !Q._cyS) cySandeStart(Q);
     if (!on && Q._cyS) { rkRing(Q.x, Q.y, 120, Q.r, 0.3, 3, CY_C, 0); }
     Q._cyS = on;
+    if (Q._cyD) cyCopias(ctx, Q, cx, cy);
   }
 }
 function drawDavidAir(cx, cy) {
-  const g = ctx;
+  const g = ctx; for (const Q of players) if (Q._cyD) cyDesdoble(g, Q, cx, cy);
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 99 || o.k.charCodeAt(1) !== 121) continue;   // solo las 'cy…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;

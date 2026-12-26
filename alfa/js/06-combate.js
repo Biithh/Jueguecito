@@ -812,7 +812,7 @@ function abilityBody() {
     const max = (P.packKing ? 24 : 12) + (P.charmExtra || 0), dur = 6 + (P.packKing ? 4 : 0);
     const list = enemies.filter(e => !e.dead && e.type !== 'jefe' && !(e.charm > 0) && d2(e.x, e.y, P.x, P.y) < 340 * 340).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y)).slice(0, max);
     for (const e of list) { e.charm = dur; e.charmO = P; e.charmTick = 0; burst(e.x, e.y, '#c084fc', 6, 120, 3); }
-    rings.push({ x: P.x, y: P.y, r: 0, max: 340, t: 0, life: 0.6, color: '#a78bfa' });
+    rfx({ k: 'lbmanada', x: P.x, y: P.y, a: P.angle, life: 1.5 });
     addText(P.x, P.y - 44, list.length ? `¡${list.length} hechizados!` : '¡Auuu!', '#c4b5fd', 17, true);
     sfx('howl');
   } else if (id === 'pilota') {
