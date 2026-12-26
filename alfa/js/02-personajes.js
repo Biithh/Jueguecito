@@ -94,7 +94,7 @@ const CHARS = [
     ability: { name: 'Sigilo', cd: 11, desc: '5 s invisible: los enemigos te pierden y deambulan, y todos tus golpes son críticos.' },
     ult: { name: 'Sangre ácida', desc: 'Cubre la pantalla de ácido: todos los enemigos se queman y dejas un charco a tu alrededor.' } },
   { id: 'guerrero', name: 'Goku', weapon: 'Energía ki', kind: 'gun', color: '#38bdf8', body: '#0369a1', bullet: '#fde047', bstyle: 'ki', sound: 'magic',
-    desc: 'Luchador que lanza bolas de energía amarillas que explotan al impactar.',
+    desc: 'Luchador que lanza bolas de energía azules que explotan al impactar.',
     bars: [0.75, 0.9, 0.85, 0.85], hp: 110, speed: 240, r: 16, dmg: 12, fireRate: 3, mag: 0, bulletSpeed: 750, spread: 0.05,
     pellets: 1, pierce: 0, range: 650, bulletSize: 7, knock: 6,
     ability: { name: 'Onda de energía', cd: 14, desc: 'Mantén el clic derecho para cargar (hasta 3 s, sin moverte) y suelta: un rayo recto que hace más daño cuanto más cargaste.' },
