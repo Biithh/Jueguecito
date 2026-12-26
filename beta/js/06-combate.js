@@ -743,11 +743,9 @@ function abilityBody() {
   } else if (id === 'visor') {
     opticBounce(); sfx('zap');
   } else if (id === 'triplet') {
-    for (let k = 0; k < 3; k++) later(k * 0.35, () => {
+    Nuevas.F.tronco(220 * (P.drumBig || 1)); for (let k = 0; k < 3; k++) later(k * 0.35, () => {
       const R = 220 * (P.drumBig || 1);
       for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) { damageEnemy(e, 35 * P.wDmg); stun(e, 0.6); }
-      rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.4, color: '#fbbf24' });
-      addText(P.x, P.y - 46, 'TUN', '#fbbf24', 20, true, 0.6);
       game.shake = Math.max(game.shake, 6); sfx('kick'); sfx('punch');
     });
   } else if (id === 'cientifico') {

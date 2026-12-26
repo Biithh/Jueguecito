@@ -1148,7 +1148,7 @@ const Figuras=(()=>{
   const id=c.id;
   if(Taller.original||(o.frontal&&!bespoke[id]&&id!=='kaiju'&&!extra.has(id))||!designs.has(id)||o.hallu||FIEL_TODO.has(id)||FIEL_CUERPO.has(id))return false;
   // Las formas con una animación corporal propia conservan su animación.
-  if(id==='omni'&&(o.alien>=0||o.alienX)||id==='gloton'&&o.inhale||id==='mecamaru'&&o.pl?.megaMech>0||id==='capitan'&&o.titan||id==='gunter'&&o.orga)return false;
+  if(id==='omni'&&(o.alien>=0||o.alienX)||id==='mecamaru'&&o.pl?.megaMech>0||id==='capitan'&&o.titan||id==='gunter'&&o.orga)return false;
   let [kind,item,A,B]=designs.get(c.skin)||designs.get(id);
   if(c.variant){A=c.color;B=c.variant===1?gold:cyan}
   const t=o.t||0,sz=(o.scale||1)*c.r/16*Estilo.esc(c);

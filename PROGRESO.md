@@ -3,6 +3,11 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Tercera tanda de ideas de la alfa (26-12-2026, beta)
+- Elegido por el usuario: Peacemaker, Tung Tung, Grok, Brigitte (bandera, sin alas) y Kirby, en `nuevas-17.js`; mismos daños. Mapas al día: Barco, Shibuya, Bosque (agua), Camping, Cristal, Desierto, Jurásico, Nieve, Ooo, Sanctum y Súper.
+- Probado: los 330 personajes, en línea simulado, efectos en bajo y capturas de Barco, Shibuya, Bosque y Camping.
+- **Sin comprobar**: tarjeta gráfica y móvil reales.
+
 ## Segunda tanda de ideas de la alfa (26-12-2026, beta)
 - Hecho a nuestra manera: diez técnicas, símbolo y progreso de cada logro, bestiario por secciones, iconos de mejora, pausa en rejilla, 13 lindes de mapa y salto del río. Fotos al día de Bosque, Camping, El Claro, Coliseo y Nieve.
 - No adaptado porque la beta ya lo tenía igual o mejor: Coloso (jefe), muralla del jefe, Capitán América, Genji, Topo, Kai, Hulk, MrBeast, Kirby, Shang-Chi, Lobezno, Mechamaru… ni lo que es de su base o de su Deshielo (cascada, colmenas, castillos).

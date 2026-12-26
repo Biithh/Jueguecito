@@ -234,7 +234,7 @@ function useUlt() {
   } else if (id === 'saltarin') {
     P.star = 8; Nuevas.F.superestrella(); sfx('jackpot');
   } else if (id === 'gloton') {
-    P.feast = 2; sfx('beam', 2);
+    P.feast = 2; Nuevas.F.banquete(520 * (P.suckPow || 1) * (P.bigSuck ? 2 : 1)); sfx('beam', 2);
   } else if (id === 'cazadora') {
     const n = 18 + P.missileExtra;
     for (let i = 0; i < n; i++) later(i * 0.07, () => bulletOut(P.x, P.y, P.angle + rand(-1.2, 1.2), 520, 35 * P.wDmg, { life: 2.5, r: 6, color: '#f97316', knock: 8, style: 'missile', homing: 6, boom: { r: 70, k: 0.9 } }));

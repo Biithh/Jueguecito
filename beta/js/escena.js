@@ -968,7 +968,7 @@ const Escena=(()=>{
  const scale={gohan:1.19,nezuko:1.21,gon:1.52,killua:1.08,dante:1.29,ichigo:1.11,sanji:1.11,maki:1.1,giorno:1.19,pantera:1.13,venom:1.48,rocket:1.12,winston:1.46,bowser:1.37,lucario:1.27,patricio:1.26,korra:1.13,aang:1.13};
  function size(c,q){
    if(!q)return 1;
-   let k=sizes[c.skin]||(c.id==='bowser'?1.31:1);if(q.nuK==='champi'||q.nuK==='derez')k*=Nuevas.talla(q);
+   let k=sizes[c.skin]||(c.id==='bowser'?1.31:1);if(q.nuK==='champi'||q.nuK==='derez'||q.feast>0)k*=Nuevas.talla(q);
    if(mode(q))k*=scale[c.id]||1;
    if(c.id==='freezer')k*=[1,1.31,1.38,1.07,1.13][q.fzF||0]||1;
    if(c.id==='allmight')k*=q.ktM>0?1.18:.91;

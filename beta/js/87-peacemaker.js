@@ -49,10 +49,10 @@ function pmWatch(Q) {
   if (Q.pmBoomT !== Q._pmBoom) { Q._pmBoom = Q.pmBoomT; if (game.t - Q.pmBoomT < 0.3) pmSonicFx(Q, Q.pmBoomR, Q.pmBoomArc, Q.pmBoomA); }
 }
 function pmSonicFx(Q, range, arc, a) {
-  const full = arc > 3, hx = Q.x + Math.cos(a) * 10, hy = Q.y + Math.sin(a) * 10, nW = full ? 6 : 5;
+  const full = arc > 3, hx = Q.x + Math.cos(a) * 10, hy = Q.y + Math.sin(a) * 10, nW = 3;
   game.flash = Math.max(game.flash || 0, full ? 0.1 : 0.05);
   rkGlow(Q.x, Q.y, full ? 90 : 56, 0.22, '255,255,255'); rkGlow(Q.x, Q.y, full ? 150 : 90, 0.3, '125,211,252'); rfx({ k: 'pmglint', x: Q.x, y: Q.y, life: 0.35 });
-  for (let i = 0; i < nW; i++) rfx({ k: 'pmwave', x: hx, y: hy, a, arc, range, d: i * 0.05, life: 0.42 + i * 0.05 });
+  for (let i = 0; i < nW; i++) rfx({ k: 'pmwave', x: hx, y: hy, a, arc, range, d: i * 0.1, life: 0.6 + i * 0.12 });
   // nube de vapor del estampido (la del avión al romper la barrera del sonido): corona blanca pegada al casco
   const nV = full ? 22 : 11;
   for (let i = 0; i < nV; i++) { const aa = a + (full ? i / nV * TAU : (i / (nV - 1) - 0.5) * arc * 0.9), r = Q.r + 18 + rand(-3, 3); rfx({ k: 'pmvap', x: Q.x + Math.cos(aa) * r, y: Q.y + Math.sin(aa) * r, vx: Math.cos(aa) * rand(60, 110), vy: Math.sin(aa) * rand(60, 110), drag: 0.02, life: rand(0.55, 0.8), s: rand(12, 18) }); }
@@ -151,13 +151,7 @@ function drawPmAir(cx, cy) {
     else if (o.k === 'pmspark') { const s = o.s * (0.5 + f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff7cc'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 3; i++) { const a = o.a + Math.PI + (i - 1) * 0.6; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } g.stroke(); }
     else if (o.k === 'pmbit') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = o.red ? (f < 0.4 ? '#fff' : `rgb(${PM_RED})`) : (f < 0.4 ? '#fff' : `rgb(${PM_GOLD})`); g.fillRect(x - 1.5, y - 1.5, 3, 3); }
     else if (o.k === 'pmglint') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 2; const s = 10 + 16 * rkOut(f); g.beginPath(); g.moveTo(x - 5 - s, y - 5); g.lineTo(x - 5 + s, y - 5); g.moveTo(x - 5, y - 5 - s); g.lineTo(x - 5, y - 5 + s); g.stroke(); }
-    else if (o.k === 'pmwave') {   // arco de onda sónica: frente blanco, borde azul y aire deformado detrás
-      if (o.t < o.d) continue; const p = rkOut((o.t - o.d) / (o.life - o.d)), r = 20 + (o.range - 20) * p, al = (1 - p) * 0.9, a0 = o.a - o.arc / 2, a1 = o.a + o.arc / 2;
-      g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = al * 0.16; g.fillStyle = '#e0f2fe'; g.beginPath(); g.arc(x, y, r, a0, a1); g.arc(x, y, Math.max(4, r - 26 - 30 * (1 - p)), a1, a0, true); g.closePath(); g.fill();   // frente de presión
-      g.globalAlpha = al * 0.35; g.strokeStyle = `rgb(${PM_BLUE})`; g.lineWidth = 16 * (1 - p) + 4; g.beginPath(); g.arc(x, y, r - 6, a0, a1); g.stroke();
-      g.globalAlpha = al; g.strokeStyle = '#f8fafc'; g.lineWidth = 3.5 * (1 - p) + 1; const nn = o.arc > 3 ? 48 : 14; g.beginPath(); for (let i = 0; i <= nn; i++) { const aa = a0 + (a1 - a0) * i / nn, rr = r + Math.sin(i * 1.9 + o.t * 40) * 3; i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } g.stroke();
-      g.globalAlpha = al * 0.5; g.strokeStyle = `rgb(${PM_CHROME})`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r - 14, a0 + 0.1, a1 - 0.1); g.stroke();
+    else if (o.k === 'pmwave') { Nuevas.F.muro(g, x, y, o);   // muros de aire (nuevas-17.js)
     } else if (o.k === 'pmclaw') {   // tres arañazos de garra
       const p = Math.min(1, f * 5), al = 1 - Math.max(0, (f - 0.4) / 0.6); g.save(); g.translate(x, y); g.rotate(o.a + Math.PI / 2); g.globalAlpha = al; g.lineCap = 'round';
       for (let i = -1; i <= 1; i++) { g.strokeStyle = '#7f1d1d'; g.lineWidth = 5; g.beginPath(); g.moveTo(i * 8 - 10, -16); g.lineTo(i * 8 - 10 + 20 * p, -16 + 32 * p); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); }

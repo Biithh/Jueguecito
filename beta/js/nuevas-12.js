@@ -106,17 +106,6 @@
       g.globalAlpha = k; const b = a - s * .3, h = curva(cos(b) * 12, sin(b) * 12, cos(a - s * .22) * r * .55, sin(a - s * .22) * r * .55, X, Y, 7); trazo(h, 3, 'rgba(12,16,40,.5)'); trazo(h, 1.4, '#f4f8ff'); sombra(X + 3, Y + 7, 13 * e, 9 * e, .28); pinta(yoyo(), X, Y, t * 22 * s, .72 * e); }
   };
 
-  // ================================================================ Kirby: Gran banquete (el aire entra en espiral hacia la boca)
-  const comer0 = S.gloton, KB = ['#ffffff', '#ffd3e6', '#c8ecff'];
-  S.gloton = (Q, t) => {
-    if (comer0) { ctx.save(); comer0(Q, t); ctx.restore(); } const k = entra(Q, Q.feast || 0, t, .22, .3); if (!k) return; const g = ctx, few = pocos(), mx = cos(Q.angle) * 13, my = sin(Q.angle) * 13, n = few ? 9 : 18; g.globalAlpha = .4 * k; g.drawImage(rkGlowSpr('90,30,80'), mx - 130, my - 130, 260, 260); g.globalAlpha = k;
-    lugar(mx, my, 0, 1, () => {
-      for (let i = 0; i < n; i++) { const v = t * 1.25 + sd(i * 3), u = v % 1, q = floor(v) * 5 + i, a0 = sd(q) * T, p = []; for (let j = 0; j <= 9; j++) { const w = min(1, u + .3 * j / 9), r = 250 * (1 - w) ** 1.5 + 3, a = a0 + 3.4 * w; p.push(cos(a) * r, sin(a) * r); } g.globalAlpha = k * sin(PI * u) * .82; cinta(p, w => (7 + 9 * sd(q * 3)) * sin(PI * w) + .3, KB[i % 3]); }
-      for (let i = 0; i < (few ? 5 : 11); i++) { const v = t * 1.1 + sd(i * 7), u = v % 1, q = floor(v) * 3 + i, w = u * u, r = 240 * (1 - w) + 4, a = sd(q * 5) * T + 3 * w; g.globalAlpha = k * min(1, u * 5); lugar(cos(a) * r, sin(a) * r, t * 7 + i, 1 - .65 * w, () => estrella(12, 5.6, 5, i % 2 ? '#ffd22e' : '#ff8fc0', '#6b2440', 2)); }
-      for (let i = 0; i < 3; i++) { const u = (t * 2.2 + i / 3) % 1; g.globalAlpha = k * sin(PI * u) * .6; frente(max(5, 44 * (1 - u) + 6), 5, 22, i, .3, '#ffffff'); }
-    });
-  };
-
   // ================================================================ Lobezno: Frenesí
   const GR = ['#3a0508', '#c2141c', '#ff5a2a', '#ffd98a'];
   S.garras = (Q, t) => {

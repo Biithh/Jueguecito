@@ -51,11 +51,7 @@ function brRallyFx(Q, cx, cy, lay) {
     if (lay === 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.3 + 0.1 * Math.sin(t * 5)) * k; g.drawImage(rkGlowSpr(BR_GOLD), x - 45, y - 45, 90, 90); g.globalCompositeOperation = 'source-over'; }
     else { g.globalAlpha = 0.85 * k; g.strokeStyle = `rgb(${BR_GOLD})`; g.lineWidth = 2.2; for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 0.6; g.beginPath(); g.arc(x, y, O.r + 6, a, a + 0.7); g.stroke(); } }   // placas de armadura doradas
   }
-  if (lay === 1) {   // estandarte que ondea sobre ella
-    const x = Q.x - cx + 10, y = Q.y - cy - Q.r - 6; g.globalAlpha = k; g.strokeStyle = '#78350f'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y + 10); g.lineTo(x, y - 30); g.stroke();
-    g.fillStyle = '#ea580c'; g.beginPath(); g.moveTo(x, y - 30); for (let i = 0; i <= 6; i++) g.lineTo(x + i * 4, y - 30 + Math.sin(t * 8 + i) * 2); for (let i = 6; i >= 0; i--) g.lineTo(x + i * 4, y - 16 + Math.sin(t * 8 + i) * 2); g.closePath(); g.fill();
-    g.fillStyle = `rgb(${BR_GOLD})`; g.beginPath(); g.arc(x + 12, y - 23 + Math.sin(t * 8 + 3) * 2, 3, 0, TAU); g.fill();
-  }
+  if (lay === 1) Nuevas.F.bandera(g, Q.x - cx, Q.y - cy, t, t - st.rally.t0, Q.rally, st.rally);   // la bandera (nuevas-17.js)
   g.globalAlpha = 1;
 }
 
