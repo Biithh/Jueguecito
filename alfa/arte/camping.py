@@ -150,7 +150,7 @@ def tiendas():   # corro de tiendas de colores con su fogata
     for i, c in enumerate(col):
         a = i*TAU/7+.5
         if abs((a+.75+math.pi) % TAU-math.pi) < .4: continue
-        px, py = x+math.cos(a)*205, y+math.sin(a)*195; tienda(px, py, 104, 88, a, c, '#f0e6cc', 54); qx, qy = x+math.cos(a+.38)*165, y+math.sin(a+.38)*160; mochila(qx, qy, col[(i+3) % 7]) if i % 2 else barril(qx, qy, 12)
+        px, py = x+math.cos(a)*205, y+math.sin(a)*195; tp = ('iglu', 'tunel', 'cono', 'iglu', 'lisa', 'tunel', 'iglu')[i]; tienda(px, py, 108 if tp != 'tunel' else 116, 96 if tp != 'tunel' else 80, a+math.pi, c, ('#f0e6cc', '#2f4a63', '#e8d3a0', '#fbf3dc', '#efe2c4', '#f2c14a', '#33415c')[i], 50, tp); qx, qy = x+math.cos(a+.38)*165, y+math.sin(a+.38)*160; mochila(qx, qy, col[(i+3) % 7]) if i % 2 else barril(qx, qy, 12)
     for i in range(6): a = i*TAU/6+.2; q = a+math.pi/2; px, py = x+math.cos(a)*82, y+math.sin(a)*82; tronco((px-math.cos(q)*22, py-math.sin(q)*22), (px+math.cos(q)*22, py+math.sin(q)*22), 10, gz(px, py)); solcaja(px, py, 46, 18, q, 0)
     L = [(x+math.cos(a)*275, y+math.sin(a)*255) for a in np.linspace(.2, 5.4, 7)]; [poste(*q, 62) for q in L]; [guirnalda(*p, *q, 74, n=13) for p, q in zip(L, L[1:])]
 def mochila(x, y, c): z = gz(x, y); B(cloth()).add(tr(cbox(20, 26, 26, 6), x, y, z, rot=.4), c); B(cloth(), True).add(tr(tr(tube([(-14, 0, 0), (14, 0, 0)], 6, 12), 0, 0, 30), x, y, z, rot=2), '#e8dcc0'); B(leaf()).add(tr(cbox(9, 14, 12, 3), x+13, y+4, z), '#7a4a2a'); sol(x, y, 14)
