@@ -96,12 +96,13 @@
   // ---------------------------------------------------------------- Escopetera: cada disparo del Aliento de dragón suelta una llamarada en abanico
   V.esllama = { a(z, t, f) {
     const g = ctx, L = 140 * sal(min(1, f * 1.7)), k = 1 - sua((f - .35) / .65); if (k <= 0) return; g.save(); g.rotate(z.a); luz(60, 0, 110, '255,120,40', .55 * k);
-    const hu = 34 + L * .62 * sua((f - .28) / .72), m = 5, lob = (e, c, b) => {   // una bocanada en abanico: panza redonda con cinco lóbulos que se deshace por detrás
-      const am = .46 * (.5 + .5 * e), R = 34 + L * (.5 + .5 * e) * (1 - .1 * (1 - e)); if (R < hu + 6) return; const pt = (a, r) => [cos(a) * r, sin(a) * r]; g.beginPath(); g.moveTo(...pt(-am * .35, hu)); g.quadraticCurveTo(...pt(-am * .9, (hu + R) * .46), ...pt(-am, R * .8));
-      for (let i = 0; i < m; i++) { const a0 = -am + 2 * am * i / m, a1 = a0 + 2 * am / m, h = R * (1 + .2 * sin(t * 33 + i * 2.4 + z.seed) - .05 * (i % 2)); g.bezierCurveTo(...pt(a0 - .05, h * 1.05), ...pt(a1 + .05, h * 1.05), ...pt(a1, R * (i === m - 1 ? .8 : .88 + .03 * sin(i * 3)))); }
-      g.quadraticCurveTo(...pt(am * .9, (hu + R) * .46), ...pt(am * .35, hu)); g.quadraticCurveTo(...pt(0, hu + 12), ...pt(-am * .35, hu)); g.closePath(); g.fillStyle = c; g.fill(); if (b) { g.strokeStyle = b; g.lineWidth = 2.4; g.lineJoin = 'round'; g.stroke(); }
-    };
-    g.globalAlpha = min(1, k * 1.8); lob(1, '#e8481a', '#5c1006'); lob(.7, '#ff9a2e'); lob(.3, '#fff0a8');
+    // bocanadas alargadas que salen del cañón, se ensanchan y se deshacen empezando por detrás; juntas hacen una sola nube de fuego con tres tonos
+    const B = []; for (let i = 0; i < 15; i++) {
+      const u = (i % 5) / 4 - .5, fila = floor(i / 5), h = .3 + fila * .33 + (sd(z.seed + i * 3) - .5) * .14, a = u * .86 * (.5 + .5 * fila / 2) + (sd(z.seed + i) - .5) * .1, d = 26 + L * h, q = f * 1.9 - (.25 + h * .75), R = (8.5 + 15 * h) * sal(min(1, f * 5 / (.5 + h))) * (q > 0 ? max(0, 1 - q * 1.5) : 1) * (1 - .12 * abs(u)); if (R > 1.5) B.push([cos(a) * d, sin(a) * d, a, R, h]);
+    }
+    const capa = (e, atras, c) => { g.fillStyle = c; g.beginPath(); for (const [x, y, a, R, h] of B) { const r = R * e - (e < .78 ? h * 9 : 0); if (r < 1) continue; const w = r * (1.55 + .12 * sin(t * 30 + R)); g.moveTo(x - cos(a) * atras + cos(a) * w, y - sin(a) * atras + sin(a) * w); g.ellipse(x - cos(a) * atras, y - sin(a) * atras, w, r, a, 0, TAU); } g.fill(); };
+    const bo = f < .4 ? sal(min(1, f * 8)) * (1 - sua((f - .15) / .25)) : 0; if (bo > .05) { g.fillStyle = '#5c1006'; g.beginPath(); g.ellipse(30, 0, 24 * bo + 2.4, 9 * bo + 2.4, 0, 0, TAU); g.fill(); }
+    capa(1.13, 0, '#5c1006'); capa(1, 0, '#e8481a'); if (bo > .05) { g.fillStyle = '#ff9a2e'; g.beginPath(); g.ellipse(30, 0, 24 * bo, 9 * bo, 0, 0, TAU); g.fill(); } capa(.8, 5, '#ff9a2e'); if (f < .55) capa(.76 * (1 - f * .7), 12, '#ffdf7a');
     if (!pocos()) for (let i = 0; i < 7; i++) { const a = (sd(z.seed + i) - .5) * .95, d = 40 + (L + 30) * sal(f * 1.2) * (.6 + .5 * sd(i * 3)); g.fillStyle = i % 2 ? '#ffb347' : '#e8481a'; circle(cos(a) * d, sin(a) * d, 3.6 * (1 - f)); g.fill(); }
     g.restore();
   } };

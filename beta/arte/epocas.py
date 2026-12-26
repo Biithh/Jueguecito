@@ -414,7 +414,50 @@ def eg_aldea():   # casas de adobe con terrados, toldos y palomar; huertos regad
     for x, y in ((1420, 1720), (1680, 1700), (1940, 1720), (1540, 1960), (1820, 1960)):   # mastabas
         for k in range(3): cj(x, y, 170-k*26, 104-k*22, 15, ['#d8b27a', '#cda468', '#e0c08c'][k], stone(), gz(x, y)-2+k*14, 4)
         cj(x-88, y, 10, 30, 34, '#2a1a12', soil(), gz(x, y)); slab(sbox(x-30, y-5, x+30, y+5), 30, gz(x, y)+44.6, '#2f6f8a', gloss(), .3); solcaja(x, y, 170, 104)
-    for x, y in ((1300, 1560), (1310, 1840), (2090, 1560)): anfora(x, y, 1.1); sol(x, y, 14)
+    for x, y in ((1300, 1560), (1448, 1846), (2090, 1560)): anfora(x, y, 1.1); sol(x, y, 14)
+    eg_tumba()
+TUMBA = (1150, 1838, 1392, 2054)
+def eg_tumba():   # sepultura a medio excavar: brocal de sillares, escalera al sur y, dentro, la barca del sol sobre un cielo de estrellas pintado en el suelo
+    r0, n0 = RNG.getstate(), NR.bit_generator.state; seed(2323); st, gl, go, wd, so, cl = stone(), gloss(), gold(), wood(), soil(), cloth(); x0, y0, x1, y1 = TUMBA; H = sbox(*TUMBA); cx, cy = (x0+x1)/2, (y0+y1)/2-22; Z = -M.hondo+7; hoyo(H)
+    slab(H.buffer(3), Z-6, Z, '#1f4a72', gl, .3); FO = sbox(x0+17, y0+17, x1-17, y1-74)   # el cielo: azul de noche con estrellas de cinco puntas y una cenefa de lotos
+    def astro(x, y, r, c='#ffd977', q=0): B(go).add(prism(Polygon([(x+math.cos(q+k*TAU/10)*r*(1 if k % 2 == 0 else .42), y+math.sin(q+k*TAU/10)*r*(1 if k % 2 == 0 else .42)) for k in range(10)]), Z, Z+1.6, .3), c)
+    for r, c, z in ((FO.difference(FO.buffer(-5)), '#e0a83a', 2), (FO.buffer(-5).difference(FO.buffer(-14)), '#b8452f', 1.6), (FO.buffer(-14).difference(FO.buffer(-17)), '#f0e2bc', 2)): slab(r, Z, Z+z, c, gl, .3)
+    for i in range(9):
+        for j in range(6): x, y = x0+45+i*19+(j % 2)*9, y0+45+j*20; FO.buffer(-22).contains(Point(x, y)) and astro(x, y, 5.2, q=.3*(i+j))
+    for q in range(3):   # muros: tres hiladas vistas desde arriba, cada una un poco más metida, y jeroglíficos pintados en la de arriba
+        for hor, s in ((1, -1), (1, 1), (0, -1), (0, 1)):
+            L = (x1-x0) if hor else (y1-y0); u = 0
+            while u < L-4:
+                w = min(RNG.uniform(27, 42), L-u); w = L-u if L-u-w < 14 else w; p = u+w/2; u += w
+                if hor and s > 0 and abs(x0+p-cx) < 40: continue
+                e = 9-q*4; X, Y = (x0+p, (y1 if s > 0 else y0)-s*e) if hor else ((x1 if s > 0 else x0)-s*e, y0+p); B(st).add(tr(cbox(w-1.3 if hor else 13, 13 if hor else w-1.3, 15, 2.2), X, Y, Z+q*15.4+RNG.uniform(-.5, .5)), jit(['#c89c62', '#d6ae74', '#e2c08c'][q], .06))
+    for u in range(int((x1-x0)/36)+1):   # brocal de losas grandes alrededor del hueco
+        for s in (-1, 1):
+            x = x0-6+u*36; (s > 0 and abs(x-cx) < 52) or B(st).add(tr(cbox(34, 21, 9, 2.6), x, (y1+11 if s > 0 else y0-11), -1+RNG.uniform(-.7, .7), rot=RNG.gauss(0, .025)), jit('#e6c894', .06))
+    for u in range(int((y1-y0)/36)+1):
+        for s in (-1, 1): B(st).add(tr(cbox(21, 34, 9, 2.6), (x1+11 if s > 0 else x0-11), y0+14+u*36, -1+RNG.uniform(-.7, .7), rot=RNG.gauss(0, .025)), jit('#e6c894', .06))
+    for k in range(6): B(st).add(tr(cbox(66, 13.4, 7.6*(k+1), 1.6), cx, y1-70+k*13.6, Z), jit(['#d8b27a', '#e6c894'][k % 2], .04))   # escalera
+    for s in (-1, 1):   # dos chacales que guardan la bajada
+        B(st).add(tr(cbox(22, 40, 14, 2.4), cx+s*56, y1+26, -1), '#c89c62'); B(gl, True).add(tube(cur([(cx+s*56, y1+40, 17), (cx+s*56, y1+26, 20), (cx+s*56, y1+15, 20), (cx+s*56, y1+8, 22)]), 6.4, 12), '#23262e'); B(gl, True).add(tube([(cx+s*56, y1+10, 24), (cx+s*56, y1+1, 23)], 4, 10, 1.8), '#23262e')
+        for e in (-1, 1): B(gl, True).add(tube([(cx+s*56+e*3, y1+14, 26), (cx+s*56+e*4.6, y1+18, 32)], 2.2, 8, .6), '#2e323c'); B(go, True).add(tube([(cx+s*56-5, y1+20, 25), (cx+s*56+5, y1+20, 25)], 1.6, 8), '#ffd060')
+    def barca():   # casco de papiro con las puntas alzadas, cabina con toldo, el disco del sol y los remos
+        P = cur([(-88, 0), (-70, -9), (-34, -20), (0, -23), (34, -20), (70, -9), (88, 0), (70, 9), (34, 20), (0, 23), (-34, 20), (-70, 9)], 3); B(wd).add(prism(Polygon(P), 4, 20, 4), '#b8823f'); B(wd).add(prism(Polygon(P).buffer(-4.5), 18, 21.5, .6), '#dcb06a')
+        for k in range(-6, 7): w = 21*math.sqrt(max(0, 1-(k*12/90)**2)); B(wd).add(tr(cbox(1.3, w*1.7, 1, .2), k*12, 0, 21.4), '#a87434')
+        for s in (-1, 1):
+            B(go, True).add(tube(cur([(s*62, 0, 20), (s*84, 0, 25), (s*95, 0, 36), (s*90, 0, 46)]), 5, 12, 3), '#e8b84a'); B(gl, True).add(tr(cyl(4.6, 4, 14, 1), s*90, 0, 45), '#3f9a8a')
+            for k in range(4): B(wd, True).add(tube([(-34+k*22, s*17, 24), (-46+k*22, s*42, 9)], 1.5, 8), '#7a4f28'); B(gl).add(prism(shapely.affinity.rotate(shapely.affinity.scale(circle(-48+k*22, s*45, 6, 16), .6, 1.25), -s*22), 6, 8.4, .6), ['#c8482e', '#2f7fa0'][k % 2])
+        B(wd).add(tr(cbox(46, 30, 17, 2), -14, 0, 21), '#8a5a30'); [B(cl).add(tr(cbox(7.4, 34, 2.4, .5), -36+k*7.4, 0, 39+.5*math.sin(k*1.3)), ['#f4ead0', '#c8482e'][k % 2]) for k in range(7)]
+        B(go, True).add(tr(cyl(15, 5, 40, 1.8), 37, 0, 24), '#ffc83a'); B(gl, True).add(tr(cyl(11.6, 1.4, 36, .5), 37, 0, 28.6), '#d8472a'); B(go, True).add(tr(cyl(5, 1.6, 24, .6), 37, 0, 29.8), '#ffe28a')
+    grupo(barca, cx, cy, Z+2, -.12)
+    def vaso(x, y, c, t, s=1): B(gl, True).add(tr(lathe([(6*s, 0), (9.4*s, 9*s), (9*s, 15*s), (6*s, 20*s), (5.4*s, 22*s)], 24), x, y, Z), c); B(gl, True).add(tr((ball(1, 16, True)[0]*np.array([5.6*s, 5.6*s, 5*s]), ball(1, 16, True)[1]), x, y, Z+24*s), t)
+    for k, t in enumerate(('#c8482e', '#2f7fa0', '#3f9a8a', '#e0a83a')): vaso(x0+33+k*0, y1-66+0*k, '#e8d8b4', t) if k == 0 else vaso(x0+33+(k % 2)*21, y1-66+(k//2)*21, '#e8d8b4', t)
+    for x, y in ((x0+30, y0+30), (x1-30, y0+30)): B(gl, True).add(tr(lathe([(4, 0), (6, 3), (3, 8), (9, 15), (8, 16)], 18), x, y, Z), '#a5532f'); B(glow(4), True).add(tr((ball(1, 12)[0]*np.array([3.6, 3.6, 7]), ball(1, 12)[1]), x, y, Z+21), '#ffb84a')
+    B(wd).add(tr(cbox(36, 23, 16, 2), x1-44, y1-46, Z, rot=.3), '#7a4a28'); [B(go, True).add(tr(cyl(3, 1.2, 12, .3), x1-44+RNG.gauss(0, 12), y1-46+RNG.gauss(0, 9), Z+16+RNG.uniform(0, 3)), '#ffd95a') for _ in range(22)]
+    for a, b, r, h in ((x1-8, y0+92, 40, 34), (x0+70, y0+4, 34, 28)):   # arena que vuelve a colarse por los cantos
+        n, m = 40, 12; T_ = np.linspace(0, TAU, n, endpoint=False); f = 1+.14*np.sin(T_*3+a)+.07*np.sin(T_*5+b); V = [(math.cos(t)*r*(1-i/m)*g, math.sin(t)*r*.8*(1-i/m)*g, h*(1-(1-i/m)**2)**1.3-(4 if i == 0 else 0)) for i in range(m) for t, g in zip(T_, f)]+[(0, 0, h)]
+        B(so, True).add(tr((np.array(V), [[i*n+k, i*n+(k+1) % n, (i+1)*n+(k+1) % n, (i+1)*n+k] for i in range(m-1) for k in range(n)]+[[(m-1)*n+k, (m-1)*n+(k+1) % n, m*n] for k in range(n)]), a, b, Z), '#dcb27a')
+    DATA['agua'] += [[a, b, 19] for a in range(x0+13, x1, 27) for b in range(y0+13, y1+4, 27)]+[[cx+q*56, y1+24, 15] for q in (-1, 1)]
+    luz(cx, cy, 170, '255,190,90', .16); lamp(cx, cy, 60, '#ffb866', 26, 40); RNG.setstate(r0); NR.bit_generator.state = n0
 def eg_campo():
     TR = unary_union([suave(LineString(q)).buffer(w) for q, w in (([(C, 1500), (1080, 1640), (900, 1640), (700, 1660)], 30), ([(1120, 1500), (1240, 1640), (1420, 1820), (1700, 1840), (2050, 1850)], 32), ([(C, 700), (1120, 560), (1180, 380), (1240, 100)], 30), ([(900, 960), (800, 800), (760, 600), (730, 300)], 26), ([(710, 1660), (710, 1900), (850, 1880), (900, 2100)], 26))]); shapely.prepare(TR)
     def cf(X, Y, Z):
@@ -422,8 +465,8 @@ def eg_campo():
         v = sm((150-shapely.distance(M.NI, P_)+fnoise(X, Y, .012, 184, 3)*90)/90)[..., None]*.9; return c*(1-v)+(lin('#7a7a3c')*n+lin('#8f8246')*(1-n))*v
     suelo(cf, 6); RV = M.NI.buffer(150).difference(M.NI.buffer(8)).difference(unary_union([sbox(420, 1010, 900, 1190), sbox(430, 110, 730, 620)]+[sbox(x, y, x+w, y+h) for x, y, w, h in DATA['wall']])).intersection(SB); X, Y = pts_in(RV, 5200); k = fnoise(X, Y, .012, 184, 3) > -.3; briznas(unary_union([Point(a, b).buffer(10, 4) for a, b in zip(X[k], Y[k])]), .05, ('#5a7a30', '#a0b050', '#b0b858'), (7, 16), 2.6)
     zp = RV.buffer(-20); [copa(x, y, RNG.uniform(56, 78), 'p', i % 2, trunk='#8a6440') for i, (x, y) in enumerate(dispersa(zp, 13, 120, 41)) if libre_(x, y, 26)]
-    zona = SB.buffer(-50).difference(unary_union([M.NI.buffer(180), TR.buffer(30), circle(C, C, 330), sbox(400, 960, 1560, 1240)])); [copa(x, y, RNG.uniform(52, 70), 'p', i % 2, trunk='#8a6440') for i, (x, y) in enumerate(dispersa(zona, 9, 260, 42)) if libre_(x, y, 50)]; rocas([(x, y, RNG.uniform(8, 20)) for x, y in dispersa(zona, 26, 110, 43) if libre_(x, y, 30)], ['#c8a066', '#b48c54', '#d8b47c'])
-    X, Y = pts_in(zona, 420); matas(X, Y, 9, ['#8a8a4a', '#a89a58'], ['#e8c860'], 8, 2)
+    zona = SB.buffer(-50).difference(unary_union([M.NI.buffer(180), TR.buffer(30), circle(C, C, 330), sbox(400, 960, 1560, 1240)])); [copa(x, y, RNG.uniform(52, 70), 'p', i % 2, trunk='#8a6440') for i, (x, y) in enumerate(dispersa(zona, 9, 260, 42)) if libre_(x, y, 50)]; rocas([q for q in [(x, y, RNG.uniform(8, 20)) for x, y in dispersa(zona, 26, 110, 43) if libre_(x, y, 30)] if not sbox(*TUMBA).buffer(34).contains(Point(q[0], q[1]))], ['#c8a066', '#b48c54', '#d8b47c'])
+    X, Y = pts_in(zona, 420); k = ~((X > TUMBA[0]-34) & (X < TUMBA[2]+34) & (Y > TUMBA[1]-34) & (Y < TUMBA[3]+48)); X, Y = X[k], Y[k]; matas(X, Y, 9, ['#8a8a4a', '#a89a58'], ['#e8c860'], 8, 2)
 # ================================================================ 7 · hielo: un galeón atrapado en el lago helado, dos grietas con puentes de hielo, iglús y un bosque de cristales
 LAGO = irreg(shapely.affinity.scale(circle(1610, 520, 400, 60), 1.15, .9), -26, 30, 6, 110); GRI = [suave(LineString([(300, -80), (380, 240), (560, 480), (600, 760), (420, 1000), (380, 1240), (180, 1420), (-80, 1500)])), suave(LineString([(2280, 1160), (2000, 1240), (1780, 1240), (1640, 1420), (1660, 1660), (1500, 1880), (1520, 2280)]))]; shapely.prepare(LAGO); NV = A.NV
 def ghf(X, Y): return (12*fnoise(X, Y, .006, 71, 3)+2.2*np.sin((X*.5+Y*.85)*.09+3*fnoise(X, Y, .012, 72, 2)))*A.llano(X, Y)*sm((shapely.distance(LAGO, shapely.points(X, Y)))/110)

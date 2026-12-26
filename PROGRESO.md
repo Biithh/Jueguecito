@@ -2993,3 +2993,8 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - Comprobado: todos los personajes, los siete modos, expedición, nave, vuelta a la base, jugador nuevo, en línea simulado, los dos motores, ordenador y móvil. Durante el ensayo no se guarda nada.
 - Arreglado: el aviso de los rayos decía «Mueve el ratón» en el móvil.
 - **Sin probar**: en un móvil y un ordenador de verdad.
+
+## Beta · Lo de la alfa: personajes, combate y mapas (26-12-2026)
+- **Personajes** (solo aspecto): Hornet, Escopetera, Doom Slayer, Eren, Levi, Mikasa, Depredador, Kratos, Aang, Shang-Chi, Gemini, Invencible, rayo de los ojos y jaula de Linterna Verde. Grok, sin textos encima de las cifras. Los ninjas, Eagly y la granada de Bakugo ya estaban bien.
+- **Combate**: tres formas de suelo roto con la luz de cada poder, seis balas de jefe nuevas y copas que se apartan con la ulti. Arreglado: las balas de los jefes salían medio transparentes.
+- **Mapas**: quince al día con la alfa (agua, islote del Barco, mercado de Cubos, laboratorio de la Nave, planeta de la Estación, charca de El Claro). Agencia a nuestra manera: agua en cinco épocas, tumba de la barca del sol, charcos medievales y filo roto en el túnel del tiempo.

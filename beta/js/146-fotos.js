@@ -26,7 +26,7 @@ function ftGen() {   // lo que choca: igual en todos los jugadores, así que al 
   if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
 function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro
-function ftPreload(k) { Baldosas.trae(k); if (k === 'barco') artGet('fx-remolino'); if (FT_LINDE[k]) artGet('linde-' + FT_LINDE[k]); }
+function ftPreload(k) { Baldosas.trae(k); if (k === 'barco') artGet('fx-remolino'); if (k === 'agencia') artGet('borde-' + curEra); if (FT_LINDE[k]) artGet('linde-' + FT_LINDE[k]); }
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 function ftFloor(cx, cy) {
   const g = ctx, F = FT[curBiome], t = game.t, low = OPT.fx === 'bajo';

@@ -662,7 +662,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !ne
 
 // =============================================================== utilidades de juego
 function updateCam(dt) {
-  const mg = curBiome === 'base' ? 250 : FT_LINDE[curBiome] && !dhOn() ? 66 : 0;   // en la base la cámara asoma por encima de la muralla; en los mapas abiertos, lo justo para ver qué los cierra
+  const mg = curBiome === 'base' ? 250 : FT_LINDE[curBiome] && !dhOn() ? 66 : curBiome === 'agencia' ? 84 : 0;   // en la base la cámara asoma por encima de la muralla; en los mapas abiertos, lo justo para ver qué los cierra
   const tx = VW >= WORLD.w + mg * 2 ? (WORLD.w - VW) / 2 : clamp(P.x - VW / 2, -mg, WORLD.w + mg - VW);
   const ty = VH >= WORLD.h + mg * 2 ? (WORLD.h - VH) / 2 : clamp(P.y - VH / 2, -mg, WORLD.h + mg - VH);
   if (!dt) { cam.x = tx; cam.y = ty; return; }

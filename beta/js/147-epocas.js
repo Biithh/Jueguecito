@@ -159,12 +159,24 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
     },
   };
   // ---------------------------------------------------------------- lo que se ve fuera del mapa en pantallas anchas: la época flota en el túnel del tiempo
+  // el filo roto de la época (hoja de arte/bordes.py): placas que se separan pegadas al mapa y, más lejos, islotes que flotan
+  let BO = ''; const FD = 98, FK = 1.5, FH = 147, filo = (g, cx, cy, t, low) => {
+    const bo = 'borde-' + curEra, im = artGet(bo); if (bo !== BO) { delete ARTS[BO]; BO = bo; } if (!im || !im.width) return; const LT = W + 2 * FD, C0 = 210;
+    for (let n = 0; n < (low ? 5 : 10); n++) {   // islotes
+      const l = (n * 7 + 2) % 4, u = (srnd(n, 941) + t * 0.004 * (n % 2 ? 1 : -1) + 9) % 1 * (W + 200) - 100, d = 74 + srnd(n, 942) * 60 + Math.sin(t * 0.4 + n) * 7, x = (l === 0 ? -d : l === 1 ? W + d : u) - cx, y = (l === 2 ? -d : l === 3 ? W + d : u) - cy; if (x < -80 || y < -80 || x > VW + 80 || y > VH + 80) continue;
+      g.save(); g.translate(x, y); g.rotate(Math.sin(t * 0.3 + n * 2) * 0.09); const k = 0.96 + 0.04 * Math.sin(t * 0.5 + n * 3); g.drawImage(im, n * C0, FH * 4, C0, C0, -70 * k, -70 * k, 140 * k, 140 * k); g.restore();
+    }
+    for (let l = 0; l < 4; l++) {   // las cuatro orillas: solo el tramo que se ve
+      const hz = l < 2, u0 = Math.max(-FD, hz ? cx : cy), u1 = Math.min(W + FD, (hz ? cx + VW : cy + VH)), v = l % 2 ? W : -FD, q = v - (hz ? cy : cx); if (u1 <= u0 || q > (hz ? VH : VW) || q + FD < 0) continue; const s0 = Math.floor((u0 + FD) * FK), s1 = Math.min(im.width, Math.ceil((u1 + FD) * FK)), a0 = s0 / FK - FD - (hz ? cx : cy);
+      if (hz) g.drawImage(im, s0, l * FH, s1 - s0, FH, a0, q, (s1 - s0) / FK, FD); else { g.save(); g.transform(0, 1, 1, 0, 0, 0); g.drawImage(im, s0, l * FH, s1 - s0, FH, a0, q, (s1 - s0) / FK, FD); g.restore(); }
+    }
+  };
   const tunel = (g, cx, cy, t, low) => {
     if (cx >= 0 && cy >= 0 && cx + VW <= W && cy + VH <= W) return; const X = C - cx, Y = C - cy; g.save(); g.fillStyle = '#120a14'; g.fillRect(0, 0, VW, VH); g.beginPath(); g.rect(0, 0, VW, VH); g.rect(-cx, -cy, W, W); g.clip('evenodd'); g.globalCompositeOperation = 'screen';
     for (let k = 0; k < 5; k++) { const a = t * 0.05 + k * TAU / 5; g.globalAlpha = 0.34; g.drawImage(cdSoft(k % 2 ? '150,70,20' : '70,40,130'), X + Math.cos(a) * 1350 - 620, Y + Math.sin(a) * 1200 - 620, 1240, 1240); }
     g.lineCap = 'round'; for (let k = 0; k < (low ? 8 : 20); k++) { const f = (k / 20 + t * 0.018) % 1, R = 1120 + f * 900, w = (0.1 + srnd(k, 901) * 0.16) * (k % 2 ? 1 : -1), a0 = srnd(k, 902) * TAU + t * w, L = 0.35 + srnd(k, 903) * 1.3; g.globalAlpha = 0.5 * Math.sin(Math.PI * f); g.strokeStyle = ['#ffb45a', '#c88aff', '#ffe0a8'][k % 3]; g.lineWidth = 1 + srnd(k, 904) * 3; g.beginPath(); g.arc(X, Y, R, a0, a0 + L); g.stroke(); }
     for (let k = 0; k < (low ? 5 : 12); k++) { const u = t * (0.02 + srnd(k, 905) * 0.03) + srnd(k, 906), a = u * TAU, R = 1200 + srnd(k, 907) * 420, x = X + Math.cos(a) * R, y = Y + Math.sin(a) * R * 0.9, r = 9 + srnd(k, 908) * 20; if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) continue; g.save(); g.translate(x, y); g.rotate(Math.sin(t * 0.5 + k) * 0.5); g.globalAlpha = 0.55; g.strokeStyle = k % 2 ? '#ffc27a' : '#d8b0ff'; g.lineWidth = 2; efCirc(g, 0, 0, r); g.beginPath(); for (const [w, l] of [[1.4, 0.72], [0.2, 0.46]]) { g.moveTo(0, 0); g.lineTo(Math.cos(t * w + k) * r * l, Math.sin(t * w + k) * r * l); } for (let q = 0; q < 12; q++) { const b = q * TAU / 12; g.moveTo(Math.cos(b) * r * 0.86, Math.sin(b) * r * 0.86); g.lineTo(Math.cos(b) * r * 0.96, Math.sin(b) * r * 0.96); } g.stroke(); g.restore(); }   // relojes perdidos
-    for (const [x, y, w, h] of [[-cx - 46, -cy, 92, W], [W - cx - 46, -cy, 92, W], [-cx, -cy - 46, W, 92], [-cx, W - cy - 46, W, 92]]) { g.globalAlpha = 0.4 + 0.08 * Math.sin(t * 2); g.drawImage(cdSoft('255,170,80'), x, y - (h > w ? 200 : 0), w, h + (h > w ? 400 : 0)); } g.restore(); g.globalAlpha = 1;
+    for (const [x, y, w, h] of [[-cx - 46, -cy, 92, W], [W - cx - 46, -cy, 92, W], [-cx, -cy - 46, W, 92], [-cx, W - cy - 46, W, 92]]) { g.globalAlpha = 0.4 + 0.08 * Math.sin(t * 2); g.drawImage(cdSoft('255,170,80'), x, y - (h > w ? 200 : 0), w, h + (h > w ? 400 : 0)); } g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; filo(g, cx, cy, t, low); g.restore(); g.globalAlpha = 1;
   };
   const LUZ = { oficina: 0.14, prehistoria: 0.1, vikinga: 0.14, medieval: 0.12, futuro: 0.2, oeste: 0.08, egipto: 0.06, hielo: 0.03, destruccion: 0.2 }; Object.defineProperty(BIOMES.agencia, 'dark', { get: () => LUZ[curEra] });   // la penumbra de cada época
   for (const k of ERA) { const E = EP[k], f = E.ground; E.bajo = tunel; E.ground = function (g, t, low) { manecillas(g, t); f.call(E, g, t, low); }; }

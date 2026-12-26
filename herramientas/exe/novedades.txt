@@ -1,4 +1,12 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Doce personajes con técnicas rehechas: Hornet lanza su aguja con un hilo de seda, la Escopetera suelta llamaradas en su ulti, Doom Slayer saca la BFG de verdad, y Kratos, Aang, Shang-Chi, Gemini, Invencible, Superman, Linterna Verde, Eren y Depredador estrenan armas y efectos.
+- Cada golpe fuerte rompe el suelo a su manera: losas levantadas, anillos hundidos o una telaraña de grietas, con la luz del poder que lo ha hecho.
+- Los jefes disparan proyectiles propios: gemas, cuarzos, esquirlas, púas, ascuas y ojos que parpadean.
+- Las copas de los árboles se apartan mientras lanzas una ulti, para que se vea bien.
+- Agua nueva, con fondo y orilla, en quince mapas y cinco épocas de la Agencia del Tiempo.
+- El Barco tiene un islote con faro, casa y huerto. Cubos, un mercado. La Nave, un laboratorio con criaturas que se mueven en sus tanques. La Estación, un planeta y una luna nuevos.
+- Agencia del Tiempo: el borde de cada época está roto y flota en el túnel del tiempo. En Egipto hay una tumba abierta con la barca del sol, y en la época medieval, charcos con el cielo reflejado.
+- Los bocadillos de Grok ya no tapan los números de daño.
 - Pantalla de carga antes de cada partida: la cápsula vuela hasta que tu personaje, sus técnicas, el mapa y los enemigos están preparados. Así no hay tirones la primera vez que usas algo.
 - Al abrir el juego, el botón «Jugar» enseña cómo se carga la base y se entra con todo listo.
 - Mucho más fluido en el ordenador y en el móvil, con la misma calidad de imagen: la tarjeta gráfica recibe menos de la mitad de órdenes en cada fotograma.
