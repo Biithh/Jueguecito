@@ -1896,6 +1896,7 @@ function drawBullet(b, cx, cy) {
     case 'plasma':
       if (irOwn(b)) { drawIrRepulsor(b, x, y, a); break; }   // repulsor de Armadura (83-ironman.js)
       if (b.ard) { drawArBall(b, x, y); break; }
+      if (b.bfg) { bfBola(ctx, b, x, y, a); break; }   // 162-alardes.js
       if (b.style === 'plasma' && P && P.c.id === 'chatgpt') { drawGptTok(b, x, y, a); break; }
       if (P && P.c.id === 'forjadora') { if (b.style === 'ki') drawGlBall(b, x, y); else drawGlBolt(b, x, y); break; }   // 43-forjadora.js
       if (P && P.c.id === 'vegeta' && b.style === 'ki') { drawVgKi(b, x, y, a); break; }   // 88-vegeta.js
