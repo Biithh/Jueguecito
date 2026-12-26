@@ -18,7 +18,7 @@ function ftGen() {   // lo que choca: igual en todos los jugadores, así que al 
 }
 function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro
 const FT_HOJA = new Set('barco bosque camping cementerio ciudad claro coliseo cristal cubos desierto estrella hogwarts jurasico laberinto namek nave nieve ooo pantano reino sanctum shibuya super tren'.split(' '));
-function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); if (FT_HOJA.has(k)) artGet(k + '-piezas'); for (const c of Object.values(FT[k].copa || {})) artGet(c[0]); } }   // foto, miniatura y hojas de piezas y copas: así nada aparece de golpe con la partida empezada
+function ftPreload(k) { if (k && ftOn(k)) { ftArt(k); artGet(ftNom(k) + '-s'); if (FT_HOJA.has(k)) artGet(k + '-piezas'); if (FT_LINDE[k]) artGet('linde-' + FT_LINDE[k]); for (const c of Object.values(FT[k].copa || {})) artGet(c[0]); } }   // foto, miniatura y hojas de piezas y copas: así nada aparece de golpe con la partida empezada
 function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ARTS[q], go = () => FT_DATA[k].caja ? g.drawImage(im, 0, 0, im.naturalWidth, im.naturalWidth, 0, 0, S, S) : g.drawImage(im, 0, 0, S, S); g.fillStyle = BIOMES[k].base; g.fillRect(0, 0, S, S); if (im.ok) go(); else im.addEventListener('load', go); }
 const FT_TEL = { v: 1, t: null };
 function ftTelon(cx, cy) {   // telón de entrada: el mapa se descubre desde quien juega en cuanto su foto y sus piezas están listas (como mucho, segundo y medio)
@@ -75,12 +75,21 @@ function ftNoria(g, x, y, k, rot, t, w) {   // rueda de molino modelada: 6 fotog
   if (OPT.fx !== 'bajo') { const s = Math.sign(w) || 1; for (let i = 0; i < 18; i++) { const u = (t * 1.3 + srnd(i, 1111)) % 1, b = 2 + srnd(i, 1113) * 4; g.globalAlpha = 0.8 * (1 - u) * Math.min(1, u * 6); g.drawImage(cdSoft('236,252,255'), (srnd(i, 1112) - 0.5) * 48 - b, s * (54 + u * 22) - Math.sin(Math.PI * u) * 9 - b, b * 2, b * 2); } }   // el agua que salta al entrar cada pala
   g.restore(); g.globalAlpha = 1;
 }
+// lindes (arte/lindes.py): en los mapas abiertos la cámara asoma un poco por fuera del mundo y enseña qué lo cierra
+const FT_LINDE = { jurasico: 'selva', camping: 'pinar', namek: 'arrecife', cubos: 'cubos' };
+function ftLinde(g, cx, cy) {   // baldosa de 800 × 150 repetida por cada borde a la vista; la sombra cae hacia dentro
+  const k = FT_LINDE[curBiome]; if (!k) return; const im = artGet('linde-' + k), W = WORLD.w, H = WORLD.h, M = 70; if (!im) return;
+  for (const [vis, x, y, a, L, d] of [[cy < M, 0, 0, 0, W, cx], [cx + VW > W - M, W, 0, Math.PI / 2, H, cy], [cy + VH > H - M, W, H, Math.PI, W, W - cx - VW], [cx < M, 0, H, -Math.PI / 2, H, H - cy - VH]]) { if (!vis) continue;
+    const lar = a === 0 || a === Math.PI ? VW : VH; g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 0.7; g.drawImage(cdSoft('0,0,0'), 0, 128, 256, 128, d - 40, -30, lar + 80, 66); g.globalAlpha = 1;
+    for (let q = Math.floor((d - 40) / 800); q * 800 < Math.min(d + lar + 40, L + 800); q++) g.drawImage(im, q * 800 - 0.3, -126, 800.6, 150); g.restore(); }
+}
 let ftAirT = 0;
 const hayDebajo = (x, y, w, h) => { for (const e of enemies) if (!e.dead && Math.abs(e.x - x) < w + e.r * 0.4 && Math.abs(e.y - y) < h + e.r * 0.4) return true; return false; };   // ¿tapa algún enemigo esta pieza alta? entonces se aclara
 const domTapa = (x, y, r) => zones.some(z => ((z.type === 'domain' && z.hp > 0) || z.type === 'concert' || z.fx === 'hqdom') && z.t < z.life && d2(z.x, z.y, x, y) < (z.r + r * 0.6) ** 2) || players.some(q => q.frField && q.frField.t > 0 && d2(q.frField.x, q.frField.y, x, y) < (q.frField.R + r * 0.6) ** 2);   // dentro de un dominio o de un escenario no asoman las copas del mapa
 function ftAir(cx, cy) {
   const g = ctx, t = game.t, F = FT[curBiome], low = OPT.fx === 'bajo', D = FT_DATA[curBiome], paso = 1 - Math.exp(-clamp(t - (ftAirT || 0), 0, 0.2) * 17); ftAirT = t; g.save(); g.translate(-cx, -cy);   // las copas se abren en unas décimas en cuanto hay alguien debajo, y se cierran más despacio
   const mt = g.getTransform(), kt = mt.a || 1, LET = TXC.map(b => [(b[0] - mt.e) / kt, (b[1] - mt.f) / kt, (b[2] - mt.e) / kt, (b[3] - mt.f) / kt]);   // rótulos ya escritos en este fotograma: la copa que los pisa se abre
+  ftLinde(g, cx, cy);
   for (let i = 0; i < D.copa.length; i++) { const T = D.copa[i], [x, y, r, k, s] = T; if (!cdSee(x, y, r + 30)) continue; const C = (F.copa && F.copa[k]) || FT_COPA[k]; if (!C) continue; const near = players.some(Q => !Q.dead && Q === me && d2(Q.x, Q.y, x, y) < (r * 0.95 * (C[2] || 1) + 8) ** 2), ocu = !near && enemies.some(e => !e.dead && d2(e.x, e.y, x, y) < (r * 0.92 * (C[2] || 1) + e.r * 0.4) ** 2), dom = domTapa(x, y, r), rot = !near && !ocu && LET.some(b => Math.hypot(x - clamp(x, b[0], b[2]), y - clamp(y, b[1], b[3])) < r * 0.8 * (C[2] || 1)), to = dom ? 0 : near || ocu || rot ? F.copaAl || 0.28 : 1; T.al = T.al === undefined ? to : T.al + (to - T.al) * (to < T.al ? paso : paso * 0.35); if (T.al < 0.01) continue; g.globalAlpha = T.al; const [sx, sy] = C[1](s); ftPiece(g, C[0], sx, sy, 256, 256, x + Math.sin(t * 0.8 + i * 1.7) * 2.4, y + Math.cos(t * 0.7 + i) * 1.6, r / 100 * (1 + 0.01 * Math.sin(t * 1.1 + i))); }
   g.globalAlpha = 1; if (F.air) F.air(g, t, low); g.restore(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
 }

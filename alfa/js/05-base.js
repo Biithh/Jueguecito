@@ -752,7 +752,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && !ne
 let camAlza = 0;
 function updateCam(dt) {
   const mg = curBiome === 'base' ? 250 : 0;   // en la base la cámara asoma por encima de la muralla: se ve el mar de nubes
-  const mv = MOBILE && !mg && dhOn(), mx = mv ? 190 : mg, my = mv ? 80 : mg;   // en el móvil, el Reino Helado asoma por el borde: los botones no tapan al personaje en las esquinas
+  const mv = MOBILE && !mg && dhOn(), li = FT_LINDE[curBiome] && ftOn(curBiome) ? 64 : 0, mx = mv ? 190 : mg || li, my = mv ? 80 : mg || li;   // en el móvil, el Reino Helado asoma por el borde: los botones no tapan al personaje en las esquinas
   const fc = P === me && dhOn() && DHX.win ? dhFoco() : 0;
   const tx = VW >= WORLD.w + mg * 2 ? (WORLD.w - VW) / 2 : clamp(P.x + (fc ? (DH_CASTLE.x - P.x) * fc : 0) - VW / 2, -mx, WORLD.w + mx - VW);
   const ty = VH >= WORLD.h + mg * 2 ? (WORLD.h - VH) / 2 : clamp(P.y + (fc ? (DH_CASTLE.y - P.y) * fc : 0) - VH / 2, -my, WORLD.h + my - VH);
