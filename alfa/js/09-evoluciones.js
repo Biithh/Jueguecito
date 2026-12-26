@@ -770,7 +770,7 @@ function addEmo(v) {
   if (P.emo >= 100) psyBurst(6);
 }
 function psyBurst(dur) {
-  P.emo = 0; P.overflow = dur;
+  P.emo = 0; P.overflow = dur; kfx({ k: 'pkaura', x: P.x, y: P.y, life: dur, cien: 1, q: P });
   const R = 420 * (P.emoBig || 1);
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) damageEnemy(e, 250 * P.wDmg);
   rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.8, color: '#e9d5ff' });

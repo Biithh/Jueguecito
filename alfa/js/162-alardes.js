@@ -370,11 +370,16 @@ function cyDesdoble(g, Q, cx, cy) {
 // ---------------------------------------------------------------- Mob «Telequinesis»: aura de varios colores que le arde alrededor, onda ondulada del mismo arcoíris y losas y cascotes que se arrancan del suelo, flotan y salen lanzados hacia donde apunta junto con los enemigos
 const PK_C = ['86,150,255', '176,96,255', '255,92,190', '255,206,92'];
 function pkArco(g, x, y, giro) { const G = g.createConicGradient(giro, x, y); for (let i = 0; i <= 8; i++) G.addColorStop(i / 8, `rgb(${PK_C[i % 4]})`); return G; }
+function pkOnda(g, x, y, R, t, al, w, amp, low) {   // onda psíquica: canto que se estremece, oscuro por fuera y con los cuatro colores girando
+  const T = new Path2D(), n = low ? 48 : 96; for (let k = 0; k <= n; k++) { const a = k * TAU / n, d = R + amp * Math.sin(a * 9 + t * 12) * Math.sin(a * 4 - t * 7); T.lineTo(x + Math.cos(a) * d, y + Math.sin(a) * d); } T.closePath();
+  g.lineJoin = 'round'; g.globalAlpha = al * 0.4; g.strokeStyle = '#160c34'; g.lineWidth = w + 4; g.stroke(T); g.globalAlpha = al; g.strokeStyle = pkArco(g, x, y, t * 2); g.lineWidth = w; g.stroke(T); g.globalAlpha = al * 0.8; g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.28; g.stroke(T);
+}
 aiReg('pk', {
   ground(o, f, x, y, g) {   // el aura arde por debajo de él, en dos coronas, y el color pasa de uno a otro alrededor
-    if (o.k !== 'pkaura') return; const low = OPT.fx === 'bajo', t = o.t, Q = o.q, ar = Math.min(1, t * 9) * clamp((o.life - t) * 3, 0, 1), L = ['azul', 'morado', 'rosa', 'oro']; if (Q && Q.x !== undefined) { x += Q.x - o.x; y += Q.y - o.y; }
-    g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + t * 2; g.globalAlpha = 0.55 * ar; g.drawImage(cdSoft(PK_C[i]), x + Math.cos(a) * 26 - 62, y + Math.sin(a) * 26 - 62, 124, 124); } g.globalCompositeOperation = 'source-over';
-    for (let v = 0; v < 2; v++) { const n = low ? 9 : 20; for (let i = 0; i < n; i++) { const b = (i + v * 0.5) / n, a = b * TAU + t * (v ? -1.6 : 1.2), m = Math.floor(b * 4) % 4; efLengua(g, L[(m + v) % 4], x + Math.cos(a) * 5, y + Math.sin(a) * 5, (v ? 50 : 68) * (0.82 + 0.3 * srnd(i, 9107 + v) + 0.1 * Math.sin(t * 17 + i * 3)) * (0.55 + 0.45 * ar), a + 0.3 * Math.sin(t * 8 + i), t * 1.3 + i * 0.17, ar * 0.9, i & 1); } }
+    if (o.k !== 'pkaura' || o.q && o.q.dead) return; const Z = o.cien ? 1.45 : 1, low = OPT.fx === 'bajo', t = o.t, Q = o.q, ar = Math.min(1, t * 9) * clamp((o.life - t) * 3, 0, 1), L = ['azul', 'morado', 'rosa', 'oro']; if (Q && Q.x !== undefined) { x += Q.x - o.x; y += Q.y - o.y; }
+    g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + t * 2; g.globalAlpha = 0.55 * ar; g.drawImage(cdSoft(PK_C[i]), x + Math.cos(a) * 26 - 62 * Z, y + Math.sin(a) * 26 - 62 * Z, 124 * Z, 124 * Z); } g.globalCompositeOperation = 'source-over';
+    for (let v = 0; v < 2; v++) { const n = low ? 9 : 20; for (let i = 0; i < n; i++) { const b = (i + v * 0.5) / n, a = b * TAU + t * (v ? -1.6 : 1.2), m = Math.floor(b * 4) % 4; efLengua(g, L[(m + v) % 4], x + Math.cos(a) * 5, y + Math.sin(a) * 5, (v ? 50 : 68) * Z * (0.82 + 0.3 * srnd(i, 9107 + v) + 0.1 * Math.sin(t * 17 + i * 3)) * (0.55 + 0.45 * ar), a + 0.3 * Math.sin(t * 8 + i), t * 1.3 + i * 0.17, ar * (o.cien ? 0.72 : 0.9), i & 1); } }
+    if (o.cien) { g.globalCompositeOperation = 'screen'; for (let i = 0; i < 4; i++) { const a = i * TAU / 4 + t * 2; g.globalAlpha = 0.6 * ar; g.drawImage(cdSoft(PK_C[i]), x + Math.cos(a) * 20 - 58, y + Math.sin(a) * 20 - 58, 116, 116); } }
     g.restore();
   },
   air(o, f, x, y, g) {
@@ -428,5 +433,19 @@ aiReg('nm', {
       const R = Math.max(0.1, r * nace), G = g.createRadialGradient(X - R * 0.35, Y - R * 0.4, R * 0.1, X, Y, R); G.addColorStop(0, '#fffdf0'); G.addColorStop(0.55, '#ffd9b0'); G.addColorStop(1, '#e8935a'); g.fillStyle = G; g.strokeStyle = '#5a2c0c'; g.lineWidth = big ? 2.2 : 1.6; circleEn(g, X, Y, R); g.fill(); g.stroke();
     }
     g.restore();
+  },
+});
+
+// ===== Gran banquete de Kirby: el torbellino que se traga la pantalla =====
+aiReg('kz', {
+  ground(o, f, x, y, g) {
+    const Q = o.q, t = o.t, low = OPT.fx === 'bajo'; if (Q && Q.dead) return; if (Q && Q.x !== undefined) { x += Q.x - o.x; y += Q.y - o.y; }
+    const al = Math.min(1, t * 6) * clamp((o.life - t) * 4, 0, 1), R = 330 * (0.55 + 0.45 * Math.min(1, t * 4)) * (0.4 + 0.6 * clamp((o.life - t) * 3, 0, 1)); if (al <= 0) return;
+    efCiclon(g, x, y, R, t * 1.15, 0.8 * al, '226,92,158', '255,222,240', -1, false);
+    const n = low ? 6 : 20; for (let i = 0; i < n; i++) {   // piedras, hojas y estrellas que caen dentro
+      const q = t * (0.85 + 0.5 * srnd(i, 9211)) + srnd(i, 9212), u = q % 1, k = i * 31 + Math.floor(q) * 7, a = srnd(k, 9213) * TAU + u * u * 5, d = R * 1.02 * (1 - u) ** 0.8, s = (i % 3 ? 8 + 6 * srnd(k, 9214) : 13) * (0.45 + 0.55 * (1 - u)), A = al * Math.min(1, u * 6, (1 - u) * 7), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d;
+      if (i % 3) { efPiedra(g, X, Y, s, k, t * 7 + i, A); } else efEstrella5(g, X, Y, s, t * 6 + i, A);
+      g.globalAlpha = 1;
+    }
   },
 });

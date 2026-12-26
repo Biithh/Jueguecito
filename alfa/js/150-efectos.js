@@ -587,7 +587,7 @@ function efAro(g, x, y, R, al, t, giro = 1) {   // aro de fuego de radio R: fund
 }
 function psyDomo(g, Q, x, y, R) {   // desborde psíquico: cúpula que hierve, pulsos que salen del centro, arcos que lamen el canto y piedras arrancadas del suelo que flotan
   const t = game.t, low = OPT.fx === 'bajo', a0 = Math.min(1, Q.overflow * 2); efBurbuja(g, x, y, R, '#c26bff', 0.8 * a0, t);
-  for (let i = 0; i < (low ? 1 : 3); i++) { const u = (t * 0.55 + i / 3) % 1; efOnda(g, x, y, R * (0.15 + 0.85 * u), 0.15 + u * 0.7, i % 2 ? '#8f5bff' : '#ff8bf0', 0.6 * a0 * Math.sin(Math.PI * u), true); }
+  g.save(); for (let i = 0; i < (low ? 1 : 3); i++) { const u = (t * 0.55 + i / 3) % 1; pkOnda(g, x, y, R * (0.18 + 0.8 * u), t + i * 2, 0.75 * a0 * Math.sin(Math.PI * u), 6 - 3 * u, 5 + 5 * u, low); } g.restore();   // la distorsión late en los cuatro colores
   if (low) return; g.save(); g.lineCap = g.lineJoin = 'round';
   for (let i = 0; i < 9; i++) { const u = (t * 0.45 + srnd(i, 2971)) % 1, k = Math.floor(t * 0.45 + srnd(i, 2971)), a = srnd(i + k * 13, 2972) * TAU + t * 0.5, d = R * (0.35 + 0.55 * srnd(i + k * 13, 2973)), h = 46 * u, s = (7 + 8 * srnd(i, 2974)) * Math.min(1, u * 6, (1 - u) * 4), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; g.globalAlpha = 0.35 * a0; g.drawImage(cdSoft('10,4,24'), X + h * 0.35 - s, Y + h * 0.5 - s * 0.8, s * 2, s * 1.6); g.globalAlpha = a0; efPiedra(g, X, Y - h * 0.4, s * (1 + u * 0.35), i, t * (i % 2 ? 1.4 : -1.1) + i); }
   g.globalCompositeOperation = 'lighter'; const sd = Math.floor(t * 14);
