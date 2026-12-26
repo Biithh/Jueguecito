@@ -448,4 +448,17 @@ aiReg('kz', {
       g.globalAlpha = 1;
     }
   },
+  air(o, f, x, y, g) {   // cartucho de dragón: llamarada en abanico, perdigones al rojo que dejan raya y humo que se queda
+    if (o.k !== 'kzdrag') return; const t = o.t, low = OPT.fx === 'bajo', n = low ? 9 : 26, k0 = Math.floor(o.x * 3 + o.y) % 97; g.save();
+    for (let i = 0; i < n; i++) {
+      const r1 = srnd(i + k0, 9301), r2 = srnd(i + k0, 9302), t0 = 0.05 * r1, u = clamp((t - t0) / (0.34 + 0.3 * r2), 0, 1); if (u <= 0 || u >= 1) continue;
+      const a = o.a + (srnd(i + k0, 9303) - 0.5) * 0.98, d = (90 + 210 * r1) * (1 - (1 - u) ** 2.6), R = (16 + 34 * r2) * (0.45 + 1.05 * u); efFuego(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R, 0.08 + 0.92 * u, i, Math.min(1, (1 - u) * 1.8));
+    }
+    g.globalCompositeOperation = 'lighter'; const q = clamp(1 - t / 0.16, 0, 1); if (q) { g.globalAlpha = q; g.drawImage(cdSoft('255,226,150'), x - 70, y - 70, 140, 140); g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.9 * q; g.drawImage(cdSoft('255,150,40'), -10, -58, 230, 116); g.restore(); }
+    g.lineCap = 'round'; for (let i = 0; i < (low ? 9 : 28); i++) {
+      const v = 520 + 620 * srnd(i + k0, 9311), T = 0.3 + 0.5 * srnd(i + k0, 9312), u = t / T; if (u >= 1) continue; const a = o.a + (srnd(i + k0, 9313) - 0.5) * 1.1, d = v * T * 0.5 * (1 - (1 - u) ** 2), L = 34 * (1 - u) ** 1.4 + 3, ca = Math.cos(a), sa = Math.sin(a), X = x + ca * d, Y = y + sa * d + 26 * u * u;
+      for (const [w, c, o2] of [[5, '#ff6a12', 0.45], [2, '#ffe9b0', 1]]) { g.globalAlpha = o2 * Math.min(1, (1 - u) * 2.4); g.strokeStyle = c; g.lineWidth = w * (1 - 0.5 * u); g.beginPath(); g.moveTo(X - ca * L, Y - sa * L); g.lineTo(X, Y); g.stroke(); }
+    }
+    g.restore();
+  },
 });
