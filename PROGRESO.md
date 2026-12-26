@@ -3006,3 +3006,11 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Personajes** (solo aspecto): Hornet, Escopetera, Doom Slayer, Eren, Levi, Mikasa, Depredador, Kratos, Aang, Shang-Chi, Gemini, Invencible, rayo de los ojos y jaula de Linterna Verde. Grok, sin textos encima de las cifras. Los ninjas, Eagly y la granada de Bakugo ya estaban bien.
 - **Combate**: tres formas de suelo roto con la luz de cada poder, seis balas de jefe nuevas y copas que se apartan con la ulti. Arreglado: las balas de los jefes salían medio transparentes.
 - **Mapas**: quince al día con la alfa (agua, islote del Barco, mercado de Cubos, laboratorio de la Nave, planeta de la Estación, charca de El Claro). Agencia a nuestra manera: agua en cinco épocas, tumba de la barca del sol, charcos medievales y filo roto en el túnel del tiempo.
+
+## Alfa · Ronda 35: explosiones, mapas con más vida y suelos que se rompen (26-12-2026)
+- **Nota del evaluador**: 9,79, igual que la anterior. Corregido casi todo lo que señaló.
+- **Mapas**: Estación amueblada por sectores (y vuelven sus 24 torretas, que habían desaparecido); Coliseo con coloso caído, jaula, patio de aprendices y balista; Barco con partida de dados, hamaca y mar que salta la borda; siete tiendas distintas en el Camping; lago y arroyo de la Nieve con hielo de verdad; criaturas modeladas en los tanques de la Nave; épocas de la Agencia con el borde roto flotando en el túnel del tiempo.
+- **Explosiones**: las grandes son un racimo de bolas con humo y pavesas (antes, un borrón blanco). El suelo se rompe según de qué es: tierra, tablas, chapa o losas; en el mar, chapuzón.
+- **Habilidades** (solo aspecto): bomba del Lich con nube y calavera, Makankosappo, Giga Drill Break, tarta del Chef, definitiva de Link, puntería de Sans, yunques de Bugs.
+- **Cambios que se notan al jugar**: los muebles nuevos de la Estación y el Coliseo chocan (algo más de cobertura), y en el Barco se pisa un poco más de cubierta.
+- **Sin probar**: móvil y gráfica reales, sonido de oído y partidas en línea con conexión real.

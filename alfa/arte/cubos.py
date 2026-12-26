@@ -261,7 +261,8 @@ def mina():   # boca de la mina con vías, vagonetas, vetas de mineral y cristal
     for _ in range(900):   # vetas en las paredes de la montaña
         a, b = RNG.randrange(N), RNG.randrange(N-1)
         if not MON[a, b] or NIV[a, b] < 2 or ZT[a, b]-ZT[a, b+1] < 20 or CASC[a, b] or CASC[a, b+1]: continue
-        c, e = RNG.choice(CR); z = ZT[a, b+1]; h = ZT[a, b]-z; [B(glow(e)).add(tr(cbox(5, 2, 5, .3), a*U+RNG.randrange(1, 8)*5, b*U+U+1, z+RNG.randrange(1, max(2, int(h/5)-1))*5), c) for _ in range(5)]; [B(glow(e*.6)).add(tr(cbox(5, 5, 1.4, .3), a*U+RNG.randrange(1, 7)*5+2.5, b*U+RNG.randrange(4, 7)*5+2.5, ZT[a, b]), c) for _ in range(4)]; n += 1
+        pon = (lambda *q: None) if TIP[a, b] == 'nieve' else (lambda m_, g_, c_: B(m_).add(g_, c_))   # en la nieve parecían confeti: solo asoman en la roca
+        c, e = RNG.choice(CR); z = ZT[a, b+1]; h = ZT[a, b]-z; [pon(glow(e), tr(cbox(5, 2, 5, .3), a*U+RNG.randrange(1, 8)*5, b*U+U+1, z+RNG.randrange(1, max(2, int(h/5)-1))*5), c) for _ in range(5)]; [pon(glow(e*.6), tr(cbox(5, 5, 1.4, .3), a*U+RNG.randrange(1, 7)*5+2.5, b*U+RNG.randrange(4, 7)*5+2.5, ZT[a, b]), c) for _ in range(4)]; n += 1
         if n > 70: break
     for x, y, c in ((2240, 1180, 0), (2520, 1210, 4), (2790, 1130, 3), (3010, 1210, 1), (2110, 1120, 2)):   # racimos de cristal cúbico
         if NIV[x//U, y//U] > 2 or AGUA[x//U, y//U]: continue
