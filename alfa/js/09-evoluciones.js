@@ -118,7 +118,7 @@ const EVO = {
   mercenario: { sec: ['Granada sorpresa', 6, '¿De dónde ha sacado eso? Una granada donde apuntas.', () => H.boom(H.aim(350), 110, 100, '#f97316')],
     ab: ['Chimichanga', 'Al cambiar de arma te comes una chimichanga: curas un 20 %.', () => H.heal(0.2)],
     ult: ['Cuarta pared', 'Rompe la cuarta pared: caen 8 explosiones sobre los enemigos.', () => H.rain(8, 100, 90, '#ef4444')] },
-  velocista: { sec: ['Bomba de pulso', 8, 'Pegas una bomba al enemigo más cercano y explota.', () => H.boom(H.near(300), 130, 160, '#38bdf8')],
+  velocista: { sec: ['Bomba de pulso', 8, 'Pegas una bomba al enemigo más cercano y explota.', () => H.boom(H.near(300), 130, 160, EF_PULSO)],
     ab: ['Parpadeo doble', 'Al parpadear, parpadeas otra vez hacia donde apuntas.', () => H.dash(220, 30, '#38bdf8')],
     ult: ['¡Ya está aquí la caballería!', 'Al rebobinar, curas un 40 % y disparas más rápido 6 s.', () => { H.heal(0.4); H.buff('Rate', 6); }] },
   paladin: { sec: ['Carga', 8, 'Cargas hacia delante con el martillo por delante: arrastras a todos los que pillas y los estampas.', () => H.charge(480, 90, '#f59e0b', { sp: 560, stun: 1.2, onEnd: () => H.nova(120, 50, '#f59e0b', 0.8) })],

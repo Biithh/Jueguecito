@@ -3,7 +3,7 @@
 // Las hojas salen de arte/efectos.py (humo y fuego calculados en 3D). Solo dibuja: no toca daños ni posiciones. Las usan `rings`, `particles` y `explosionAt`, o sea, casi todas las habilidades. Prefijo: ef
 const EF_JABON = '#bfe9fe';   // color reservado a las pompas: su reventón moja en vez de quemar
 const EF_PIXEL = '#9b72f6';   // color reservado al plátano de Gemini: estalla en píxeles (98-gemini.js), sin humo
-const EF_RASEN = '#5fa9fb', EF_MALD = '#3b83f6', EF_PORTAL = '#4adf81', EF_BFG = '#4ade83';   // Rasengan y puño divergente: su estallido lo dibujan efRasenB y efMaldita
+const EF_RASEN = '#5fa9fb', EF_MALD = '#3b83f6', EF_PORTAL = '#4adf81', EF_BFG = '#4ade83', EF_PULSO = '#38bdf9';   // Rasengan y puño divergente: su estallido lo dibujan efRasenB y efMaldita
 const EF_PINTA = '#22d3ef';   // color reservado al globo de pintura: salpica y deja mancha
 const EF_BOOM = 0.33;   // vida de la onda que deja explosionAt: así el invitado en línea también sabe que ahí ha estallado algo
 const efT = new Map(), efB = [], efS = [];   // tintes guardados, estallidos y quemaduras del suelo
@@ -79,7 +79,7 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
     if (E.col === EF_PORTAL) {   // cohete de Rick: donde revienta se abre un portal que se traga el estallido y se cierra de golpe
       const p = rkBack(Math.min(1, u / 0.26)) * (u > 0.66 ? Math.max(0, 1 - ((u - 0.66) / 0.34) ** 2) : 1), k = Math.max(0, 1 - u * 5), r = E.R * 0.78 * p; if (r > 2) efPortal(g, x, y, r, game.t, E.k * 6 + u * 9, false);
       if (k > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = k; g.drawImage(cdSoft('225,255,190'), x - E.R, y - E.R, E.R * 2, E.R * 2); g.restore(); } efOnda(g, x, y, E.R * (0.4 + 0.85 * rkOut(u)), u, '#9be83a', (1 - u) * 0.8, OPT.fx === 'bajo'); g.globalAlpha = 1; continue; }
-    if (E.col === EF_BFG) { bfBoom(g, E, x, y, u); continue; }
+    if (E.col === EF_BFG || E.col === EF_PULSO) { bfBoom(g, E, x, y, u, E.col === EF_BFG ? BF_VERDE : BF_AZUL); continue; }
     if (E.col === EF_PIXEL || E.col === EF_RASEN || E.col === EF_MALD) continue;
     if (E.col === EF_PINTA) {   // globo de pintura: corona de goterones que vuela y cae; la mancha se queda en el suelo (efSuelo)
       const v = 1 - Math.pow(1 - u, 2.4), N = OPT.fx === 'bajo' ? 9 : 24, al = 1 - Math.pow(u, 4); g.save(); for (const [dx, dy, c, z] of [[3, 7, '#08333d', 1], [0, 0, '#17b3cf', 1], [-1, -1, '#8df4ff', 0.42]]) { g.fillStyle = c; for (let k = 0; k < N; k++) { const a = k * TAU / N + E.k * 6 + srnd(k, 4311) * 0.3, q = srnd(k, 4312), d = E.R * (0.2 + 0.95 * v * (0.55 + 0.45 * q)), h = Math.sin(Math.PI * Math.min(1, u * 1.15)) * 26 * q, s = E.R * (0.045 + 0.075 * srnd(k, 4313)) * (1 - 0.55 * u) * z, L = s * (1 + 2.6 * (1 - u)); g.globalAlpha = al * (c === '#08333d' ? 0.35 : 1); g.save(); g.translate(x + Math.cos(a) * d + dx, y + Math.sin(a) * d - (c === '#08333d' ? 0 : h) + dy); g.rotate(a); g.beginPath(); g.moveTo(s, 0); g.bezierCurveTo(s, s, -s * 0.6, s * 0.9, -L, 0); g.bezierCurveTo(-s * 0.6, -s * 0.9, s, -s, s, 0); g.fill(); g.restore(); } }
