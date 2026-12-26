@@ -79,6 +79,11 @@ def ciudadela():
     al = np.maximum(al, np.clip(G(flor, 1.2) * 1.3, 0, 1) * esc(-.9, .5, .35 + .7 * n2 + 1.6 * det) * .82)
     # montones en los bordes de los caminos y nieve fina en las juntas
     d = DT(parque < .5) / k; borde = piedra * esc(9.5, .5, d + 2.6 * n2 + 2.2 * n1); al = np.maximum(al, borde * .95 * (1 - G(agua, 2)))
+    # montones de pala: cada tantos metros la nieve apartada invade el paseo; por el medio, un velo fino que arrastra el viento y losas mojadas donde ya se ha derretido
+    m1 = ruido(h, w, [(46, 1), (22, .6)]); m1 = (m1 - m1.mean()) / m1.std(); m2 = ruido(h, w, [(210, 1), (90, .7)]); m2 = (m2 - m2.mean()) / m2.std(); limpio = 1 - np.clip(sum(disco(*q) for q in ((628, 543, 80), (232, 260, 72), (628, 250, 84), (470, 266, 38), (938, 262, 48), (232, 540, 66), (447, 833, 52), (832, 838, 72), (628, 826, 70), (436, 440, 36))) + caja(596, 325, 660, 422) + caja(790, 218, 992, 306) + caja(186, 776, 334, 896) + caja(792, 622, 865, 672), 0, 1)
+    an = 3 + 15 * esc(.1, 1.7, m1); mont = piedra * esc(0, 2.4, an - d - 1.1 * n2) * esc(.2, .9, d + .4) * limpio * (1 - G(agua, 3)); al = np.maximum(al, mont * .97)
+    velo = piedra * limpio * (1 - G(agua, 3)) * (1 - fuera); al = np.maximum(al, velo * esc(.95, 2.3, m2 * .8 + .7 * n2 + .5 * m1 - 2.6 * det) * .5)
+    moja = (velo * esc(-.2, 1.2, -m2 + .25 * n2) * (1 - al))[..., None]; frio = (velo * .7)[..., None]; a = a * (1 - frio) + a * np.array([.965, .995, 1.05], np.float32) * frio; a = a * (1 - moja * .13) + np.array([.10, .13, .19], np.float32) * moja * .03
     plaza = disco(628, 543, 76); junta = piedra * esc(-.05, -.28, det) * esc(-1.1, .7, n1) * .62 * (1 - plaza) * (1 - G(agua, 3)); al = np.maximum(al, junta)
     # tejados, torres, toldo, bancos, almenas y rocas
     t = np.zeros_like(L)
@@ -105,7 +110,7 @@ def ciudadela():
         A_, B_ = X / .46875 - 300 - x, Y / .46875 - 300 - y; a_, b_ = (A_ * np.cos(g) + B_ * np.sin(g)) / u, (B_ * np.cos(g) - A_ * np.sin(g)) / v; r_ = (np.abs(a_) ** q + np.abs(b_) ** q) ** (1 / q); m_ = esc(1.06, .97, r_)
         al = al * (1 - m_) + m_ * esc(-.16, .16, .62 * n1 + .42 * n2 - .55 * (a_ + b_) + .5 * det - .12) * .96
     al = G(al, .8); sv = np.clip(.55 + (Lm - .235) * 2.6, .36, 1.0) * .6 + np.clip(.55 + (G(L, 4 * k) - .235) * 2.6, .36, .99) * .4; sp = np.clip(G(L, 2.2 * k) / .72 * .6 + G(L, 7 * k) / .7 * .4, .34, .98); pq = G(parque, 2); som = (sv * pq + sp * (1 - pq)) * (1 - .34 * hu) + .05 * lev
-    alt = G(al, 2.4) * .8 + .35 * G(al, 7) + .9 * G(dn, 3) * al + .05 * G(n2, 1.5) * al - .55 * hu + .34 * lev; gy, gx = np.gradient(alt); rel = np.clip((gx + gy) * 2.0, -.17, .12)
+    alt = G(al, 2.4) * .8 + .35 * G(al, 7) + 1.5 * G(mont, 3.2 * k) * (1 + .25 * G(n2, 2)) + .9 * G(dn, 3) * al + .05 * G(n2, 1.5) * al - .55 * hu + .34 * lev; gy, gx = np.gradient(alt); rel = np.clip((gx + gy) * 2.0, -.17, .12)
     sombra = np.clip(np.roll(np.roll(G(al, 1.6), 4, 0), 4, 1) - al, 0, 1)   # el grosor de la nieve da sombra hacia abajo a la derecha
     a = a * (1 - .3 * sombra[..., None]); o = posa(a, al, som, rel); o = np.clip(o * np.array([.985, 1.0, 1.02], np.float32), 0, 1)
     funde_patio(o); f = Image.fromarray((o * 255).astype(np.uint8)); f.putalpha(alfa); posa_juegos(f, k); return f
