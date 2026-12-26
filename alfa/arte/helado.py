@@ -447,6 +447,22 @@ def lienzo(P_, z0, h, g, m, cols, borde, cerrado=True, paso=15):   # muralla que
             if i % 2 == 0: B(m).add(tr(cbox(L/q*.8, 5, 7, 1.2), u-math.sin(an)*s*(g/2-3), v+math.cos(an)*s*(g/2-3), z0+h, rot=an), borde)
 def porton(y, w, h, m, muro, luz_):   # puerta al sur
     B(m).add(tr(cbox(w+22, 24, h, 4), KX, y), muro); B(glow(2.6)).add(tr(cbox(w, 5, h*.62, 1), KX, y+13, 2), luz_); [B(m).add(tr(cbox(8, 8, 8, 1.4), KX+x, y+q, h), mix(muro, '#ffffff', .3)) for x in np.linspace(-w/2-6, w/2+6, 4) for q in (-7, 8)]
+def puente_f(ob):   # puente del castillo de Fuego: losas de basalto partidas con brasa viva en las grietas, bordillo de sillares y cadenas entre postes con ascua
+    r0 = RNG.getstate(); seed(911); x0, y0, L = KX, KY+92, 112; br = glow(3); slab(sbox(x0-25, y0-4, x0+25, y0+L-3), .4, 2.4, '#5a1a0c', soil(), 1); [slab(irreg(circle(x0+RNG.uniform(-22, 22), y0+RNG.uniform(4, L-12), RNG.uniform(5, 11), 14), -2.5, 3, i+3, 8, 3).intersection(sbox(x0-25, y0-3, x0+25, y0+L-4)), 2.2, 3.2+i*.02, *c, .2) for i in range(26) for c in [RNG.choice([('#e8480e', glow(1.6)), ('#c2340a', glow(1.2)), ('#ff8420', br)])]]; mb = mat('basalto_p', .8, noise=.42, nscale=9, bump=.9, bscale=26, ao=.6); y = y0-2; k = 0
+    while y < y0+L-6:   # cada hilada, dos o tres piedras de ancho distinto partidas en trozos
+        h = RNG.uniform(17, 24); c = sorted([RNG.uniform(-9, 9)] if k % 2 else [RNG.uniform(-14, -6), RNG.uniform(6, 14)]); X = [-26, *c, 26]
+        for a, b in zip(X, X[1:]):
+            q = sbox(x0+a+.45, y+.45, x0+b-.45, y+h-.45); px, py = RNG.uniform(a+4, b-4), RNG.uniform(3, h-3); t = RNG.uniform(.5, 2.6); g = LineString([(x0+px+math.cos(t)*40, y+py+math.sin(t)*40), (x0+px+RNG.uniform(-2, 2), y+py), (x0+px-math.cos(t+.5)*40, y+py-math.sin(t+.5)*40)]).buffer(.45)
+            for p in polys((q.difference(g) if RNG.random() < .7 else q).buffer(-1).buffer(.8, 2)): p.area > 14 and B(mb).add(prism(p.simplify(.3), 0, 7.4+RNG.uniform(-1, 1.6), 1.6), pick(['#5a474a', '#463639', '#6a5452', '#3c3034'], .07))
+        y += h; k += 1
+    for s in (-1, 1):
+        y = y0-2
+        while y < y0+L-6: h = RNG.uniform(10, 15); B(mb).add(tr(cbox(7.4, h-1, 13+RNG.uniform(-1.4, 1.6), 1.7), x0+s*28.5, y+h/2, 0, rot=RNG.gauss(0, .05)), pick(['#6e585a', '#54424a', '#7c6460'], .06)); y += h
+        P = [y0+6, y0+L/2, y0+L-8]
+        for y in P: B(ob).add(tr(cbox(10, 10, 24, 2.4), x0+s*29, y, 0), '#3a2c30'); B(gold(), True).add(tr(cyl(4.6, 3, 12, .8), x0+s*29, y, 23), '#c8863a'); B(glow(4), True).add(tr(ball(3.5, 12), x0+s*29, y, 27), '#ffb040')
+        for ya, yb in zip(P, P[1:]):
+            for i in range(9): u = (i+.5)/9; B(metal(), True).add(tr(torus(2.3, .75, 10, 6), x0+s*(29+math.sin(math.pi*u)*2.6), ya+5+(yb-ya-10)*u, 20-math.sin(math.pi*u)*5, rot=math.pi/2, tilt=('X', 1.2 if i % 2 else .1)), '#a89a94')
+    RNG.setstate(r0)
 def castillo():
     if N == 0:   # corona de hielo: el glaciar ha brotado en agujas alrededor de una ciudadela de cristal
         m = mat('hieloc', .14, noise=.2, nscale=2, bump=.12, bscale=9, coat=.7, ao=.5); nv = nieve_(); IC = ['#6ab4e4', '#c8ecfb', '#3f8ed0', '#9ad4f2']
@@ -500,7 +516,7 @@ def castillo():
         rocas_ = [B(ob).add(tr(rock(RNG.uniform(6, 13), .8), *(lambda a: (KX+math.cos(a)*158, KY+math.sin(a)*104))(a+RNG.gauss(0, .05)), 2, rot=RNG.uniform(0, 6)), pick(['#2c2422', '#3a302e', '#1e1616'])) for a in np.linspace(0, TAU, 44)[:-1] if not (1.3 < a < 1.85)]
         B(ob).add(tr(prism(irreg(Point(0, 0).buffer(27), -4, 4, 3, 13, 4).simplify(1), 30, 60, 5), KX, KY-2), '#3a2c30'); chapitel(KX, KY-2, 21, 96, '#54424a', '#c23a14', '#ffb45a', ob, 2, '#ffe07a', 6); [cuerno(KX, KY-2, 22, 92, a, 1.15) for a in (0, 1.05, 2.1, 3.14, 4.2, 5.24)]
         [B(ob, True).add(tr(torus(3.4, 1.1, 12, 6), KX+s*(27+k*6), KY-2, 64+abs(k-3)*1.6, tilt=('X', 1.57*(k % 2))), '#8a7a80') for s in (-1, 1) for k in range(6)]
-        porton(KY+80, 32, 50, ob, '#54424a', '#ff8a2a'); [B(ob).add(tr(prism(irreg(sbox(-25, -12, 25, 12).buffer(3), -2, 2, 70+k, 14, 3).simplify(1), 0, 7+1.4*(k % 2), 3), KX+RNG.gauss(0, 2), KY+107+k*28.6, 0), pick(['#4a3a3e', '#3a2e32'])) for k in range(4)]; [cuerno(KX+s*22, KY+106, 11, 4, .8 if s > 0 else 2.0, 1.2) for s in (-1, 1)]
+        porton(KY+80, 32, 50, ob, '#54424a', '#ff8a2a'); puente_f(ob); [cuerno(KX+s*22, KY+106, 11, 4, .8 if s > 0 else 2.0, 1.2) for s in (-1, 1)]
     if N == 3:   # bastión de la luna: muralla en creciente, alas de murciélago y un gran rosetón que mira
         m = mat('piedran', .5, noise=.24, bump=.4, bscale=18, coat=.2, ao=.5); mb = mat('membrana', .55, noise=.2, nscale=3, bump=.2, bscale=14, coat=.2, trans=.15); VE = '#4ade80'; slab(irreg(ov(160, 106), -7, 7, 5, 24, 7), -5, 6, '#2a1f4a', m, 4); cobbles(irreg(ov(152, 99), -5, 5, 5, 24, 6), 17, 6, 3, ['#4a3a78', '#5a488c', '#3c2f66'], gap=1.8, b=1)
         lun = ov(150, 97).difference(Polygon([(KX+math.cos(q)*112, KY+30+math.sin(q)*82) for q in np.linspace(0, TAU, 64, endpoint=False)])); slab(lun, 8, 44, '#4c3a80', m, 3); [slab(g, 44, 50, '#7a62bc', m, 1.6) for g in polys(lun.buffer(-3).difference(lun.buffer(-10)))]; cobbles(lun.buffer(-12), 13, 42, 5, ['#5c4a94', '#6a58a4', '#4c3c80'], gap=1.4, b=1)

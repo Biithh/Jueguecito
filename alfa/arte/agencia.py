@@ -730,7 +730,7 @@ def eg_suelo():
         if k % 2: slab(circle(C, y, 9, 24), 4, 9, '#c8482e', gloss(), .4); [slab(LineString([pol(a, 12, C, y), pol(a, 18, C, y)]).buffer(1.6), 4, 8.8, '#d8a23a', gloss(), .2) for a in np.linspace(0, TAU, 13)[:-1]]
         else: [slab(LineString([(C-20+q*2, y-10+r*10+3.4*math.sin(q*1.25)) for q in range(21)]).buffer(1.7), 4, 8.8, ['#2f6f8a', '#3f9ab0', '#2f6f8a'][r], gloss(), .2) for r in range(3)]
     T = sbox(0, 0, 1600, 1600); q = np.arange(0, 1600, 10.); X, Y = np.meshgrid(q+5, q+5); m = fnoise(X, Y, .008, 186, 3) > .3; H = shapely.union_all(shapely.box(X[m]-5, Y[m]-5, X[m]+5, Y[m]+5)).difference(unary_union([cer.buffer(12), rrect(110, 310, 490, 740, 6), sbox(1140, 230, 1520, 630), sbox(380, 0, 1230, 330)]+M.hoyos))
-    X, Y = pts_in(H, 60); briznas(unary_union([Point(a, b).buffer(12, 5) for a, b in zip(X, Y)]), .06, ('#a8904a', '#d4bc6c', '#ecdc9c'), (10, 22), 2.4); X, Y = pts_in(H, 55); matas(X, Y, 11, ['#8a9458', '#a4ac6a'], ['#f0b0c8', '#fff0c0'], 8, 5)   # matojos de hondonada
+    TI = circle(1370, 1080, 96); X, Y = pts_in(H, 60); briznas(unary_union([Point(a, b).buffer(12, 5) for a, b in zip(X, Y) if not TI.contains(Point(a, b))]), .06, ('#a8904a', '#d4bc6c', '#ecdc9c'), (10, 22), 2.4); X, Y = pts_in(H, 55); q = ~shapely.contains_xy(TI, X, Y); X, Y = np.asarray(X)[q], np.asarray(Y)[q]; matas(X, Y, 11, ['#8a9458', '#a4ac6a'], ['#f0b0c8', '#fff0c0'], 8, 5)   # matojos de hondonada
     X, Y = pts_in(T.difference(unary_union([sbox(690, 40, 910, 1380), rrect(130, 330, 470, 720, 6), sbox(1150, 240, 1510, 600)]+M.hoyos)), 760); [B(stone()).add(tr(rock(RNG.uniform(1.6, 5), .55), x, y, gz(x, y), rot=RNG.uniform(0, 6)), pick(['#b8854e', '#d8b07a', '#e8cc9c', '#a87a4a'])) for x, y in zip(X, Y)]
 def eg_reloj():   # reloj de sol
     for r0, r1, n, c in ((200, 236, 36, AR), (146, 198, 24, ['#2f6f8a', '#3f86a0', '#28607a']), (60, 144, 24, ['#ecd8ae', '#e0c898'])): ringstones(C, C, r0, r1, n, -5, 9, c, gap=2.4)
@@ -748,6 +748,53 @@ def eg_esfinge(x, y, r):   # león tumbado con tocado a rayas; mira a la derecha
         B(gold(), True).add(tr(ball(3.4, 10), 44, 0, 66), '#ffd166'); B(m, True).add(tube(cur([(-58, 6, 14), (-66, 22, 13), (-40, 27, 13)]), 3.4, 8), c)
     grupo(en, x, y, gz(x, y)-2, r); solcaja(x, y, 128, 54, r, 0)
 def eg_obelisco(x, y, h=150): z = gz(x, y); B(stone()).add(tr(cbox(58, 58, 14, 3), x, y, z-3), '#c9a066'); F4 = lambda a, b, h0, h1: (np.array([(s*a, t*a, h0) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]+[(s*b, t*b, h1) for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))]), [[0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7], [4, 5, 6, 7]]); B(stone()).add(tr(F4(19, 12, 0, h), x, y, z+11), '#c8745a'); B(gold()).add(tr(F4(12, .6, 0, 22), x, y, z+11+h), '#ffcf5a'); sol(x, y, 30)
+def eg_foso(H):   # cámara de una tumba a medio desenterrar: brocal de sillares, suelo de losas con cenefa pintada, escalera, sarcófago, vasos y la arena que vuelve a colarse por los cantos
+    r0, n0 = RNG.getstate(), NR.bit_generator.state; seed(1717); st, so, gl, go, wd, cl = stone(), soil(), gloss(), gold(), wood(), cloth(); x0, y0, x1, y1 = H.bounds; cx, cy = (x0+x1)/2, (y0+y1)/2; Z = -43; ESCA = sbox(cx-34, y1-70, cx+34, y1+4)
+    ashlar(H.buffer(-2), 27, 30, 52, Z-4, 6, ['#d8b27a', '#c9a066', '#e4c492', '#b98a50'])   # losas del fondo
+    for q in range(3):   # paredes de sillares vistas desde arriba: cada hilada, un poco más metida
+        for a, b, c, d in ((x0, y0, x1, y0), (x0, y1, x1, y1), (x0, y0, x0, y1), (x1, y0, x1, y1)):
+            L = math.hypot(c-a, d-b); hor = b == d; u = 0
+            while u < L-3:
+                w = min(RNG.uniform(26, 44), L-u); w = L-u if L-u-w < 14 else w; px, py = (a+u+w/2, b) if hor else (a, b+u+w/2); u += w; e = 5.4-q*4.6; s_ = (1 if (b == y0 if hor else a == x0) else -1)
+                if ESCA.contains(Point(px, y1-2)) and hor and b == y1: continue
+                q == 2 and RNG.random() < .12 or B(st).add(tr(cbox(w-1.2, 12, 14.4, 2) if hor else cbox(12, w-1.2, 14.4, 2), px+(0 if hor else -s_*(e-4)), py+(-s_*(e-4) if hor else 0), Z+q*15+RNG.uniform(-.6, .6)*(q == 2), rot=RNG.gauss(0, .02)*(q == 2)), pick(['#e0c08a', '#cfa66a', '#ecd2a0'] if q == 2 else ['#a87c4a', '#94683c'], .06))
+    for k in range(5): B(st).add(tr(cbox(62, 15.4, 8.6*(k+1), 1.8), cx, y1-66+k*15, Z+1), pick(['#d8b27a', '#c9a066', '#e0c08a'], .05))   # escalera
+    for s in (-1, 1): B(st).add(tr(cbox(9, 80, 46, 2.4), cx+s*36, y1-34, Z+1), '#d4ac72')
+    fr = sbox(x0+30, y0+30, x1-30, y1-78); B2_ = lambda r, c, z, m=gl: slab(r, Z+2, Z+z, c, m, .2)   # alfombra de azulejo alrededor del sarcófago
+    B2_(fr.difference(fr.buffer(-3)), '#d8a23a', 3.4, go); B2_(fr.buffer(-3.6).difference(fr.buffer(-15)), '#28607a', 3); B2_(fr.buffer(-15.6).difference(fr.buffer(-18)), '#c8482e', 3.2)
+    X0, Y0, X1, Y1 = fr.buffer(-9.4, join_style=2).bounds
+    for a, b, c, d in ((X0, Y0, X1, Y0), (X1, Y0, X1, Y1), (X1, Y1, X0, Y1), (X0, Y1, X0, Y0)):
+        L = math.hypot(c-a, d-b); n = int(L/13); an = math.atan2(d-b, c-a)
+        for k in range(n): u = (k+.5)/n; X, Y = a+(c-a)*u, b+(d-b)*u; B(go if k % 2 else gl).add(tr(prism(Polygon([(-3.6, 3.4), (0, -4.2), (3.6, 3.4)]), 0, .9, .2) if k % 2 else prism(circle(0, 0, 2.9, 14), 0, .9, .2), X, Y, Z+3, rot=an), '#e8b84a' if k % 2 else '#ecd8ae')
+    def sarco():   # ataúd con tocado a rayas, collar ancho, brazos cruzados y bandas con signos
+        P = Polygon(cur([(-66, -9), (-58, -22), (-40, -25), (-30, -20), (-14, -29), (18, -26), (50, -17), (70, -19), (74, 0), (70, 19), (50, 17), (18, 26), (-14, 29), (-30, 20), (-40, 25), (-58, 22), (-66, 9)], 2)); B(wd).add(prism(P.buffer(5), 0, 13, 2), '#6a3f22'); B(go).add(prism(P.buffer(2), 13, 19, 2), '#c98f2e'); B(go, True).add(prism(P, 19, 27, 5), '#e0aa40'); B(go, True).add(prism(P.buffer(-7), 27, 32, 4), '#eebb52')
+        for k in range(7): a = -1.35+k*.45; B(gl, True).add(tube(cur([(-46+math.cos(math.pi+a)*8, math.sin(math.pi+a)*10, 38), (-45+math.cos(math.pi+a)*15, math.sin(math.pi+a)*17, 33), (-32+math.cos(math.pi+a)*12, math.sin(math.pi+a)*21, 31)]), 2, 8), '#2f6f9a' if k % 2 == 0 else '#e8b84a')
+        B(go, True).add(tr((ball(1, 26, True)[0]*np.array([11.5, 9.6, 11]), ball(1, 26, True)[1]), -45, 0, 30), '#ffd98a'); [B(gl, True).add(tr((ball(1, 10)[0]*np.array([1.5, 2.2, 1]), ball(1, 10)[1]), -43, s*3.8, 40), '#1c2430') for s in (-1, 1)]; B(gl, True).add(tube([(-35, 0, 37), (-27, 0, 35)], 2.2, 8, 1.4), '#28607a')
+        for r_, c in ((13, '#c8482e'), (16.5, '#2f6f9a'), (20, '#3f9a8a')): B(gl, True).add(tube([(-40+math.cos(a)*r_, math.sin(a)*r_, 33.4) for a in np.linspace(-1.05, 1.05, 14)], 1.6, 8), c)
+        for s in (-1, 1): B(go, True).add(tube(cur([(-10, s*20, 31), (2, s*12, 34.5), (-8, -s*8, 36+s)]), 3.4, 10), '#ffd98a'); B(gl, True).add(tube([(-13, -s*6, 37), (-24, -s*15, 35)], 1.5, 8), '#2f6f9a')
+        B(gl).add(tr(cbox(58, 7, 1.6, .5), 39, 0, 31.6), '#28607a'); [B(go).add(tr(cbox(3, 3.6, 1, .3), 14+k*7, 0, 33), '#ffe07a') for k in range(8)]
+        for q in (18, 34, 50): B(gl).add(prism(P.buffer(-1).intersection(sbox(q-2.4, -40, q+2.4, 40)), 26, 30.6, .8), '#c8482e' if q == 34 else '#2f6f9a')
+    grupo(sarco, cx, (y0+30+y1-78)/2, Z+3, .16)
+    def vaso(x, y, c, t, s=1): B(gl, True).add(tr(lathe([(6*s, 0), (9*s, 8*s), (9.4*s, 15*s), (6.4*s, 21*s), (5*s, 22*s)], 24), x, y, Z+2), c); B(go, True).add(tr(torus(8.4*s, .9, 24, 8), x, y, Z+2+17*s), '#e8b84a'); B(gl, True).add(tr((ball(1, 18, True)[0]*np.array([6*s, 6*s, 7*s]), ball(1, 18, True)[1]), x, y, Z+2+21*s), t)
+    for k, (c, t) in enumerate((('#e8d8b4', '#2f6f9a'), ('#d8c498', '#c8482e'), ('#e8d8b4', '#3f9a8a'), ('#d8c498', '#28344a'))): vaso(x0+18, y0+44+k*27, c, t)
+    vaso(x1-19, y1-30, '#b8623c', '#7a4a30', 1.15); vaso(x1-42, y1-22, '#cf8a55', '#94683c', .85)
+    def cofre(): B(wd).add(tr(cbox(34, 22, 15, 2), 0, 0), '#7a4a28'); [B(go).add(tr(cbox(3, 23, 16, .6), q, 0), '#d8a23a') for q in (-12, 12)]; [B(go, True).add(tr(cyl(3, 1.2, 12, .3), RNG.uniform(-12, 12), RNG.uniform(-7, 7), 15+RNG.uniform(0, 3), tilt=('X', RNG.uniform(-.5, .5))), '#ffd95a') for _ in range(46)]
+    grupo(cofre, x0+34, y1-34, Z+2, -.35); [B(go, True).add(tr(cyl(2.8, 1, 12, .3), x0+34+RNG.gauss(0, 17), y1-34+RNG.gauss(0, 13), Z+3), '#ffd95a') for _ in range(16)]
+    for a, b in ((x1-22, y0+24), (x0+20, y0+20)): B(gl, True).add(tr(lathe([(4, 0), (6, 3), (3, 7), (8, 14), (7, 15)], 18), a, b, Z+2), '#a5532f'); B(glow(4), True).add(tr((ball(1, 12)[0]*np.array([3.4, 3.4, 6]), ball(1, 12)[1]), a, b, Z+20), '#ffb84a')
+    def monton(x, y, a, b, h, z, q=0):   # arena derrumbada: montículo irregular
+        n, m = 40, 12; T_ = np.linspace(0, TAU, n, endpoint=False); f = 1+.13*np.sin(T_*3+x)+.08*np.sin(T_*5+y)+.04*np.sin(T_*9); V = []; F_ = []
+        for i in range(m): r = 1-i/m; V += [(math.cos(t)*a*r*g, math.sin(t)*b*r*g, h*(1-r*r)**1.3+(0 if i else -4)) for t, g in zip(T_, f)]
+        V.append((0, 0, h)); [F_.append([i*n+k, i*n+(k+1) % n, (i+1)*n+(k+1) % n, (i+1)*n+k]) for i in range(m-1) for k in range(n)]; [F_.append([(m-1)*n+k, (m-1)*n+(k+1) % n, m*n]) for k in range(n)]; B(so, True).add(tr((np.array(V), F_), x, y, z, rot=q), '#d9ab70')
+    monton(x1-14, y0+88, 46, 38, 44, Z+1, 1.4); monton(x1+4, y0+92, 40, 26, 9, -1, 1.5); monton(x0+92, y0+2, 44, 24, 36, Z+1); monton(x0+88, y0-10, 42, 17, 8, -1); monton(x0-6, y1-6, 32, 24, 10, -1, .6)
+    # herramientas de quien cava: escalera apoyada, pala, capazo, cuerdas con estacas
+    for s in (-1, 1): B(wd, True).add(tube([(x1-52, y1-96+s*8, Z+3), (x1+16, y1-96+s*8, 16)], 2, 8), '#8a5a34')
+    for k in range(7): u = .1+k*.13; B(wd, True).add(tube([(x1-52+68*u, y1-104, Z+3+57*u), (x1-52+68*u, y1-88, Z+3+57*u)], 1.5, 8), '#a87c4a')
+    B(wd, True).add(tube([(x0-34, y0+60, 3), (x0-18, y0+118, 4)], 2, 8), '#8a5a34'); B(metal()).add(tr(prism(Polygon(cur([(-7, 0), (7, 0), (6, 13), (0, 19), (-6, 13)], 1)), 0, 1.6, .5), x0-18, y0+118, 3, rot=-.27), '#7a7f86')
+    B(cl, True).add(tr(lathe([(10, 0), (14, 9), (13, 10), (9, 5), (0, 5)], 24), x0-30, y0+146, 0), '#b08a4c'); B(so, True).add(tr((ball(1, 16, True)[0]*np.array([11, 11, 6]), ball(1, 16, True)[1]), x0-30, y0+146, 6), '#d9ab70')
+    E_ = [(x0-17, y0-24), (x1+22, y0-22), (x1+24, y1+20), (cx+60, y1+22)]
+    for a, b in E_+[(x0-19, y0+36)]: B(wd, True).add(tr(cyl(2.4, 17, 10, .8), a, b, -2), '#6a4428'); B(cl, True).add(tr(cyl(3, 3.4, 10, .6), a, b, 11), '#c8482e')
+    for p, q in zip([(x0-19, y0+36)]+E_, E_): B(cl, True).add(tube([(*p, 11), ((p[0]+q[0])/2, (p[1]+q[1])/2, 9.4), (*q, 11)], .7, 6), '#ecdfc0')
+    luz(cx, cy, 170, '255,190,90', .16); RNG.setstate(r0); NR.bit_generator.state = n0
 def eg_todo():
     # templo al fondo: pilonos inclinados, banderas y puerta
     for s in (-1, 1):
@@ -765,9 +812,8 @@ def eg_todo():
     for i in range(8): s0, s1 = S-i*22, S-(i+1)*22; R = sbox(-s0, -s0, s0, s0).difference(sbox(-s1+2, -s1+2, s1-2, s1-2)) if i < 7 else sbox(-s0, -s0, s0, s0); [B(stone()).add(prism(shapely.affinity.translate(p, x, y), i*17-3, i*17+17+RNG.uniform(-.7, .7), 2.2), pick(AR, .06)) for R in ([sbox(-s0, -s0, s0, -s1), sbox(-s0, s1, s0, s0), sbox(-s0, -s1, -s1, s1), sbox(s1, -s1, s0, s1)] if i < 7 else [R]) for a in np.arange(-s0, s0-1, 44) for b in np.arange(-s0, s0-1, 22) for p in polys(sbox(a+.7, b+.7, min(a+43.3, s0), b+21.3).intersection(R))]
     B(gold()).add(tr((np.array([(-20, -20, 0), (20, -20, 0), (20, 20, 0), (-20, 20, 0), (0, 0, 32)]), [[0, 1, 4], [1, 2, 4], [2, 3, 4], [3, 0, 4]]), x, y, 134), '#ffcf5a'); wall(x-S, y-S, S*2, S*2); luz(x, y, 150, '255,215,130', .12); B(soil()).add(tr(cbox(44, 8, 40, 2), x, y+S+1), '#1a120a'); [B(stone()).add(tr(cbox(13, 26, 48, 2), x+q*30, y+S+8), '#e4c492') for q in (-1, 1)]
     # campamento de excavación (abajo a la derecha) y sarcófago
-    tienda(1370, 1080, 134, 94, 2.9, '#dcc99c', '#a8834e', 52, tipo='lisa'); tienda(1200, 1000, 104, 78, -.5, '#b8452f', '#e8d8b0') if False else None; H = rrect(1190, 1200, 1430, 1420, 8); hoyo(H); [B(wood()).add(tr(cbox(10, 10, 44, 1.5), a, b, -40), '#7a4d30') for a in (1194, 1310, 1426) for b in (1204, 1416)]; [B(wood()).add(tr(cbox(240, 5, 13, 1), 1310, b, -14+q*0), '#99703f') for b in (1203, 1417) for q in (0,)]; [B(wood()).add(tr(cbox(5, 220, 13, 1), a, 1310, -14), '#8a6038') for a in (1193, 1427)]
-    def sarco(): B(gold()).add(prism(Polygon([(-62, -17), (-40, -27), (38, -24), (60, -15), (60, 15), (38, 24), (-40, 27), (-62, 17)]), 0, 26, 6), '#d8a23a'); [B(gloss()).add(tr(cbox(6, 44, 1.6, .4), q, 0, 25.4), '#2f6f8a') for q in range(-6, 50, 12)]; B(gold(), True).add(tr((ball(1, 20, True)[0]*np.array([15, 13, 12]), ball(1, 20, True)[1]), -40, 0, 22), '#ffd98a'); [B(gloss(), True).add(tube([(-52, s*7, 30), (-34, s*17, 28), (-20, s*15, 27)], 4, 7), '#2f6f8a') for s in (-1, 1)]
-    grupo(sarco, 1310, 1310, -40, .3); DATA['agua'] += [[a, b, 24] for a in range(1206, 1430, 34) for b in range(1216, 1420, 34)]; [B(wood()).add(tr(tr(cbox(8, 92, 4, 1), tilt=('X', 0)), 1180, 1300+q, 2), '#a87c4a') for q in ()]; brazier(1150, 1190, 14, 28); sol(1150, 1190, 14); luz(1150, 1190, 120, '255,150,70', .35); DATA['fuego'].append([1150, 1190, 9])
+    tienda(1370, 1080, 134, 94, 2.9, '#dcc99c', '#a8834e', 52, tipo='lisa'); tienda(1200, 1000, 104, 78, -.5, '#b8452f', '#e8d8b0') if False else None; H = rrect(1190, 1200, 1430, 1420, 8); hoyo(H); eg_foso(H)
+    DATA['agua'] += [[a, b, 24] for a in range(1206, 1430, 34) for b in range(1216, 1420, 34)]; [B(wood()).add(tr(tr(cbox(8, 92, 4, 1), tilt=('X', 0)), 1180, 1300+q, 2), '#a87c4a') for q in ()]; brazier(1150, 1190, 14, 28); sol(1150, 1190, 14); luz(1150, 1190, 120, '255,150,70', .35); DATA['fuego'].append([1150, 1190, 9])
     for x, y in ((1470, 1220), (1500, 1250), (1160, 1430), (1190, 1460), (1480, 970)): caja(x, y, 32, RNG.uniform(0, .6))
     # oasis (abajo a la izquierda)
     O = irreg(shapely.affinity.scale(circle(310, 1190, 130), 1.15, .85), -14, 16, 4); lago(O, water('oasis', '#0f5a6a', '#4fb8ac', '#f0fff8'), 'agua', orilla=['#c9a066', '#bd8f55', '#e4c492']); G = O.buffer(74).difference(O.buffer(9)); shapely.prepare(G); briznas(G, .07, ('#5a8a38', '#8ab44a', '#c8c060'), (6, 13), 2.6); X, Y = pts_in(G, 160); matas(X, Y, 10, ['#4a8a3a', '#6aa848'], ['#ff8a5a', '#ffe06a'], 8, 5)
@@ -799,7 +845,7 @@ def eg_vida():   # la cata, la huerta, el adobe al sol, el mercadillo y las losa
     for u, v, a in ((-118, 52, .5), (104, -58, 2.2)): B(wd, True).add(tube([(x+u, y+v, z+3), (x+u+math.cos(a)*16, y+v+math.sin(a)*16, z+3)], 1.8, 7), '#7a4d30'); B(cl).add(tr(cbox(8, 9, 3.4, 1), x+u+math.cos(a)*20, y+v+math.sin(a)*20, z+1.6, rot=a), '#f0dca8')
     grupo(lambda: (B(cl).add(tr(cbox(46, 32, 1.2, .3), 0, 0), '#f0dfb0'), [B(cl).add(tr(cbox(30-k*4, 1.6, .5, .1), -4, -10+k*5, 1.2), '#8a5a3a') for k in range(5)], B(cl, True).add(tr(tr(cyl(3, 34, 10, .4), tilt=('X', math.pi/2)), 23, -17, 2.6), '#e0c88c')), x+190, y-52, gz(x+190, y-52), .3)
     # huerta de regadío junto al oasis: acequia y bancales
-    X0, Y0 = 96, 880; zb = max(gz(X0+a, Y0+b) for a in range(0, 413, 20) for b in range(0, 100, 12)); slab(sbox(X0-6, Y0-11, X0+418, Y0-2), -8, zb+3, '#b98a50', st, 1.6); slab(sbox(X0, Y0+44, X0+412, Y0+52), -8, zb+.6, '#4a9aa0', water('acequia', '#1a6a78', '#5ab8b0', '#e4fff4'), .1); [slab(sbox(X0, Y0+44+s*7-2.5+4, X0+412, Y0+44+s*7+2.5+4), -8, zb+3, '#a87a4a', soil(), 1.4) for s in (-1, 1)]
+    X0, Y0 = 96, 880; zb = max(gz(X0+a, Y0+b) for a in range(0, 413, 20) for b in range(0, 100, 12)); slab(sbox(X0-6, Y0-11, X0+418, Y0-2), -8, zb+3, '#b98a50', st, 1.6); pool(sbox(X0, Y0+44, X0+412, Y0+52), zb+.6, water('acequia', '#1a6a78', '#5ab8b0', '#e4fff4'), 14, 3); [slab(sbox(X0, Y0+44+s*7-2.5+4, X0+412, Y0+44+s*7+2.5+4), -8, zb+3, '#a87a4a', soil(), 1.4) for s in (-1, 1)]
     for i in range(6):
         for j in range(2):
             x0, y0 = X0+4+i*69, Y0+(0 if j == 0 else 62); Q = rrect(x0, y0, x0+60, y0+34, 4); slab(Q, -8, max(gz(x0+a, y0+b) for a in range(0, 61, 10) for b in (0, 17, 34))+1.2, '#7a5232', soil(), 1.4); k = (i+j*2) % 4
@@ -910,7 +956,7 @@ def hi_todo():
         for s in range(3): b = a+s*TAU/3+RNG.uniform(-.4, .4); Q = [p]; [Q.append((Q[-1][0]+math.cos(b+RNG.uniform(-.5, .5))*20, Q[-1][1]+math.sin(b+RNG.uniform(-.5, .5))*20)) for _ in range(RNG.randint(2, 5))]; g.append(LineString(Q).buffer(.95))
         slab(unary_union(g).intersection(L.buffer(-8)), 1, 2.1, '#eaf8ff', hielo_(), .1)
     for x, y in dispersa(L.buffer(-14), 90, 16, 77): slab(circle(x, y, RNG.uniform(1.4, 4.4), 12), 1, 1.75, '#d4effa', hielo_(), .1)
-    for x, y in ((280, 1150), (400, 1250)): H = irreg(circle(x, y, 24), -3, 4, int(x)); slab(H, 1.6, 2.6, '#0b3a5a', water('hoyo', '#062a44', '#1f6a8a', '#bfeaf8'), .1); [B(NV(), True).add(tr((ball(1, 10)[0]*np.array([RNG.uniform(6, 11), RNG.uniform(4, 6), 3]), ball(1, 10)[1]), *pol(k*.52, 29+RNG.uniform(-2, 4), x, y), 2.4, rot=k*.52+math.pi/2), '#e4eef8') for k in range(12)]; DATA['agua'].append([x, y, 17]); B(wood(), True).add(tr(cyl(9, 13, 12, 1), x+44, y+14, 1), '#8a5a34'); sol(x+44, y+14, 10); B(wood(), True).add(tube([(x+40, y+10, 12), (x+6, y, 26)], 1.2, 5), '#5c3a20')
+    for x, y in ((280, 1150), (400, 1250)): H = irreg(circle(x, y, 24), -3, 4, int(x)); pool(H, 2.6, water('hoyo', '#062a44', '#1f6a8a', '#bfeaf8'), 26, 4); [B(NV(), True).add(tr((ball(1, 10)[0]*np.array([RNG.uniform(6, 11), RNG.uniform(4, 6), 3]), ball(1, 10)[1]), *pol(k*.52, 29+RNG.uniform(-2, 4), x, y), 2.4, rot=k*.52+math.pi/2), '#e4eef8') for k in range(12)]; DATA['agua'].append([x, y, 17]); B(wood(), True).add(tr(cyl(9, 13, 12, 1), x+44, y+14, 1), '#8a5a34'); sol(x+44, y+14, 10); B(wood(), True).add(tube([(x+40, y+10, 12), (x+6, y, 26)], 1.2, 5), '#5c3a20')
     hi_mamut(1290, 330, .3)
     slab(irreg(circle(1180, 1200, 128), -8, 10, 6), -2, 1.2, '#c9d6e6', NV(), .8); fogata(1180, 1200, 24); atenua(1, .3); [iglu(*pol(a, 210, 1180, 1200), r, a+math.pi) for a, r in ((-.5, 74), (.75, 82), (2.2, 70))]
     def trineo(): [B(wood(), True).add(tube(cur([(-60, s*17, 3), (40, s*17, 3), (66, s*17, 9), (72, s*17, 22)]), 3, 8), '#8a5a34') for s in (-1, 1)]; [B(wood()).add(tr(cbox(10, 40, 4, 1), -50+i*15, 0, 13), pick(['#a87c4a', '#99703f'])) for i in range(7)]; B(cloth(), True).add(tr(cbox(54, 32, 15, 7), -22, 0, 17), '#8a5a3e'); [B(cloth(), True).add(tr(cbox(4, 34, 16, 2), q, 0, 17), '#e8d8b8') for q in (-36, -8)]; B(cloth(), True).add(tr(cbox(20, 24, 14, 4), 18, 0, 17), '#a8322a')
