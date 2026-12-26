@@ -1,4 +1,5 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Arreglado: con el motor gráfico propio salía un cuadro blanco encima de tu personaje cuando te rodeaban.
 - La base cambia con la época del año: Navidad (ahora mismo), Halloween, primavera y verano. En Opciones puedes elegir la que quieras.
 - Halloween: siempre de noche, con murciélagos, tumbas, un caldero y fantasmas que se tapan la cara si los miras.
 - Primavera: cerezos en flor, molinillos, mariposas y conejos que corren a su madriguera.
