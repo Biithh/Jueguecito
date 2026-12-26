@@ -181,34 +181,50 @@ def naufragio():   # costillas de un barco partido entre las rocas
         for k in range(26): u, s = RNG.uniform(-220, 60), RNG.choice((-1, 1)); w = 96*math.sqrt(max(.05, 1-(u/265)**2)); B(wood()).add(tr(cbox(RNG.uniform(60, 130), 15, 5, 1), u, s*w*RNG.uniform(.35, .98), RNG.uniform(8, 30), rot=RNG.uniform(-.08, .08), tilt=('X', s*.5)), pick(['#6a4e34', '#7a5c40', '#58402a']))
         B(wood(), True).add(tube([(40, -10, 12), (150, 96, 26), (270, 190, 6)], 11, 12, 6), '#6a4a30'); B(cloth()).add(tr(prism(irreg(Polygon([(130, 40), (250, 60), (260, 150), (180, 170)]), -10, 8, 5, 18, 4), 0, 3, 1), 0, 0, 8), '#a8a89a')
     grupo(en, x, y, MAR+26, -.5); [bush(x+a, y+b, 20, MAR+30, cols=('#1f4a3a', '#2f6a50', '#4a8a68', '#7ab890'), leafs=5) for a, b in ((-190, 60), (110, -110), (170, 120))]
-def kraken():   # la bestia asoma a babor: manto con manchas, ojos encendidos; los tentáculos que se mueven los pone el juego
-    x, y = KRA; c = '#8a2f5a'; m = mat('kraken', .2, noise=.14, nscale=5, coat=.8, bump=.25, bscale=30, ao=.6); E = lambda a, b, z, p, q, r, col, rot=0: el(x+a, y+b, z, p, q, r, col, m, rot)
-    E(-70, 0, MAR+40, 200, 132, 96, c); E(60, 0, MAR+28, 120, 112, 66, '#9a3a66'); E(-240, 0, MAR+20, 70, 58, 44, '#7a2850')
-    for s in (-1, 1): B(m).add(tr(prism(irreg(Polygon([(-150, s*90), (-250, s*170), (-130, s*190), (-40, s*110)]), -6, 6, 3, 20, 5), 0, 12, 4), x, y, MAR+44), '#8a2f5a')
-    for i in range(46): a, d = i*2.4, 14*math.sqrt(i); u, v = -90+math.cos(a)*d*1.7, math.sin(a)*d; r = RNG.uniform(5, 13); t = max(0, 1-(u+70)**2/200**2-v*v/132**2); E(u, v, MAR+40+96*math.sqrt(t)-1, r, r*.8, 3.4, pick(['#d86a90', '#f09ab0', '#6a1f46']))
-    for s in (-1, 1): E(104, s*62, MAR+72, 32, 28, 26, '#a84472'); B(glow(4), True).add(tr((ball(1, 26)[0]*np.array([22, 20, 16]), ball(1, 26)[1]), x+112, y+s*62, MAR+88), '#ffd23f'); el(x+121, y+s*62, MAR+101, 12, 4.6, 5, '#160a10'); luz(x+112, y+s*62, 120, '255,210,70', .1)
-    for a, L, z in ((.55, 330, 8), (-.5, 300, 8), (1.3, 260, 0), (-1.35, 270, 0), (2.0, 230, 0), (-2.1, 240, 0)):   # brazos medio hundidos
-        P_ = [(x+70+math.cos(a+.5*math.sin(t*2.6))*L*t, y+math.sin(a+.5*math.sin(t*2.6))*L*t, MAR+8+z+16*math.sin(t*9+a)) for t in np.linspace(0, 1, 26)]; B(m, True).add(tube(P_, 34, 14, 8), '#8a2f5a'); [el(p[0]+RNG.uniform(-4, 4), p[1]+18*(1-i/26), p[2]+20*(1-i/26), 5.6*(1-i/30), 5.6*(1-i/30), 4, '#f0b8c8') for i, p in enumerate(P_[2:22:2])]
+def piel_k(): return mat('kraken', .42, noise=.1, nscale=7, coat=.45, bump=.55, bscale=26, ao=.75)
+def tono_k(X, Y, vi=0.):   # piel moteada: vino, con sombras casi negras y vetas rosadas; vi (0-1) la aclara hacia el vientre
+    o, c0, c1, c2 = (lin(q) for q in ('#4a1636', '#8f2f5c', '#c2577c', '#f0b0b8')); X, Y = np.asarray(X, float), np.asarray(Y, float); vi = np.asarray(vi, float)[..., None]
+    a = np.clip((fnoise(X, Y, .022, 31, 4)-.02)*2.4, 0, 1)[..., None]*.6; b = np.clip((fnoise(X, Y, .05, 7, 4)-.12)*2.6, 0, 1)[..., None]*.24; c = c0*(1-vi)+c1*vi; c = c*(1-a)+o*a; return c*(1-b)+c2*b
+def brazo(P, r0, sg, sd, r1=1.4, ini=.06, k0=26):   # brazo de carne con dos hileras de ventosas por el lado sg; P: recorrido
+    m = piel_k(); P = np.array(P, float); K = len(P)-1; T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); U = np.stack([-T[:, 1], T[:, 0], 0*T[:, 0]], 1); U /= np.linalg.norm(U, axis=1, keepdims=True); W_ = np.cross(T, U); t = np.arange(K+1)/K; R_ = (r0-r1)*(1-t)**.85*(1+.03*np.sin(np.arange(K+1)*1.3))+r1
+    b = np.arange(k0)*TAU/k0; V = P[:, None]+(U[:, None]*np.cos(b)[None, :, None]*sg+W_[:, None]*np.sin(b)[None, :, None])*R_[:, None, None]; vi = np.broadcast_to(np.clip((np.cos(b)-.25)/.6, 0, 1), V.shape[:2]); C = tono_k(V[..., 0]+sd*90, V[..., 1]+b*14, vi)
+    F = [[i*k0+k, (i+1)*k0+k, (i+1)*k0+(k+1) % k0, i*k0+(k+1) % k0] for i in range(K) for k in range(k0)]; F = F if sg > 0 else [q[::-1] for q in F]; B(m, True).add((V.reshape(-1, 3), F), C.reshape(-1, 3)); el(*P[-1], r1*1.1, r1*1.1, r1*1.1, '#8f2f5c', m)
+    vt = mat('ventosa', .4, noise=.06, coat=.4, ao=.7); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))]; d = L[-1]*ini
+    while d < L[-1]*.95:
+        k = int(np.searchsorted(L, d)); s_ = R_[k]*.21; u = U[k]*sg; an = math.atan2(u[1], u[0])
+        for co, si, e in ((.88, .5, .8), (.6, .82, .35)): c = P[k]+u*R_[k]*co+np.array([0, 0, R_[k]*si])+T[k]*(e > .5)*s_*1.3; s_ > .5 and (B(vt, True).add(tr(torus(s_, s_*.46, 14, 7), *c, rot=an, tilt=('Y', e)), '#f2c4bc'), B(vt, True).add(tr((ball(1, 8)[0]*np.array([s_*.8, s_*.8, s_*.3]), ball(1, 8)[1]), *c, rot=an, tilt=('Y', e)), '#8a4a56'))
+        d += max(3., s_*2.7)
+def hervor_(pts, sd, k=1):   # burbujas de todos los tamaños donde el agua toca la piel: pts son [x, y, nx, ny] del contorno
+    q = random.Random(sd); es = mat('espuma', .55, noise=.05, trans=0, ao=.5)
+    for i, (x, y, nx, ny) in enumerate(pts):
+        for _ in range(6): d = abs(q.gauss(0, 1)); s_ = max(.7, q.uniform(1.4, 4.8)*(1-.3*d))*k; e = -3+d*6*k; tx = q.gauss(0, 4); el(x+nx*e-ny*tx, y+ny*e+nx*tx, MAR+8+q.uniform(1, 4), s_, s_, s_*.7, '#f4fbfd' if i % 3 else '#cfe6ee', es)
+def kraken():   # la bestia asoma a babor: manto moteado con aletas que ondulan, ojos encendidos entre párpados y brazos que se hunden; los tentáculos que se mueven los pone el juego
+    x, y = KRA; m = piel_k(); XS = np.array([-292, -286, -268, -225, -140, -45, 25, 62, 100, 140, 168, 178, 181]); WS = np.array([2, 20, 46, 88, 124, 118, 92, 82, 93, 86, 54, 22, 2]); from scipy.interpolate import PchipInterpolator as PI
+    an = PI(XS, WS); X = np.concatenate([np.linspace(-292, -262, 40, endpoint=False), np.linspace(-262, 160, 380, endpoint=False), np.linspace(160, 181, 34)]); W_ = an(X)*(1+.012*np.sin(X*.13)); n = 190; b = np.linspace(-.25, math.pi+.25, n); XX, BB_ = np.meshgrid(X, b, indexing='ij'); YY = np.cos(BB_)*W_[:, None]; H_ = np.sin(BB_)*W_[:, None]*(.80-.12*np.clip((XX+20)/80, 0, 1))
+    H_ = H_+6*np.exp(-(YY/9)**2)*np.clip(W_[:, None]/90, 0, 1)*np.clip((40-XX)/70, 0, 1)+2.4*fnoise(XX, YY, .05, 3, 3); V = np.stack([x+XX, y+YY, MAR+14+H_], -1); R_ = random.Random(3); C = tono_k(XX, YY, np.clip(1.15-np.sin(BB_)*2.2, 0, .8))
+    for k in range(34):   # ocelos: centro claro con su cerco oscuro, en dos franjas a los lados del lomo
+        u = -250+k*7.6; v = (1 if k % 2 else -1)*float(an(u))*R_.uniform(.22, .74); r = R_.uniform(5, 12)*(1-.3*(u > 0)); d = np.hypot(XX-u, (YY-v)/.86)/r; q = np.clip(1.5-d, 0, 1)[..., None]*.8; C = C*(1-q)+lin('#3a0f2a')*q; q = np.clip((.85-d)*5, 0, 1)[..., None]*.9; C = C*(1-q)+lin('#f0a0b4')*q
+    I = np.arange(len(X)*n).reshape(len(X), n); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); B(m, True).add((V.reshape(-1, 3), F), C.reshape(-1, 3))
+    for s in (-1, 1):   # aletas: velos carnosos que ondulan, más oscuros en la base y con el borde pálido
+        a, h = 150, 46; G = []; CC = []
+        for i in range(a+1):
+            t = i/a; u = -282+t*230; la = 108*math.sin(math.pi*t**.9)**1.25*(1+.06*math.sin(t*31)); w0 = float(an(u))*.86
+            for k in range(h+1): q = k/h; G.append((x+u-26*q*q*min(1, la/50), y+s*(w0+la*q), MAR+30+(12*math.sin(t*15+1)+5*math.sin(t*33))*q+16*(1-q)-10*q*q)); CC.append((u, w0+la*q, .1+.75*max(0, q-.62)/.38+.12*math.sin(q*40+t*3)*(1-q)))
+        CC = np.array(CC); F = [[i*(h+1)+k, (i+1)*(h+1)+k, (i+1)*(h+1)+k+1, i*(h+1)+k+1] for i in range(a) for k in range(h)]; B(m, True).add((np.array(G), F if s > 0 else [q[::-1] for q in F]), tono_k(CC[:, 0]*1.6, CC[:, 1]*s, np.clip(CC[:, 2], 0, 1))*(.72+.28*np.clip(CC[:, 2:3]*2, 0, 1)))
+    for s in (-1, 1):   # ojo de ámbar con el iris estriado, la pupila rasgada y su párpado arrugado
+        ex, ey = x+116, y+s*62; z = MAR+66; B(m, True).add(tr(lathe(cur([(36, -26), (34, -6), (29, 6), (22, 11), (19.4, 7)], 5), 40), ex, ey, z), '#7a284e'); [B(m, True).add(tr(torus(r, 1.5, 40, 7), ex, ey, z+h), '#5a1a3a') for r, h in ((33.4, -2), (29, 6.4))]
+        B(glow(2.6), True).add(tr((ball(1, 34)[0]*np.array([21, 21, 15]), ball(1, 34)[1]), ex, ey, z+4), '#ffb21f'); [B(glow(3.4), True).add(tr(tube([(math.cos(a)*7, math.sin(a)*7, 18.3), (math.cos(a)*15, math.sin(a)*15, 14.6)], .8, 5, .4), ex, ey, z), '#ffe27a') for a in np.arange(26)*TAU/26]; el(ex+1, ey, z+18, 13, 4.2, 2.6, '#120810', gloss()); el(ex-6, ey-7, z+18.4, 2.6, 2.2, 1, '#ffffff', glow(1.5)); luz(ex, ey, 120, '255,210,70', .1)
+    for i, (a, L, gi) in enumerate(((.5, 330, .55), (-.45, 310, -.6), (1.15, 290, -.7), (-1.2, 290, .65), (1.8, 240, .8), (-1.85, 250, -.8))):   # brazos que salen de la cabeza, se enroscan y se hunden
+        t = np.linspace(0, 1, 80); q = a+gi*(1.9*t**1.6-.5*t); X_ = x+112+np.cumsum(np.cos(q))*L/80; Y_ = y+math.copysign(38, a)*min(1, abs(a))+np.cumsum(np.sin(q))*L/80; Z_ = MAR+14+15*np.sin(t*7.5+i)*(1-t)-30*np.clip((t-.86)/.14, 0, 1)**1.4; brazo(np.stack([X_, Y_, Z_], 1), 31, 1 if gi > 0 else -1, i, ini=.2)
+        T_ = np.arctan2(np.gradient(Y_), np.gradient(X_)); r = 31*(1-t)**.85; ii = range(20, 77, 2); hervor_([(X_[k]-math.sin(T_[k])*r[k]*s, Y_[k]+math.cos(T_[k])*r[k]*s, -math.sin(T_[k])*s, math.cos(T_[k])*s) for k in ii for s in (-1, 1)], 60+i, .62)
+    hervor_([(x+u, y+s*float(an(u)), 0, s) for s in (-1, 1) for u in np.arange(-40, 100, 5)]+[(x-290, y+v, -1, 0) for v in np.arange(-26, 27, 5)], 51, .9)
+    # ("ojos": donde el juego dibuja el parpadeo)
     DATA['ojos'] = [[x+116, y-62], [x+116, y+62]]
 # ---------------------------------------------------------------- piezas
-def tentaculo(f, L=210):   # tentáculo que asoma del agua y se enrosca: piel moteada y rugosa, lomo oscuro, vientre claro y dos hileras de ventosas con su hueco
-    m = mat('kraken', .42, noise=.1, nscale=7, coat=.45, bump=.55, bscale=26, ao=.75); K = 96; sg = 1 if f > 0 else -1; P_ = [(-104, 0, -30)]; a = -.1*f
+def tentaculo(f, L=210):   # tentáculo que asoma del agua y se enrosca, con la misma piel que la bestia
+    sg = 1 if f > 0 else -1; K = 96; P_ = [(-104, 0, -30)]; a = -.1*f
     for i in range(K): t = i/K; a += f*(.004+.074*t*t+.14*max(0, t-.72)**1.4); P_.append((P_[-1][0]+math.cos(a)*L*1.72/K*(1-.42*t), P_[-1][1]+math.sin(a)*L*1.72/K*(1-.42*t), -30+50*min(1, t*6)+42*math.sin(t*2.3)))
-    P = np.array(P_); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); n = 40; V, C, R_ = [], [], []; o, c0, c1, c2 = (lin(q) for q in ('#4a1636', '#8f2f5c', '#c2577c', '#f0b0b8'))
-    for i in range(K+1):
-        t = i/K; r = 28*(1-t)**.82*(1+.03*math.sin(i*1.3))+1.1; R_.append(r); u = np.array([-T[i][1], T[i][0], 0]); u /= np.linalg.norm(u); w = np.cross(T[i], u)
-        for k in range(n):
-            b = k*TAU/n; d = u*math.cos(b)*sg+w*math.sin(b); q = P[i]+d*r; V.append(q); vi = float(np.clip((math.cos(b)-.25)/.6, 0, 1)); mo = float(fnoise(np.array([q[0]*1.0]), np.array([q[1]*1.0+b*14]), .05, 31, 3)[0]); mo2 = float(fnoise(np.array([q[0]]), np.array([q[1]+b*20]), .13, 7, 2)[0])
-            c = c0*(1-vi)+c1*vi; c = c*(1-.55*max(0, min(1, (mo-.08)*5))*(1-vi))+o*.55*max(0, min(1, (mo-.08)*5))*(1-vi); c = c+(c2-c)*.22*max(0, min(1, (mo2-.2)*6))*(1-vi*.6); C.append(c)
-    F = [[i*n+k, (i+1)*n+k, (i+1)*n+(k+1) % n, i*n+(k+1) % n] for i in range(K) for k in range(n)]; F = F if f > 0 else [q[::-1] for q in F]; B(m, True).add((np.array(V), F), np.array(C)); el(*P[-1], 1.6, 1.6, 1.6, '#8f2f5c', m)
-    vt = mat('ventosa', .4, noise=.06, coat=.4, ao=.7); i = 12.
-    while i < K-6:   # dos hileras al tresbolillo, más pequeñas hacia la punta
-        k = int(i); r = R_[k]; u = np.array([-T[k][1], T[k][0], 0]); u /= np.linalg.norm(u); u = u*sg
-        for q, (co, si) in enumerate(((.88, .5), (.6, .82))):
-            k2 = min(K, k+q*2); c = P[k2]+u*R_[k2]*co+np.array([0, 0, R_[k2]*si]); s_ = R_[k2]*.21; B(vt, True).add(tr(torus(s_, s_*.46, 18, 8), *c, rot=math.atan2(u[1], u[0]), tilt=('Y', .8 if q == 0 else .35)), '#f2c4bc'); B(vt, True).add(tr((ball(1, 10)[0]*np.array([s_*.8, s_*.8, s_*.3]), ball(1, 10)[1]), *c, rot=math.atan2(u[1], u[0]), tilt=('Y', .8 if q == 0 else .35)), '#8a4a56')
-        i += max(2.2, R_[k]*.24)
-    seed(77)
-    for _ in range(34): k = RNG.randint(8, K-14); b = RNG.uniform(1.7, 2.9); r = R_[k]; u = np.array([-T[k][1], T[k][0], 0]); u /= np.linalg.norm(u); q = P[k]+u*sg*math.cos(b)*r*.96+np.array([0, 0, math.sin(b)*r*.96]); el(*q, r*.1+.6, r*.1+.6, r*.07+.5, '#5f1c42', m)   # verrugas del lomo
+    brazo(P_, 29, sg, f, 1.1, .16, 40)
     es = mat('espuma', .55, noise=.05, trans=0, ao=.5)   # hervor de espuma donde rompe el agua: burbujas de todos los tamaños, más prietas junto a la piel, y un reguero hacia fuera
     for k in range(620):
         a = RNG.uniform(0, TAU); d = abs(RNG.gauss(0, 1)); rr = 30+d*8+5*math.sin(a*3+f)+4*math.sin(a*7+1); z = RNG.uniform(1, 4); s_ = max(.7, RNG.uniform(1.4, 5.2)*(1-.27*d)); x, y = -92+math.cos(a)*rr*1.12, math.sin(a)*rr
