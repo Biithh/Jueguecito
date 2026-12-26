@@ -54,6 +54,23 @@ function guSlideFx(Q, cx, cy) {
 }
 
 // ---------------------------------------------------------------- 4) ORGALORG: transformación cósmica y aura de estrellas
+// El ser cósmico visto desde arriba: hoja de piezas fx-orga (arte/orga.py, 2 px por unidad): cuerpo, cabeza con astas, brazo, antebrazo y mano. Mira hacia Q.angle; los brazos se doblan solos por el codo
+function orgaPinta(g, x, y, t, Q) {
+  const im = artGet('fx-orga'); if (!im) return false;
+  const pz = (sx, sy, sw, sh, ox, oy, k = 1) => g.drawImage(im, sx * 2, sy * 2, sw * 2, sh * 2, -ox, -oy, sw * k, sh), A = Q.angle || 0, low = OPT.fx === 'bajo', fl = Math.sin(t * 1.6), al = g.globalAlpha, luz = (rgb, X, Y, r, a) => { g.globalAlpha = al * a; g.drawImage(cdSoft(rgb), X - r, Y - r, r * 2, r * 2); g.globalAlpha = al; };
+  const at = Q.tent && Q.tent.t > 0 ? Math.sin(Math.PI * (1 - Q.tent.t / 0.3)) : 0, aa = at ? angDiff(Q.tent.a, A) : 0, lado = aa >= 0 ? 1 : -1, R = 176 * (Q.orgaR || 1);
+  g.save(); g.translate(x, y); luz('6,3,18', 10 + fl * 2, 16 + fl * 3, 92 - fl * 4, 0.75); g.globalCompositeOperation = 'lighter'; luz('250,190,40', 0, 0, 150, 0.3 + 0.06 * fl); luz('52,211,153', 0, 0, 104, 0.18); g.globalCompositeOperation = 'source-over';
+  g.rotate(A); g.scale(1 + fl * 0.012, 1 + fl * 0.012);
+  const brazo = l => {
+    const pega = at > 0 && l === lado, w = t * 2.1 + l * 1.1, bx = 66 + 9 * Math.sin(w), by = l * (72 + 9 * Math.cos(w * 0.8)), hx = pega ? bx + (Math.cos(aa) * R - bx) * at : bx, hy = pega ? by + (Math.sin(aa) * R - by) * at : by, sx = -4, sy = l * 46, dx = hx - sx, dy = hy - sy, D = Math.max(20, Math.hypot(dx, dy)), k = Math.max(1, D / 122), L = 63 * k, q = Math.acos(clamp(D / 2 / L, -1, 1)), a1 = Math.atan2(dy, dx) + l * q, ex = sx + Math.cos(a1) * L, ey = sy + Math.sin(a1) * L, a2 = Math.atan2(hy - ey, hx - ex);
+    if (!low) for (const [X, Y] of [[ex, ey], [hx, hy]]) luz('0,0,0', X - 8, Y + 8, 26, 0.32);
+    g.save(); g.translate(ex, ey); g.rotate(a2); pz(294, 82, 80, 28, 12, 14, k); g.restore(); g.save(); g.translate(hx, hy); g.rotate(a2 + l * 0.12 * Math.sin(w * 1.7)); pz(302, 132, 54, 48, 14, 24); g.restore(); g.save(); g.translate(sx, sy); g.rotate(a1); pz(292, 24, 82, 32, 14, 16, k); g.restore();
+    if (pega) { g.globalCompositeOperation = 'lighter'; luz('255,226,120', hx, hy, 46, 0.7 * at); g.globalCompositeOperation = 'source-over'; }
+  };
+  g.save(); g.rotate(0.05 * Math.sin(t * 1.1)); pz(2, 22, 156, 156, 78, 78); g.restore(); brazo(-1); brazo(1);
+  luz('0,0,0', 14, 6, 44, 0.4); g.save(); g.translate(24 + 2 * fl, 0); g.rotate(0.1 * Math.sin(t * 1.3)); pz(166, 8, 104, 184, 56, 92); g.globalCompositeOperation = 'lighter'; const b = 0.45 + 0.3 * Math.sin(t * 4); for (const [X, Y] of [[8, -9.6], [8, 9.6], [22.4, 0]]) luz('52,232,150', X, Y, 13, b); g.restore();
+  g.restore(); return true;
+}
 function guOrgaFx(Q, cx, cy, lay) {
   const st = Q._gu || (Q._gu = {}), on = Q.orga > 0, g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;
   if (lay === 0) {

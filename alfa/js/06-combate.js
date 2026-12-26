@@ -53,7 +53,7 @@ function shootGun() {
   if (c.id === 'gloton') return glotonShot();
   if (c.id === 'cazaespectros') return protonBeam();
   if (c.id === 'miku') return mikuBeam();
-  if (c.id === 'gunter' && P.orga > 0) { if (P.fireCd > 0) return false; P.fireCd = 1 / (2.4 * P.rateMult); for (const k of [-1, 0, 1]) bulletOut(P.x, P.y - 40, P.angle + k * 0.18, 620, 34 * P.wDmg, { life: 1.3, r: 9, color: k ? '#facc15' : '#c084fc', knock: 10, style: 'ki', homing: 3, hitsLeft: 2 }); P.recoil = 1; stats.shots++; sfx('zap'); return true; }
+  if (c.id === 'gunter' && P.orga > 0) { if (P.fireCd > 0) return false; P.fireCd = 1 / (2.4 * P.rateMult); for (const k of [-1, 0, 1]) bulletOut(P.x + Math.cos(P.angle) * 22, P.y + Math.sin(P.angle) * 22, P.angle + k * 0.18, 620, 34 * P.wDmg, { life: 1.3, r: 9, color: k ? '#facc15' : '#c084fc', knock: 10, style: 'ki', homing: 3, hitsLeft: 2 }); P.recoil = 1; stats.shots++; sfx('zap'); return true; }
   if (c.id === 'tron' && P.cycle > 0) return false;   // en la moto no se dispara
   if (c.id === 'gema') return shieldThrow();
   if (c.id === 'sonrisa' && P.trueForm > 0) return monsterSwipe();
@@ -224,6 +224,7 @@ function coneHit(range, arc, base, knock, full, angle, extra) {
 }
 
 function drawOrgalorg(x, y, t, Q) {   // ORGALORG: cuerpo dorado de escamas en forma de piña, cabeza blanca de tres ojos, cuernos y brazos larguísimos, flotando en un aura cósmica
+  if (orgaPinta(ctx, x, y, t, Q)) return;   // piezas modeladas vistas desde arriba (29-gunter.js); lo de abajo solo mientras cargan
   const S = 1.25, fy = Math.sin(t * 1.6) * 4; y += fy;
   const tent = Q.tent && Q.tent.t > 0 ? 1 - Q.tent.t / 0.3 : 0, reach = 1 + Math.sin(tent * Math.PI) * 0.6;
   ctx.save();

@@ -1048,7 +1048,7 @@ function dhWorld(cx, cy) {
     c.restore(); }
 }
 function dhBossDraw(x, y, a, t, k) {   // el jefe del reino (ORGALORG tiene su propio dibujo)
-  const Bo = DHV.boss; if (Bo.id === 'orgalorg') { ctx.save(); ctx.translate(x, y + 16); ctx.scale(0.62 * k + 0.1, 0.62 * k + 0.1); drawOrgalorg(0, 0, t, {}); ctx.restore(); return; }
+  const Bo = DHV.boss; if (Bo.id === 'orgalorg') { ctx.save(); ctx.translate(x, y); ctx.scale(0.66 * k + 0.1, 0.66 * k + 0.1); drawOrgalorg(0, 0, t, { angle: a }); ctx.restore(); return; }
   drawAvatar(charById(Bo.id), x, y, a, { t, scale: Bo.sc * (k < 1 ? 0.8 : 1) });
 }
 const DH_TONO = {}; function dhTono(n, col, w, h) {   // la misma hoja con otro color, sin perder sus luces y sombras
@@ -1278,7 +1278,7 @@ const dhDato = (n, txt, cl) => `<div class="dh-dato${cl ? ' ' + cl : ''}"><b>${n
 const dhCaras = (lema, id2) => `<div class="dh-caras"><canvas class="dh-cara" width="208" height="208" data-av="${dhChar().id}"></canvas><div class="dh-lema"><b>${dhChar().name}</b><span>${lema}</span></div>${id2 ? `<canvas class="dh-cara malo" width="208" height="208" data-av="${id2}"></canvas>` : ''}</div>`;
 function dhCard(title, html, btns, cls) {
   const c = $('dhCard'); c.innerHTML = `<div class="dh-cardin${cls ? ' ' + cls : ''}"><h3>${title}</h3><div class="dh-p">${html}</div><div class="dh-btns"></div></div>`; const b = c.querySelector('.dh-btns');
-  for (const q of c.querySelectorAll('canvas[data-av]')) { const g = q.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); if (q.dataset.av === 'orgalorg') { g.translate(52, 92); g.scale(0.68, 0.68); withCtx(g, () => drawOrgalorg(0, 0, 1.2, {})); } else dhAvatarIcon(g, charById(q.dataset.av), 52, 55, 2.05); }   // ORGALORG no es un personaje jugable: se pinta con su propio dibujo
+  for (const q of c.querySelectorAll('canvas[data-av]')) { const g = q.getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); if (q.dataset.av === 'orgalorg') { g.translate(52, artGet('fx-orga') ? 36 : 92); g.scale(0.68, 0.68); withCtx(g, () => drawOrgalorg(0, 0, 1.2, { angle: Math.PI / 2 })); } else dhAvatarIcon(g, charById(q.dataset.av), 52, 55, 2.05); }   // ORGALORG no es un personaje jugable: se pinta con su propio dibujo
   for (const [txt, fn, cl] of btns) { const e = document.createElement('button'); e.className = 'btn' + (cl ? ' ' + cl : ''); e.textContent = txt; e.addEventListener('click', fn); b.appendChild(e); }
   c.classList.add('show'); conMas(c.querySelector('.dh-p')); mouse.down = false; keys.clear(); DHX.atk = false; if (state === 'playing') state = 'dhpause';
 }
