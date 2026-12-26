@@ -86,12 +86,7 @@ function fnCape(g, K) {
   ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, 0, r * 0.95, r * 1.2, 0, 0, TAU); ctx.fill();   // sombra de la cabeza sobre la tela
   ctx.restore(); path(); ctx.strokeStyle = K.line; ctx.lineWidth = 1.7; ctx.stroke();
 }
-function fnKatana(L, C) {   // desde el mango, apuntando a +x: hoja curva con filo claro
-  ctx.beginPath(); ctx.moveTo(0, -1.7); ctx.quadraticCurveTo(L * 0.55, -3.4, L, 0.4); ctx.quadraticCurveTo(L * 0.55, 0.4, 0, 1.7); ctx.closePath(); ctx.fillStyle = C.blade; ctx.fill(); ctx.strokeStyle = C.line || '#0f172a'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.strokeStyle = C.edge; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(2, -1.4); ctx.quadraticCurveTo(L * 0.55, -3, L - 1, 0.1); ctx.stroke();
-  hrect(-9, -1.7, 9, 3.4, C.grip, '#0b0d10', 0.8, 1); ctx.strokeStyle = C.wrap || 'rgba(255,255,255,.35)'; ctx.lineWidth = 0.8; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-8 + k * 3, -1.5); ctx.lineTo(-6 + k * 3, 1.5); ctx.stroke(); }
-  hell(0, 0, 1.6, 4.4, 0, C.guard, '#1c1410', 0.9);
-}
+function fnKatana(L, C) { const k = L / 44, T = 50 * k; ctx.drawImage(alKatana(C.id, C), -T - 3.2 * k, -T, T * 2, T * 2); }   // desde el mango, apuntando a +x: L es hasta la punta (162-alardes.js)
 const FN_BLACK = ['#1c2030', '#0b0d15', '#5b6788', '#05060a'], FN_BROWN = ['#6b3f1d', '#432510', '#b07a45', '#24130a'], FN_GOLD = ['#fde047', '#d99a0b', '#fffbd1', '#7c4a03'], FN_BLOND = ['#f6cf3c', '#c78a12', '#fff3ad', '#6b4205'];
 
 // ---------------------------------------------------------------- Goku
@@ -144,7 +139,7 @@ function fnWings(L) {   // emblema: dos alas cruzadas, azul y blanca
 HEROES.capitan = { head: SKIN.claro, suit: '#8a5a2b', line: '#2a1a0c', fist: SKIN.claro,
   back(g) { const r = g.r; for (const s of [-1, 1]) { hrect(-r * 0.95, s * r * 1.12 - r * 0.2, r * 1.15, r * 0.4, '#8f9bab', '#1f2937', 1.2, 2); hrect(-r * 0.95, s * r * 1.12 - r * 0.2, r * 1.15, r * 0.12, '#dbe3ee'); for (const k of [0.25, 0.6]) hrect(-r * 0.95 + k * r * 1.15, s * r * 1.12 - r * 0.2, r * 0.07, r * 0.4, '#475569'); }
     fnCape(g, { len: 1.87, w: 1.12, col: '#2f6b46', dark: '#1a4029', light: '#5da178', line: '#0d2416', paint: fnWings }); },
-  weapon(g) { const r = g.r; for (const s of [-1, 1]) { ctx.save(); ctx.translate(r * 0.75, s * r * 0.75); ctx.rotate(s * 0.28 - (g.o.swinging ? s * 0.8 : 0)); hpoly([[2, -2], [30, -2], [33, 1.6], [2, 1.6]], '#dbe3ee', '#334155', 1); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 0.7; ctx.beginPath(); for (let k = 7; k < 31; k += 5) { ctx.moveTo(k, -2); ctx.lineTo(k + 2.4, 1.6); } ctx.stroke(); hrect(2, -2, 28, 1, '#ffffff'); hrect(-6, -2.8, 9, 5.6, '#374151', '#0b0d10', 1, 1.5); ctx.restore(); } fnArms(g, { skin: SKIN.claro, sleeve: '#8a5a2b', cuff: '#f1f5f9' }); },
+  weapon(g) { const r = g.r; for (const s of [-1, 1]) { ctx.save(); ctx.translate(r * 0.75, s * r * 0.75); ctx.rotate(s * 0.28 - (g.o.swinging ? s * 0.8 : 0)); ctx.scale(1, s); ctx.drawImage(alCuter(), -42, -42, 84, 84); ctx.restore(); } fnArms(g, { skin: SKIN.claro, sleeve: '#8a5a2b', cuff: '#f1f5f9' }); },
   top(g) { fnHair(g, 'eren', FN_EREN, ['#4a2f1c', '#2a190d', '#9a6b42', '#160c05']); },
   face(g) { fnEyes(g, { col: '#2f9e78', angry: 0.11, brow: '#2a190d', bw: 1.9 }); fnMouth(g, 0.14, -0.04); } };
 
@@ -154,7 +149,7 @@ const FN_TANJ = { cap: [-0.16, 0.9, 68], back: [[96, 0.6, 106, 1.36, 0.6, 0.12],
 HEROES.respiro = { head: SKIN.claro, suit: '#1f7a52', line: '#06170f', fist: SKIN.claro,
   back(g) { const r = g.r; fnCape(g, { len: 1.61, w: 1.25, col: '#2a9d6b', dark: '#1a6c49', light: '#5fd0a0', line: '#06170f', paint(L, W) { ctx.fillStyle = '#0c1a15'; const q = r * 0.42; for (let i = 0; i < 6; i++) for (let j = -3; j < 3; j++) if ((i + j) & 1) ctx.fillRect(-L - r * 0.2 + i * q, j * q, q, q); } }); },
   pad(g, s) { const r = g.r; for (const k of [0, 1]) hrect(-r * 0.36 + k * r * 0.3, s * r * 0.98 - r * 0.1 + (k ? r * 0.08 * s : -r * 0.08 * s), r * 0.24, r * 0.17, '#0c1a15'); },
-  weapon(g) { const r = g.r; if (!g.o.swinging) { ctx.save(); ctx.translate(r * 0.85, r * 0.55); ctx.rotate(0.42); fnKatana(32, { blade: '#16202e', edge: '#38bdf8', guard: '#1f2937', grip: '#7f1d1d' }); ctx.restore(); } fnArms(g, { skin: SKIN.claro, sleeve: '#1f7a52', cuff: '#0c1a15' }); },
+  weapon(g) { const r = g.r; if (!g.o.swinging) { ctx.save(); ctx.translate(r * 0.85, r * 0.55); ctx.rotate(0.42); fnKatana(39, { id: 'tan', lomo: '#05080d', medio: '#141c28', filo: '#26364a', temple: '#4fc4f7', borde: '#04060a', guarda: '#1f2937', brillo: '#7f93ad', mango: '#5c1518', trenza: '#c9b9a0' }); ctx.restore(); } fnArms(g, { skin: SKIN.claro, sleeve: '#1f7a52', cuff: '#0c1a15' }); },
   top(g) { const r = g.r; for (const s of [-1, 1]) { const w = Math.sin(g.t * 4 + s) * 0.18 + (g.V ? g.V.cl * 0.4 : 0); ctx.save(); ctx.translate(r * 0.28, s * r * 0.98); ctx.rotate(w); hrect(-r * 0.12, s > 0 ? 0 : -r * 0.44, r * 0.26, r * 0.44, '#f8fafc', '#1c1410', 1, 1.5); hcirc(0, s * r * 0.17, r * 0.085, '#dc2626'); ctx.restore(); }   // pendientes
     fnHair(g, 'tanj', FN_TANJ, ['#6e1c26', '#3f0c14', '#c9596a', '#1d0408']); },
   face(g) { const r = g.r; fnEyes(g, { col: '#a2293a', brow: '#3f0c14', angry: 0.05 }); ctx.strokeStyle = '#a3262f'; ctx.lineWidth = 1.7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * 0.36, -r * 0.42); ctx.quadraticCurveTo(r * 0.44, -r * 0.3, r * 0.36, -r * 0.16); ctx.moveTo(r * 0.3, -r * 0.3); ctx.lineTo(r * 0.5, -r * 0.34); ctx.stroke(); ctx.lineCap = 'butt'; fnMouth(g, 0.12, 0.04); } };
@@ -185,7 +180,7 @@ const FN_CHIH = { cap: [-0.1, 0.95, 54], back: [[98, 0.6, 112, 1.18, 0.56, -0.12
 HEROES.enten = { head: '#f4dcc6', suit: '#2a2f40', line: '#d0862a', fist: '#f4dcc6',
   back(g) { const r = g.r; fnCape(g, { len: 1.66, w: 1.10, col: '#2a2f40', dark: '#141722', light: '#66708f', line: '#c0392b', paint(L) {   // pez dorado bordado
     ctx.save(); ctx.translate(-L * 0.72, 0); ctx.rotate(Math.sin(g.t * 2) * 0.12); ctx.fillStyle = '#e5512f'; ctx.beginPath(); ctx.ellipse(r * 0.08, 0, r * 0.26, r * 0.13, 0, 0, TAU); ctx.fill(); ctx.beginPath(); ctx.moveTo(-r * 0.14, 0); ctx.quadraticCurveTo(-r * 0.36, -r * 0.3, -r * 0.5, -r * 0.16); ctx.lineTo(-r * 0.34, 0); ctx.lineTo(-r * 0.5, r * 0.16); ctx.quadraticCurveTo(-r * 0.36, r * 0.3, -r * 0.14, 0); ctx.fill(); ctx.fillStyle = '#fbbf24'; ctx.fillRect(r * 0.05, -r * 0.05, r * 0.14, r * 0.05); ctx.restore(); } }); },
-  weapon(g) { const r = g.r; if (!g.o.swinging) { ctx.save(); ctx.translate(r * 0.85, r * 0.55); ctx.rotate(0.4); fnKatana(33, { blade: '#e2e8f0', edge: '#ffffff', guard: '#d6a21a', grip: '#14161d', wrap: '#e5512f' }); ctx.restore(); } fnArms(g, { skin: '#f4dcc6', sleeve: '#2a2f40', cuff: '#c0392b' }); },
+  weapon(g) { const r = g.r; if (!g.o.swinging) { ctx.save(); ctx.translate(r * 0.85, r * 0.55); ctx.rotate(0.4); fnKatana(39, { ...AL_ACERO, id: 'chi', guarda: '#d6a21a', brillo: '#fff1b8', mango: '#14161d', trenza: '#e5512f' }); ctx.restore(); } fnArms(g, { skin: '#f4dcc6', sleeve: '#2a2f40', cuff: '#c0392b' }); },
   top(g) { fnHair(g, 'chih', FN_CHIH, ['#262b3d', '#10131d', '#7483ad', '#05060b']); },
   face(g) { const r = g.r; fnEyes(g, { col: '#c2342b', angry: 0.09, brow: '#080a10' }); ctx.strokeStyle = 'rgba(150,60,50,.9)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(r * 0.5, -r * 0.62); ctx.lineTo(r * 0.92, -r * 0.2); ctx.stroke(); } };
 

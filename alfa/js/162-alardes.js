@@ -256,15 +256,25 @@ aiReg('tb', {
 });
 
 // ---------------------------------------------------------------- Deadpool: sus dos katanas. Hoja curva con la línea del temple, guarda de hierro y empuñadura trenzada en rojo; al sacarlas, vienen de la espalda hasta las manos
-function dpKatana() {   // la mano está en el centro y la punta hacia +x (50 unidades = medio lado)
-  return efEstHoja('dpkatana', 288, (q, h) => {
+function alKatana(clave, C) {   // cualquier katana del juego. La mano está en el centro, la guarda a 3,2 y la punta hacia +x a 47 (50 unidades = medio lado). C: lomo, medio, filo, temple, borde, guarda, brillo de la guarda, mango y trenza
+  return efEstHoja('kat' + clave, 288, (q, h) => {
     q.scale(h / 50, h / 50); q.lineJoin = 'round'; q.lineCap = 'round';
-    const hoja = new Path2D('M5 -1.9 Q26 -1.2 47 -6.4 Q43.6 -1.4 39 0.3 Q22 3.6 5 2.1 Z'); q.strokeStyle = '#1b1e26'; q.lineWidth = 2; q.stroke(hoja);
-    const G = q.createLinearGradient(0, -3.4, 0, 3); G.addColorStop(0, '#59616f'); G.addColorStop(0.38, '#9aa4b3'); G.addColorStop(0.55, '#e4eaf1'); G.addColorStop(1, '#ffffff'); q.fillStyle = G; q.fill(hoja);
-    q.save(); q.clip(hoja); q.strokeStyle = 'rgba(255,255,255,.95)'; q.lineWidth = 1.5; q.beginPath(); for (let x = 5; x <= 46; x += 0.8) { const m = 2.1 - 0.0012 * (x - 20) ** 2 - (x > 34 ? (x - 34) ** 2 * 0.045 : 0); q.lineTo(x, m - 0.6 + 0.32 * Math.sin(x * 1.5)); } q.stroke();
-    q.strokeStyle = 'rgba(40,46,58,.55)'; q.lineWidth = 0.6; q.beginPath(); q.moveTo(7, -0.8); q.quadraticCurveTo(26, -0.1, 38, -2.9); q.stroke(); q.restore();
-    q.fillStyle = '#c9a24a'; q.fillRect(3.9, -2, 1.7, 4.2); q.fillStyle = '#2a2d36'; q.strokeStyle = '#0a0b0f'; q.lineWidth = 0.8; q.beginPath(); q.ellipse(3.2, 0, 1.35, 4.5, 0, 0, TAU); q.fill(); q.stroke(); q.strokeStyle = '#7d8696'; q.lineWidth = 0.5; q.beginPath(); q.ellipse(2.95, 0, 0.7, 3.4, 0, 2, 4.4); q.stroke();
-    q.fillStyle = '#17181e'; q.strokeStyle = '#050507'; q.lineWidth = 0.8; q.beginPath(); q.roundRect(-13, -1.9, 15, 3.8, 1.2); q.fill(); q.stroke(); q.fillStyle = '#c0222c'; for (let i = 0; i < 5; i++) { const x = -11 + i * 2.7; q.beginPath(); q.moveTo(x - 1, 0); q.lineTo(x, -1.45); q.lineTo(x + 1, 0); q.lineTo(x, 1.45); q.closePath(); q.fill(); } q.fillStyle = '#8b93a2'; q.fillRect(-13.6, -1.9, 1.3, 3.8);
+    const hoja = new Path2D('M5 -1.9 Q26 -1.2 47 -6.4 Q43.6 -1.4 39 0.3 Q22 3.6 5 2.1 Z'); q.strokeStyle = C.borde; q.lineWidth = 2; q.stroke(hoja);
+    const G = q.createLinearGradient(0, -3.4, 0, 3); G.addColorStop(0, C.lomo); G.addColorStop(0.38, C.medio); G.addColorStop(0.55, C.filo); G.addColorStop(1, C.temple); q.fillStyle = G; q.fill(hoja);
+    q.save(); q.clip(hoja); q.strokeStyle = C.temple; q.globalAlpha = 0.95; q.lineWidth = 1.5; q.beginPath(); for (let x = 5; x <= 46; x += 0.8) { const m = 2.1 - 0.0012 * (x - 20) ** 2 - (x > 34 ? (x - 34) ** 2 * 0.045 : 0); q.lineTo(x, m - 0.6 + 0.32 * Math.sin(x * 1.5)); } q.stroke();
+    q.globalAlpha = 0.55; q.strokeStyle = C.borde; q.lineWidth = 0.6; q.beginPath(); q.moveTo(7, -0.8); q.quadraticCurveTo(26, -0.1, 38, -2.9); q.stroke(); q.restore();
+    q.fillStyle = '#c9a24a'; q.fillRect(3.9, -2, 1.7, 4.2); q.fillStyle = C.guarda; q.strokeStyle = '#0a0b0f'; q.lineWidth = 0.8; q.beginPath(); q.ellipse(3.2, 0, 1.35, 4.5, 0, 0, TAU); q.fill(); q.stroke(); q.strokeStyle = C.brillo; q.lineWidth = 0.5; q.beginPath(); q.ellipse(2.95, 0, 0.7, 3.4, 0, 2, 4.4); q.stroke();
+    q.fillStyle = C.mango; q.strokeStyle = '#050507'; q.lineWidth = 0.8; q.beginPath(); q.roundRect(-13, -1.9, 15, 3.8, 1.2); q.fill(); q.stroke(); q.fillStyle = C.trenza; for (let i = 0; i < 5; i++) { const x = -11 + i * 2.7; q.beginPath(); q.moveTo(x - 1, 0); q.lineTo(x, -1.45); q.lineTo(x + 1, 0); q.lineTo(x, 1.45); q.closePath(); q.fill(); } q.fillStyle = '#8b93a2'; q.fillRect(-13.6, -1.9, 1.3, 3.8);
+  });
+}
+const AL_ACERO = { lomo: '#59616f', medio: '#9aa4b3', filo: '#e4eaf1', temple: '#ffffff', borde: '#1b1e26' };
+function dpKatana() { return alKatana('dp', { ...AL_ACERO, guarda: '#2a2d36', brillo: '#7d8696', mango: '#17181e', trenza: '#c0222c' }); }
+function alCuter() {   // hoja de recambio de los exploradores: recta, a segmentos que se parten, con gatillo en la empuñadura
+  return efEstHoja('alcuter', 288, (q, h) => {
+    q.scale(h / 50, h / 50); q.lineJoin = 'round'; const hoja = new Path2D('M6 -2.7 L43.5 -2.7 L48 2.9 L6 2.9 Z'); q.strokeStyle = '#1f2937'; q.lineWidth = 2; q.stroke(hoja); const G = q.createLinearGradient(0, -2.7, 0, 2.9); G.addColorStop(0, '#7b8798'); G.addColorStop(0.3, '#b9c4d2'); G.addColorStop(0.66, '#d9e2ec'); G.addColorStop(0.72, '#ffffff'); G.addColorStop(1, '#f4f8fc'); q.fillStyle = G; q.fill(hoja);
+    q.save(); q.clip(hoja); for (let x = 9; x < 46; x += 4.6) { q.strokeStyle = 'rgba(51,65,85,.85)'; q.lineWidth = 0.7; q.beginPath(); q.moveTo(x, -3); q.lineTo(x + 3.6, 3); q.stroke(); q.strokeStyle = 'rgba(255,255,255,.75)'; q.lineWidth = 0.5; q.beginPath(); q.moveTo(x + 0.7, -3); q.lineTo(x + 4.3, 3); q.stroke(); } q.restore();
+    q.fillStyle = '#5b6675'; q.strokeStyle = '#10151d'; q.lineWidth = 0.9; q.beginPath(); q.roundRect(1.6, -3.9, 5.4, 7.8, 1.2); q.fill(); q.stroke(); q.fillStyle = '#c3ccd8'; q.fillRect(2.4, -3.2, 3.8, 1); q.fillStyle = '#2b313c'; q.beginPath(); q.roundRect(-12, -2.5, 14, 5, 1.8); q.fill(); q.stroke(); q.strokeStyle = '#596475'; q.lineWidth = 0.7; for (let i = 0; i < 5; i++) { q.beginPath(); q.moveTo(-10 + i * 2.2, -1.9); q.lineTo(-10 + i * 2.2, 1.9); q.stroke(); }
+    q.strokeStyle = '#8c97a6'; q.lineWidth = 1.1; q.beginPath(); q.arc(-3, 2.6, 2.7, 0.1, Math.PI - 0.1); q.stroke(); q.strokeStyle = '#10151d'; q.lineWidth = 0.4; q.stroke();
   });
 }
 function dpArmas(g) {
