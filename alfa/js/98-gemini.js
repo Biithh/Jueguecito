@@ -40,11 +40,11 @@ AIB.gemtw = {
 };
 
 // ---------------------------------------------------------------- habilidad: Destello (teletransporte que estalla en los dos extremos)
-function gnBlast(x, y, R, dmg) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) damageEnemy(e, dmg); rfx({ k: 'gnflash', x, y, life: 0.5, R }); rkRing(x, y, 10, R, 0.35, 4, GN_V, 0); rkGlow(x, y, R, 0.25, GN_B); rkSparks(x, y, 6, 280, GN_P); }
+function gnBlast(x, y, R, dmg) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) damageEnemy(e, dmg); rfx({ k: 'gnflash', x, y, life: 0.62, R }); }
 function gnAbility() {
   const sx = P.x, sy = P.y, R = 110 * (P.gnBig || 1), dmg = 45 * P.wDmg;
   gnBlast(sx, sy, R, dmg); H.tele(300, '#9b72cb');
-  rfx({ k: 'gntrail', x: sx, y: sy, tx: P.x, ty: P.y, life: 0.5 }); gnBlast(P.x, P.y, R, dmg); game.shake = Math.max(game.shake, 4);
+  rfx({ k: 'gntrail', x: sx, y: sy, tx: P.x, ty: P.y, life: 0.8 }); gnBlast(P.x, P.y, R, dmg); game.shake = Math.max(game.shake, 4);
 }
 function gnTwin() {   // evolución «Gemelos»: deja una gemela que estalla al segundo
   const x = P.x, y = P.y, Q = P, R = 120 * (P.gnBig || 1); rfx({ k: 'gnmine', x, y, life: 1 });
@@ -172,12 +172,19 @@ aiReg('gn', {
     if (k === 'gnspark') {   // destello de 4 puntas que se abre y gira
       const R = o.R * rkOut(f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr(GN_V), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4);
       gnGema(g, x, y, R, o.rot + f * 0.8, 0.85 * (1 - f)); gnGema(g, x, y, R * 0.4, o.rot + 0.785 - f * 0.8, 1 - f);
-    } else if (k === 'gnflash') {   // destello del teletransporte: estrella en degradado enorme
-      const R = o.R * (0.3 + rkOut(f) * 0.9); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.34 * (1 - f); g.drawImage(rkGlowSpr(GN_V), x - R, y - R, R * 2, R * 2);
-      gnGema(g, x, y, R * 0.9, f * 1.2, 0.5 * Math.pow(1 - f, 1.4)); gnGema(g, x, y, R * 0.42, 0.785 - f * 1.6, 1 - f); if (OPT.fx !== 'bajo') for (let i = 0; i < 9; i++) { const a = i * 2.39996 + o.x, d = R * (0.35 + 0.75 * srnd(i, 5101)) * (0.5 + 0.6 * f); gnGema(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R * (0.05 + 0.09 * srnd(i, 5102)) * (1 - f * 0.5), a, 1 - f); }
-    } else if (k === 'gntrail') {   // estela de destellitos entre la salida y la llegada
-      g.globalCompositeOperation = 'lighter'; const tx = o.tx - o.x + x, ty = o.ty - o.y + y;
-      for (let i = 0; i <= 8; i++) { const u = i / 8, s = (6 + 6 * Math.sin(u * Math.PI)) * (1 - f); g.globalAlpha = 0.9 * (1 - f); gnStar(g, x + (tx - x) * u, y + (ty - y) * u, s, f * 3 + i); g.fillStyle = `rgb(${i % 2 ? GN_P : GN_B})`; g.fill(); }
+    } else if (k === 'gnflash') {   // el destello: la estrella de cuatro puntas se abre hasta el borde del golpe y suelta una corona de esquirlas que apuntan hacia fuera
+      const R = o.R, a1 = rkOut(Math.min(1, f * 2.6)), v = clamp((f - 0.16) / 0.62, 0, 1), low = OPT.fx === 'bajo', n = low ? 10 : 20; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * (1 - f) ** 2; g.drawImage(rkGlowSpr(GN_V), x - R * 0.8, y - R * 0.8, R * 1.6, R * 1.6);
+      for (let i = 0; i < n; i++) { const a = (i + 0.5 * srnd(i, 5103)) * TAU / n, d = R * (0.3 + (0.62 + 0.1 * srnd(i, 5101)) * rkOut(f)), L = R * (0.2 + 0.3 * srnd(i, 5102)) * (1 - f) ** 1.3; efAguja(g, x + Math.cos(a) * d, y + Math.sin(a) * d, L, 2.2 + 2.6 * srnd(i, 5104), a, [GN_B, GN_V, GN_P][i % 3], (1 - f) ** 1.2); if (!low && i % 2) gnGema(g, x + Math.cos(a) * (d + L * 0.4), y + Math.sin(a) * (d + L * 0.4), R * (0.05 + 0.05 * srnd(i, 5105)), a, 1 - f); }
+      gnGema(g, x, y, R * (0.35 + 0.65 * a1) * (1 - v * 0.8), v * 0.5, 1 - v * v); gnGema(g, x, y, R * 0.46 * a1 * (1 - v * 0.7), 0.785, 0.9 * (1 - v) ** 1.2);
+      if (f < 0.35) { const w = 1 - f / 0.35; g.globalCompositeOperation = 'lighter'; g.globalAlpha = w; g.drawImage(rkGlowSpr(GN_W), x - 34 * w - 10, y - 34 * w - 10, 68 * w + 20, 68 * w + 20); }
+    } else if (k === 'gntrail') {   // dos hilos de luz, azul y rosa, se trenzan como las chispas gemelas entre la salida y la llegada; en cada cruce prende una estrella
+      const X = o.tx - o.x, Y = o.ty - o.y, D = Math.hypot(X, Y); if (D < 8) return; const vueltas = Math.max(2, Math.round(D / 90)), u1 = rkOut(Math.min(1, o.t / 0.16)), u0 = Math.max(0, (f - 0.3) / 0.7) ** 1.6, N = OPT.fx === 'bajo' ? 18 : 36, q = Math.min(1, (1 - f) * 2); g.save(); g.translate(x, y); g.rotate(Math.atan2(Y, X)); g.globalCompositeOperation = 'lighter';
+      const amp = 19 * (1 - 0.45 * f), P_ = (u, s) => [u * D, Math.sin(u * vueltas * Math.PI) * amp * s];
+      for (const s of [1, -1]) for (const [w, col, al] of [[9, s > 0 ? GN_B : GN_P, 0.45], [4.2, s > 0 ? '110,168,255' : '244,150,170', 0.9], [1.5, '255,255,255', 1]]) {
+        const A = [], B = []; for (let i = 0; i <= N; i++) { const u = u0 + (u1 - u0) * i / N, [px, py] = P_(u, s), [qx, qy] = P_(u + 0.004, s), l = Math.hypot(qx - px, qy - py) || 1, z = w * (0.12 + 0.88 * Math.sin(Math.PI * i / N) ** 0.7) * (0.75 + 0.25 * Math.cos(u * vueltas * Math.PI) * s), nx = -(qy - py) / l * z / 2, ny = (qx - px) / l * z / 2; A.push([px + nx, py + ny]); B.push([px - nx, py - ny]); }
+        g.globalAlpha = al * q; g.fillStyle = `rgb(${col})`; g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (const p of B.reverse()) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); }
+      for (let i = 1; i < vueltas; i++) { const u = i / vueltas; if (u > u1 || u < u0) continue; const w = Math.min(1, (o.t - 0.1 * u) / 0.16), R = (13 + 5 * Math.sin(o.t * 14 + i * 2)) * rkBack(Math.max(0, w)); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 * q; g.drawImage(rkGlowSpr(GN_V), u * D - R * 2, -R * 2, R * 4, R * 4); gnGema(g, u * D, 0, R * 1.5, -Math.atan2(Y, X), q); }
+      g.restore();
     } else if (k === 'gnmine') {   // la gemela que espera y estalla
       const R = 14 + 6 * Math.sin(f * 30) * f; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(GN_P), x - R * 2.5, y - R * 2.5, R * 5, R * 5);
       g.globalAlpha = 1; gnStar(g, x, y, R, f * 6); g.fillStyle = gnGrad(g, x, y, R); g.fill();
