@@ -2938,3 +2938,11 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Vestuario**: ninguna ficha se desborda a 667, 844, 1366, 1440 ni 1920 de ancho. Iconos nuevos: bola de fuego y Rayo atómico.
 - **Cambios que se notan al jugar**: el pantano encharcado se pisa sin frenar, y las puertas temporales piden un poco más de sitio libre para aparecer.
 - **Sin probar**: móvil y gráfica reales, sonido de oído y partidas en línea con conexión real.
+
+## Alfa · Rondas 29 a 33 del evaluador: nota 9,78 (26-12-2026)
+- **Mapas**: los 14 mapas abiertos enseñan qué los cierra (arboleda, pinar nevado, farallón, manglar, cueva, calle cortada…). Shibuya con seis azoteas propias, puesto de guardia en el Jurásico, tiendas de campaña y tiro con arco del Camping rehechos, lava en bloques en Cubos.
+- **Barco**: mar con el doble de detalle, remolino que gira de verdad, crestas de espuma, bestia y tentáculos rehechos.
+- **Reino Helado**: cinco castillos distintos y su derrumbe, suelos propios, paso de basalto en el de Fuego y pradera más limpia en el primero para que se lea al personaje.
+- **Jefes y menús**: muro de aurora por jefe, Coloso rehecho, un símbolo por logro, bestiario con pistas, 48 iconos de mejora y juego completo en móvil vertical.
+- **Ataques**: repaso del ataque básico de los 138 y de las habilidades más flojas. Daños y recargas, iguales.
+- **Sin probar**: móvil y gráfica reales, sonido de oído y partidas en línea con conexión real.

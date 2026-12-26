@@ -684,6 +684,15 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
     - Los dibuja `Fulgor.icono` (HUD, vestuario, mejoras y botones del móvil); `hudC` pone el de la C en su barra.
   - Los habitantes y objetos son **de diseño propio** (inspirados en el ambiente, no copias de personajes de series).
 
+- **Rondas 29 a 33 (26-12-2026, alfa)**. Lo que hay que saber al añadir cosas:
+  - **Mapa abierto nuevo → su linde**: `arte/lindes.py salida.png <tipo>` pinta una baldosa que se repite (800 × 150 unidades) y `FT_LINDE` (`146-fotos.js`) dice cuál lleva cada mapa (Ooo cambia por región); `ftLinde` la dibuja y `updateCam` deja asomar la cámara 64 unidades.
+  - **Jefe nuevo → su color** en `EF_CERCO` (muro de aurora, `arte/cerco.py`). **Logro nuevo → su símbolo** (`ACH_SIM`; trofeos en `arte/trofeos.py`, hoja de 6 × 4). **Enemigo nuevo → su oleada** (`BEST_OLA`, pista del bestiario). **Mejora nueva**: `iconPosibles`/`ICON_PJ` eligen el icono, `dobleDe` el nombre del arma.
+  - Agua: `arte/salto.py` (`ftSalto`, `ftHervor`), `arte/remolino.py` (`fx-remolino`: dos discos de espuma que giran a distinta velocidad) y `efectos.py` (`espuma`: crestas y franja). La espuma se calcula con `encaje`; no se pinta en la foto del mapa lo que tiene que moverse.
+  - Barco: `piel_k`, `tono_k` y `brazo` dan la misma piel a la bestia y a los tentáculos sueltos; `mar_` usa malla de 3,2 (con 6 la espuma salía dentada).
+  - Armas: `alHilos` (estela pegada al filo), `HELD_GIRO` y `av` (giro del arma en la mano), `mnPico`/`mnBrazos`/`mnBarre` (pico de Steve), `alYoyos`, `alRato`, `tzCuerpo`, `EF_PORTAL`.
+  - Menús: `conMas` avisa de que hay más abajo (lo llama `openPanel`); `hudBarra`; `esTxt` pone la coma decimal y los espacios que no se parten (`ES_UNI`). En móvil no hay barras de C ni de definitiva: van en los botones.
+  - `mapa.py` `tienda`: cada paño lleva sus propios vértices para que la raya de la lona salga limpia.
+
 ### Cómo se ejecuta, se prueba y se publica
 - **Ejecutar**: abrir `index.html` en el navegador (funciona con `file://`) o servir la carpeta
   (`python3 -m http.server`). El online necesita internet por PeerJS.
