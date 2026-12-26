@@ -16,11 +16,11 @@ const Navidad = (() => {
     tren(g, t); const n = cdHora(t)[0]; if (n > .05) for (const [x, y, r] of ABETOS) CD.luces.push([x, y, r * 2.6, '255,222,160', n * (.9 + .1 * Math.sin(t * 2.1 + x))]);
   }
   function tren(g, t) {
-    const dt = clamp(t - T.u, 0, .1); T.u = t; const en = (d, r = VIA[2]) => [VIA[0] + Math.cos(T.a - d) * r, VIA[1] + Math.sin(T.a - d) * r]; const [fx, fy] = en(-.3), alto = players.some(Q => !Q.dead && Math.hypot(Q.x - fx, Q.y - fy) < 48); T.v += ((alto ? 0 : 1) - T.v) * (1 - Math.exp(-dt * (alto ? 7 : 1.6))); T.a = (T.a + dt * .3 * T.v) % TAU;
+    const dt = clamp(t - T.u, 0, .1); if (t < T.u) HUMO.length = 0; T.u = t; const en = (d, r = VIA[2]) => [VIA[0] + Math.cos(T.a - d) * r, VIA[1] + Math.sin(T.a - d) * r]; const [fx, fy] = en(-.3), alto = players.some(Q => !Q.dead && Math.hypot(Q.x - fx, Q.y - fy) < 48); T.v += ((alto ? 0 : 1) - T.v) * (1 - Math.exp(-dt * (alto ? 7 : 1.6))); T.a = (T.a + dt * .3 * T.v) % TAU;
     if (!cdSee(VIA[0], VIA[1], 270)) { HUMO.length = 0; return; } const K = .37; g.globalAlpha = .45; for (let i = 0; i < 4; i++) { const [x, y] = en(i * .275 + (i ? .02 : 0)); sombra(g, x, y, 30); } g.globalAlpha = 1;
     for (let i = 3; i >= 0; i--) { const d = i * .275 + (i ? .02 : 0), [x, y] = en(d); pieza(g, i ? 7 : 6, x, y, K, T.a - d + Math.PI / 2 + Math.sin(t * 19 + i) * .008 * T.v); }
     const n = cdHora(t)[0], [lx, ly] = en(-.24); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .55 + .3 * n; g.drawImage(cdSoft('255,226,150'), lx - 34, ly - 34, 68, 68); g.restore(); if (n > .1) CD.luces.push([lx, ly, 120, '255,226,170', n]);
-    const [cx, cy] = en(-.085); if (T.v > .15 && !cdLow() && t - (T.h || 0) > .16) { T.h = t; HUMO.push([cx, cy, t, Math.random()]); } while (HUMO.length && t - HUMO[0][2] > 1.7) HUMO.shift();
+    const [cx, cy] = en(-.085); if (T.v > .15 && !cdLow() && Math.abs(t - (T.h || 0)) > .16) { T.h = t; HUMO.push([cx, cy, t, Math.random()]); } while (HUMO.length && t - HUMO[0][2] > 1.7) HUMO.shift();
   }
   function aire(g, t) {   // por encima de los personajes: humo, abetos y guirnaldas
     if (!Navidad.on) return;
