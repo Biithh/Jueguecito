@@ -86,14 +86,14 @@ def castillo():
     pozo(x-130, y+215); [caja(x+a, y+b, RNG.uniform(24, 30), RNG.uniform(0, 1)) for a, b in [(-168, 262), (-200, 60), (200, 60), (60, 235)]]; [barril(x+a, y+b) for a, b in [(-196, 88), (208, 212), (34, 246)]]
     valla([(x-262, y+257), (x-330, y+250), (x-372, y+150), (x-340, y+60)], None); [monton(x+a, y+b, RNG.uniform(20, 38)) for a, b in [(-300, 190), (330, 90), (340, 180), (-230, 270), (270, 250), (-10, 290), (-350, -170), (370, -140)]]
 def lago_():   # lago helado: placa azul con grietas, agujeros de pesca y un barco atrapado
-    x, y = LAG; g = irreg(unary_union([Point(x, y).buffer(255), Point(x-190, y+110).buffer(190), Point(x+110, y+190).buffer(170)]).buffer(-50).buffer(50), -20, 26, 41, 60); lago_.g = g; hoyo(g); ic = mat('placa', .08, noise=.2, nscale=.9, bump=.12, bscale=5, ao=.25, coat=1); slab(g.buffer(8), -14, -5, '#6fb3dc', ic, 1); c0 = np.array([x, y])
+    x, y = LAG; g = irreg(unary_union([Point(x, y).buffer(255), Point(x-190, y+110).buffer(190), Point(x+110, y+190).buffer(170)]).buffer(-50).buffer(50), -20, 26, 41, 60); lago_.g = g; hoyo(g); ic = hielo_lago(); slab(g.buffer(8), -14, -5, '#6fb3dc', ic, 1); c0 = np.array([x, y])
     for i in range(46):   # grietas blancas que nacen de unos pocos golpes
         o = [(x-150, y+60), (x+120, y+90), (x-20, y-150), (x-250, y+190)][i % 4]; a = RNG.uniform(0, TAU); q = [o]; d = 0
         for _ in range(RNG.randint(4, 9)): a += RNG.uniform(-.5, .5); l = RNG.uniform(18, 44); q.append((q[-1][0]+math.cos(a)*l, q[-1][1]+math.sin(a)*l))
         for _ in range(3): q = [p for u, v in zip(q, q[1:]) for p in (u, ((u[0]+v[0])/2+(v[1]-u[1])*RNG.uniform(-.2, .2), (u[1]+v[1])/2+(u[0]-v[0])*RNG.uniform(-.2, .2)))]+[q[-1]]
         L = LineString(q).intersection(g.buffer(-8)); L = L if L.geom_type == 'LineString' else (max(L.geoms, key=lambda e: e.length) if hasattr(L, 'geoms') and len(L.geoms) else None)
         w0 = RNG.uniform(1.1, 3)
-        if L is not None and L.length > 10: [slab(k_, -5.4, -4.7+i*.012, '#d3ebfb', NV(), .1) for k_ in polys(unary_union([LineString(L.coords[k:k+2]).buffer(w0*(1-k/len(L.coords))**.8+.25) for k in range(len(L.coords)-1)]))]
+        if L is not None and L.length > 10: [slab(k_, -5.4, -4.7+i*.012, '#d3ebfb', NV(), .1) for k_ in polys(unary_union([LineString(L.coords[k:k+2]).buffer(w0*.42*(1-k/len(L.coords))**.8+.2) for k in range(len(L.coords)-1)]))]
     for i in range(int(g.exterior.length/26)):
         p = g.exterior.interpolate(i*26+RNG.uniform(-6, 6)); monton(p.x, p.y, RNG.uniform(16, 32), -3, .4) if i % 4 else B(stone()).add(tr(rock(RNG.uniform(12, 24), .7), p.x, p.y, -4), pick(PI))
     for _ in range(30): p = Point(x+RNG.uniform(-330, 260), y+RNG.uniform(-230, 330)); monton(p.x, p.y, RNG.uniform(14, 44), -7, .16) if g.buffer(-20).contains(p) else None
@@ -172,11 +172,11 @@ def mas_alla():   # al otro lado del muro: agujas de hielo, guerreros congelados
         elif k == 2: B(stone()).add(tr(lathe([(22, -6), (23, 30), (16, 62), (7, 74)], 6), px, py, z), pick(PI)); monton(px, py, 16, z+70, .4); sol(px, py, 24)
         else: copa(px, py, RNG.uniform(48, 66), 'n', i % 2)
 def arroyo():   # arroyo helado que nace del estanque rojo y baja al sur: placa con grietas, ribera de nieve y piedras, y un puente de troncos
-    L = suave(ARR); g = irreg(unary_union([Point(L.interpolate(q, normalized=True)).buffer(27+13*math.sin(q*17)+20*q) for q in np.linspace(0, 1, 90)]).buffer(4), -9, 10, 61, 30).intersection(sbox(-60, 0, 3260, 3260)); arroyo.g = g; hoyo(g); slab(g.buffer(8), -14, -5, '#6fb3dc', mat('placa', .08, noise=.2, nscale=.9, bump=.12, bscale=5, ao=.25, coat=1), 1)
+    L = suave(ARR); g = irreg(unary_union([Point(L.interpolate(q, normalized=True)).buffer(27+13*math.sin(q*17)+20*q) for q in np.linspace(0, 1, 90)]).buffer(4), -9, 10, 61, 30).intersection(sbox(-60, 0, 3260, 3260)); arroyo.g = g; hoyo(g); slab(g.buffer(8), -14, -5, '#6fb3dc', hielo_lago(), 1)
     for i in range(44):
         p = L.interpolate(RNG.random(), normalized=True); a = RNG.uniform(0, TAU); q = [(p.x, p.y)]
         for _ in range(RNG.randint(4, 8)): a += RNG.uniform(-.6, .6); l = RNG.uniform(9, 24); q.append((q[-1][0]+math.cos(a)*l, q[-1][1]+math.sin(a)*l))
-        h = unary_union([LineString(q[k:k+2]).buffer(1.0*(1-k/len(q))+.2) for k in range(len(q)-1)]).intersection(g.buffer(-5)); [slab(k_, -5.4, -4.7+i*.012, '#d3ebfb', NV(), .1) for k_ in polys(h) if k_.area > 6]
+        h = unary_union([LineString(q[k:k+2]).buffer(1.0*(1-k/len(q))+.2) for k in range(len(q)-1)]).intersection(g.buffer(-5)); [slab(k_, -13.4, -12.7+i*.012, '#d3ebfb', NV(), .1) for k_ in polys(h) if k_.area > 6]
     for i in range(int(g.exterior.length/21)):
         p = g.exterior.interpolate(i*21+RNG.uniform(-6, 6))
         if p.y < 3190: monton(p.x, p.y, RNG.uniform(11, 25), -3, .4) if i % 4 else B(stone()).add(tr(rock(RNG.uniform(9, 19), .7), p.x, p.y, -3), pick(PI))

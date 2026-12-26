@@ -115,15 +115,16 @@ function mpVanishDraw(z, x, y) {   // zona sincronizada de cada objetivo
 
 // ---------------------------------------------------------------- capas
 function drawMapacheGround(cx, cy) { for (const Q of players) { if (Q.dead || Q.c.id !== 'mapache') continue; mpDeathFx(Q, cx, cy); } }
+function mpWordPon(g, o, x, y0) {   // la pinta efTextos (150-efectos.js), por encima de las copas; la grande, blanca con doble borde: en amarillo se perdía sobre la arena
+  const f = o.t / o.life, s = rkBack(Math.min(1, f * 4)), y = y0 - f * 14; g.save(); g.translate(x, y); g.rotate(o.rot); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4);
+  g.font = `900 ${o.big ? 27 : 16}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; if (o.big) { g.lineWidth = 12; g.strokeStyle = '#2a0710'; g.strokeText(o.w, 0, 1.5); }
+  g.lineWidth = o.big ? 6 : 5; g.strokeStyle = o.neon ? '#3b0764' : o.big ? '#e0312c' : '#7c2d12'; g.strokeText(o.w, 0, 0); g.fillStyle = o.neon ? '#f0abfc' : o.big ? '#fff8e4' : '#fed7aa'; g.fillText(o.w, 0, 0); g.restore();
+}
 function drawMapacheAir(cx, cy) {
   const g = ctx;
   for (const Q of players) { if (!Q.c || Q.c.id !== 'mapache') continue; mpPowerWatch(Q); if (!Q.dead && Q.kbd > 0) mpKeyboard(g, Q, Q.x - cx, Q.y - cy); }
   for (const o of RFX) {
     if (o.k === 'mpnote') { const f = o.t / o.life; g.save(); g.globalAlpha = Math.min(1, f * 6, (1 - f) * 2.5); efNota(g, o.x - cx, o.y - cy - 5, 9.5 * Math.min(1, f * 8), `rgb(${o.rgb})`, o.s === '♫', Math.sin(o.t * 6 + o.rgb.length) * 0.35); g.restore(); continue; }
-    if (o.k !== 'mpword') continue; const f = o.t / o.life, s = rkBack(Math.min(1, f * 4)), x = o.x - cx, y = o.y - cy - f * 14;
-    g.save(); g.translate(x, y); g.rotate(o.rot); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4);
-    g.font = `900 ${o.big ? 26 : 16}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-    g.lineWidth = o.big ? 7 : 5; g.strokeStyle = o.neon ? '#3b0764' : '#7c2d12'; g.strokeText(o.w, 0, 0); g.fillStyle = o.neon ? '#f0abfc' : o.big ? '#fde047' : '#fed7aa'; g.fillText(o.w, 0, 0); g.restore();
   }
   g.globalAlpha = 1;
 }

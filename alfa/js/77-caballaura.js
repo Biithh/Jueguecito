@@ -37,6 +37,16 @@ function cbTongues(g, x, y, n, d, L, W, t, al, rgb, ph) {
 function cbShoe(g, s, lw) { g.lineCap = 'round'; g.lineWidth = lw; g.beginPath(); g.arc(0, 0, s, -2.35, 2.35); g.stroke(); }   // herradura (abierta hacia atrás)
 function cbTxt(x, y, txt, s, gold) { rfx({ k: 'cbtxt', x, y, txt, s, gold: gold ? 1 : 0, life: 1.15 }); }
 
+function cbTxtPon(g, o, x, y) {   // lo pinta efTextos (150-efectos.js), por encima de las copas de los árboles
+  const f = o.t / o.life;
+  const sc = (f < 0.16 ? rkBack(f / 0.16) : 1) * o.s, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1;
+  g.save(); g.translate(x, y - rkOut(f) * 18); g.scale(sc, sc); g.globalAlpha = al;
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.6; g.drawImage(rkGlowSpr(CB_P), -60, -26, 120, 44); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al;
+  g.font = 'italic 900 17px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+  g.lineWidth = 6; g.strokeStyle = '#2e1065'; g.strokeText(o.txt, 0, 0); g.lineWidth = 2; g.strokeStyle = '#c084fc'; g.strokeText(o.txt, 0, 0);
+  const gr = g.createLinearGradient(0, -8, 0, 8); gr.addColorStop(0, '#fff'); gr.addColorStop(1, o.gold ? '#facc15' : '#e9d5ff'); g.fillStyle = gr; g.fillText(o.txt, 0, 0);
+  g.restore();
+}
 // ---------------------------------------------------------------- medias lunas de fuego (C: Ráfaga de aura)
 function drawCbWave(b, x, y, a) {   // media luna de fuego morado (ondas con mucha aura, ulti y C)
   const g = ctx, R = b.r * 2.1, t = game.t;
@@ -119,14 +129,6 @@ function drawCaballauraAir(cx, cy) {
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(CB_P), x - 7, y - 7, 14, 14); g.fillStyle = `rgb(${CB_L})`; g.beginPath(); g.arc(x, y, 1.6 * (1 - f) + 0.6, 0, TAU); g.fill(); g.restore();
     } else if (o.k === 'cbburn') {   // llamita morada sobre el mob que se quema
       const l = o.s * (0.6 + Math.sin(f * Math.PI) * 0.9); if (efLengua(g, 'morado', x, y - f * 8, l * 1.1, -Math.PI / 2, o.t + o.s, Math.sin(f * Math.PI) * 0.9, o.s % 1 > 0.5)) continue; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI) * 0.9; g.drawImage(cbFlameSpr(CB_P), x - l * 0.35, y - l * 0.9 - f * 8, l * 0.7, l); g.restore();
-    } else if (o.k === 'cbtxt') {
-      const sc = (f < 0.16 ? rkBack(f / 0.16) : 1) * o.s, al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1;
-      g.save(); g.translate(x, y - rkOut(f) * 18); g.scale(sc, sc); g.globalAlpha = al;
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.6; g.drawImage(rkGlowSpr(CB_P), -60, -26, 120, 44); g.globalCompositeOperation = 'source-over'; g.globalAlpha = al;
-      g.font = 'italic 900 17px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      g.lineWidth = 6; g.strokeStyle = '#2e1065'; g.strokeText(o.txt, 0, 0); g.lineWidth = 2; g.strokeStyle = '#c084fc'; g.strokeText(o.txt, 0, 0);
-      const gr = g.createLinearGradient(0, -8, 0, 8); gr.addColorStop(0, '#fff'); gr.addColorStop(1, o.gold ? '#facc15' : '#e9d5ff'); g.fillStyle = gr; g.fillText(o.txt, 0, 0);
-      g.restore();
     }
   }
   g.globalAlpha = 1;
