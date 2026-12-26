@@ -26,6 +26,19 @@ def barricada(i):   # tramo de 96: tablones cruzados sobre sacos terreros, con e
     B(wood()).add(tr(tr(cbox(46, 9, 5, 1.2), 0, 0, 0), -4+i*5, -3, 38, rot=[.5, -.45, .62][i]), '#a87440')
     for x in (-36, -13, 12, 35): x += RNG.uniform(-3, 3); T([(x, 4, 14), (x+RNG.uniform(-2, 2), -14, 22), (x+RNG.uniform(-3, 3), -26, 27)], 3.8, jit('#8a6034', .07), wood(), 3.4, 9); punta(x, -25, 27, 3.6, 13, -math.pi/2, 1.35, '#e6cfa0', wood())
     T([(-30, -12, 32), (-10, -8, 39), (12, -13, 36), (32, -9, 33)], .9, '#7c848e', acero(), n=6); [punta(x, -10, 36, .8, 4, t, .8, '#a8b0ba', acero()) for x in range(-28, 32, 7) for t in (.6, 3.6)]
+def tarta_p(i):   # lo que salta de la tarta del Chef: dos pegotes de nata con cola, copete de manga, fresa, media fresa y un trozo de masa
+    na = mat('nata', .42, noise=.06, nscale=.06, ao=1, coat=.25)
+    if i < 2: seed(i+3); [E(x, y, z, r, r*.9, r*.75, '#fbe6c4', na) for x, y, z, r in ((8, 0, 8, 15), (-2, 6, 7, 11), (-4, -7, 6, 10), (16, 7, 6, 7))]; T([(4, 0, 8), (-14, (-1)**i*4, 6), (-28, (-1)**i*2, 4)], 8.5, '#fbe6c4', na, 1.4); E(-34, (-1)**i*3, 4, 3.2, 2.6, 2.6, '#fbe6c4', na)
+    elif i == 2:
+        for k in range(5): r = 21-k*4; [E(math.cos(t+k*.35)*r*.62, math.sin(t+k*.35)*r*.62, 4+k*6, r*.42, r*.42, 5.2, '#fbe6c4', na) for t in np.arange(8)*TAU/8]; E(0, 0, 4+k*6, r*.7, r*.7, 6, '#fbe6c4', na)
+        E(0, 0, 32, 4, 4, 6, '#fff0d6', na)
+    elif i == 3:
+        B(gloss(), True).add(tr(tr(lathe([(.4, -20), (5, -17), (11, -8), (15, 3), (14, 10), (8, 14), (.4, 15)], 30), tilt=('Y', math.pi/2)), 0, 0, 12), '#d81f2e'); [E(x, math.sin(t)*r, 12+math.cos(t)*r, 1.3, .9, .9, '#ffd98a', gloss(), n=8) for x, r in ((-10, 9.6), (-3, 13.2), (5, 15.2)) for t in np.arange(-3, 4)*.5+(x % 2)*.2]
+        [P(Polygon([(12, -3), (17, 0), (12, 3), (4, 0)]).buffer(.6), 24, 26, '#4c9a34', leaf(), .6) for _ in (0,)]; [T([(14, 0, 12), (15, math.sin(t)*9, 12+math.cos(t)*9), (9, math.sin(t)*14, 12+math.cos(t)*15)], 2.4, '#4c9a34', leaf(), .7) for t in np.arange(-3, 4)*.55]; T([(14, 0, 13), (22, 1, 15)], 1.6, '#6fae3c', leaf(), 1.2)
+    elif i == 4:
+        Q = Polygon([(math.cos(t)*(16+3*math.cos(t)), math.sin(t)*15) for t in np.linspace(0, TAU, 40)[:-1]]); P(Q, 0, 10, '#d81f2e', gloss(), 3); P(Q.buffer(-2.6), 9, 11, '#f58c86', gloss(), .6); P(Polygon([(-8, 0), (0, -5), (9, 0), (0, 5)]).buffer(1.5), 10.6, 11.6, '#ffe2da', gloss(), .4); [E(math.cos(t)*12.4, math.sin(t)*10.6, 11, 1.4, .8, .8, '#ffe09a', gloss(), n=8, rot=t) for t in np.arange(12)*TAU/12]
+    else:
+        seed(9); Q = Polygon([(-20, -9), (-7, -15), (12, -11), (20, 1), (11, 12), (-5, 10), (-17, 6)]); P(Q, 0, 11, '#e0a050', cloth(), 3); P(Q.buffer(-3), 10, 13, '#c77f30', cloth(), 1.4); [E(RNG.uniform(-13, 13), RNG.uniform(-7, 7), 13, RNG.uniform(1.4, 3.4), RNG.uniform(1.4, 3), 1.4, jit('#f0c27a', .08), cloth(), n=8) for _ in range(18)]; [E(x, y, 13, 6, 5, 4, '#fbe6c4', na) for x, y in ((-6, -4), (2, 2))]
 def mina():
     cil(0, 0, 0, 40, 14, '#3c4654'); cil(0, 0, 12, 33, 7, '#556274'); B(gold(), True).add(tr(torus(36, 2, 40, 8), 0, 0, 14), '#c89a3a'); [(caja(math.cos(t)*41, math.sin(t)*41, 2, 14, 11, 8, '#6a7686', rot=t), remache(math.cos(t)*42, math.sin(t)*42, 10.6, 2.4)) for t in np.arange(6)*TAU/6]; [caja(math.cos(t)*24, math.sin(t)*24, 18, 12, 4, 2.4, '#ffc81a', gloss(), .6, rot=t) for t in np.arange(8)*TAU/8]; cil(0, 0, 18, 13, 5, '#2a323c'); E(0, 0, 24, 9, 9, 7, '#d8202a', gloss())
 def tnt():   # caja de cartuchos atados
@@ -952,6 +965,7 @@ if __name__ == '__main__':
     elif hoja == 'cubo': [grupo(lambda i=i: cubo(i), 80+i*160, 80) for i in range(4)]; shoot(sys.argv[1], 0, 0, 640, 160, esc, 40, alpha=True, expo=-.1, look='Medium High Contrast'); cubo_alfa(sys.argv[1])   # fx-cubo.webp
     elif hoja == 'sierra': [grupo(lambda i=i: espadin(i/4), 14, 32+i*64) for i in range(4)]; grupo(eslabones, 0, 288); shoot(sys.argv[1], 0, 0, 320, 320, esc, 40, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-sierra.webp
     elif hoja == 'yoyo': grupo(yoyo, 120, 120); shoot(sys.argv[1], 0, 0, 240, 240, esc, 40, alpha=True, expo=-.35, look='Medium High Contrast')   # fx-yoyo.webp
+    elif hoja == 'natap': [grupo(lambda i=i: tarta_p(i), 40+i*80, 40) for i in range(6)]; shoot(sys.argv[1], 0, 0, 480, 80, esc, 48, alpha=True, expo=-.4, look='Medium High Contrast')   # fx-natap.webp
     elif hoja == 'corazon': grupo(corazon, 150, 150); shoot(sys.argv[1], 0, 0, 300, 300, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-corazon.webp
     elif hoja == 'hielo': [grupo(lambda i=i: drusa(i), 130+(i % 2)*260, 80+(i//2)*160) for i in range(4)]; shoot(sys.argv[1], 0, 0, 520, 320, esc, 40, alpha=True, expo=.0, look='Medium High Contrast')   # fx-hielo.webp
     elif hoja == 'fisura': [grupo(lambda n=n: fisura(n), 0, 64+n*128) for n in range(2)]; shoot(sys.argv[1], 0, 0, 1024, 256, esc, 36, alpha=True, expo=-.15, look='Medium High Contrast')   # fx-fisura.webp
