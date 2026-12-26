@@ -210,10 +210,17 @@ def prado():
         n = int(W*H*dens*(.45)); X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); v = PRA(X, Y)+NR.normal(0, .06, n); o = (v > q0) & (v <= q1) & shapely.contains_xy(hierba, X, Y); briz_en(X[o], Y[o], c, (6, 14))
     briznas(bor.difference(L_.buffer(8)).difference(NVR.buffer(2)), .035, ('#3c7a32', '#7fb653', '#2a5f28'), (5, 10))
     HO = ['#2f7a34', '#4fa045', '#8fce5c']
-    for sd, um, n, pet, s in ((5, .4, 20000, ['#e8432e', '#f26a3a', '#d42a2a'], (6, 11)), (23, .4, 22000, ['#8a6ae0', '#b08af0', '#6a50c8'], (6, 11)), (47, .42, 18000, ['#ffe14a', '#ffc72e', '#fff3b0'], (5, 9)), (61, .34, 15000, ['#ffffff', '#fbe4f0', '#fff6d8'], (4, 8))):   # mareas de amapolas, lavanda, botones de oro y margaritas
+    for sd, um, n, pet, s in ((5, .74, 17000, ['#d9604a', '#e58a62', '#c44a40'], (5, 9)), (23, .72, 18000, ['#8f7cc8', '#b3a0dc', '#7462b0'], (5, 9)), (47, .74, 15000, ['#ecd264', '#e0b84c', '#f4e8b4'], (4, 8)), (61, .62, 13000, ['#ffffff', '#fbe4f0', '#fff6d8'], (4, 8))):   # corros sueltos de amapolas, lavanda, botones de oro y margaritas: entre medias, hierba limpia para que se lea al personaje
         X, Y = NR.uniform(0, W, n), NR.uniform(0, H, n); o = shapely.contains_xy(hierba, X, Y) & (fnoise(X, Y, .0052, sd, 2)+NR.normal(0, .06, n) > um); matas(X[o], Y[o], NR.uniform(*s, o.sum()), HO, pet, k=5, kp=6, alto=1.25)
     X, Y = pts_in(NVR.buffer(22).difference(NVR.buffer(1)).intersection(lib), 520); matas(X, Y, 8, HO, ['#a78bfa', '#ffffff', '#c4b5fd'], k=4, kp=6, alto=1.3)   # azafranes al borde de la nieve
     for x, y in dispersa(lib.buffer(-30).difference(cam.buffer(16)).difference(sit), 84, 104, 6): k = RNG.random(); (rocas([(x+RNG.gauss(0, 13), y+RNG.gauss(0, 13), RNG.uniform(8, 24)) for _ in range(3)], PIED) if k < .42 else bush(x, y, RNG.uniform(18, 34), -4, cols=('#1f5a2a', '#2f7a34', '#5fae48', '#b8e878'), leafs=4.6, flowers=(['#fff', '#ffd84a', '#ff9ac8'], .06)) if k < .84 else [(B(stone(), True).add(tr(cyl(r*.36, r*.9, 12, 1), x+a, y+b, 0), '#f4e6c8'), B(gloss(), True).add(tr(ball(r, 18, True), x+a, y+b, r*.8), '#e0483f'), [el(x+a+math.cos(q)*r*.55, y+b+math.sin(q)*r*.55, r*1.52, r*.17, r*.17, r*.12, '#fff6ea', n=8) for q in range(5)]) for a, b, r in ((0, 0, 13), (20, 9, 8), (-13, 15, 7))])
+    for g in polys(ag):   # charcas sueltas: nenúfares con su flor, juncos en la orilla y barro húmedo
+        if g.area > 16000: continue
+        gx, gy = g.centroid.x, g.centroid.y; R_ = math.sqrt(g.area/math.pi)
+        for a, d, q in ((.6, .42, .3), (1.3, .62, .2), (3.7, .5, .26), (4.6, .66, .17)):
+            px, py = pol(gx, gy, a+R_, R_*d); B(leaf(), True).add(tr(prism(Polygon([(0, 0)]+[(math.cos(t)*R_*q, math.sin(t)*R_*q) for t in np.linspace(.25, TAU-.25, 22)]), 0, 1.4, .5), px, py, -8.4, rot=a*3), pick(['#4f9a4a', '#6db257', '#3f8444']))
+            if q > .25: [B(cloth(), True).add(tr((ball(1, 9)[0]*np.array([R_*.11, R_*.05, 1.6]), ball(1, 9)[1]), px+math.cos(t)*R_*.09, py+math.sin(t)*R_*.09, -5.6, rot=t), '#ffd3e4') for t in np.arange(7)*TAU/7]; el(px, py, -4.4, R_*.05, R_*.05, 2, '#ffe07a', n=8)
+        for k in range(9): t = R_+.35*k; px, py = pol(gx, gy, t, R_*1.02); [B(leaf(), True).add(tube([(px+e, py+f, -8), (px+e*1.8+math.cos(t)*5, py+f*1.8+math.sin(t)*5, 20+6*RNG.random())], 1.5, 6, .4), pick(['#5c8f3c', '#7fae4c'])) for e, f in ((-3, 1), (0, -3), (3, 2))]; k % 2 == 0 and B(cloth(), True).add(tube([(px+math.cos(t)*4, py+math.sin(t)*4, 20), (px+math.cos(t)*7, py+math.sin(t)*7, 29)], 2.3, 8), '#6e4527')
     def pasarela(L):
         for s in (-1, 1): B(wood(), True).add(tube([(-L/2-6, s*17, 3), (L/2+6, s*17, 3)], 5, 8), '#6a4626')
         for i in range(int(L/12)): B(wood()).add(tr(cbox(10.6, RNG.uniform(46, 54), 5, 1.6), -L/2+6+i*12, RNG.gauss(0, 1.6), 6, rot=RNG.gauss(0, .03)), pick(['#b98a55', '#a5763f', '#c99c68', '#8f6a44'], .08))
@@ -304,7 +311,7 @@ def brasas():
     slab(BA.buffer(-2), -9, -2, '#1c1514', soil(), 0); cobbles(BA.buffer(-2), 46, -3, 13, ['#4e413f', '#3e3331', '#5c4c48', '#352b2a'], gap=2.6, b=4, uneven=6)   # coladas de basalto ya frías
     # ceniza que el viento ha posado: lomos largos que tapan las placas
     shapely.prepare(BA); mas = lambda X, Y: np.clip((shapely.distance(ag, shapely.points(X, Y))-34)/60, 0, 1)*np.clip((np.hypot(X-CX, Y-CY)-250)/90, 0, 1)
-    def ceniza(X, Y): u, w_ = X*.9+Y*.42, -X*.42+Y*.9; k = fnoise(u*.55, w_, .0062, 63, 4)*mas(X, Y)-.3; k = np.where(mas(X, Y) <= 0, -1, k); return -14+22*sm(np.clip((k+.16)/.3, 0, 1))+np.clip(k, 0, 1)*(10+9*fnoise(u*.4, w_, .02, 9, 3))+.9*np.sin(w_*.15+4*fnoise(X, Y, .009, 5, 2))*np.clip(k*6, 0, 1)
+    def ceniza(X, Y): u, w_ = X*.9+Y*.42, -X*.42+Y*.9; k = fnoise(u*.55, w_, .0062, 63, 4)*mas(X, Y)-.3+.11*fnoise(u*.32, w_, .045, 71, 3)+.07*fnoise(u*.4, w_, .13, 73, 2)+NR.normal(0, .012, np.shape(X)); k = np.where(mas(X, Y) <= 0, -1, k); return -14+26*sm(np.clip((k+.05)/.1, 0, 1))+np.clip(k, 0, 1)*(10+9*fnoise(u*.4, w_, .02, 9, 3))+.9*np.sin(w_*.15+4*fnoise(X, Y, .009, 5, 2))*np.clip(k*6, 0, 1)
     terrain(-20, -20, W+20, H+20, 3, ceniza, lambda X, Y, Z: ramp(np.clip((Z-4)/18, 0, 1)+NR.normal(0, .03, np.shape(X)), [(0, '#5a4640'), (.3, '#766058'), (.65, '#94807a'), (1, '#b4a298')]), mat('ceniza', .95, noise=.16, nscale=4, bump=.3, bscale=22, ao=.3)); ob = mat('obsidiana', .5, noise=.15, ao=.4)
     zz = lambda x, y: max(9 if BA.contains(Point(x, y)) else 6.5, float(ceniza(np.array([x]), np.array([y]))[0])-1.5)
     def resto(x, y):   # agujas, piedras, respiradero, árbol abrasado, vidrio volcánico o huesos
@@ -326,7 +333,13 @@ def brasas():
             for _ in range(4): u, v_ = x+RNG.gauss(0, 14), y+RNG.gauss(0, 14); q = RNG.uniform(0, 6); L = RNG.uniform(7, 12); B(cloth(), True).add(tube([(u-math.cos(q)*L, v_-math.sin(q)*L, 2.4), (u+math.cos(q)*L, v_+math.sin(q)*L, 2.4)], 1.9, 8), '#d8c4a4'); [el(u+e*math.cos(q)*L+f*math.sin(q)*2, v_+e*math.sin(q)*L-f*math.cos(q)*2, 2.8, 2.7, 2.7, 2.3, '#e4d2b2', cloth(), n=9) for e in (-1, 1) for f in (-1, 1)]
     for x, y in dispersa(TODO.buffer(-30).difference(fu.buffer(18)).difference(hueco(128)).difference(BA.boundary.buffer(30)), 120, 96, 4): grupo(lambda: resto(x, y), 0, 0, zz(x, y), 0)
     [el(x, y, zz(x, y)+RNG.uniform(1, 9), 1.5, 1.5, 1.5, RNG.choice(['#ff9a3a', '#ffd86a']), glow(5), n=6) for x, y in ((RNG.uniform(0, W), RNG.uniform(0, H)) for _ in range(700))]
-    def lajas(L): [B(stone()).add(tr(prism(irreg(Point(0, 0).buffer(21), -4, 4, int(x+500), 13, 3).simplify(1), -6, 9, 3), x, RNG.gauss(0, 4), 0), pick(PO)) for x in np.linspace(-L/2, L/2, 4)]
+    def lajas(L):   # paso de columnas de basalto, prietas y a distinta altura, con el canto encendido por debajo
+        a = 11.6; h_ = a*math.sqrt(3)
+        for i in range(-6, 7):
+            for k in range(-2, 3):
+                x, y = i*a*1.5, k*h_+(i % 2)*h_/2
+                if abs(y) > 31+4*math.sin(i*1.7) or abs(x) > L/2+6*math.cos(k*2.1): continue
+                z = 19+RNG.uniform(-3, 3)-(abs(y) > 20)*RNG.uniform(2, 6); B(stone()).add(tr(cyl(a*.97, z+16, 6, 1.6), x, y, -16, rot=0), pick(['#4e4340', '#5a4e4a', '#433936', '#665853']))
     cruces(lajas)
     def yunque():   # la fragua de los gigantes: yunque y martillo olvidados
         mt = mat('hierro', .45, .7, noise=.2, bump=.15, bscale=20); B(mt).add(tr(cbox(92, 50, 26, 6), 0, 0, -2), '#4a4448'); B(mt).add(tr(cbox(60, 36, 22, 4), 0, 0, 24), '#3c363c'); B(mt).add(tr(cbox(124, 54, 20, 6), 6, 0, 44), '#5c565e'); B(mt, True).add(tr(lathe([(25, 0), (22, 16), (13, 42), (2, 62)], 26), -54, 0, 54, tilt=('Y', -1.5708)), '#5c565e'); B(glow(2.4)).add(tr(cbox(58, 9, 4, 1), 14, 2, 64, rot=.2), '#ff9a3a')

@@ -8,7 +8,7 @@ def hw(y, m=0): return (AA+m)*math.sqrt(max(0, 1-((y-CY)/(BB+m))**2))
 CUB = eli(4); PROA = Polygon([(CX+s*a, b) for s, L in ((1, [(330, 470), (210, 300), (90, 160), (22, 78)]), (-1, [(22, 78), (90, 160), (210, 300), (330, 470)])) for a, b in L]).buffer(12); POPA = rrect(CX-262, 2800, CX+262, 3052, 30); CASCO = unary_union([eli(34), PROA, POPA]).buffer(20).buffer(-20); shapely.prepare(CASCO)
 def olas(X, Y):   # mar gruesa: crestas afiladas en dos rumbos, aplastadas junto al casco, y el embudo del remolino
     w = 6*fnoise(X, Y, .0022, 3); a = np.sin(X*.0105+Y*.0165+w); b = np.sin(X*-.013+Y*.0215+w*1.4+2); c = np.sin(X*.034+Y*.027+w*3); h = 21*(1-np.abs(a))**1.7+12*(1-np.abs(b))**1.6+4*c+5*fnoise(X, Y, .02, 9)
-    d = np.hypot(X-REM[0], Y-REM[1]); q = np.arctan2(Y-REM[1], X-REM[0]); k = np.clip(1-d/330, 0, 1); s = q+d*.0125+.35*fnoise(X, Y, .012, 21, 3); m = k*(1-k)*4; return MAR+h*(1-k**.6)-95*k**2+m*(7*np.sin(s*3)+5*np.sin(s*8+1)+3.4*np.sin(s*17+2+fnoise(X, Y, .03, 5))+3*fnoise(X, Y, .05, 13, 3))
+    d = np.hypot(X-REM[0], Y-REM[1]); q = np.arctan2(Y-REM[1], X-REM[0]); k = np.clip(1-d/330, 0, 1); s = q+d*.0125+.35*fnoise(X, Y, .012, 21, 3); m = k*(1-k)*4; return MAR+h*(1-k**.6)-95*k**2+m*(8*np.sin(s*3)+5*np.sin(s*8+1)+2.2*np.sin(s*17+2+fnoise(X, Y, .03, 5))+1.2*fnoise(X, Y, .05, 13, 3))
 mundo(3200, olas); M.sol = dict(sun=2.25, elev=44, az=-128, warm=(.7, .82, 1), sky=(.34, .46, .72), skyk=.85, soft=3)
 MAD = ['#8f6238', '#a06f42', '#7f5530', '#ab7a4a', '#94683c']; OSC = '#4a2f1c'; LAT = '#d8a83a'
 def pol(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r
@@ -23,11 +23,11 @@ def tabla(reg, z, cols, an=21, L=(150, 290), h=5):   # entablado con juntas cala
                 if p.area > 60: B(wood()).add(prism(p, z-3, z+h+RNG.uniform(-.7, .7), 1.1), c)
             for yy in (y+7, e-7): reg.contains(Point(x+an/2, yy)) and B(metal(), True).add(tr(cyl(1.5, 1, 8, .3), x+an/2, yy, z+h-.4), '#3a2a20')
             y = e
-def mar_():
+def mar_():   # la espuma del remolino no va en la foto: la pone el juego girando (remolino.py)
     def cf(X, Y, Z):
         h = np.clip((Z-MAR+6)/42, 0, 1); n = fnoise(X, Y, .03, 5); C = ramp(np.clip(h+n*.12, 0, 1), [(0, '#07202f'), (.35, '#0f3f55'), (.62, '#1f6a7c'), (.84, '#5fa8b2'), (1, '#dff2f4')]); d = shapely.distance(CASCO, shapely.points(X, Y)); f = np.clip(1-d/(34+26*fnoise(X, Y, .02, 7)), 0, 1)
-        r = np.hypot(X-REM[0], Y-REM[1]); q = np.arctan2(Y-REM[1], X-REM[0]); f = np.maximum(f, np.clip((np.clip(np.sin(q*3+r*.036)*1.4-.45, 0, 1)*(.55+1.5*fnoise(X, Y, .03, 41, 4))+.7*np.clip(np.sin(q*5+r*.075+2*fnoise(X, Y, .012, 42))*2.4-1.5, 0, 1)*(.5+1.2*fnoise(X, Y, .05, 43, 3)))*np.clip(1-r/330, 0, 1)**.6*(r > 46), 0, .92)); w = lin('#e4f4f6'); return C*(1-f[..., None])+w*f[..., None]
-    suelo(cf, 6, mat('marejada', .16, noise=.05, nscale=5, bump=.55, bscale=26, ao=.15, coat=.8))
+        r = np.hypot(X-REM[0], Y-REM[1]); k = np.clip(1-r/330, 0, 1)[..., None]; C = C*(1-.62*k**1.5)+lin('#041420')*.62*k**1.5; w = lin('#e4f4f6'); return C*(1-f[..., None])+w*f[..., None]
+    suelo(cf, 3.2, mat('marejada', .16, noise=.05, nscale=5, bump=.55, bscale=26, ao=.15, coat=.8))
     for x, y in ((250, 1240), (690, 1300), (180, 1560), (2540, 1500), (3010, 1700), (2480, 1900), (2620, 280), (3000, 420), (760, 2760), (330, 2840), (2300, 3080), (700, 170)):   # arrecifes
         n = RNG.randint(4, 7)
         for _ in range(n): r = RNG.uniform(20, 58); px, py = x+RNG.gauss(0, 46), y+RNG.gauss(0, 34); B(stone(), True).add(tr(rock(r, .9, .32), px, py, MAR+4), pick(['#3c4650', '#4a555e', '#323b45'])); B(leaf(), True).add(tr(rock(r*.55, .5, .3), px+4, py+3, MAR+r*.62), pick(['#2f5a4a', '#3f6e54'])) if RNG.random() < .5 else None
