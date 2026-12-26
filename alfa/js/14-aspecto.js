@@ -1786,6 +1786,7 @@ function drawSlash(s, cx, cy) {
     const side = (s.flip || 1) * (own ? own.r * 0.7 : 10), sx2 = x + Math.cos(s.ang + Math.PI / 2) * side, sy2 = y + Math.sin(s.ang + Math.PI / 2) * side;
     const px = x + Math.cos(s.ang) * Math.max(14, r), py = y + Math.sin(s.ang) * Math.max(14, r), col = own ? fistColor(own.c) : '#fcd9b6';
     const wob = Math.sin(f * 30) * 6 * (1 - ext), mx = (sx2 + px) / 2 + Math.cos(s.ang + Math.PI / 2) * wob, my = (sy2 + py) / 2 + Math.sin(s.ang + Math.PI / 2) * wob;
+    if (own && own.gatling > 0 && own.c && own.c.id === 'elastico' && !s.big) alRafaga(s, own, x, y, sz, col);
     gomaBrazo(ctx, sx2, sy2, mx, my, px, py, 5.2 * th, sz, col, own && own.c ? animSuit(own.c) : null, f, ext);
     if (ext > 0.6) { ctx.fillStyle = '#fff'; ctx.globalAlpha = 0.55 * Math.min(1, (ext - 0.6) * 4); for (const k of [-1, 1]) { const q = v => [px - Math.cos(s.ang) * sz * v - Math.sin(s.ang) * k * sz * 0.9, py - Math.sin(s.ang) * sz * v + Math.cos(s.ang) * k * sz * 0.9]; ctx.fill(efTrazo([q(1.2), q(2.4), q(4.4)], 2.8, 3)); } ctx.globalAlpha = 1; }
     drawFist(px, py, s.ang, sz, col);

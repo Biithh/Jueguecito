@@ -400,3 +400,19 @@ aiReg('pk', {
     g.restore();
   },
 });
+
+// ---------------------------------------------------------------- Luffy «Ráfaga elástica»: mientras dura, cada golpe arrastra un muro de puños que van y vienen dentro del abanico real del golpe
+function alRafaga(s, Q, x, y, sz, col) {
+  for (let i = slashes.length - 1; i >= 0; i--) { const q = slashes[i]; if (q.style === 'stretch' && (q.o || P) === Q && !q.big) { if (q !== s) return; break; } }   // solo con el golpe más reciente
+  const g = ctx, low = OPT.fx === 'bajo', n = low ? 5 : 11, L = [], k = Math.min(1, Q.gatling * 3);
+  for (let i = 0; i < n; i++) { const v = game.t * 6.5 + i / n, id = Math.floor(v) * n + i, f = v % 1, e = f < 0.45 ? easeOut(f / 0.45) : 1 - ((f - 0.45) / 0.55) ** 2; L.push([e, s.ang + (srnd(id, 9301) - 0.5) * Math.max(0.5, s.arc || 0.6), (0.7 + 0.3 * srnd(id, 9302)) * s.range, f, i]); }
+  L.sort((a, b) => a[0] - b[0]); g.save(); g.lineCap = 'round';
+  for (const [e, a, R, f, i] of L) {
+    const d = Q.r + (R - Q.r) * e, m = i % 2 ? 1 : -1, hx = x - Math.sin(s.ang) * m * Q.r * 0.7, hy = y + Math.cos(s.ang) * m * Q.r * 0.7, px = x + Math.cos(a) * d, py = y + Math.sin(a) * d, al = k * (0.35 + 0.5 * e); if (d < Q.r * 1.7) continue;
+    g.globalAlpha = al * 0.5; g.strokeStyle = '#3a1418'; g.lineWidth = sz * 0.62; g.beginPath(); g.moveTo(hx, hy); g.lineTo(px, py); g.stroke(); g.globalAlpha = al * 0.75; g.strokeStyle = col; g.lineWidth = sz * 0.42; g.stroke();
+    if (f < 0.45) { g.globalAlpha = al * 0.7; g.strokeStyle = '#ffffff'; g.lineWidth = sz * 0.7; efPua(g, px, py, px - Math.cos(a) * sz * 4, py - Math.sin(a) * sz * 4); }
+    g.globalAlpha = al; drawFist(px, py, a, sz * (0.72 + 0.2 * e), col);
+    if (f > 0.36 && f < 0.6) { g.globalAlpha = 1; impactStar(px + Math.cos(a) * sz, py + Math.sin(a) * sz, sz * 1.25, 1 - (f - 0.36) / 0.24, a); }
+  }
+  g.restore();
+}
