@@ -99,7 +99,7 @@ function pcBeamFire() {
     onHit(e, 120 * P.wDmg * (P.pcEvoAb ? 1.3 : 1), dx / d, dy / d, 50); rkGlow(e.x, e.y, 40, 0.15, PC_K); rkSparks(e.x, e.y, 8, 360, PC_KL, a, 0.6);
     if (P.pcEvoAb && !e.dead) stun(e, 0.6);
   }
-  rfx({ k: 'pcbeam', x: sx, y: sy, x1: ex, y1: ey, life: 0.55 });
+  rfx({ k: 'pcbeam', x: sx, y: sy, x1: ex, y1: ey, life: 0.75 });
   rkGlow(ex, ey, 60, 0.2, PC_K); rkRing(ex, ey, 6, 50, 0.3, 3, PC_K, 0); kjDust(ex, ey, 16, 0.6);
   P.recoil = 2; game.shake = Math.max(game.shake, 8); sfx('beam'); sfx('zap');
 }
@@ -182,10 +182,12 @@ aiReg('pc', {
   air(o, f, x, y, g) {
     if (o.k === 'pcbeam') {   // Makankosappo: rayo fino con la espiral alrededor
       const x1 = o.x1 - (o.x - x), y1 = o.y1 - (o.y - y), L = Math.hypot(x1 - x, y1 - y) || 1, ux = (x1 - x) / L, uy = (y1 - y) / L, nx = -uy, ny = ux;
-      const al = f < 0.08 ? f / 0.08 : 1 - (f - 0.08) / 0.92, w = 1 - f * 0.5;
+      const al = f < 0.05 ? f / 0.05 : f < 0.5 ? 1 : 1 - (f - 0.5) / 0.5, w = 1 - f * f * 0.75;
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
       // sacacorchos: dos hebras gruesas que pasan por detrás y por delante del rayo (el grosor y el brillo dicen a qué lado están)
-      g.lineCap = 'butt'; const paso = OPT.fx === 'bajo' ? 9 : 4, hebra = del => { for (const [ph, c0, c1] of [[0, '#7a2bd8', '#d9a6ff'], [Math.PI, '#c98a00', '#ffe876']]) for (const [col, ex] of [[c0, 2.6], [c1, 0]]) { g.strokeStyle = col; for (let s = 0; s < L; s += paso) { const q = s * 0.085 - o.t * 42 + ph, z = Math.cos(q + 0.2); if ((z > 0) !== del) continue; const k = Math.min(1, s / 60) * 14 * w, v = Math.sin(q) * k, v2 = Math.sin(q + paso * 0.085) * k; g.lineWidth = (2.4 + 2.2 * Math.max(0, z) + ex) * w; g.globalAlpha = al * (del ? 1 : 0.6); efPua(g, x + ux * s + nx * v, y + uy * s + ny * v, x + ux * (s + paso + 0.9) + nx * v2, y + uy * (s + paso + 0.9) + ny * v2); } } };
+      const paso = OPT.fx === 'bajo' ? 10 : 5, hebra = del => { g.lineJoin = 'round'; g.globalAlpha = al * (del ? 1 : 0.75); for (const [ph, c0, c1] of [[0, '#7a2bd8', '#d9a6ff'], [Math.PI, '#c98a00', '#ffe876']]) {
+        const T = new Path2D(); let den = false; for (let s = 0; s <= L; s += paso) { const q = s * 0.062 - o.t * 42 + ph; if ((Math.cos(q) > (del ? -0.1 : 0.1)) !== del) { den = false; continue; } const v = Math.sin(q) * Math.min(1, s / 60) * 21 * w, X = x + ux * s + nx * v, Y = y + uy * s + ny * v; den ? T.lineTo(X, Y) : T.moveTo(X, Y); den = true; }
+        for (const [col, ex] of [['#2a0a4a', 5], [c0, 2.6], [c1, 0]]) { g.strokeStyle = col; g.lineWidth = ((del ? 5.6 : 3.4) + ex) * w; g.stroke(T); } } };
       g.globalCompositeOperation = 'source-over'; hebra(false); g.globalCompositeOperation = 'lighter';
       g.globalAlpha = al * 0.4; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 15 * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = al * 0.8; g.lineWidth = 8 * w; g.stroke();
       g.globalAlpha = al; g.strokeStyle = `rgb(${PC_W})`; g.lineWidth = 4.5 * w; g.stroke(); g.globalCompositeOperation = 'source-over'; hebra(true); g.globalCompositeOperation = 'lighter';
