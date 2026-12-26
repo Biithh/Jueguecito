@@ -1,4 +1,6 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Asedio para Android: una aplicación que se instala en el móvil y se actualiza con un botón, como el programa de Windows.
+- ¿Quién es ese personaje?: las siluetas ya no salen cortadas y un foco deja ver un trocito del personaje, cada vez más pequeño.
 - Turno en el Crustáceo, más llevadero: los clientes tienen más paciencia y no se amontonan tan rápido al final.
 - El Sonic Boom de Peacemaker es ahora una explosión a su alrededor, y un escudo azul lo cubre 1,6 segundos sin que nada le haga daño.
 - Brigitte lleva su bandera a la espalda durante «¡Reagrupaos!», y Grok recupera su respuesta sarcástica de siempre.

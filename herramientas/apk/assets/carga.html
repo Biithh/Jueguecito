@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- Lo primero que se ve al instalar la aplicación: baja el juego una vez. Después se entra directo a él. -->
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Asedio</title>
+<script src="/a/puente.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#120c33;color:#f4f1ff;font:600 16px/1.4 system-ui,Roboto,sans-serif;user-select:none}
+body{display:grid;grid-template:1fr/1.15fr 1fr;align-items:center;background:linear-gradient(120deg,#0b0d2c,#2a1c73 55%,#5a3a9c)}
+#isla{width:min(56vw,150vh);justify-self:center;animation:flota 7s ease-in-out infinite alternate}
+main{padding:0 max(28px,env(safe-area-inset-right)) 0 8px;max-width:520px;width:100%}
+#tit{width:100%;display:block;margin-bottom:22px}
+#que{margin:0 0 4px;font-size:clamp(17px,2.3vw,22px);font-weight:800}
+#mas{margin:0;color:#cfc6f2;min-height:2.8em}
+#barra{height:16px;border-radius:8px;background:#0b0a26;overflow:hidden;margin:14px 0 6px;border:2px solid #0b0a26}
+#barra i{display:block;height:100%;width:0;background:#ffb84a;border-radius:6px;transition:width .2s linear}
+#cuanto{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;color:#cfc6f2}
+button{margin-top:18px;width:100%;min-height:58px;border:0;border-radius:14px;background:#ffb84a;color:#2a1405;font:800 20px system-ui,Roboto,sans-serif;box-shadow:0 5px 0 #a8621a;transition:transform .08s,box-shadow .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #a8621a}
+[hidden]{display:none!important}
+@keyframes flota{from{transform:translateY(-7px)}to{transform:translateY(7px)}}
+@media (orientation:portrait){body{grid-template:auto auto/1fr;align-content:center;justify-items:center;gap:26px}#isla{width:94vw}main{padding:0 24px;text-align:center}}
+@media (prefers-reduced-motion:reduce){#isla{animation:none}}
+</style></head><body>
+<img id="isla" src="isla.webp" alt="">
+<main><img id="tit" src="titulo.webp" alt="Asedio"><p id="que" aria-live="polite">Preparando…</p><p id="mas"></p>
+<div id="barra" hidden><i></i></div><div id="cuanto" hidden><span></span><b></b></div><button id="ya" type="button" hidden></button></main>
+<script>
+const $ = i => document.getElementById(i), mb = b => (b / 1e6).toFixed(b < 1e7 ? 1 : 0).replace('.', ',') + ' MB'; let va = false, muda = false;
+function pinta(E) {
+  const f = E.fase, p = E.bytes ? Math.min(1, E.hecho / E.bytes) : 0, pon = (q, m, b) => { $('que').textContent = q; $('mas').textContent = m || ''; $('ya').hidden = !b; if (b) $('ya').textContent = b; };
+  if (f === 'hay') pon('Falta bajar el juego', `Son ${mb(E.bytes)} y solo se bajan una vez, mejor con wifi. Después puedes jugar sin internet.`, 'Descargar');
+  else if (f === 'bajando') pon('Bajando el juego', 'Puedes dejar el móvil: la pantalla no se apaga. Si se corta, sigue por donde iba.');
+  else if (f === 'lista' || E.n > 0) { pon('¡Listo!', 'Abriendo Asedio…'); if (!muda) { muda = true; setTimeout(() => AsedioPC.usa(), 500); } }
+  else if (f === 'fallo' || f === 'error') pon(f === 'fallo' ? 'Se ha parado la descarga' : 'No hay conexión', f === 'fallo' ? E.msg : 'La primera vez hace falta internet para bajar el juego.', 'Reintentar');
+  else pon('Buscando el juego…');
+  $('barra').hidden = $('cuanto').hidden = f !== 'bajando' && !(f === 'fallo' && p); $('barra').firstChild.style.width = p * 100 + '%'; $('cuanto').firstChild.textContent = `${mb(E.hecho)} de ${mb(E.bytes)}`; $('cuanto').lastChild.textContent = Math.floor(p * 100) + ' %'; va = f;
+}
+$('ya').onclick = () => va === 'error' ? AsedioPC.mira() : AsedioPC.baja();
+AsedioPC.avisa(pinta); AsedioPC.estado().then(E => { pinta(E); if (E.fase === 'nada') AsedioPC.mira(); });
+</script></body></html>

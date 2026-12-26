@@ -2958,3 +2958,8 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Hojas nuevas**: katanas de Deadpool (se desenvainan desde la espalda), Tanjiro y Enten; cuchillas a segmentos de Eren. La escopeta de Doom Slayer se adelanta para que se vea entera.
 - **Técnicas rehechas** (solo aspecto): «Tun tun tun» (el suelo suena como un tronco hueco), BFG (plasma con latigazos y cúpula hueca, sin humo) y la carcajada de Grok.
 - **Primeras habilidades, repasadas una a una en los 138** (solo aspecto, mismo daño y recarga). Rehechas: Lobo (manada espectral), David (se desdobla en copias de color), Escarcha (flor y muro de hielo), Spider-Man (cartucho de seda), Tracer (bomba con reloj), Mob (aura psíquica de colores que levanta cascotes), Enten (peces de cola blanca), Piccolo (la espiral del Makankosappo se ve), Peacemaker (el estampido es un muro de aire), Rey Hielo (esquirlas en vez de burbujas), Luffy (muro de puños), Pac-Man (hilera de puntos) y Wrecking Ball (bola blindada que rueda de verdad).
+
+## Beta · Aplicación de Android y minijuegos (26-12-2026)
+- **Asedio.apk**: aplicación propia que baja el juego la primera vez y se actualiza con el botón del menú, igual que el `.exe`. Motor de dibujo propio encendido, pantalla completa, todos los hercios de la pantalla, botón atrás, exportar e importar la partida.
+- «Turno en el Crustáceo», más llevadero al final. «¿Quién es ese personaje?»: siluetas enteras y foco que enseña un trozo, más pequeño cada vez.
+- **Sin probar**: la aplicación en un móvil de verdad (fluidez, sonido y juego en línea).

@@ -1,4 +1,4 @@
-# Monta Asedio.exe y lo deja en la única release del repositorio (etiqueta «juego»), sustituyendo al anterior.
+# Monta Asedio.exe y lo deja, junto con Asedio.apk (la aplicación de Android, que ya viene montada en el repositorio), en la única release del repositorio (etiqueta «juego»), sustituyendo al anterior.
 # Salta solo cuando cambia beta/version.json; también a mano desde Actions → Release → Run workflow.
 name: Release
 on:
@@ -29,12 +29,12 @@ jobs:
           npm ci --no-audit --no-fund
           node monta.js
           npx electron-builder --win portable --x64 --prepackaged listo -c constructor.json
-          node -e "const v=require('../../beta/version.json');console.log('Versión del '+v.fecha+'.\n\nDescarga **Asedio.exe** y ábrelo: no hay que instalar nada. Solo hace falta bajarlo una vez, porque el juego se actualiza desde su menú principal.\n\n'+v.notas.map(n=>'- '+n).join('\n'))" > notas.md
+          node -e "const v=require('../../beta/version.json');console.log('Versión del '+v.fecha+'.\n\nDescarga **Asedio.exe** y ábrelo: no hay que instalar nada. En Android, descarga **Asedio.apk** en el móvil. Solo hace falta bajarlos una vez, porque el juego se actualiza desde su menú principal.\n\n'+v.notas.map(n=>'- '+n).join('\n'))" > notas.md
       - name: Sustituir la release
         working-directory: herramientas/exe
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view juego >/dev/null 2>&1 || gh release create juego --target "$GITHUB_SHA" --title Asedio --notes-file notas.md
-          gh release upload juego salida/Asedio.exe --clobber
+          gh release upload juego salida/Asedio.exe ../../Asedio.apk --clobber
           gh release edit juego --title Asedio --notes-file notas.md --latest

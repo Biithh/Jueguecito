@@ -529,6 +529,7 @@ $('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !
 $('btnExport').addEventListener('click', () => {
   const data = { juego: 'asedio', fecha: new Date().toISOString(), datos: {} };
   try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('asedio_')) data.datos[k] = localStorage.getItem(k); } } catch (e) { }
+  if (window.AsedioPC && AsedioPC.guarda) { AsedioPC.guarda('asedio-partida.json', JSON.stringify(data)); return; }   // la aplicación de Android pregunta dónde guardarlo
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: 'application/json' })); a.download = 'asedio-partida.json'; document.body.appendChild(a); a.click(); a.remove();
   $('saveMsg').textContent = 'Partida exportada: guarda bien el archivo «asedio-partida.json».';
 });
