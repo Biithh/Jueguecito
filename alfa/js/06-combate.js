@@ -672,7 +672,7 @@ function abilityBody() {
     addText(P.x, P.y - 44, '¡Control del caos!', '#fde047', 16, true, 0.8); sfx('magic');
   } else if (id === 'come') {
     P.rush = { t: 0.35, total: 0.35, hitT: new Map(), dmg: 40, color: '#facc15', speed: 950 };
-    sfx('bite');
+    kfx({ k: 'nmpuntos', x: P.x, y: P.y, a: P.angle, life: 0.75, q: P }); sfx('bite');
   } else if (id === 'remolino') {
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 350) / d;
     zones.push({ type: 'tnt', x: P.x + dx * k2, y: P.y + dy * k2, r: 18, t: 0, life: 3, tick: 0, pow: P.tntPow || 1, count: true });

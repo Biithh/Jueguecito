@@ -416,3 +416,17 @@ function alRafaga(s, Q, x, y, sz, col) {
   }
   g.restore();
 }
+
+// ---------------------------------------------------------------- Pac-Man «Ñam ñam»: la hilera de puntos se enciende delante de él y se la va comiendo; la gorda del final late
+aiReg('nm', {
+  ground(o, f, x, y, g) {
+    if (o.k !== 'nmpuntos') return; const Q = o.q, ca = Math.cos(o.a), sa = Math.sin(o.a), L = 332, n = 12, av = Q && Q.x !== undefined ? (Q.x - o.x) * ca + (Q.y - o.y) * sa : L * Math.min(1, o.t / 0.35), t = o.t, sal = clamp((o.life - t) * 5, 0, 1); o._c = o._c || [];
+    g.save(); for (let i = 1; i <= n; i++) {
+      const d = i * L / n, big = i === n, r = big ? 11 + 1.6 * Math.sin(t * 26) : 5, X = x + ca * d, Y = y + sa * d, nace = rkBack(clamp(t * 14 - i * 0.12, 0, 1)); if (av > d - 14 && !o._c[i]) o._c[i] = t || 0.001;
+      if (o._c[i]) { const u = (t - o._c[i]) / 0.28; if (u < 1) { g.globalCompositeOperation = 'source-over'; for (let k = 0; k < (big ? 9 : 5); k++) { const b = k * 2.4 + i, D = (big ? 34 : 17) * easeOut(u), s = (big ? 4 : 2.6) * (1 - u); g.globalAlpha = 1 - u; g.fillStyle = k % 2 ? '#fff3c4' : '#ffb99a'; g.strokeStyle = '#4a2408'; g.lineWidth = 1; circleEn(g, X + Math.cos(b) * D, Y + Math.sin(b) * D, s); g.fill(); g.stroke(); } } continue; }
+      if (nace <= 0) continue; g.globalAlpha = 0.35 * sal; g.globalCompositeOperation = 'source-over'; g.drawImage(cdSoft('0,0,0'), X - r * 1.3 + 3, Y - r + 5, r * 2.8, r * 2.4); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * sal; g.drawImage(cdSoft('255,214,120'), X - r * 2.6, Y - r * 2.6, r * 5.2, r * 5.2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = sal;
+      const R = Math.max(0.1, r * nace), G = g.createRadialGradient(X - R * 0.35, Y - R * 0.4, R * 0.1, X, Y, R); G.addColorStop(0, '#fffdf0'); G.addColorStop(0.55, '#ffd9b0'); G.addColorStop(1, '#e8935a'); g.fillStyle = G; g.strokeStyle = '#5a2c0c'; g.lineWidth = big ? 2.2 : 1.6; circleEn(g, X, Y, R); g.fill(); g.stroke();
+    }
+    g.restore();
+  },
+});
