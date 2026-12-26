@@ -1,4 +1,5 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Turno en el Crustáceo, más llevadero: los clientes tienen más paciencia y no se amontonan tan rápido al final.
 - El Sonic Boom de Peacemaker es ahora una explosión a su alrededor, y un escudo azul lo cubre 1,6 segundos sin que nada le haga daño.
 - Brigitte lleva su bandera a la espalda durante «¡Reagrupaos!», y Grok recupera su respuesta sarcástica de siempre.
 - Tung Tung toca un tronco hueco con el «TUN» montado en la onda, y Kirby se hincha y arrastra un torbellino.

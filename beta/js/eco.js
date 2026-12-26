@@ -35,7 +35,7 @@ const Eco = (() => {
   function abre(k) {   // una llave o varias separadas por comas
     let bien = false; if (typeof k !== 'string') return bien;
     for (let q of k.split(',')) {
-      if (!/^[0-9a-f]{64}$/.test(q)) continue; let s = C.sello(C.dehex(q)); const a = D.find(b => b.v && b.v[0] === s); if (a) { q = new TextDecoder().decode(C.cifra(Uint8Array.from(atob(a.v[1]), c => c.charCodeAt(0)), C.dehex(q))); s = a.sello; }   // llave de una versión anterior
+      if (!/^[0-9a-f]{64}$/.test(q)) continue; let s = C.sello(C.dehex(q)); const a = D.find(b => b.v && b.v.some(v => v[0] === s)); if (a) { q = new TextDecoder().decode(C.cifra(Uint8Array.from(atob(a.v.find(v => v[0] === s)[1]), c => c.charCodeAt(0)), C.dehex(q))); s = a.sello; }   // llave de una versión anterior
       const d = D.find(b => b.sello === s); if (!d) continue; bien = true; if (llaves.has(s)) continue;
       llaves.set(s, q); const b = Uint8Array.from(atob(d.b), c => c.charCodeAt(0)), n = CHARS.length;
       for (const t of JSON.parse(new TextDecoder().decode(C.cifra(b, C.dehex(q))))) { const e = document.createElement('script'); e.textContent = t; document.head.append(e); e.remove(); }
