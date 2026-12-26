@@ -1566,6 +1566,7 @@ function drawSlash(s, cx, cy) {
   if(s.style==='batClaw'){Escena.claw(s,s.x-cx,s.y-cy);return}
   if(Escena.isPunch(s)){Escena.jab(s,s.x-cx,s.y-cy);return}
   if(Nuevas.F.tajo(s,s.x-cx,s.y-cy))return;   // hierba de Finn y garras del vacío (nuevas-8.js)
+  if(Nuevas.F.giro(s,s.x-cx,s.y-cy))return;   // vuelta entera con el arma grande (nuevas-16.js)
   if(s.style!=='punch')Fulgor.slash(s,s.x-cx,s.y-cy,s.t/s.life);
   const f = s.t / s.life, x = s.x - cx, y = s.y - cy;
   ctx.save();
@@ -1917,6 +1918,7 @@ function cabezaBala(b, x, y, a) {
     case 'hadou': {   // bola de energía (la grande, sin sumar luz para que se vea azul y no blanca)
       if (P && P.c.id === 'vegeta') { drawVgBigBang(b, x, y, a); break; }
       if (b.blEraser) { blEraserDraw(b, x, y, a); break; }   // Eraser Cannon de Broly (50-broly.js)   // Big Bang Attack (88-vegeta.js)
+      if (Nuevas.F.hadou) { Nuevas.F.hadou(b, x, y, a); break; }   // nuevas-16.js
       ctx.save(); ctx.globalCompositeOperation = b.r > 30 ? 'source-over' : 'lighter';
       const dark = b.color === '#a855f7', c1 = dark ? 'rgba(168,85,247,' : 'rgba(96,165,250,';
       for (let k = 1; k <= 4; k++) { ctx.fillStyle = c1 + (0.25 - k * 0.05) + ')'; circle(x - Math.cos(a) * k * b.r * 0.7, y - Math.sin(a) * k * b.r * 0.7, b.r * (1 - k * 0.12)); ctx.fill(); }

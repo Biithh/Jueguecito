@@ -27,7 +27,7 @@ function luSongFx(Q, cx, cy) {
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.06 * amp) rfx({ k: 'lunote', x: Q.x + rand(-30, 30), y: Q.y + rand(-10, 20), life: 1.1, rgb, ph: Math.random() * TAU });
 }
-function luSwitchFx(Q) { rfx({ k: 'ludisc', x: Q.x, y: Q.y - Q.r - 26, life: 0.8, Q }); rkRing(Q.x, Q.y, 10, 120, 0.4, 6, luCol(Q), 5); rkGlow(Q.x, Q.y, 70, 0.25, luCol(Q)); }
+function luSwitchFx(Q) { Nuevas.F.vinilo(Q); rkGlow(Q.x, Q.y, 70, 0.25, luCol(Q)); }
 
 // ---------------------------------------------------------------- pared de sonido (C): ondas que empujan
 function luWallFx(Q) {

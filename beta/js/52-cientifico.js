@@ -19,23 +19,9 @@ function drawRickPortal(z, x, y) {
   const spin = t * (big ? 2.2 : 3.5) + (1 - shut) * 8;
   if (big) ckDimFx(z, x, y, R);
   // sombra y halo en el suelo
-  g.globalAlpha = 0.45; g.fillStyle = '#052e16'; ckBlob(g, x + 4, y + 6, R * 1.08, t, 32, 0.04); g.fill();
+  g.globalAlpha = 0.45; g.fillStyle = '#052e16'; g.beginPath(); g.arc(x + 4, y + 7, R * 1.05, 0, TAU); g.fill();
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(CK_G), x - R * 1.9, y - R * 1.9, R * 3.8, R * 3.8); g.globalCompositeOperation = 'source-over';
-  // cuerpo: borde líquido verde oscuro → interior con degradado pre-dibujado
-  g.globalAlpha = 1; g.fillStyle = '#3f6212'; ckBlob(g, x, y, R * 1.06, t, 36, 0.045); g.fill();
-  g.save(); ckBlob(g, x, y, R * 0.97, t + 1, 36, 0.035); g.clip(); g.drawImage(ckCoreSpr(), x - R, y - R, R * 2, R * 2);
-  // brazos en espiral que giran hacia el centro
-  const arms = big ? 6 : 4; g.lineCap = 'round';
-  for (let k = 0; k < arms; k++) {
-    g.strokeStyle = k % 2 ? `rgba(${CK_W},.75)` : 'rgba(77,124,15,.8)'; g.lineWidth = Math.max(1.5, R * 0.07); g.beginPath();
-    for (let i = 0; i <= 16; i++) { const f = i / 16, a = spin + k * TAU / arms + f * 3.2, r = R * (1 - f) * 0.95; i ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
-    g.stroke();
-  }
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85 + 0.15 * Math.sin(t * 9); g.drawImage(rkGlowSpr(CK_W), x - R * 0.55, y - R * 0.55, R * 1.1, R * 1.1); g.globalCompositeOperation = 'source-over';
-  g.restore();
-  // filo brillante que ondula
-  g.globalAlpha = 1; g.strokeStyle = `rgb(${CK_L})`; g.lineWidth = 3; ckBlob(g, x, y, R, t, 36, 0.04); g.stroke();
-  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.2; ckBlob(g, x, y, R * 0.9, -t, 30, 0.03); g.stroke();
+  Nuevas.F.portalRick(x, y, R, -spin * .8, t); g.globalAlpha = 1;   // remolino líquido (nuevas-16.js)
   // goteo y burbujas por el borde
   if (Math.random() < (big ? 0.5 : 0.25)) { const a = Math.random() * TAU; ckDrops(z.x + Math.cos(a) * R, z.y + Math.sin(a) * R, 1, a, 0.3, 90); }
 }

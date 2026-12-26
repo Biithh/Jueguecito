@@ -67,7 +67,7 @@ function cpMulti() { cpLine(P.angle - 0.35); cpLine(P.angle + 0.35); }   // evol
 
 // ---------------------------------------------------------------- C: Clippy
 function cpClippyStart(L) { P.clippy = { t: L, L, id: Math.round(game.t * 1000) % 100000, fire: 0.4, heal: 0.5, say: 0 }; sfx('magic'); }
-function cpClippyPos(Q, t) { const a = Q.angle + 2.3, b = Math.sin(t * 3) * 4; return { x: Q.x + Math.cos(a) * 34, y: Q.y + Math.sin(a) * 34 + b }; }
+function cpClippyPos(Q, t) { const a = Q.angle + 2.3, b = Math.sin(t * 3) * 4; return { x: Q.x + Math.cos(a) * 52, y: Q.y + Math.sin(a) * 52 + b * .4 }; }
 function cpTick(dt) {
   const c = P.clippy;
   if (c && c.t > 0) {
@@ -97,18 +97,13 @@ function cpClippyDraw(Q, cx, cy) {
   const g = ctx, t = game.t, p = cpClippyPos(Q, t), x = p.x - cx, y = p.y - cy, in0 = Math.min(1, (c.L - c.t) / 0.3), out = c.t > 0 ? 1 : Math.max(0, (c.t + 0.4) / 0.4), s = rkBack(in0) * out;
   if (s <= 0.01) return;
   g.save(); g.translate(x, y); g.scale(s, s);
-  g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(3, 5, 16, 8, 0, 0, TAU); g.fill(); g.globalAlpha = 1;   // sombra
-  g.rotate(-0.3 + Math.sin(t * 2) * 0.08); g.lineCap = 'round'; g.lineJoin = 'round';
-  g.strokeStyle = '#1e293b'; g.lineWidth = 5.5; cpClipPath(g, 18); g.stroke(); g.strokeStyle = '#cbd5e1'; g.lineWidth = 3; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = 1; g.stroke();
-  g.rotate(0.3 - Math.sin(t * 2) * 0.08);
-  for (const sx of [-5, 5]) { g.fillStyle = '#fff'; g.beginPath(); g.ellipse(sx, -6, 4.2, 5, 0, 0, TAU); g.fill(); g.strokeStyle = '#1e293b'; g.lineWidth = 1.2; g.stroke(); g.fillStyle = '#111'; g.beginPath(); g.arc(sx + 1, -5, 1.8, 0, TAU); g.fill(); }   // ojazos
-  g.strokeStyle = '#1e293b'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-9, -13 - Math.max(0, Math.sin(t * 5)) * 2); g.lineTo(-2, -12); g.moveTo(2, -12); g.lineTo(9, -13 - Math.max(0, Math.sin(t * 5)) * 2); g.stroke();   // cejas que suben
+  Nuevas.F.clippy(t);   // nuevas-16.js
   g.restore();
   const k = Math.floor((c.L - c.t) / 2.5) % CP_CLIPPY.length, ph = ((c.L - c.t) % 2.5) / 2.5;   // bocadillo amarillo de Office
   if (c.t > 0 && ph < 0.85) {
     const txt = CP_CLIPPY[k], al = Math.min(1, ph * 8, (0.85 - ph) * 8); g.save(); g.globalAlpha = al; g.font = '600 10px Segoe UI, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-    const w = Math.min(190, g.measureText(txt).width + 14), bx = x + 12, by = y - 40; g.fillStyle = '#fef9c3'; aiRR(g, bx, by - 11, w, 22, 6); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 1; g.stroke();
-    g.beginPath(); g.moveTo(bx + 8, by + 10); g.lineTo(bx + 2, by + 20); g.lineTo(bx + 16, by + 10); g.fill(); g.stroke(); g.fillStyle = '#1c1917'; g.fillText(txt, bx + 7, by + 0.5, w - 12); g.restore();
+    const w = Math.min(190, g.measureText(txt).width + 14), bx = x - w / 2, ab = p.y > Q.y, by = ab ? y + 42 : y - 46, sg = ab ? -1 : 1; g.fillStyle = '#fef9c3'; aiRR(g, bx, by - 11, w, 22, 6); g.fill(); g.strokeStyle = '#a16207'; g.lineWidth = 1; g.stroke();
+    g.beginPath(); g.moveTo(x - 6, by + 10 * sg); g.lineTo(x, by + 19 * sg); g.lineTo(x + 6, by + 10 * sg); g.fill(); g.stroke(); g.fillStyle = '#1c1917'; g.fillText(txt, bx + 7, by + 0.5, w - 12); g.restore();
   }
 }
 

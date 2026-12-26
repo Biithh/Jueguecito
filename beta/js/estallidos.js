@@ -92,8 +92,8 @@ const Estallidos = (() => {
     },
     maldita(u, f) {   // energía maldita: llama negra con el borde encendido y chispazos negros
       const Q = Remates, t = 1 - exp(-5 * f), o = 1 - sat((f - .42) / .58) ** 1.4; luz(); brillo(0, 0, R * 1.8, C.mid, .75 * o); tinta(); ctx.globalAlpha = 1; Q.pon(Q.rafaga([C.light, C.mid, C.deep, '#0b0610', '#0b0610'], 3, 1.2, 0, 4), R * (.5 + .7 * t), S - u * 1.2, o); Q.pon(Q.rafaga([C.mid, C.light, W, C.light], 5, -1.6, 0, 8), R * (.24 + .42 * t), S + u * 2.6, o * (1 - .6 * f));
-      const g = floor(u * 22); for (let i = 0; i < q(6, 3); i++) { const a = sd(S + i * 5 + floor(g / 2)) * T; if (sd(i + g) < .25) continue; ctx.beginPath(); zig(a, R * .2, R * (.8 + .5 * sd(S + i + g)), 6, R * .13, g + i * 9); tra(C.mid, 7, .85 * o); tra('#08040c', 3.6, o); } luz(); brillo(0, 0, R * .6 * (1 - f), W, .9 * o); tinta();
-      for (let i = 0; i < q(9, 4); i++) { const p = salto(i, f, 1.1, .9), w = R * .05 * p.q; disco(p.x, p.y - p.z, w + 1.6, C.mid, p.q); disco(p.x, p.y - p.z, w, '#0b0610', p.q); }
+      const g = floor(u * 22); for (let i = 0; i < q(6, 3); i++) { const a = sd(S + i * 5 + floor(g / 2)) * T; if (sd(i + g) < .25) continue; ctx.beginPath(); zig(a, R * .2, R * (.8 + .5 * sd(S + i + g)), max(6, floor(R / 26)), min(26, R * .13), g + i * 9); tra(C.mid, min(7, R * .06), .85 * o); tra('#08040c', min(3.2, R * .03), o); } luz(); brillo(0, 0, R * .6 * (1 - f), W, .9 * o); tinta();
+      for (let i = 0; i < q(9, 4); i++) { const p = salto(i, f, 1.1, .9), w = min(6, R * .05) * p.q; disco(p.x, p.y - p.z, w + 1.6, C.mid, p.q); disco(p.x, p.y - p.z, w, '#0b0610', p.q); }
     },
     impacto(u, f) {   // golpe de juego de lucha: destello de puntas desiguales que se vacía por dentro, dos ondas y esquirlas
       const e = sale(f * 5), h = sat((f - .12) / .4), o = 1 - sat((f - .32) / .26), n = q(13, 9), P = (k, g, c, al) => { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = S + i * PI / n + .16 * (sd(S + i) - .5), l = R * k * (i % 2 ? .3 + .1 * sd(S + i * 3) : .62 + .55 * sd(S + i * 7) ** 1.4) * e + g; i ? ctx.lineTo(cos(a) * l, sin(a) * l) : ctx.moveTo(cos(a) * l, sin(a) * l); } ctx.closePath(); if (h > 0) for (let i = 0; i <= 24; i++) { const a = -i * T / 24, l = R * .78 * k * h * (1 + .12 * sin(a * 5 + S)); i ? ctx.lineTo(cos(a) * l, sin(a) * l) : ctx.moveTo(cos(a) * l, sin(a) * l); } ctx.globalAlpha = al * A; ctx.fillStyle = c; ctx.fill('evenodd'); };
@@ -273,8 +273,8 @@ const Estallidos = (() => {
   pon('plasma', 'eva01 eva maul vmegax vmechaghi vision homelander surfer zero ultron v2099 cazador forjadora pilota velocista voltio cazadora verdugo furia mecamaru visor gambito huesos rayo0 pantera cyborg jefemaestro ratchet stitch buzz vi papyrus siri lkbotw mqsup');
   pon('tinta', 'vcaliz alucard1 spawn1 vcarnage vsimbionte mancha medico isaac enten venom power buu');
   pon('cristal', 'escarcha gema glacial madeline zane reyhielo todoroki1 kaijusg espartano');
-  pon('ki', 'vsupersonic vegetto beerus1 vgokuui vultraego guerrero psiquico taladro vegeta broly piccolo gohan freezer cell trunks lucario prodigio');
-  pon('maldita', 'boxeador hermano yuta meruem hisoka1 akuma ganondorf vblack caos aura eleven'); pon('impacto', 'rogue akaza embaucador karateka gon hanzo chunli po3 anima josuke');
+  pon('ki', 'caos vsupersonic vegetto beerus1 vgokuui vultraego guerrero psiquico taladro vegeta broly piccolo gohan freezer cell trunks lucario prodigio');
+  pon('maldita', 'boxeador hermano yuta meruem hisoka1 akuma ganondorf vblack aura eleven'); pon('impacto', 'rogue akaza embaucador karateka gon hanzo chunli po3 anima josuke');
   pon('acido', 'morty acechador cientifico jardinero widow shrek2 homer jokerdc1 lich');
   pon('rayo', 'kyle vcapidigno vreythor vreverse tronador jay blaster cazaespectros zeus atlas_6 sasuke kakashi zenitsu killua tormenta flash winston2 winston3 pikachu raiden ghidorah wonder3 mrmiles');
   pon('roca', 'cartman antman dipper pain edward vmaestro titan paladin topo verde golem cole medusa madara omniman winston1 dk knuckles toph kong bowser2 patricio3 terminator shrek1 po1 mz74 mzmv');

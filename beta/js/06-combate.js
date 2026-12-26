@@ -406,7 +406,7 @@ function abilityBody() {
     else { const x = P.x + Math.cos(P.angle) * 30, y = P.y + Math.sin(P.angle) * 30; zones.push({ type: 'egg', x, y, r: 12, t: 0, life: 0.7 }); later(0.7, () => { for (let k = 0; k < (P.kittens || 1); k++) spawnKitten(x + k * 18, y); burst(x, y, '#fef3c7', 10, 140, 3); sfx('pickup'); }); }
   }
   else if (id === 'lich') { const k = P.wellPow || 1; zones.push({ type: 'evoz', x: H.aim(380).x, y: H.aim(380).y, r: 140 * k, t: 0, life: 6 + (k - 1) * 10, tick: 0, dps: 45 * P.wDmg, col: '#22c55e', slow: 0.6, follow: false, fx: 'greenfire' }); sfx('magic'); }
-  else if (id === 'tron') { H.dash(260, 50, '#22d3ee'); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#22d3ee' }); }
+  else if (id === 'tron') { const x0 = P.x, y0 = P.y; H.dash(260, 50, '#22d3ee'); Nuevas.F.derez(x0, y0); }
   else if (id === 'dio') { diKnivesFx(P); H.volley(7 + (P.knivesMore || 0), 22, '#e5e7eb', 'knife', 0.9, 900, { hitsLeft: 3, za: P.tstop > 0 }); }
   else if (id === 'capitan' && P.titan > 0) titanGrab();   // en forma de titán: agarra a un enemigo y lo lanza
   else if (id === 'doraemon') drDoor();
@@ -442,7 +442,7 @@ function abilityBody() {
   } else if (id === 'ingeniero') {   // construir el siguiente edificio
     const k = P.engNext || 0; P.engNext = (k + 1) % 3; engBuild(k, m);
   } else if (id === 'ritmo') {
-    P.song = P.song === 1 ? 0 : 1; luSwitchFx(P); addText(P.x, P.y - 44, P.song ? '♪ Velocidad' : '♪ Curación', P.song ? '#facc15' : '#4ade80', 16, true, 0.8); rings.push({ x: P.x, y: P.y, r: 0, max: 80, t: 0, life: 0.35, color: P.song ? '#facc15' : '#4ade80' }); sfx('pickup');
+    P.song = P.song === 1 ? 0 : 1; luSwitchFx(P); addText(P.x, P.y - 44, P.song ? '♪ Velocidad' : '♪ Curación', P.song ? '#facc15' : '#4ade80', 16, true, 0.8); sfx('pickup');
   } else if (id === 'escudera') {   // golpe de escudo
     H.shield(1); H.charge(260, 45, '#f97316', { stun: P.bashStun || 1.2, onEnd: () => { H.stun(90, P.bashStun || 1.2, '#f97316'); if (P.bashHeal) heal(P.maxHp * 0.15); if (P.bashHealAll) { healAround(P.x, P.y, 300, 15 + P.maxHp * 0.08, '#fbbf24'); zones.push({ type: 'healpulse', x: P.x, y: P.y, r: 300, t: 0, life: 0.55, follow: true }); } } }); game.shake = Math.max(game.shake, 6);
   } else if (id === 'bola') {
@@ -625,8 +625,7 @@ function abilityBody() {
   } else if (id === 'caos') {
     let dx = m.x - P.x, dy = m.y - P.y; const d = Math.hypot(dx, dy) || 1, k2 = Math.min(d, 420) / d, x0 = P.x, y0 = P.y;
     P.x = clamp(P.x + dx * k2, P.r, WORLD.w - P.r); P.y = clamp(P.y + dy * k2, P.r, WORLD.h - P.r); pushOutSolids(P);
-    ghosts.push({ line: true, x: x0, y: y0, x2: P.x, y2: P.y, t: 0, life: 0.3 });
-    rings.push({ x: x0, y: y0, r: 0, max: 70, t: 0, life: 0.35, color: '#fde047' }); rings.push({ x: P.x, y: P.y, r: 0, max: 70, t: 0, life: 0.35, color: '#facc15' });
+    Nuevas.F.controlCaos(x0, y0);
     P.chaosSlow = 2 + (P.chaosLong || 0); P.hurtCd = Math.max(P.hurtCd, 0.4);
     addText(P.x, P.y - 44, '¡Control del caos!', '#fde047', 16, true, 0.8); sfx('magic');
   } else if (id === 'come') {

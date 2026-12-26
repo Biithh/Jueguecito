@@ -202,7 +202,7 @@ const Figuras=(()=>{
     ctx.save();ctx.rotate(wind*.08);ln('M0 -6Q-2 -31 -24 -20Q-34 -11 -28 -6',ink,7);ln('M0 -6Q-2 -31 -24 -20Q-34 -11 -28 -6',fur,4);
     if(id==='furia')tr('M-26 -13Q-18 -9 -24 -3L-30 -6L-36 -9L-32 -19Z','#a73b37');ctx.restore()
    }
-   if(id==='furia')pair(()=>{ctx.rotate(wind*.03);tr('M9 -7Q22 -28 34 -16Q30 -9 36 4Q27 -4 23 5Q17 0 11 8Z',fur);ln('M11 1Q22 -11 30 -15M24 -10L24 0','#514868',1)});
+   if(id==='furia'&&!Nuevas.F.alas(o,t))pair(()=>{ctx.rotate(wind*.03);tr('M9 -7Q22 -28 34 -16Q30 -9 36 4Q27 -4 23 5Q17 0 11 8Z',fur);ln('M11 1Q22 -11 30 -15M24 -10L24 0','#514868',1)});
    el(0,-5,13,13,fur);
    pair(s=>{el(8,-11+Andares.pie(o,t,s)*4,6,5,id==='gloton'?'#d82c54':id==='gunter'?gold:fur,ink,1.1)});
    if(id==='doraemon'){ln('M-11 9Q0 21 11 9',red,2.4);ball(0,15,2.6,gold)}
