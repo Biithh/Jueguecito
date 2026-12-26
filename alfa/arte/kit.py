@@ -96,6 +96,37 @@ def water(name='agua', deep='#0c5a78', shallow='#3fb7c4', foam='#d8fbff', scale=
     L.new(mx(ma('MINIMUM', ma('ADD', lz, es), .8), col, foam), b.inputs['Base Color'])
     b.inputs['Roughness'].default_value = rough; w = ns(5, 2); w2 = ns(1.7, 2, W); bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = wave; bp.inputs['Distance'].default_value = .05; L.new(ma('ADD', ma('MULTIPLY', w.outputs['Fac'], .55), w2.outputs['Fac']), bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
     m['agua'] = 1; MATS[name] = m; return m
+def hielo_lago(name='hielolago', hondo='#0d3d5e', claro='#5fb2d8', nieve='#e9f4fd'):   # placa de lago helado: agua honda que se adivina, fracturas finas con su lámina de luz hacia dentro, burbujas atrapadas y nieve barrida por el viento
+    if name in MATS: return MATS[name]
+    m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree.nodes; L = m.node_tree.links; b = n['Principled BSDF']; geo = n.new('ShaderNodeNewGeometry').outputs['Position']
+    def sal(q, *e):
+        for k, v in enumerate(e):
+            if v is None: continue
+            if isinstance(v, (int, float)): q.inputs[k].default_value = v
+            else: L.new(v, q.inputs[k])
+        return q.outputs[0]
+    def ma(op, *e): q = n.new('ShaderNodeMath'); q.operation = op; return sal(q, *e)
+    def mr(v, a, c, d=0, e=1): q = n.new('ShaderNodeMapRange'); q.interpolation_type = 'SMOOTHSTEP'; return sal(q, v, a, c, d, e)
+    def ns(sc, det=3, vec=None): q = n.new('ShaderNodeTexNoise'); q.inputs['Scale'].default_value = sc; q.inputs['Detail'].default_value = det; L.new(vec or geo, q.inputs['Vector']); return q
+    def mueve(vec, d): q = n.new('ShaderNodeVectorMath'); q.operation = 'ADD'; L.new(vec, q.inputs[0]); q.inputs[1].default_value = d; return q.outputs[0]
+    def tuerce(sc, k, vec=None): q = n.new('ShaderNodeVectorMath'); q.operation = 'MULTIPLY_ADD'; q.inputs[1].default_value = (k, k, k); L.new(ns(sc, 4).outputs['Color'], q.inputs[0]); L.new(vec or geo, q.inputs[2]); return q.outputs[0]
+    def borde(sc, vec): q = n.new('ShaderNodeTexVoronoi'); q.feature = 'DISTANCE_TO_EDGE'; q.inputs['Scale'].default_value = sc; L.new(vec, q.inputs['Vector']); return q.outputs['Distance']
+    def mx(f_, a, c):
+        q = n.new('ShaderNodeMix'); q.data_type = 'RGBA'; L.new(f_, q.inputs[0])
+        for k, v in ((6, a), (7, c)):
+            if isinstance(v, str): q.inputs[k].default_value = (*lin(v), 1)
+            else: L.new(v, q.inputs[k])
+        return q.outputs[2]
+    W = tuerce(1.6, .55); W2 = tuerce(3.5, .22, mueve(geo, (7.3, 2.1, 0)))
+    col = mx(mr(ns(.75, 5, W).outputs['Fac'], .36, .66), hondo, claro)
+    v1 = borde(.62, W); v2 = borde(1.9, W2); z1 = mr(ns(.9, 2).outputs['Fac'], .40, .60); z2 = mr(ns(1.3, 2, mueve(geo, (3, 9, 0))).outputs['Fac'], .50, .66)
+    lam = ma('MULTIPLY', mr(borde(.62, mueve(W, (.05, -.06, 0))), .13, 0), ma('MULTIPLY', z1, .42)); lam2 = ma('MULTIPLY', mr(borde(1.9, mueve(W2, (.02, -.025, 0))), .12, 0), ma('MULTIPLY', z2, .22)); col = mx(ma('MAXIMUM', lam, lam2), col, '#a9dcf2')   # láminas: la fractura baja inclinada
+    f1 = ma('MULTIPLY', mr(v1, .011, .002), ma('MULTIPLY_ADD', z1, .75, .12)); f2 = ma('MULTIPLY', mr(v2, .016, .003), ma('MULTIPLY', z2, .6)); col = mx(ma('MAXIMUM', f1, f2), col, '#eefaff')
+    bu = n.new('ShaderNodeTexVoronoi'); bu.inputs['Scale'].default_value = 9; L.new(geo, bu.inputs['Vector']); sc_ = n.new('ShaderNodeSeparateColor'); L.new(bu.outputs['Color'], sc_.inputs[0]); r_ = ma('MULTIPLY_ADD', sc_.outputs[1], .20, .05); bb = ma('MULTIPLY', mr(ma('DIVIDE', bu.outputs['Distance'], r_), 1, .72), ma('MULTIPLY', mr(ns(1.7, 2, mueve(geo, (1, 5, 0))).outputs['Fac'], .56, .66), mr(sc_.outputs[0], .45, .55))); col = mx(ma('MULTIPLY', bb, .5), col, '#d9f2fc')   # burbujas en racimos
+    mp = n.new('ShaderNodeMapping'); mp.inputs['Rotation'].default_value = (0, 0, -.5); mp.inputs['Scale'].default_value = (.55, 2.0, 1); L.new(tuerce(1.2, .35), mp.inputs['Vector']); nv = ma('MULTIPLY', mr(ma('ADD', ns(1.0, 6, mp.outputs[0]).outputs['Fac'], ma('MULTIPLY', ma('SUBTRACT', ns(22, 3).outputs['Fac'], .5), .16)), .57, .68), .82); col = mx(nv, col, nieve)
+    L.new(col, b.inputs['Base Color']); L.new(ma('MULTIPLY_ADD', nv, .75, .07), b.inputs['Roughness']); b.inputs['Coat Weight'].default_value = .6; b.inputs['Coat Roughness'].default_value = .1
+    bp = n.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .5; bp.inputs['Distance'].default_value = .02; L.new(ma('ADD', ma('MULTIPLY', nv, 1.4), ma('SUBTRACT', ma('MULTIPLY', ns(3, 3).outputs['Fac'], .5), f1)), bp.inputs['Height']); L.new(bp.outputs[0], b.inputs['Normal'])
+    MATS[name] = m; return m
 def glass(tint='#dff4ff', rough=.02):
     k = 'glass' + tint
     if k in MATS: return MATS[k]

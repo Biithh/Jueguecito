@@ -741,6 +741,12 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Hojas nuevas** en `arte/`: `balas.py` (`FO_BALA`, proyectil propio de cada jefe), `crateres.py` (`EF_GR`, suelo roto con la luz de cada poder: `efGrietaDe`), `orga.py` (ser cósmico de Gunter), `alas.py` (`efAla`), `planeta.py` (planeta y luna de la Estación), `nube_cubos.py`. En `brote.py`: `PIEZA=lanza|corona|jaula`.
   - **Definitivas y árboles**: `cast(q, 2)` llama a `ftClaro(q)` y las copas de alrededor se apartan mientras dura.
   - **Rayo de los ojos**: `efOjosRayo`. **Espadas del caos**: `chaosCola`, `drawChaosBlade`, `drawChaosSwing`. **Invencible volando**: `ivCuerpo`. **Aang**: `aaBola`. **Gemini**: `gnflash` y `gntrail` (dos estrellas y una trenza).
+  - **Cambiar un trozo de un mapa hecho sin mover el resto**: guarda el azar (`RNG.getstate()`, `NR.bit_generator.state`), dibuja lo nuevo con su propio `seed(n)` y restáuralo; o añade el sitio nuevo como último paso de `correr(…)` (así va `labo()` en `nave.py`). Luego se renderiza solo la caja y se pega.
+  - **Charcos de la época medieval**: `charcos.py` los compone sobre la foto **sin charcos** y sigue las juntas del empedrado. No lo pases dos veces sobre la misma foto.
+  - **Tanques de la Nave**: cada espécimen está en la foto y `148-nave.js` recorta su círculo y lo gira. El cuarto está roto y vacío a propósito.
+  - **Arma de mano nueva**: función en `arte/manos.py` al final de `LISTA`, `ESC=2 python -B manos.py x.png piezas`, `manos.py monta x.png` y su nombre en `MANOS` (`js/153-manos.js`). Si el arma cambia de tamaño, cambia también la caja del personaje en `AV_CAJA` (`js/14-aspecto.js`) o el retrato la corta.
+  - **Estación**: `vida()` en `arte/estrella.py` es el último paso y tiene una función por sector (`v_hangar`, `v_puente`…). Las torretas de monedas salen de `FT_DATA.estrella.torretas` (`gen()` en `146-fotos.js`): la peana está en la foto y la cabeza la dibuja `drawTurrets`. El anfitrión avisa de las encendidas con `sendTurrets()` y en `propsMsg().tu`. Un mapa modelado que pierda objetos que se usan (torretas, metro, cuadros) hay que devolvérselos en su `gen()`.
+  - **Coliseo**: `juegos()` en `arte/coliseo.py` es el último paso (coloso caído, jaula, patio, escorpión, metas). El león y los aprendices los mueve `FT.coliseo.ground`.
   - **Emblema propio**: dibuja la silueta en `arte/datos-emblemas.json` (`formas`, caja de 512) y vuelve a pasar `emblemas.js` y `emblemas.py`. La granada es nuestra.
 
 ### Cómo se ejecuta, se prueba y se publica

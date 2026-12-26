@@ -100,7 +100,7 @@ function pcBeamFire() {
     if (P.pcEvoAb && !e.dead) stun(e, 0.6);
   }
   rfx({ k: 'pcbeam', x: sx, y: sy, x1: ex, y1: ey, life: 0.75 });
-  rkGlow(ex, ey, 60, 0.2, PC_K); rkRing(ex, ey, 6, 50, 0.3, 3, PC_K, 0); kjDust(ex, ey, 16, 0.6);
+  rkGlow(ex, ey, 60, 0.2, PC_K); rkRing(ex, ey, 6, 50, 0.3, 3, PC_K, 0); for (let i = 0; i < 5; i++) kjDust(ex, ey, rand(14, 28), rand(0.5, 0.9), rand(-90, 90), rand(-90, 90)); for (let i = 0; i < 9; i++) rkChunk(ex, ey, a + Math.PI + rand(-1.2, 1.2), rand(140, 330), i % 2 ? '#57534e' : '#a8a29e'); rkSparks(ex, ey, 14, 420, PC_KL, a + Math.PI, 1.3);
   P.recoil = 2; game.shake = Math.max(game.shake, 8); sfx('beam'); sfx('zap');
 }
 
@@ -180,19 +180,20 @@ function pcTick(dt) {
 // ---------------------------------------------------------------- dibujo
 aiReg('pc', {
   air(o, f, x, y, g) {
-    if (o.k === 'pcbeam') {   // Makankosappo: rayo fino con la espiral alrededor
-      const x1 = o.x1 - (o.x - x), y1 = o.y1 - (o.y - y), L = Math.hypot(x1 - x, y1 - y) || 1, ux = (x1 - x) / L, uy = (y1 - y) / L, nx = -uy, ny = ux;
-      const al = f < 0.05 ? f / 0.05 : f < 0.5 ? 1 : 1 - (f - 0.5) / 0.5, w = 1 - f * f * 0.75;
-      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      // sacacorchos: dos hebras gruesas que pasan por detrás y por delante del rayo (el grosor y el brillo dicen a qué lado están)
-      const paso = OPT.fx === 'bajo' ? 10 : 5, hebra = del => { g.lineJoin = 'round'; g.globalAlpha = al * (del ? 1 : 0.75); for (const [ph, c0, c1] of [[0, '#7a2bd8', '#d9a6ff'], [Math.PI, '#c98a00', '#ffe876']]) {
-        const T = new Path2D(); let den = false; for (let s = 0; s <= L; s += paso) { const q = s * 0.062 - o.t * 42 + ph; if ((Math.cos(q) > (del ? -0.1 : 0.1)) !== del) { den = false; continue; } const v = Math.sin(q) * Math.min(1, s / 60) * 21 * w, X = x + ux * s + nx * v, Y = y + uy * s + ny * v; den ? T.lineTo(X, Y) : T.moveTo(X, Y); den = true; }
-        for (const [col, ex] of [['#2a0a4a', 5], [c0, 2.6], [c1, 0]]) { g.strokeStyle = col; g.lineWidth = ((del ? 5.6 : 3.4) + ex) * w; g.stroke(T); } } };
-      g.globalCompositeOperation = 'source-over'; hebra(false); g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = al * 0.4; g.strokeStyle = `rgb(${PC_K})`; g.lineWidth = 15 * w; g.beginPath(); g.moveTo(x, y); g.lineTo(x1, y1); g.stroke(); g.globalAlpha = al * 0.8; g.lineWidth = 8 * w; g.stroke();
-      g.globalAlpha = al; g.strokeStyle = `rgb(${PC_W})`; g.lineWidth = 4.5 * w; g.stroke(); g.globalCompositeOperation = 'source-over'; hebra(true); g.globalCompositeOperation = 'lighter';
-      g.globalAlpha = al; g.drawImage(rkGlowSpr(PC_K), x - 22, y - 22, 44, 44);
-      g.restore();
+    if (o.k === 'pcbeam') {   // Makankosappo: núcleo de plasma recto y dos cintas que se enroscan a su alrededor como un sacacorchos; sale disparado de los dedos, taladra donde da y las espiras se abren al apagarse
+      const x1 = o.x1 - (o.x - x), y1 = o.y1 - (o.y - y), L0 = Math.hypot(x1 - x, y1 - y) || 1, an = Math.atan2(y1 - y, x1 - x), low = OPT.fx === 'bajo', sale = Math.min(1, o.t / 0.09), L = L0 * sale, X = x + Math.cos(an) * L, Y = y + Math.sin(an) * L;
+      const fin = clamp((f - 0.5) / 0.5, 0, 1), al = 1 - fin * fin, w = 1 - fin, golpe = Math.max(0, 1 - o.t / 0.22); g.save();
+      const luz = (rgb, h, a) => { g.globalAlpha = a; g.save(); g.translate(x, y); g.rotate(an); const S = cdSoft(rgb), m = S.width / 2; g.drawImage(S, 0, 0, m, m * 2, -h, -h, h, h * 2); g.drawImage(S, m, 0, 1, m * 2, 0, -h, L, h * 2); g.drawImage(S, m, 0, m, m * 2, L, -h, h, h * 2); g.restore(); };
+      luz('40,8,70', 40, 0.55 * al); g.globalCompositeOperation = 'lighter'; luz('150,70,255', 62, 0.5 * al); luz('255,205,70', 34, 0.7 * al); g.globalCompositeOperation = 'source-over';
+      const paso = low ? 9 : 4, abre = 1 + fin * 1.5 + golpe * 0.5, cinta = del => { for (const [ph, c0, c1, c2] of [[0, '#6d25d6', '#b765ff', '#f6e6ff'], [Math.PI, '#c67a08', '#ffc233', '#fff9d2']]) {
+        const pt = s => { const q = s * 0.052 - o.t * 46 + ph, A = 25 * abre * Math.min(1, s / 80 + 0.08) * (1 + 0.14 * Math.sin(s * 0.011 + o.t * 20)) * Math.min(1, (L - s) / 50 + 0.25); return [s, Math.sin(q) * A, Math.cos(q)]; };
+        const T = [new Path2D(), new Path2D(), new Path2D()]; let R = []; const echa = () => { if (R.length > 1) for (const [T0, z, dy] of [[T[0], 1.5, 0], [T[1], 1, 0], [T[2], 0.46, -1]]) { R.forEach(([s, v, c], i) => { const h = (2.2 + 6.4 * Math.abs(c)) * z * w; i ? T0.lineTo(s - h * 0.8, v - h * 0.6 + dy) : T0.moveTo(s - h * 0.8, v - h * 0.6 + dy); }); for (let i = R.length - 1; i >= 0; i--) { const [s, v, c] = R[i], h = (2.2 + 6.4 * Math.abs(c)) * z * w; T0.lineTo(s + h * 0.8, v + h * 0.6 + dy); } T0.closePath(); } R = []; };
+        for (let s = 0; s <= L; s += paso) { const p = pt(s); if ((p[2] > 0) === del) R.push(p); else { if (R.length) R.push(p); echa(); } } echa();
+        g.globalAlpha = al; g.fillStyle = '#1c0733'; g.fill(T[0]); g.fillStyle = del ? c1 : c0; g.fill(T[1]); if (del) { g.fillStyle = c2; g.fill(T[2]); } } };   // la cinta se ensancha de cara y se afina de canto: la vuelta de atrás va en sombra
+      const gira = fn => { g.save(); g.translate(x, y); g.rotate(an); fn(); g.restore(); };
+      gira(() => cinta(false)); efChorro(g, x, y, an, L, 19 + 13 * golpe, Math.max(0.05, w), '#ffc21f', 26); g.globalCompositeOperation = 'source-over'; gira(() => cinta(true));
+      if (o.t < 0.4) { const k = 1 - o.t / 0.4; g.globalCompositeOperation = 'lighter'; efEstrella(g, X, Y, 78 * (0.6 + 0.5 * k), o.t * 5, PC_KL, k); g.globalAlpha = k; g.drawImage(cdSoft('255,235,150'), X - 62, Y - 62, 124, 124); g.globalAlpha = k; g.drawImage(cdSoft('255,250,220'), x - 34, y - 34, 68, 68); g.globalCompositeOperation = 'source-over'; efOnda(g, x, y, 20 + 46 * (1 - k), 1 - k, '#c084fc', k * 0.9, low); efOnda(g, X, Y, 24 + 62 * (1 - k), 1 - k, '#ffd75a', k, low); }
+      g.restore(); g.globalAlpha = 1;
     } else if (o.k === 'pcmote') {   // motas de ki que se juntan en los dedos
       const q = rkOut(f), px = x + (o.x1 - o.x) * q, py = y + (o.y1 - o.y) * q;
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f * 0.5; g.drawImage(rkGlowSpr(f < 0.5 ? PC_P : PC_K), px - 4, py - 4, 8, 8); g.restore();

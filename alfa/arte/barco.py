@@ -159,6 +159,43 @@ def taracea():   # rosa de los vientos embutida en la cubierta, trancanil oscuro
     C = [(0, 0), (0, 1), (-.5, 2), (.5, 2), (0, 3), (-.5, 4), (.5, 4), (0, 5)]
     for k, (u, v) in enumerate(C): u, v = x+u*h, y+50-v*h; o = lambda: RNG.uniform(-1.6, 1.6); TZ.append([(u-h/2+o(), v-h/2+o()), (u+h/2+o(), v-h/2+o()), (u+h/2+o(), v+h/2+o()), (u-h/2+o(), v+h/2+o()), (u-h/2+o(), v-h/2+o())]); words(str(k+1), u, v, 17, 6.2, .7, '#ddd2bb', '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', rot=RNG.uniform(-.12, .12))
     slab(unary_union([LineString(q).buffer(1.25, cap_style=1) for q in TZ]), 5, 6.9, '#ddd2bb', cloth(), .1); B(gold(), True).add(tr(cyl(6, 1.6, 20, .5), x+8, y+16, 6.8), '#ffd35a')
+def faena():   # lo que deja la marinería a medias: partida de dados, hamaca, armero, fruta fresca, la bandera por coser y la fregona (último paso, con su propio azar)
+    seed(9311); cl = cloth(); w = wood(); x, y = 2008, 1880   # partida de dados sobre un barril
+    barrel(x, y, 34, 40, 5); B(w, True).add(tr(cyl(44, 5, 40, 1.4), x, y, 45), '#8a5a30'); [B(w).add(tr(cbox(1.4, 84-abs(q)*.7, .6, .1), x+q, y, 50), '#5a3820') for q in (-28, -14, 0, 14, 28)]; sol(x, y, 40)
+    for k in range(3): a = .5+k*TAU/3; X, Y = pol(x, y, a, 78); barrel(X, Y, 18, 26, 5); B(cl, True).add(tr(lathe([(17, 0), (16, 5), (.3, 7)], 26), X, Y, 31), ['#b2402f', '#2f5a9a', '#c89a3a'][k]); sol(X, Y, 18)
+    [B(gloss()).add(tr(cbox(6, 6, 6, 1.2), x+u, y+v, 50, rot=r), '#f6efe0') for u, v, r in ((-6, 4, .3), (6, -3, 1.1))]; [B(gloss(), True).add(tr(cyl(.9, .5, 8, .1), x+u, y+v, 56), '#c22a30') for u, v in ((-6, 4), (4.4, -4.4), (7.6, -1.6))]; [B(gold(), True).add(tr(cyl(3.6, 1.4, 14, .3), x+20+RNG.gauss(0, 6), y+14+RNG.gauss(0, 6), 50+k*.7), '#f2c23a') for k in range(11)]
+    for j in range(5): B(cl).add(tr(cbox(9, 13, .6, .1), x-24+j*5.4, y-20-abs(j-2)*-1.5, 50+j*.3, rot=(j-2)*.2), '#fbf4e4'); B(cl).add(tr(prism([(0, -2.4), (1.8, 0), (0, 2.4), (-1.8, 0)], 0, .3, .05), x-24+j*5.4, y-20-abs(j-2)*-1.5, 50.7+j*.3, rot=(j-2)*.2), ['#c22a30', '#1c1c24'][j % 2])
+    for u, v in ((-26, 20), (30, -12)): B(gold(), True).add(tr(lathe([(6, 0), (6.6, 10), (5.6, 10), (5, 3), (.3, 3)], 20), x+u, y+v, 50), '#b8bec8'); B(gloss(), True).add(tr(cyl(5, .6, 18, .1), x+u, y+v, 57), '#7a3a1a')
+    x, y = 1208, 1990   # hamaca colgada entre dos postes, con su almohada y un libro
+    for s in (-1, 1): B(w, True).add(tr(lathe([(8, 0), (8, 62), (10, 64), (10, 68), (.3, 69)], 16), x, y+s*112, 5), '#6a4022'); sol(x, y+s*112, 12); [B(cl, True).add(tube([(x, y+s*108, 58), (x+q*9, y+s*74, 44-abs(q)*-2)], 1, 6), '#d8c08a') for q in (-3, -1.5, 0, 1.5, 3)]
+    n, m = 25, 13; V = [(x+(j/(m-1)-.5)*2*(28+6*math.cos((i/(n-1)-.5)*math.pi)), y-76+i*152/(n-1), 22+22*(abs(i/(n-1)-.5)*2)**2+16*(abs(j/(m-1)-.5)*2)**2) for i in range(n) for j in range(m)]; F = [[i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j] for i in range(n-1) for j in range(m-1)]; K = np.array([lin(['#e8dcc0', '#3f7a8a', '#e8dcc0', '#c8543a'][(j//2) % 4]) for i in range(n) for j in range(m)]); B(cl, True).add((np.array(V, float), F), K)
+    el(x, y-50, 40, 19, 11, 7, '#f6efe0', cl); B(cl).add(tr(cbox(15, 20, 4, .8), x+4, y+16, 29, rot=.4), '#7a2f24'); B(cl).add(tr(cbox(13, 17, 1, .2), x+4, y+16, 33, rot=.4), '#f3e8d0'); B(gloss(), True).add(tr(lathe([(7, 0), (7, 14), (3, 20), (3, 28), (.3, 28)], 18), x-34, y+66, 5), '#3f7a4a')
+    x, y = 1996, 1392   # armero: chafarotes y picas
+    def arm():
+        B(w).add(tr(cbox(150, 12, 8, 2), 0, 0, 34), '#6a4022'); [B(w).add(tr(cbox(10, 34, 40, 2), s*70, 0, 0), '#5a3820') for s in (-1, 1)]; B(w).add(tr(cbox(144, 10, 6, 1.4), 0, 10, 8), '#7a4e2a')
+        for k in range(6): q = -52+k*21; B(metal(), True).add(tube(cur([(q, 4, 40), (q+3, -18, 45), (q+11, -38, 42)]), 3, 8, .7), '#dfe5ee'); B(gold(), True).add(tr(torus(5.4, 1.5, 18, 6), q, 8, 40, tilt=('X', 1.2)), '#d9a441'); B(w, True).add(tube([(q, 6, 40), (q, 18, 36)], 2.4, 8), '#3a2214')
+    grupo(arm, x, y, 5, -math.pi/2+.06); solcaja(x, y, 40, 154, .06)
+    for k, (u, v, r, c, c2) in enumerate(((-40, 0, .06, '#f2d23a', '#e0b820'), (26, -8, -.1, '#f08a2a', '#d86a18'), (-6, 56, .2, '#7a4a2a', '#5a3218'))):   # limones, naranjas y cocos: contra el escorbuto
+        def caj():
+            [B(w).add(tr(cbox(58, 5, 22, 1), 0, s*22, 0), '#a8784a') for s in (-1, 1)]; [B(w).add(tr(cbox(5, 48, 22, 1), s*27, 0, 0), '#b98a52') for s in (-1, 1)]; B(w).add(tr(cbox(54, 44, 3, .5), 0, 0, 6), '#5a3820'); g = 6.4 if k < 2 else 10
+            for i in range(-2, 3):
+                for j in range(-1, 2): (k < 2 or i in (-1, 0, 1) and j != 1) and el(i*(10 if k < 2 else 17), j*13+(6 if k == 2 else 0)*(1 if j else 1), 19+RNG.uniform(-2, 3), g*(1.16 if k == 0 else 1), g, g, pick([c, c2]), cl if k == 2 else None, RNG.uniform(0, 3))
+        grupo(caj, 1284+u, 962+v, 5, r); solcaja(1284+u, 962+v, 58, 48, r)
+    [el(1284+a, 962+b, 11, 7, 6, 6, '#f2d23a') for a, b in ((-84, 34), (-62, 52))]; el(1346, 1010, 11, 6.2, 6.2, 6.2, '#f08a2a')
+    # la bandera negra tendida en cubierta, a medio coser, con su costurero
+    def ban():
+        n, m = 34, 22; V = [((i/(n-1)-.5)*168, (j/(m-1)-.5)*106+math.sin(i*.5)*1.6, 1.6+1.5*math.sin(i*.55+j*.3)*math.sin(j*.5+.6)+(9*max(0, (i/(n-1)-.86)/.14)*math.sin(j*.9)**2)) for i in range(n) for j in range(m)]; B(cl, True).add((np.array(V, float), [[i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j] for i in range(n-1) for j in range(m-1)]), '#20222c'); P = lambda q, z=4.4, c='#efe8d6': slab(q, z-1.4, z, c, cl, .3)
+        for s in (-1, 1): L = shapely.affinity.rotate(Polygon([(-52, -3), (30, -3.4), (48, 3), (30, 2.6), (-52, 3)]), s*28, origin=(0, 0)); P(shapely.affinity.translate(L if s > 0 else shapely.affinity.scale(L, 1, 1), 0, 8), 4.2, '#c8ccd6'); P(shapely.affinity.translate(shapely.affinity.rotate(rrect(-40, -9, -35, 9, 2), s*28, origin=(0, 0)), 0, 8), 5, '#d9a441')
+        cr = circle(0, -8, 23, 40).union(rrect(-13, 4, 13, 24, 5)); cr = cr.difference(circle(-9, -6, 6.4, 20)).difference(circle(9, -6, 6.4, 20)).difference(Polygon([(0, 2), (-4, 10), (4, 10)])).difference(unary_union([sbox(q-.9, 15, q+.9, 25) for q in (-7, 0, 7)])); P(cr, 6.4); P(rrect(-24, -24, 24, -17, 3), 7.4, '#b2402f'); [P(circle(q, -20.5, 2.2, 10), 8, '#efe8d6') for q in (-14, 0, 14)]; P(Polygon([(23, -22), (40, -30), (36, -21), (42, -14)]), 7, '#b2402f')
+        [B(cl, True).add(tube([(-80+k*9, 49, 4), (-76+k*9, 49, 4.6)], .8, 5), '#efe8d6') for k in range(13)]; B(cl, True).add(tube(cur([(38, 49, 4), (62, 62, 3), (84, 54, 3), (100, 66, 8)]), .7, 6), '#efe8d6')
+        B(cl, True).add(tr(lathe([(17, 0), (20, 10), (19, 13), (16, 11), (.3, 4)], 26), 112, 66), '#b98a52'); [B(cl, True).add(tr(tr(cyl(4.6, 10, 14, .8), tilt=('X', 1.57)), 112+a, 66+b, 12), c) for a, b, c in ((-7, 3, '#c22a30'), (4, -1, '#efe8d6'), (2, 10, '#2f5a9a'))]
+    grupo(ban, 1822, 1940, 5.4, -.14); sol(1822+118, 1940+48, 18)
+    x, y = 1228, 1800   # cubo, fregona y el brillo de lo recién fregado
+    B(w, True).add(tr(lathe([(17, 0), (21, 28), (18.6, 28), (16, 6), (.3, 6)], 26), x, y, 5), '#8a5a30'); [B(metal(), True).add(tr(torus(r, 1.4, 28, 6), x, y, z), '#6c7380') for r, z in ((18.6, 13), (20.4, 25))]; B(gloss(), True).add(tr(cyl(17.6, .8, 26, .1), x, y, 27), '#8fc4d4'); [B(gloss(), True).add(tr(ball(r, 12), x+a, y+b, 27), '#f4fbff') for a, b, r in ((-6, 4, 4), (0, 7, 3), (5, 2, 4.4), (-1, -4, 3.4))]; sol(x, y, 21)
+    B(w, True).add(tube([(x+30, y+56, 12), (x+118, y+20, 9)], 2.6, 9), '#b98a52'); [B(cl, True).add(tube(cur([(x+30, y+56, 12), (x+30+math.cos(a)*14, y+56+math.sin(a)*14, 10), (x+30+math.cos(a+.3)*27, y+56+math.sin(a+.3)*27, 6.4)]), 2.6, 7, 1.4), pick(['#e8e0cc', '#d2c8b0'])) for a in np.linspace(0, TAU, 17)[:-1]]
+    slab(irreg(shapely.affinity.rotate(shapely.affinity.scale(circle(x+72, y+62, 46, 40), 1.6, .5), -14), -7, 7, 55, 26, 4), 5.4, 6.3, '#2a1a10', glass('#2a1a10', .02), .1)
+    x, y = 1306, 2694   # catalejo de latón en su trípode, en la toldilla
+    [B(w, True).add(tube([(x, y, 66), (*pol(x, y, q*TAU/3+.4, 28), 17)], 2.8, 8), '#7a4e2a') for q in range(3)]; dx, dy = math.cos(2.7), math.sin(2.7); [B(gold() if i % 2 else cl, True).add(tube([(x+dx*a, y+dy*a, 68+a*.08), (x+dx*b, y+dy*b, 68+b*.08)], r, 20, r), ['#7a2f24', '#e0ae4a'][i % 2]) for i, (a, b, r) in enumerate(((-26, 4, 6), (2, 8, 7.6), (8, 34, 7.4), (32, 38, 9), (38, 62, 8.8), (60, 66, 10.6)))]; sol(x, y, 22)
 def faro():   # islote del faro con la casita del farero
     x, y = FARO; M.hf_ = None
     for _ in range(70): a, d = RNG.uniform(0, TAU), 190*RNG.random()**.45; r = RNG.uniform(30, 70)*(1.25-d/260); B(stone(), True).add(tr(rock(r, .95, .3), x+math.cos(a)*d, y+math.sin(a)*d*.9, MAR+18-d*.12), pick(['#4a545e', '#5a656f', '#3e4852', '#68737c']))
@@ -283,4 +320,4 @@ def piezas(out):
     def tibu(): B(gloss()).add(tr(prism([(-16, -2.6), (10, -1), (16, 0), (10, 1), (-16, 2.6)], 0, 24, 5), 0, 0, 0), '#5a6a78'); el(-4, 0, 0, 40, 15, 5, '#3a4a58'); B(gloss()).add(tr(prism([(-38, 0), (-60, -13), (-52, 0), (-60, 13)], 0, 5, 1), 0, 0, 0), '#4a5a68')
     grupo(tibu, 920, 200); barrel(910, 300, 20, 26, 0); crate(985, 300, 38, .3, 0)
     grupo(lambda: vela(470, 94, True), 520, 590); grupo(lambda: vela(380, 79), 420, 790); shoot(out, 0, 0, 1040, 830, 1.4, 40, alpha=True)
-if __name__ == '__main__': correr('barco', [mar_, casco, castillos, palos, cubierta, faro, naufragio, kraken, taracea], {'piezas': piezas})
+if __name__ == '__main__': correr('barco', [mar_, casco, castillos, palos, cubierta, faro, naufragio, kraken, taracea, faena], {'piezas': piezas})

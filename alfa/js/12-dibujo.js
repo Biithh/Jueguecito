@@ -439,15 +439,11 @@ function drawNight(cx, cy) {
   if (ftOn() && FT[curBiome].noche) { ctx.save(); ctx.translate(-cx, -cy); FT[curBiome].noche(ctx, game.t, n, OPT.fx === 'bajo'); ctx.restore(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   if (me && me.dead) return; ctx.fillStyle = `rgba(200,220,255,${0.75 * n})`; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Noche · apunta para alumbrar', VW / 2, 118); ctx.textAlign = 'left';
 }
-// el barco se inclina: el agua barre la cubierta hacia el lado que baja, con espuma, y ese lado se oscurece
+// el barco se inclina: el lado que baja se oscurece (el agua que entra por la borda y barre la cubierta la pinta FT.barco.ground, pegada al casco)
 function drawShipTilt() {
   const t = game.tilt || 0; if (curBiome !== 'barco' || Math.abs(t) < 0.04) return; const k = Math.min(1, Math.abs(t)), dir = Math.sign(t);
   ctx.save();
   const g = ctx.createLinearGradient(dir > 0 ? VW : 0, 0, dir > 0 ? 0 : VW, 0); g.addColorStop(0, `rgba(8,40,70,${0.6 * k})`); g.addColorStop(0.35, `rgba(8,40,70,${0.18 * k})`); g.addColorStop(0.7, 'rgba(255,255,255,0)'); g.addColorStop(1, `rgba(255,255,255,${0.08 * k})`); ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
-  ctx.strokeStyle = `rgba(224,242,254,${0.55 * k})`; ctx.lineWidth = 2.5; ctx.lineCap = 'round';   // regueros de agua corriendo por la cubierta
-  for (let i = 0; i < 26; i++) { const ph = (game.t * (0.5 + (i % 5) * 0.12) + i * 0.137) % 1, y = (i * 97.3) % VH, x = dir > 0 ? ph * VW : (1 - ph) * VW, L = 40 + (i % 4) * 22; ctx.globalAlpha = Math.sin(ph * Math.PI); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - dir * L, y + 4); ctx.stroke(); }
-  ctx.globalAlpha = 1; const ex = dir > 0 ? VW : 0;   // espuma entrando por la borda baja
-  for (let i = 0; i < 9; i++) { const y = (i + 0.5) * VH / 9, w = (50 + 40 * Math.sin(game.t * 2.2 + i * 1.7)) * k; ctx.fillStyle = `rgba(240,249,255,${0.5 * k})`; ctx.beginPath(); ctx.ellipse(ex, y, w, VH / 14, 0, 0, TAU); ctx.fill(); }
   ctx.restore();
 }
 
@@ -708,7 +704,7 @@ const WAGONS = ['loco', 'pasaje', 'pasaje', 'cafeteria', 'pasaje', 'equipaje', '
 const WAGON_L = 300;   // se calcula en trainWagons()
 function trainWagons() { const L = 300, out = []; let y = TRAIN.y0; for (const k of WAGONS) { const len = k === 'loco' ? 380 : 270; out.push({ k, y0: y, y1: y + len }); y += len + TRAIN.gap; } return out; }
 const TRAIN_W = trainWagons(), TRAIN_Y1 = TRAIN_W[TRAIN_W.length - 1].y1;
-const SHIP = { x: 1600, y: 1600, a: 600, b: 1360 };   // a: medio ancho, b: medio largo (la proa mira hacia arriba)
+const SHIP = { x: 1600, y: 1600, a: 626, b: 1384 };   // a: medio ancho, b: medio largo (la proa mira hacia arriba)
 function onPlatform(x, y, m) {
   m = m || 0;
   if (curBiome === 'tren') return x > TRAIN.x0 + m && x < TRAIN.x1 - m && y > TRAIN.y0 + 140 + m && y < TRAIN_Y1 - m;
@@ -966,7 +962,7 @@ function tryTurret() {   // Estación de combate: activar una torreta con moneda
   const t = props.find(o => o.kind === 'turret' && !o.active && d2(o.x, o.y, P.x, P.y) < 110 * 110); if (!t) return false;
   if (P !== me) { addText(P.x, P.y - 40, 'Solo el anfitrión puede pagar torretas', '#94a3b8', 13, true, 0.9); return true; }
   if (coinsAvail() < turretCost()) { addText(P.x, P.y - 40, `Te faltan ${turretCost() - coinsAvail()} monedas`, '#fca5a5', 14, true, 1); sfx('hurt'); return true; }
-  const cost = turretCost(); stats.spent = (stats.spent || 0) + cost; t.active = true; t.aim = 0; t.cd = 0; t.owner = P;
+  const cost = turretCost(); stats.spent = (stats.spent || 0) + cost; t.active = true; t.aim = t.rot || 0; t.cd = 0; t.owner = P; sendTurrets();
   banner('¡Torreta activada!', `−${cost} monedas · dispara sola mientras estés en este mapa`); rings.push({ x: t.x, y: t.y, r: 0, max: 90, t: 0, life: 0.5, color: '#22c55e' }); sfx('jackpot');
   return true;
 }
@@ -977,22 +973,30 @@ function turretsUpdate(dt) {
     t.cd -= dt; const e = nearestEnemy(t.x, t.y, 650); if (!e) continue;
     const want = Math.atan2(e.y - t.y, e.x - t.x); t.aim += angDiff(want, t.aim) * Math.min(1, dt * 8);
     if (t.cd <= 0 && Math.abs(angDiff(want, t.aim)) < 0.2 && !losBlocked(t.x + Math.cos(want) * 44, t.y + Math.sin(want) * 44, e.x, e.y)) {
-      t.cd = 0.45; withPlayer(players.includes(t.owner) ? t.owner : me, () => { for (const s2 of [-1, 1]) bulletOut(t.x + Math.cos(t.aim) * 34 + Math.cos(t.aim + Math.PI / 2) * s2 * 6, t.y + Math.sin(t.aim) * 34 + Math.sin(t.aim + Math.PI / 2) * s2 * 6, t.aim, 1500, 30 + game.wave * 3, { life: 0.5, hitsLeft: 1, r: 4, color: '#4ade80', knock: 6, style: 'laser' }); });
+      t.cd = 0.45; withPlayer(players.includes(t.owner) ? t.owner : me, () => { for (const s2 of [-1, 1]) bulletOut(t.x + Math.cos(t.aim) * 46 + Math.cos(t.aim + Math.PI / 2) * s2 * 8, t.y + Math.sin(t.aim) * 46 + Math.sin(t.aim + Math.PI / 2) * s2 * 8, t.aim, 1500, 30 + game.wave * 3, { life: 0.5, hitsLeft: 1, r: 4, color: '#4ade80', knock: 6, style: 'laser' }); });
       sfx('zap');
     }
   }
 }
-function drawTurrets(cx, cy) {
-  if (curBiome !== 'estrella') return;
+const turretBits = () => props.filter(o => o.kind === 'turret').map(o => o.active ? 1 : 0);
+function setTurrets(d) { props.filter(o => o.kind === 'turret').forEach((o, i) => { o.active = !!d[i]; }); }   // en el invitado: cuáles ha encendido el anfitrión
+function sendTurrets() { if (net.role === 'host' && players.length > 1) netSend({ k: 'tur', d: turretBits() }); }
+function drawTurrets(cx, cy) {   // la peana está en la foto del mapa; aquí va la cabeza: gacha y con el piloto rojo mientras duerme, en verde y siguiendo al enemigo cuando se paga
+  if (curBiome !== 'estrella') return; const cab = (i, x, y, a, k) => ftPiece(ctx, 'estrella-piezas', 80 + i * 180, 480, 170, 90, x, y, k, a);
+  let cerca = null, dm = 140 * 140;
   for (const t of props) {
     if (t.kind !== 'turret') continue;
-    const x = t.x - cx, y = t.y - cy; if (x < -80 || y < -80 || x > VW + 80 || y > VH + 80) continue;
-    if (t.active) {   // torreta encendida: cañones que giran hacia el enemigo
-      ctx.save(); ctx.translate(x, y); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(74,222,128,.18)'; circle(0, 0, 40); ctx.fill(); ctx.globalCompositeOperation = 'source-over';
-      ctx.rotate(t.aim || 0); ctx.fillStyle = '#374151'; ctx.fillRect(8, -9, 34, 6); ctx.fillRect(8, 3, 34, 6); ctx.fillStyle = '#9ca3af'; ctx.fillRect(-12, -13, 24, 26); ctx.fillStyle = '#22c55e'; ctx.fillRect(-4, -4, 8, 8); ctx.restore();
-    } else if (me && d2(t.x, t.y, me.x, me.y) < 140 * 140) {
-      ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `E: activar torreta (${turretCost()} monedas · tienes ${coinsAvail()})`; ctx.strokeText(tx, x, y - 46); ctx.fillStyle = coinsAvail() >= turretCost() ? '#86efac' : '#fca5a5'; ctx.fillText(tx, x, y - 46); ctx.restore();
-    }
+    const x = t.x - cx, y = t.y - cy; if (x < -90 || y < -90 || x > VW + 90 || y > VH + 90) continue;
+    if (t.active && net.role === 'guest') { const e = nearestEnemy(t.x, t.y, 650); if (e) t.aim = (t.aim || 0) + angDiff(Math.atan2(e.y - t.y, e.x - t.x), t.aim || 0) * 0.13; }
+    const on = t.active, a = on ? t.aim || 0 : (t.rot || 0) + Math.sin(game.t * 0.35 + t.x) * 0.22, rec = on && t.cd > 0.3 ? (t.cd - 0.3) * 30 : 0;
+    ctx.save(); ctx.globalAlpha = 0.34; ctx.drawImage(cdSoft('4,8,20'), x - 32, y - 22, 84, 68); ctx.globalAlpha = 1; cab(on ? 1 : 0, x - Math.cos(a) * rec, y - Math.sin(a) * rec, a, 0.62);
+    ctx.globalCompositeOperation = 'lighter'; const p = 0.5 + 0.5 * Math.sin(game.t * (on ? 5 : 2) + t.y); ctx.globalAlpha = on ? 0.4 + 0.2 * p : 0.12 + 0.2 * p; ctx.drawImage(cdSoft(on ? '80,255,140' : '255,90,80'), x - 30, y - 30, 60, 60);
+    if (rec) for (const s of [-1, 1]) { const mx = x + Math.cos(a) * 52 - Math.sin(a) * s * 10, my = y + Math.sin(a) * 52 + Math.cos(a) * s * 10; ctx.globalAlpha = rec / 4.5; ctx.drawImage(cdSoft('150,255,190'), mx - 20, my - 20, 40, 40); }
+    ctx.restore(); if (!on && me && !me.dead) { const d = d2(t.x, t.y, me.x, me.y); if (d < dm) { dm = d; cerca = [x, y]; } }
+  }
+  if (cerca) {   // un solo rótulo, el de la más cercana
+    const [x0, y] = cerca, c = turretCost(), h = coinsAvail(), ok = h >= c; ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 14px Segoe UI, sans-serif'; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.8)';
+    const tx = `${MOBILE ? 'Usar' : 'E'}: activar torreta (${miles(c)} monedas · tienes ${miles(h)})`, w = ctx.measureText(tx).width / 2 + 10, x = clamp(x0, w, Math.max(w, VW - w)); ctx.strokeText(tx, x, y - 54); ctx.fillStyle = ok ? '#86efac' : '#fca5a5'; ctx.fillText(tx, x, y - 54); ctx.restore();
   }
 }
 function usarCerca(Q) {   // ¿hay a mano una puerta o una torreta? (el botón «Usar» del móvil solo sale entonces)

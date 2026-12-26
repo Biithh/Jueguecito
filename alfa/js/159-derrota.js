@@ -44,7 +44,7 @@ function jdCuerpo(cx, cy) {   // encima de gemas y enemigos
     ctx.globalAlpha = 1; return;
   }
   const u = t - JD_ROMPE; if (!d.pum) { d.pum = 1; game.shake = Math.max(game.shake || 0, 18); sfx('boom'); }
-  ctx.save(); if (u < 0.75) efNova(ctx, { col: d.hex, R: d.r * 2.5, k: 0.31 }, x, y, u / 0.75); ctx.restore();
+  ctx.save(); if (u < 0.75) efGordo(ctx, { col: d.hex, R: d.r * 2.5, k: 0.31 }, x, y, u / 0.75); ctx.restore();
   jdTrozos(d, x, y, u, false);
   ctx.save(); if (u < 0.8) efOnda(ctx, x, y, d.r * 4.4 * easeOut(u / 0.8), u / 0.8, d.hex, 0.9, low); ctx.restore();
   ctx.save(); ctx.globalCompositeOperation = 'suma'; if (u < 0.5) { const k = 1 - u / 0.5, R = d.r * (2 + 1.6 * easeOut(1 - k)); ctx.globalAlpha = 0.8 * k * k; ctx.drawImage(cdSoft('255,248,230'), x - R, y - R, R * 2, R * 2); ctx.translate(x, y); ctx.globalAlpha = 1; efHaces(ctx, R * 1.5, low ? 7 : 13, d.rgb, '255,250,235', 1.3 * k, 0.4 + u); }

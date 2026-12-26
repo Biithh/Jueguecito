@@ -1450,21 +1450,15 @@ function groundBlobs(cx, cy) {
 function drawAmbientGround(cx, cy) {
   const t = game.t;
   ctx.save(); ctx.translate(-cx, -cy);
-  if (curBiome === 'reino' || curBiome === 'cubos' || curBiome === 'bosque') {   // sombras de nubes que pasan
-    forCells(cx - t * 30, cy - t * 12, 900, 400, (x, y, r) => {
-      if (r() < 0.35) return;
-      const px = x + r() * 900 + t * 30, py = y + r() * 900 + t * 12, w = 160 + r() * 160;
-      ctx.fillStyle = curBiome === 'bosque' ? 'rgba(0,0,0,.08)' : 'rgba(0,0,0,.1)';
-      if (curBiome === 'cubos') { ctx.fillRect(px - w, py - w * 0.4, w * 2, w * 0.8); ctx.fillRect(px - w * 0.6, py - w * 0.7, w * 1.2, w * 0.4); }
-      else { for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.ellipse(px + (k - 1.5) * w * 0.45, py + Math.sin(k * 2) * 20, w * 0.45, w * 0.3, 0, 0, TAU); ctx.fill(); } }
-    });
+  if (curBiome === 'bosque') {   // sombras de nubes que pasan (el Reino y los Cubos llevan nubes de verdad con la suya, en 146-fotos.js)
+    const S = efEstHoja('sombranube', 256, q => { for (const [x, y, r] of [[-62, 8, 52], [-18, -16, 66], [34, -4, 62], [72, 14, 42], [6, 24, 58]]) { const G = q.createRadialGradient(x, y, r * 0.25, x, y, r); G.addColorStop(0, 'rgba(6,18,20,.62)'); G.addColorStop(1, 'rgba(6,18,20,0)'); q.fillStyle = G; q.fillRect(x - r, y - r, r * 2, r * 2); } });
+    forCells(cx - t * 30, cy - t * 12, 900, 400, (x, y, r) => { if (r() < 0.35) return; const px = x + r() * 900 + t * 30, py = y + r() * 900 + t * 12, w = 230 + r() * 210; ctx.globalAlpha = 0.24; ctx.drawImage(S, px - w, py - w * 0.8, w * 2, w * 1.6); }); ctx.globalAlpha = 1;
   }
   if (curBiome === 'cementerio' || curBiome === 'pantano') {   // niebla baja que se mueve
     forCells(cx - t * 20, cy, 600, 300, (x, y, r) => {
       for (let k = 0; k < 2; k++) {
         const px = x + r() * 600 + t * 20, py = y + r() * 600 + Math.sin(t * 0.4 + x) * 20, rr = 140 + r() * 120;
-        const g = ctx.createRadialGradient(px, py, 0, px, py, rr); g.addColorStop(0, curBiome === 'pantano' ? 'rgba(170,200,160,.16)' : 'rgba(180,160,220,.18)'); g.addColorStop(1, 'rgba(180,160,220,0)');
-        ctx.fillStyle = g; ctx.fillRect(px - rr, py - rr, rr * 2, rr * 2);
+        ctx.globalAlpha = 0.17; ctx.drawImage(cdSoft(curBiome === 'pantano' ? '170,200,160' : '180,160,220'), px - rr, py - rr, rr * 2, rr * 2); ctx.globalAlpha = 1;
       }
     });
   }

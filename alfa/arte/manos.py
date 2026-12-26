@@ -55,10 +55,19 @@ def bfg():   # el gran cañón de Doom Slayer: cuerpo ancho gris verdoso, bobina
     for s in (-1, 1):
         cj(-26, 16, 9, 12, D, None, 2.4, 6, s*24); [B(glow(3.4), True).add(tr(torus(4.2, 1.5, 20, 7), -20+k*9, s*24, 19), '#6dff94') for k in range(4)]; cj(-44, -30, 7, 9, '#2c3436', None, 2, 8, s*19)
     cj(-6, 3, 9, 3, '#6dff94', glow(4), 1, 27); cj(-52, -44, 26, 10, '#2c3436', None, 3, 4)
-LISTA = [fusil, escopeta, pistola, subfusil, recortada, jeringa, obra, llave, altavoz, pintura, portales, canon, protones, baculo, revolver, pluma]
+def hojaplana(P_, z, col, filo, b=.8):   # hoja con el lomo grueso y el bisel del filo más claro
+    B(ace(), False).add(prism(Polygon(P_), z, z+4.4, b), col); B(ace(), False).add(prism(Polygon(filo), z+4.2, z+5, .3), '#f8fcff')
+def cebollero():   # cuchillo de cocinero: hoja ancha con vientre, virola de latón y mango de madera con tres remaches
+    cu = [(-14+68*t, 13.5-1.2*t-10.6*max(0, t-.35)**2/.42) for t in np.linspace(0, 1, 15)]; lom = [(-14, -11), (20, -10.5), (38, -8), (50, -3.2), (54.5, 1)]
+    hojaplana(lom+[(x, y) for x, y in cu[::-1] if x < 53], 10, '#c4d0dc', [(x, y-.6) for x, y in cu if x < 51]+[(x, y-4.4+3.4*max(0, (x-26)/25)) for x, y in cu[::-1] if x < 51]); [B(ace(), True).add(tr((ball(1, 12, True)[0]*np.array([4.4, 1.5, .7]), ball(1, 12, True)[1]), x, -4, 14.4), '#9fb0c0') for x in (-4, 6, 16, 26)]
+    cj(-18.5, -13, 15, 15, '#e2b04a', laton(), 2, 5); pr([(-55, -6.4), (-50, -8.4), (-36, -6), (-18, -7), (-18, 6.6), (-34, 5.4), (-47, 8.6), (-54, 9.6)], 5, 18, '#6b3517', wood(), 4); [B(laton(), True).add(tr(cyl(2.3, 1.6, 14, .6), x, .4, 17.4), '#ffd98a') for x in (-45, -34, -24)]
+def tactico():   # cuchillo de combate: punta caída, sierra en el lomo, canal de sangre, guarda y mango estriado
+    hojaplana([(-10, -8.4), (30, -8.4), (43, -5), (55, 4.4), (46, 8), (32, 9), (-10, 9)], 10, '#b4c0cc', [(-8, 8.4), (32, 8.4), (46, 7.4), (54, 4.4), (45, 4.2), (31, 4.8), (-8, 4.8)]); [pr([(x, -9), (x+4.4, -9), (x+2.2, -5.6)], 9, 15.6, '#39424e', metal(), .2) for x in range(-5, 24, 5)]; pr([(-4, -2.4), (30, -2.4), (36, -.6), (30, 1), (-4, 1)], 14, 14.7, '#6f7d8b', metal(), .1)
+    cj(-14.5, -9.6, 25, 14, '#39424e', metal(), 1.8, 5); pr([(-50, -7), (-46, -8), (-34, -6.6), (-14, -7.4), (-14, 7.4), (-34, 6.6), (-46, 8), (-50, 7)], 5, 18, '#20262f', None, 3); [cj(x, x+2, 15, 11, '#3d4753', None, .8, 8.4) for x in (-44, -39.4, -34.8, -30.2, -25.6, -21)]; cj(-55, -49, 13, 13, '#566274', metal(), 2, 5.4)
+LISTA = [fusil, escopeta, pistola, subfusil, recortada, jeringa, obra, llave, altavoz, pintura, portales, canon, protones, baculo, revolver, pluma, cebollero, tactico]
 def piezas(out):
     for i, f in enumerate(LISTA): seed(60+i); grupo(f, 65+(i % 8)*130, 65+(i//8)*130)
-    shoot(out, 0, 0, 1040, 260, float(os.environ.get('ESC', 1.4)), 40, alpha=True, expo=-.2)
+    shoot(out, 0, 130*int(os.environ.get('FILA', 0)), 1040, 390, float(os.environ.get('ESC', 1.4)), 40, alpha=True, expo=-.2)
 def solo(out): seed(80); grupo(bfg, 65, 65); shoot(out, 0, 0, 130, 130, 2, 48, alpha=True, expo=-.2)
 def monta(png):   # contorno oscuro como el de los personajes y la hoja metida en js/153-manos.js (dentro del código, para que en archivo local se pueda esculpir)
     from PIL import Image, ImageFilter; import io, base64

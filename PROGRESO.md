@@ -43,6 +43,12 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## 25-12-2026: la beta pasa a ser el juego principal y se actualiza sola
 - La raíz carga el juego de `beta/`. Programa de Windows con actualización desde el menú (probado con Electron en Linux y un servidor que falla a propósito; en Windows, sin probar). Release única preparada en `herramientas/exe/release.yml`; falta que el usuario la active desde la web.
 
+## Alfa · Estación y Coliseo: los dos mapas más vacíos, amueblados (26-12-2026)
+- **Fallo corregido en la Estación**: las torretas que se encienden con monedas habían desaparecido al rehacer el mapa. Vuelven, con 24 repartidas por el borde y los pasos entre sectores. Cuestan y pegan lo mismo que antes. En línea el invitado ve cuáles están encendidas.
+- **Estación**: taller con un caza abierto y su motor, depósito de combustible, sala de ordenadores, muelle de carga con cinta y rayos X, canales de refrigerante, segundo jardín con huertos y colmenas, munición del cañón, recreativas, sofás y ping-pong, y sala de cartas con constelaciones, telescopio y planetario. Bancos y catalejo en cada mirador.
+- **Coliseo**: cabeza y mano de una estatua gigante caída, jaula abierta con las huellas de su león (que duerme encadenado), patio donde entrenan tres aprendices, balista de asedio, metas de carreras, red y tridente, y pétalos bajo el palco.
+- Los muebles nuevos chocan: hay algo más de cobertura que antes en los dos mapas.
+
 ## Alfa · Ronda 34 del evaluador: nota 9,79 y su lista corregida (26-12-2026)
 - **Obstáculo invisible corregido** en el Claro: la charca de los patos existía pero la tapaba la hierba. Ahora se ve, con nenúfares y juncos.
 - **Agua nueva** en la base, el Reino Helado, las épocas y todos los mapas que tienen agua: fondo, orilla y brisa, sin la red blanca de antes.
@@ -52,6 +58,8 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **Mapas**: tiendas de tres formas, islote del faro con casa y huerto, nubes de cubos con volumen, pantallas de Shibuya sin repetir y puente de basalto en el Reino de Fuego.
 - **Habilidades**: repasadas las segundas habilidades. Rehechas la trenza de Gemini, la bola de aire de Aang, la barrera de Shang-Chi, las Espadas del caos, la jaula de Linterna Verde, la escopeta de fuego, la seda de Hornet y el rayo de los ojos.
 - **Combate**: cada jefe dispara un proyectil propio y cada personaje rompe el suelo a su manera.
+- **Rincones nuevos**: mercado de Cubos con tres oficios, campamento de una expedición en el Glaciar, laboratorio de la Nave con un tanque roto y su rastro, charcos de lluvia en la época medieval y croquet y carretilla en los jardines de la base.
+- **Retratos**: los 138 caben enteros en los menús (se cortaban diez, entre ellos el pico de Steve y las cuchillas de Eren y Depredador). Cuchillos del Chef y del Impostor modelados.
 - **Sin probar**: gráfica y móvil reales, sonido de oído y conexión real.
 
 ## Alfa · Ronda 32 del evaluador: nota 9,78 y su lista corregida (25-12-2026)

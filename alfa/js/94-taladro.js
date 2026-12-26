@@ -113,7 +113,7 @@ function tlWatch(Q, dt) {
       const ex = Q.x + Math.cos(Q.angle) * d + px * hw, ey = Q.y + Math.sin(Q.angle) * d + py * hw;
       rkChunk(ex, ey, Math.atan2(py, px) + rand(-0.4, 0.4), rand(160, 320), Math.random() < 0.5 ? '#57534e' : '#a8a29e');
       rkSparks(ex, ey, 2, 320, Math.random() < 0.6 ? TL_OR : TL_G, Math.atan2(py, px), 0.7);
-      const [tx, ty] = tlTip(Q, Ld * 0.92); rfx({ k: 'tlgroove', x: tx, y: ty, a: Q.angle + Math.PI / 2, life: 2.2, w: 9, len: W * 0.5 });
+      const [tx, ty] = tlTip(Q, Ld * 0.92); if (!st.gh || st.gh.t > st.gh.life - 0.5 || d2(st.gh.x, st.gh.y, tx, ty) > 60 * 60) st.gh = rfx({ k: 'tlhoyo', x: tx, y: ty, a: Q.angle, life: 2.6, R: 58 + W * 0.25 });
       if (Math.random() < 0.4) kjDust(tx, ty, rand(18, 30), rand(0.5, 0.9), rand(-60, 60), rand(-60, 60));
     }
   }
@@ -133,15 +133,22 @@ function tlGigaDraw(Q, x, y) {
   g.save(); g.translate(x, y); g.rotate(Q.angle);
   const som = artGet('fx-taladro') && efHoja('fx-taladro', '#05070c', 900, 660);   // sombra con la silueta de la broca, siempre hacia abajo a la derecha
   if (som) { const K = som.width / 900, i = Math.floor((((spin * 0.36) % 1) + 1) % 1 * 6), sx = Ld / 400, sy = Wd / 168, ca = Math.cos(Q.angle), sa = Math.sin(Q.angle), ox = 9, oy = 15; g.globalAlpha = 0.34; g.drawImage(som, (2 + (i % 2) * 450) * K, (i >> 1) * 220 * K, 440 * K, 220 * K, 10 - 33 * sx + ox * ca + oy * sa, -110 * sy - ox * sa + oy * ca, 440 * sx, 220 * sy); g.globalAlpha = 1; }
-  g.globalCompositeOperation = 'lighter';   // halo espiral alrededor
-  g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(TL_G), -Wd * 0.3, -Wd * 1.1, Ld + Wd * 0.6, Wd * 2.2);
+  const low = OPT.fx === 'bajo', t = game.t, luz = (rgb, al, x0, x1, h, modo) => { g.globalCompositeOperation = modo; g.globalAlpha = al; g.drawImage(cdSoft(rgb), x0, -h, x1 - x0, h * 2); };
+  luz('4,38,22', 0.5, -Wd * 0.4, Ld + Wd * 0.7, Wd * 1.15, 'source-over'); luz('24,200,96', EF_CLAROS.has(curBiome === 'agencia' ? curEra : curBiome) ? 0.75 : 0.35, -Wd * 0.4, Ld + Wd * 0.8, Wd * 1.05, 'source-over'); luz('60,255,130', 0.85, -Wd * 0.5, Ld + Wd * 0.6, Wd * 1.25, 'lighter'); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  // cintas de energía espiral que envuelven el taladro: la mitad de atrás se pinta antes que el acero y la de delante, después
+  const cinta = del => { for (let c = 0; c < 2; c++) { const ph = c * TAU / 2, P = [new Path2D(), new Path2D()]; let R = []; const N = low ? 40 : 96;
+    const echa = () => { if (R.length > 1) [1, 0.42].forEach((z, k) => { R.forEach(([a, b, h], i) => i ? P[k].lineTo(a - h * z, b - h * z * 0.5) : P[k].moveTo(a - h * z, b - h * z * 0.5)); for (let i = R.length - 1; i >= 0; i--) P[k].lineTo(R[i][0] + R[i][2] * z, R[i][1] + R[i][2] * z * 0.5); P[k].closePath(); }); R = []; };
+    for (let i = 0; i <= N; i++) { const u = i / N, q = u * 13 - t * 17 + ph, A = (Wd * 0.5 * (1 - u) + 15) * (1.12 + 0.05 * Math.sin(u * 9 + t * 13)), p = [10 + Ld * u * 1.04, Math.sin(q) * A, (1.5 + Wd * 0.05 * Math.abs(Math.cos(q))) * (1 - u * 0.55)]; if ((Math.cos(q) > 0) === del) R.push(p); else { if (R.length) R.push(p); echa(); } } echa();
+    g.globalAlpha = del ? 0.92 : 0.7; g.fillStyle = del ? '#35e07c' : '#0f8a48'; g.fill(P[0]); if (del) { g.fillStyle = '#eafff0'; g.fill(P[1]); } } g.globalAlpha = 1; };
+  cinta(false); if (som) { const K = som.width / 900, i = Math.floor((((spin * 0.36) % 1) + 1) % 1 * 6), sx = Ld / 400, sy = Wd / 168; for (const [dx, dy] of [[-3, -3], [3, -3], [-3, 3], [4, 3], [0, -4.5], [0, 4.5]]) g.drawImage(som, (2 + (i % 2) * 450) * K, (i >> 1) * 220 * K, 440 * K, 220 * K, 10 - 33 * sx + dx, -110 * sy + dy, 440 * sx, 220 * sy); }   // contorno oscuro: sobre la nieve el acero se confundía con el suelo
+  tlDrill(g, 10, Ld, Wd, spin, 0);
+  { const im = artGet('fx-taladro'); if (im) { const K = im.naturalWidth / 900, i = Math.floor((((spin * 0.36) % 1) + 1) % 1 * 6), sx = Ld / 400, sy = Wd / 168; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22 + 0.1 * Math.sin(t * 31); g.drawImage(im, (2 + (i % 2) * 450) * K, (i >> 1) * 220 * K, 440 * K, 220 * K, 10 - 33 * sx, -110 * sy, 440 * sx, 220 * sy); g.globalCompositeOperation = 'source-over'; } }   // el acero, encendido
+  cinta(true);
+  // la punta: remolino que muerde, onda en cono hacia atrás y estrella
+  const tx = Ld + 10, fl = 0.8 + 0.2 * Math.sin(t * 40); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.95; g.drawImage(cdSoft('120,255,170'), tx - 74 * fl, -74 * fl, 148 * fl, 148 * fl); g.globalAlpha = 1; g.drawImage(cdSoft('255,255,255'), tx - 26 * fl, -26 * fl, 52 * fl, 52 * fl);
+  g.save(); g.translate(tx, 0); g.rotate(t * 15); g.globalAlpha = 0.85; g.drawImage(efEspiral(TL_G2, 3), -58, -58, 116, 116); g.restore(); efEstrella(g, tx, 0, 52 * fl, t * 7, TL_G2, 0.9);
+  g.globalCompositeOperation = 'source-over'; for (let k = 0; k < (low ? 2 : 4); k++) { const v = (t * 2.6 + k / 4) % 1; g.save(); g.translate(tx - v * Ld * 0.55, 0); g.scale(0.42, 1); efOnda(g, 0, 0, 22 + (Wd * 0.5 + 34) * v, 0.2 + v * 0.75, '#c9ffdc', 0.75 * (1 - v), low); g.restore(); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-  tlDrill(g, 10, Ld, Wd, spin, 1);
-  g.globalCompositeOperation = 'lighter';   // aros de energía que viajan hacia la punta
-  for (let k = 0; k < 3; k++) { const u = ((game.t * 1.4 + k / 3) % 1), xx = 10 + Ld * u, hw = (Wd / 2 * (1 - u) + 6) * 1.25; g.save(); g.translate(xx, 0); g.scale(0.32, 1); efOnda(g, 0, 0, hw, 0.35 + u * 0.4, `rgb(${TL_G})`, 0.55 * (1 - u), true); g.restore(); }
-  const fl = 0.75 + 0.25 * Math.sin(game.t * 40);   // la punta al rojo verde
-  g.drawImage(rkGlowSpr(TL_G2), Ld - 40 * fl, -40 * fl, 80 * fl, 80 * fl);
-  g.fillStyle = '#fff'; g.save(); g.translate(Ld + 8, 0); g.rotate(game.t * 9); for (let k = 0; k < 4; k++) { g.rotate(Math.PI / 2); g.beginPath(); g.moveTo(0, -2.5); g.lineTo(18 * fl, 0); g.lineTo(0, 2.5); g.closePath(); g.fill(); } g.restore();
   g.restore();
 }
 
@@ -161,6 +168,7 @@ function tlDrawShot(b, x, y, a) {
 function drawTlGround(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
+    if (o.k === 'tlhoyo') { const f = o.t / o.life, al = Math.min(1, (1 - f) * 2.4); efGrietaDe({ c: { id: 'taladro' } }, g, o.x - cx, o.y - cy, o.R * 1.35, al, o.a, rkOut(Math.min(1, o.t / 0.3))); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * al * (1 - f); g.drawImage(cdSoft(TL_G), o.x - cx - o.R, o.y - cy - o.R, o.R * 2, o.R * 2); g.restore(); g.globalAlpha = 1; continue; }   // hoyo que abre la punta
     if (o.k !== 'tlgroove') continue;   // surco del taladro en el suelo, con el borde verde que se apaga
     const f = o.t / o.life; g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a);
     if (!o._z) { o._z = []; for (let i = 0; i <= 6; i++) o._z.push([(i / 6 - 0.5) * o.len * 1.9, (srnd(Math.round(o.x + o.y) + i, 3131) - 0.5) * o.w * 0.8]); }

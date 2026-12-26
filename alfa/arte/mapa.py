@@ -146,8 +146,35 @@ def t_cob(w, d, h, c1, c2):   # cobertizo: una sola lona que cae hacia atrás, s
         malla(lambda u, v: Z(u0+a*u, v0+b*v, 1.2), 5, 5, c); [B(cloth(), True).add(tube([Z(u0+a*p, v0+b*q, 1.8), Z(u0+a*r, v0+b*t, 1.8)], .6, 4), '#3a2c20') for p, q, r, t in ((0, 0, 1, 0), (1, 0, 1, 1), (1, 1, 0, 1), (0, 1, 0, 0))]
     for s in (-1, 1): B(wood(), True).add(tube([(s*w*.49, d*.27, 0), (s*w*.485, d*.24, h+9)], 2.4, 7), '#7a5230'); viento(s*w*.485, d*.24, h+3, s*w*.6, d*.62); viento(s*w*.5, -d*.46, 4, s*w*.58, -d*.64)
     viento(0, -d*.47, 4, 0, -d*.68)
-def tienda(x, y, w, d, rot, c1, c2='#e9dcc0', h=46, tipo='raya'):   # tienda de campaña con costuras, vientos y entrada: raya (dos aguas a rayas), lisa (dos aguas con boca), cono o cob (cobertizo)
-    if tipo != 'raya': st = RNG.getstate(); grupo(lambda: {'lisa': t_lisa, 'cono': t_cono, 'cob': t_cob}[tipo](w, d, h, c1, c2), x, y, gz(x, y), rot); solcaja(x, y, w*.92, d*.86, rot, 0); RNG.setstate(st); [jit(c1, .05) for _ in range(14)]; return   # el azar queda como si fuera la de rayas: lo de alrededor no se mueve
+def t_iglu(w, d, h, c1, c2):   # iglú de varillas: ocho paños tensos, dos arcos cruzados, faldón, ventana de red y puerta de media luna con la hoja recogida; la boca mira a +x
+    c0, k2 = lin(c1), lin(c2); w *= .96; se = lambda a: 1/(abs(math.cos(a))**2.7+abs(math.sin(a))**2.7)**(1/2.7); n = 8
+    def D(a, r, k=0): z = h*1.02*(1-r**2.3)**.62 if r < 1 else 0; q = r*(1-.03*abs(math.sin(a*n/2+math.pi/2))*math.sin(min(1, r)*math.pi)); return (math.cos(a)*w/2*se(a)*q, math.sin(a)*d/2*se(a)*q, z+k)
+    for i in range(n):
+        a0 = (i-.5)*TAU/n; f = lambda u, v: D(a0+u*TAU/n, .02+.98*v); malla(f, 10, 16, c0*(1.1 if i % 2 else .94)); malla(lambda u, v: D(a0+u*TAU/n, .84+.17*v, .9), 10, 4, k2*(1 if i % 2 else .92)); malla(lambda u, v: D(a0+u*TAU/n, .02+.3*v, 1), 10, 5, k2*1.02)
+        B(cloth(), True).add(tube([D(a0, r, 1.4) for r in np.linspace(.05, 1, 14)], .8, 5), c0*.42)
+    for s_ in (-1, 1): a = math.atan2(d*s_, w)*1.0; B(gloss(), True).add(tube([D(a, r, 2.4) for r in np.linspace(1.03, 0, 14)]+[D(a+math.pi, r, 2.4) for r in np.linspace(.07, 1.03, 14)], 1.5, 7), '#2b3340')
+    bo = mat('boca', .95); malla(lambda u, v: D(-.36+.72*u, 1-(.12+.42*math.sin(u*math.pi)**.6)*v, 2.2), 14, 8, lin('#120d0b'), bo); B(cloth(), True).add(tube([D(-.36+.72*u, 1-(.12+.42*math.sin(u*math.pi)**.6), 3) for u in np.linspace(0, 1, 15)], 1.3, 6), k2)
+    B(cloth(), True).add(tube([D(.42, r, 4.4) for r in np.linspace(.56, 1.0, 7)], 3.4, 9), c0*1.15); [B(cloth(), True).add(tr(torus(3.7, .8, 12, 6), *D(.42, r, 4.4), rot=.42, tilt=('Y', math.pi/2)), k2) for r in (.66, .88)]
+    for s_ in (-1, 1): malla(lambda u, v: D(s_*(math.pi/2)-.24+.48*u, .55+.2*v, 1.6), 6, 4, lin('#39424c')); B(cloth(), True).add(tube([D(s_*(math.pi/2)-.24+.48*u, .55+.2*v, 2.2) for u, v in ((0, 0), (1, 0), (1, 1), (0, 1), (0, 0))], .9, 5), k2)
+    for a in (.72, -.72, math.pi-.72, math.pi+.72): p = D(a, .97, 3); viento(p[0], p[1], 14, p[0]*1.36, p[1]*1.4)
+    B(cloth(), True).add(tr(cbox(w*.2, d*.36, 2.6, 1.2), w*.6, 0, .6), jit(c2, .06)); [B(leaf(), True).add(tr(ball(4, 10), w*.6+3, s_*5, 4), '#5a3a24') for s_ in (-1, 1)]
+def t_tunel(w, d, h, c1, c2):   # túnel de tres arcos: la tela se hunde entre arco y arco, fondo redondo y el porche abierto como una visera
+    c0, k2 = lin(c1), lin(c2); w *= 1.16; h *= .9; A = [-w*.5, -w*.3, w*.06, w*.42]; R = lambda x: 1-.42*max(0, (-x-w*.3)/(w*.2))**2-.1*max(0, (x-w*.06)/(w*.36))
+    def T(x, b, k=0):
+        hu = 0
+        for p, q in zip(A[1:], A[2:]):
+            if p < x < q: hu = 5*math.sin((x-p)/(q-p)*math.pi)
+        r = R(x); return (x, math.cos(b)*(d/2*r-hu*.6+k), max(0, math.sin(b))**.9*(h*r-hu)+k)
+    X = [np.linspace(p, q, 9) for p, q in zip(A, A[1:])]
+    for i, xs in enumerate(X):
+        malla(lambda u, v: T(xs[0]+(xs[-1]-xs[0])*u, math.pi*v), 9, 22, c0*(.9, 1.06, .97)[i]); malla(lambda u, v: T(xs[0]+(xs[-1]-xs[0])*u, math.pi*(.4+.2*v), .9), 9, 6, k2*(1.04, .97, 1.04)[i])
+    malla(lambda u, v: (-w*.5-9*math.sin(v*math.pi/2)*math.sin(u*math.pi), T(-w*.5, math.pi*u)[1]*(1-v*.02), T(-w*.5, math.pi*u)[2]*(1-v)), 16, 6, c0*.84)
+    for x in A[1:]: B(gloss(), True).add(tube([T(x, b, 1.8) for b in np.linspace(0, math.pi, 22)], 1.7, 7), '#2b3340')
+    B(mat('boca', .95), True).add(prism(Polygon([(A[2]+4, -d*.4), (w*.45, -d*.4), (w*.45, d*.4), (A[2]+4, d*.4)]), 0, 2, .3), '#150f0c'); malla(lambda u, v: (w*.42+w*.2*v, (u-.5)*d*(.74+.1*v), h*.9*math.sin(math.pi*(.18+.64*u))**.5-3*math.sin(u*math.pi)*v-h*.12*v+2), 14, 7, k2*1.05)   # visera
+    for s_ in (-1, 1): p = (w*.62, s_*d*.42, h*.62); B(gloss(), True).add(tube([(p[0], p[1], 0), p], 1.4, 7), '#2b3340'); viento(*p, w*.78, s_*d*.62); viento(-w*.3, s_*d*.44, 12, -w*.42, s_*d*.74); viento(w*.06, s_*d*.46, 12, w*.06, s_*d*.8)
+    B(cloth(), True).add(tr(tr(tube([(-11, 0, 0), (11, 0, 0)], 5.5, 12), 0, 0, 6), w*.52, -d*.16, 0, rot=1.4), jit(c1, .05)); B(cloth(), True).add(tr(cbox(w*.16, d*.3, 2.6, 1.2), w*.56, d*.12, .6), jit(c2, .05))
+def tienda(x, y, w, d, rot, c1, c2='#e9dcc0', h=46, tipo='raya'):   # tienda de campaña con costuras, vientos y entrada: raya (dos aguas a rayas), lisa (dos aguas con boca), cono, cob (cobertizo), iglu (varillas cruzadas) o tunel (de arcos); estas dos, con la boca hacia +x
+    if tipo != 'raya': st = RNG.getstate(); grupo(lambda: {'lisa': t_lisa, 'cono': t_cono, 'cob': t_cob, 'iglu': t_iglu, 'tunel': t_tunel}[tipo](w, d, h, c1, c2), x, y, gz(x, y), rot); solcaja(x, y, w*.92, d*.86, rot, 0); RNG.setstate(st); [jit(c1, .05) for _ in range(14)]; return   # el azar queda como si fuera la de rayas: lo de alrededor no se mueve
     def en():
         n = 7; m = 9; hb = 5   # paños cosidos: cada uno con sus propios vértices, para que la raya salga limpia
         P = lambda t, q, s: (t*w*(1+.05*q), s*d/2*q**.92, h*(1-q)-(4+2.4*math.cos(t*TAU*n/2))*math.sin(q*math.pi)-1.2*abs(math.sin((t+.5)*n*math.pi))**.5*q)
