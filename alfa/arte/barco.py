@@ -191,12 +191,29 @@ def kraken():   # la bestia asoma a babor: manto con manchas, ojos encendidos; l
         P_ = [(x+70+math.cos(a+.5*math.sin(t*2.6))*L*t, y+math.sin(a+.5*math.sin(t*2.6))*L*t, MAR+8+z+16*math.sin(t*9+a)) for t in np.linspace(0, 1, 26)]; B(m, True).add(tube(P_, 34, 14, 8), '#8a2f5a'); [el(p[0]+RNG.uniform(-4, 4), p[1]+18*(1-i/26), p[2]+20*(1-i/26), 5.6*(1-i/30), 5.6*(1-i/30), 4, '#f0b8c8') for i, p in enumerate(P_[2:22:2])]
     DATA['ojos'] = [[x+116, y-62], [x+116, y+62]]
 # ---------------------------------------------------------------- piezas
-def tentaculo(f, L=210):   # tentáculo que asoma del agua y se enrosca, con ventosas claras
-    m = mat('kraken', .2, noise=.14, nscale=5, coat=.8, bump=.25, bscale=30, ao=.6); P_ = [(-100, 0, 0)]; a = -.1*f; n = 30
-    for i in range(n): t = i/n; a += f*(.02+.26*t*t); P_.append((P_[-1][0]+math.cos(a)*L*1.6/n*(1-.35*t), P_[-1][1]+math.sin(a)*L*1.6/n*(1-.35*t), 20+44*math.sin(t*2.4)))
-    B(m, True).add(tube(P_, 27, 16, 5), '#9a3a66')
-    for i in range(2, 28): t = i/n; r = 27+(5-27)*t; q = math.atan2(P_[i+1][1]-P_[i][1], P_[i+1][0]-P_[i][0]); el(P_[i][0]-math.sin(q)*r*.62*f, P_[i][1]+math.cos(q)*r*.62*f, P_[i][2]+r*.66, r*.27, r*.27, r*.2, '#ffd0dc'); (i % 3 == 0) and el(P_[i][0]+math.sin(q)*r*.4*f, P_[i][1]-math.cos(q)*r*.4*f, P_[i][2]+r*.84, r*.34, r*.26, r*.14, '#6a1f46')
-    for k in range(20): a = k*TAU/20; el(-100+math.cos(a)*36, math.sin(a)*34, 2, 9, 7, 4, '#eaf6f8', cloth())
+def tentaculo(f, L=210):   # tentáculo que asoma del agua y se enrosca: piel moteada y rugosa, lomo oscuro, vientre claro y dos hileras de ventosas con su hueco
+    m = mat('kraken', .42, noise=.1, nscale=7, coat=.45, bump=.55, bscale=26, ao=.75); K = 96; sg = 1 if f > 0 else -1; P_ = [(-104, 0, -30)]; a = -.1*f
+    for i in range(K): t = i/K; a += f*(.004+.074*t*t+.14*max(0, t-.72)**1.4); P_.append((P_[-1][0]+math.cos(a)*L*1.72/K*(1-.42*t), P_[-1][1]+math.sin(a)*L*1.72/K*(1-.42*t), -30+50*min(1, t*6)+42*math.sin(t*2.3)))
+    P = np.array(P_); T = np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True); n = 40; V, C, R_ = [], [], []; o, c0, c1, c2 = (lin(q) for q in ('#4a1636', '#8f2f5c', '#c2577c', '#f0b0b8'))
+    for i in range(K+1):
+        t = i/K; r = 28*(1-t)**.82*(1+.03*math.sin(i*1.3))+1.1; R_.append(r); u = np.array([-T[i][1], T[i][0], 0]); u /= np.linalg.norm(u); w = np.cross(T[i], u)
+        for k in range(n):
+            b = k*TAU/n; d = u*math.cos(b)*sg+w*math.sin(b); q = P[i]+d*r; V.append(q); vi = float(np.clip((math.cos(b)-.25)/.6, 0, 1)); mo = float(fnoise(np.array([q[0]*1.0]), np.array([q[1]*1.0+b*14]), .05, 31, 3)[0]); mo2 = float(fnoise(np.array([q[0]]), np.array([q[1]+b*20]), .13, 7, 2)[0])
+            c = c0*(1-vi)+c1*vi; c = c*(1-.55*max(0, min(1, (mo-.08)*5))*(1-vi))+o*.55*max(0, min(1, (mo-.08)*5))*(1-vi); c = c+(c2-c)*.22*max(0, min(1, (mo2-.2)*6))*(1-vi*.6); C.append(c)
+    F = [[i*n+k, (i+1)*n+k, (i+1)*n+(k+1) % n, i*n+(k+1) % n] for i in range(K) for k in range(n)]; F = F if f > 0 else [q[::-1] for q in F]; B(m, True).add((np.array(V), F), np.array(C)); el(*P[-1], 1.6, 1.6, 1.6, '#8f2f5c', m)
+    vt = mat('ventosa', .4, noise=.06, coat=.4, ao=.7); i = 12.
+    while i < K-6:   # dos hileras al tresbolillo, más pequeñas hacia la punta
+        k = int(i); r = R_[k]; u = np.array([-T[k][1], T[k][0], 0]); u /= np.linalg.norm(u); u = u*sg
+        for q, (co, si) in enumerate(((.88, .5), (.6, .82))):
+            k2 = min(K, k+q*2); c = P[k2]+u*R_[k2]*co+np.array([0, 0, R_[k2]*si]); s_ = R_[k2]*.21; B(vt, True).add(tr(torus(s_, s_*.46, 18, 8), *c, rot=math.atan2(u[1], u[0]), tilt=('Y', .8 if q == 0 else .35)), '#f2c4bc'); B(vt, True).add(tr((ball(1, 10)[0]*np.array([s_*.8, s_*.8, s_*.3]), ball(1, 10)[1]), *c, rot=math.atan2(u[1], u[0]), tilt=('Y', .8 if q == 0 else .35)), '#8a4a56')
+        i += max(2.2, R_[k]*.24)
+    seed(77)
+    for _ in range(34): k = RNG.randint(8, K-14); b = RNG.uniform(1.7, 2.9); r = R_[k]; u = np.array([-T[k][1], T[k][0], 0]); u /= np.linalg.norm(u); q = P[k]+u*sg*math.cos(b)*r*.96+np.array([0, 0, math.sin(b)*r*.96]); el(*q, r*.1+.6, r*.1+.6, r*.07+.5, '#5f1c42', m)   # verrugas del lomo
+    es = mat('espuma', .55, noise=.05, trans=0, ao=.5)   # hervor de espuma donde rompe el agua: burbujas de todos los tamaños, más prietas junto a la piel, y un reguero hacia fuera
+    for k in range(620):
+        a = RNG.uniform(0, TAU); d = abs(RNG.gauss(0, 1)); rr = 30+d*8+5*math.sin(a*3+f)+4*math.sin(a*7+1); z = RNG.uniform(1, 4); s_ = max(.7, RNG.uniform(1.4, 5.2)*(1-.27*d)); x, y = -92+math.cos(a)*rr*1.12, math.sin(a)*rr
+        if x > -78 and abs(y) < 27: continue
+        el(x, y, z, s_, s_, s_*.7, '#f4fbfd' if k % 3 else '#cfe6ee', es)
 def vela(W, pr, emb=False):   # verga con la vela hinchada hacia proa (arriba): paños que se abomban entre cabos, frunces que nacen de las anillas, costuras, remiendos cosidos y el emblema pintado en la lona
     n, m, K = 780, 120, 5; V, F, C = [], [], []; cre, cre2, roj, cos_, par = lin('#f6e8c8'), lin('#ead8b2'), lin('#b23a34'), lin('#a8875a'), lin('#c89a5a'); ey = -pr*.6
     for j in range(m+1):
@@ -234,7 +251,7 @@ def piezas(out):
     grupo(loro, 715, 70, 0, 0, 1.5); grupo(ge.gato, 845, 70, 0, 0, 1.6)
     def cofa(): B(wood(), True).add(tr(cyl(42, 7, 44, 2), 0, 0, 0), '#8a5a34'); [B(wood(), True).add(tr(torus(40, 2.6, 44, 7), 0, 0, z), '#6a4022') for z in (12, 24)]; [B(wood(), True).add(tube([(*pol(0, 0, a, 40), 4), (*pol(0, 0, a, 40), 25)], 2, 6), '#a8703e') for a in np.linspace(0, TAU, 17)[:-1]]; B(wood(), True).add(tr(cyl(11, 60, 22, 2), 0, 0, 0), '#7a4e2a')
     grupo(cofa, 975, 65)
-    for i, f in enumerate((1, -1, .55)): seed(870+i); grupo(lambda: tentaculo(f), 140+i*280, 290, 0, 0, .98)
+    for i, f in enumerate((1, -1, .62)): seed(870+i); grupo(lambda: tentaculo(f, (210, 210, 192)[i]), 140+i*280, 290, 0, 0, .98)
     def tibu(): B(gloss()).add(tr(prism([(-16, -2.6), (10, -1), (16, 0), (10, 1), (-16, 2.6)], 0, 24, 5), 0, 0, 0), '#5a6a78'); el(-4, 0, 0, 40, 15, 5, '#3a4a58'); B(gloss()).add(tr(prism([(-38, 0), (-60, -13), (-52, 0), (-60, 13)], 0, 5, 1), 0, 0, 0), '#4a5a68')
     grupo(tibu, 920, 200); barrel(910, 300, 20, 26, 0); crate(985, 300, 38, .3, 0)
     grupo(lambda: vela(470, 94, True), 520, 590); grupo(lambda: vela(380, 79), 420, 790); shoot(out, 0, 0, 1040, 830, 1.4, 40, alpha=True)

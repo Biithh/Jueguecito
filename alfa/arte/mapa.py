@@ -115,15 +115,18 @@ def casa(x, y, w, d, rot=0, tejado=('#c8553d', '#b84a36', '#d66a4a', '#a84032'),
     grupo(en, x, y, gz(x, y), rot); solcaja(x, y, w+4, d+4, rot)
 def tienda(x, y, w, d, rot, c1, c2='#e9dcc0', h=46):   # tienda de campaña de lona a dos aguas, con costuras, vientos y entrada
     def en():
-        n = 9; V, F, C = [], [], []
+        n = 7; m = 9; hb = 5   # paños cosidos: cada uno con sus propios vértices, para que la raya salga limpia
+        P = lambda t, q, s: (t*w*(1+.05*q), s*d/2*q**.92, h*(1-q)-(4+2.4*math.cos(t*TAU*n/2))*math.sin(q*math.pi)-1.2*abs(math.sin((t+.5)*n*math.pi))**.5*q)
         for s in (-1, 1):
-            b = len(V)
             for i in range(n):
-                t = i/(n-1)-.5
-                for j in range(7): q = j/6; V.append((t*w*(1+.05*q), s*d/2*q**.92, h*(1-q)-5*math.sin(q*math.pi)*(1+.4*math.cos(t*TAU*4)))); C.append(lin(c1 if i % 3 != 1 else c2)*(.92+.16*(i % 2)))
-            for i in range(n-1):
-                for j in range(6): a = b+i*7+j; f = [a, a+1, a+8, a+7]; F.append(f if s < 0 else f[::-1])
-        B(cloth(), True).add((np.array(V), F), np.array(C)); B(wood(), True).add(tube([(-w/2-10, 0, h+2), (w/2+10, 0, h+2)], 2.2, 6), '#6b4526')
+                V, F = [], []
+                for u in range(hb+1):
+                    for j in range(m+1): V.append(P((i+u/hb)/n-.5, j/m, s))
+                for u in range(hb):
+                    for j in range(m): a = u*(m+1)+j; f = [a, a+1, a+m+2, a+m+1]; F.append(f if s < 0 else f[::-1])
+                B(cloth(), True).add((np.array(V), F), jit(c1 if i % 2 == 0 else c2, .05))
+                if i: B(cloth(), True).add(tube([(p[0], p[1], p[2]+.5) for p in (P(i/n-.5, k/8, s) for k in range(9))], .55, 5), lin(c1)*.55)
+        B(wood(), True).add(tube([(-w/2-10, 0, h+2), (w/2+10, 0, h+2)], 2.2, 6), '#6b4526')
         for sx in (-1, 1):
             for s in (-1, 1): B(cloth(), True).add(tube([(sx*w*.46, s*d*.44, 6), (sx*w*.6, s*d*.74, 0)], .9, 4), '#d8cbb0'); B(wood()).add(tr(cbox(4, 4, 6), sx*w*.6, s*d*.74), '#6b4526')
     grupo(en, x, y, gz(x, y), rot); solcaja(x, y, w*.92, d*.86, rot, 0)

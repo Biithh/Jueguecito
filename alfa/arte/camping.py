@@ -163,10 +163,10 @@ def arqueria():   # tiro con arco: calles con cal, dianas y arqueros
             for r, c in ((30, '#f5f1e6'), (24, '#23262e'), (18, '#3f8fc4'), (12, '#d8433f'), (6, '#f5cf3f')): B(cloth()).add(tr(cyl(r, 1, 32, .2), 0, 0, 12+(30-r)*.05), c)
             for _ in range(3): a, b = RNG.uniform(-18, 18), RNG.uniform(-18, 18); B(wood(), True).add(tube([(a, b, 12), (a+3, b+22, 26)], 1, 5), '#e8d8b0'); B(cloth()).add(tr(cbox(5, 7, 1, .2), a+3, b+22, 26), pick(['#d8433f', '#3f8fc4', '#fff']))
         inclina(diana, tx, ty, q+38, -.5); solcaja(tx, ty, 72, 40)
-        for s in (-50, 50):
+        for s in (-50, 50):   # calles de cuerda blanca tensada entre estacas
             if s > 0 and i < 4: continue
-            L = LineString([(px+s, y-70), (px+s, y+150)]); [B(cloth()).add(tr(cbox(4, 16, .8, .2), px+s, y-70+k*24, gz(px+s, y-70+k*24)+1.4), '#f6f2e4') for k in range(10)]
-    [B(cloth()).add(tr(cbox(20, 5, .8, .2), x-240+k*28, y+80, gz(x-240+k*28, y+80)+1.4), '#f6f2e4') for k in range(18)]
+            Y = [y-74+k*56 for k in range(5)]; [B(wood(), True).add(tube([(px+s, v, gz(px+s, v)-3), (px+s, v, gz(px+s, v)+15)], 2.6, 7), '#8a5a30') for v in Y]; [B(cloth(), True).add(tube([(px+s, v+56*u, gz(px+s, v+56*u)+13-3*math.sin(u*math.pi)) for u in np.linspace(0, 1, 7)], 1.7, 6), '#f6f2e4') for v in Y[:-1]]
+    B(wood(), True).add(tube([(x-256, y+84, gz(x-256, y+84)+3), (x+256, y+84, gz(x+256, y+84)+3)], 5, 10), '#e8dcc0')   # listón blanco desde el que se tira
     for px in (x-280, x+280): z = gz(px, y+100); [B(wood()).add(tr(cbox(6, 6, 40, 1), px, y+100+q, z), '#7a4d24') for q in (-30, 30)]; B(wood(), True).add(tube([(px, y+66, z+38), (px, y+134, z+38)], 3, 7), '#a9753f'); [B(wood(), True).add(tube(cur([(px+4, y+78+i*16, z+4), (px+16, y+78+i*16, z+22), (px+4, y+78+i*16, z+42)]), 1.6, 7), c) for i, c in enumerate(['#c0453a', '#c9782e', '#3f78a8', '#6fae5c'])]; solcaja(px, y+100, 20, 74, 0)
     [paja(x-250+i*62, y-190, 0) for i in range(9)]; solcaja(x, y-150, 520, 100)   # detrás de las dianas no se pasa
 def paja(x, y, a): z = gz(x, y); B(mat('paja', .95, noise=.3, nscale=9, bump=.9, bscale=60)).add(tr(cbox(56, 32, 30, 5), x, y, z, rot=a), pick(['#d9b458', '#cda548', '#e4c36a'])); [B(cloth()).add(tr(cbox(2.4, 33, 30.6, 4), x+s*14, y, z, rot=a), '#8a5a2b') for s in (-1, 1)]; solcaja(x, y, 56, 32, a, 0)
