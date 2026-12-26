@@ -129,7 +129,7 @@ def enfermeria():
         def en(): B(metal()).add(tr(cbox(74, 146, 16, 3), 0, 0), '#aab5c0'); B(cloth()).add(tr(cbox(66, 138, 12, 5), 0, 0, 16), '#f2f5f4'); B(cloth()).add(tr(cbox(50, 28, 9, 6), 0, -50, 26), '#ffffff'); B(cloth()).add(tr(cbox(70, 78, 5, 2.4), 0, 26, 26), ['#6ac0a8', '#7aa8d8', '#6ac0a8'][i]); B(cloth()).add(tr(cbox(70, 12, 6, 2), 0, -14, 27), '#f2f5f4'); B(metal(), True).add(tube([(44, -60, 0), (44, -60, 78)], 2, 8), '#c8d0d8'); el(44, -60, 74, 7, 7, 12, '#d8504a', gloss())
         grupo(en, x, 160, 0, 0); solcaja(x, 160, 76, 148); x < 2500 and (B(cloth(), True).add(tube([(x+85+math.sin(q*1.1)*4, 82+q*8, 34) for q in range(18)], 6, 8), '#8ad0c0'), wall(x+79, 82, 12, 140)); pantalla(x-20, 78, 50, 0, VER)
     def quiro():   # mesa de operaciones con brazos robot
-        slab(circle(0, 0, 118, 80), 0, 1.4, '#a8c4bc', pint(), .3); slab(circle(0, 0, 112, 80).difference(circle(0, 0, 106, 80)), 1, 2.4, '#3a9a7a', pint(), .2); B(metal()).add(tr(cbox(150, 58, 34, 7), 0, 0), '#c8d0d8'); B(cloth()).add(tr(cbox(140, 48, 7, 4), 0, 0, 34), '#3f8a78'); B(pint(), True).add(tr(cyl(28, 20, 36, 4), 0, -92), '#e2e8ea')
+        slab(circle(0, 0, 118, 80), 0, 5.4, '#a8c4bc', pint(), 1); slab(circle(0, 0, 112, 80).difference(circle(0, 0, 106, 80)), 5, 6.2, '#3a9a7a', pint(), .2); B(metal()).add(tr(cbox(150, 58, 34, 7), 0, 0), '#c8d0d8'); B(cloth()).add(tr(cbox(140, 48, 7, 4), 0, 0, 34), '#3f8a78'); B(pint(), True).add(tr(cyl(28, 20, 36, 4), 0, -92), '#e2e8ea')
         for s in (-1, 1): B(pint(), True).add(tube([(s*8, -88, 26), (s*52, -76, 66), (s*56, -26, 84), (s*22, -6, 64)], 8, 14, 4), '#f0f3f4'); [el(*p, 10, 10, 10, NAR) for p in ((s*52, -76, 66), (s*56, -26, 84))]; B(metal(), True).add(tube([(s*22, -6, 64), (s*14, 2, 46)], 2.4, 8, .8), '#8a949e')
     grupo(quiro, 2440, 470); solcaja(2440, 470, 152, 60); sol(2440, 378, 30); lamp(2440, 480, 130, '#f0fff8', 24, 16); luz(2440, 470, 260, '220,255,240', .03)
     slab(sbox(2690, 74, 3126, 736), 0, 1, '#4a6058', pint(), .2); neonr(sbox(2690, 74, 3126, 736), VER, 3, 2, 0)   # laboratorio de xenobiología
@@ -139,6 +139,39 @@ def enfermeria():
     def anillo(): B(pint()).add(tr(cbox(180, 46, 26, 6), 40, 0), '#d8e0e4'); B(pint(), True).add(tr(tr(torus(56, 20, 56, 16, 1), tilt=('Y', 1.57)), -10, 0, 48), '#eef2f4'); B(glow(4), True).add(tr(tr(torus(56, 3, 56, 8), tilt=('Y', 1.57)), 11, 0, 48), CIAN)
     grupo(anillo, 2170, 420, 0, 0); solcaja(2200, 420, 190, 60); sol(2160, 372, 24); sol(2160, 468, 24)
     taquilla(2160, 690, 5, 0, '#7ab8a8'); taquilla(2930, 690, 6, 0, '#7ab8a8'); [slab(unary_union([sbox(x-30, y-10, x+30, y+10), sbox(x-10, y-30, x+10, y+30)]), 0, 1.4, '#4ab08a', pint(), .2) for x, y in ((2580, 640),)]; [lamp(x, 330, 170, '#eafff6', 16, 16) for x in (2230, 2640)]; [luz(x, 330, 320, '215,255,240', .03) for x in (2230, 2640)]; lamp(2920, 380, 170, '#8affc0', 14, 16)
+def labo():   # laboratorio de xenobiología: baldosa hexagonal, círculo de contención, especímenes en los tanques, mangueras al muro y el rastro de algo que se ha escapado
+    seed(733); R0 = sbox(2700, 84, 3116, 726); pt, gl, me = pint(), gloss(), metal(); r = 21; dx = r*math.sqrt(3); ZC = Point(2928, 452)
+    for j in range(24):   # baldosas
+        for i in range(15):
+            x, y = 2700+i*dx+(j % 2)*dx/2, 84+j*r*1.5; h = Polygon([pol(x, y, q*TAU/6+math.pi/6, r-1.1) for q in range(6)]).intersection(R0).difference(ZC.buffer(86))
+            for p in polys(h): p.area > 30 and B(pt).add(prism(p, .4, 2.6, .5), pick(['#5b7f72', '#52756a', '#648a7c', '#4b6c62'], .05))
+    # círculo de contención: franja de aviso, foso de luz y emblema de peligro biológico
+    slab(ZC.buffer(85, 40), .4, 2.4, '#27343a', pt, .3)
+    for k in range(24): B(pt).add(prism(sector(2928, 452, 72, 83, k*TAU/24, (k+.5)*TAU/24, 6), 2, 3.4, .3), '#e8b22e')
+    B(glow(3.4), True).add(tr(torus(66, 1.8, 80, 8), 2928, 452, 3), '#5affa0'); slab(ZC.buffer(62, 40), 2, 3.4, '#3d534e', pt, .3); L_ = []
+    for k in range(3):   # tres medias lunas que se abrazan
+        a = k*TAU/3-math.pi/2; c = Point(*pol(2928, 452, a, 25)).buffer(24, 30).difference(Point(*pol(2928, 452, a, 34)).buffer(18.5, 30)); L_.append(c)
+    em = unary_union(L_).union(Point(2928, 452).buffer(17, 24).difference(Point(2928, 452).buffer(12, 24))).difference(unary_union([LineString([(2928, 452), pol(2928, 452, k*TAU/3-math.pi/2, 60)]).buffer(2.6) for k in range(3)]+[Point(2928, 452).buffer(5.4)])); slab(em, 3, 4.6, '#e8b22e', pt, .3)
+    # especímenes: cada tanque guarda algo distinto
+    C2 = ('#0f5a3a', '#0f5a3a', '#0c4468', '#0f5a3a', '#431460'); V = [(2790, 160), (2910, 160), (3030, 160), (3060, 300), (3060, 430)]
+    x, y = V[0]; B(gl, True).add(tube([(x+math.cos(t)*(3+t*2.6), y+math.sin(t)*(3+t*2.6), 51) for t in np.linspace(.4, 9.2, 50)], 4.6, 10, 1), '#b8f0c8'); [B(gl, True).add(tr(ball(1.6, 8), x+math.cos(t)*(3+t*2.6), y+math.sin(t)*(3+t*2.6), 54), '#0f5a3a') for t in np.linspace(2, 8.6, 9)]
+    x, y = V[1]; B(gl, True).add(tr((ball(1, 20)[0]*np.array([15, 17, 7]), ball(1, 20)[1]), x-3, y-3, 50), '#a8e8b8'); [B(gl, True).add(tube(cur([(x-3+math.cos(a)*12, y-3+math.sin(a)*13, 52), (x-3+math.cos(a+.3)*22, y-3+math.sin(a+.3)*23, 52), (x-3+math.cos(a+.05)*31, y-3+math.sin(a+.05)*31, 51)]), 3, 8, .8), '#8ad8a4') for a in np.linspace(.5, 5.6, 7)]; [B(gl, True).add(tr(ball(3.2, 10), x-3+q, y-9, 56), '#10241c') for q in (-5, 5)]
+    x, y = V[2]; [B(gl, True).add(tr((ball(1, 14)[0]*np.array([9, 13, 5]), ball(1, 14)[1]), *pol(x, y, k*TAU/5+.3, 15), 50, rot=k*TAU/5+.3+math.pi/2), ['#c8f0ff', '#a0e0fa'][k % 2]) for k in range(5)]; B(gl, True).add(tr(ball(6, 14), x, y, 52), '#f4fcff')
+    x, y = V[3]; slab(Polygon([(x-30, y-6), (x-6, y+2), (x-14, y+26), (x+2, y+8), (x+26, y+20), (x+9, y-1), (x+22, y-24), (x, y-8), (x-16, y-28), (x-8, y-6)]), 50, 51.4, '#0a2c20', gl, .2)   # el cristal roto: este tanque está vacío
+    x, y = V[4]; [B(gl, True).add(tube(cur([(x+math.cos(a)*4, y+math.sin(a)*4, 53), (x+math.cos(a+.5)*17, y+math.sin(a+.5)*17, 54), (x+math.cos(a+.2)*30, y+math.sin(a+.2)*30, 51)]), 3.4, 8, .8), '#d8a0f8') for a in np.linspace(0, TAU, 9)[:-1]]; B(gl, True).add(tr((ball(1, 18)[0]*np.array([11, 11, 8]), ball(1, 18)[1]), x, y, 52), '#e8c0ff'); B(glow(3), True).add(tr(ball(4, 12), x, y, 58), '#ffe0ff')
+    # mangueras de los tanques al muro y un colector
+    for x, y in V[:3]: B(me, True).add(tube(cur([(x, y-44, 20), (x+4, y-62, 14), (x, 80, 22)]), 5, 10), '#39424f'); B(me, True).add(tr(torus(7, 2, 16, 8), x, 88, 22), '#d8a02a')
+    for x, y in V[3:]: B(me, True).add(tube(cur([(x+44, y, 20), (x+56, y+5, 14), (3122, y, 22)]), 5, 10), '#39424f')
+    B(me, True).add(tube(cur([(3020, 330, 7), (2990, 300, 5), (2920, 250, 5), (2850, 262, 5), (2790, 330, 5), (2782, 366, 12)]), 4.2, 10), '#2c3640'); [B(me, True).add(tr(cyl(5.4, 4, 14, .8), a, b, 4), '#d8a02a') for a, b in ((2920, 250), (2850, 262))]
+    # el que falta: charco, gotas, un rastro de ventosas y la rejilla forzada por la que se fue
+    Lm = mat('limo', .08, noise=.05, coat=1, emit=.35); slab(irreg(Point(3010, 322).buffer(20), -5, 5, 3, 9, 3), 2.4, 5.2, '#4fe08a', Lm, 1.6)
+    PT = cur([(3006, 330), (2990, 378), (3006, 540), (2976, 600), (2900, 622), (2822, 640)], 3); D_ = LineString([(p[0], p[1]) for p in PT])
+    for k in range(int(D_.length/13)): p = D_.interpolate(k*13); s_ = 1 if k % 2 else -1; p2 = D_.interpolate(k*13+2); an = math.atan2(p2.y-p.y, p2.x-p.x); q = 1-.55*k*13/D_.length; X, Y = p.x-math.sin(an)*s_*7, p.y+math.cos(an)*s_*7; B(Lm, True).add(tr((ball(1, 14, True)[0]*np.array([5.6*q+1.4, 4*q+1, 2.2]), ball(1, 14, True)[1]), X, Y, 2.4, rot=an+s_*.5), '#4fe08a')
+    slab(rrect(2756, 634, 2826, 676, 4), 1.4, 3.4, '#10181c', pt, .3); B(me, True).add(tube([(2762, 638, 3), (2768, 656, 7), (2760, 672, 3)], 1.8, 8), '#5a6672'); [slab(LineString([(2758, y), (2824, y)]).buffer(.8), 3, 3.8, '#1f2c33', pt, .1) for y in (646, 660)]; grupo(lambda: [B(me).add(tr(cbox(62, 4, 5, .8), 0, q, 0), '#7a8692') for q in (-17, 17)]+[B(me).add(tr(cbox(3.6, 34, 5, .8), q*9-27, 0, 0), '#7a8692') for q in range(7)], 2768, 700, 3, -.32); B(Lm, True).add(tr((ball(1, 14, True)[0]*np.array([9, 6, 4]), ball(1, 14, True)[1]), 2816, 642, 2.6), '#4fe08a')
+    # en la mesa: placas de cultivo, gradilla y notas; en el suelo, papeles que nadie recogió
+    for k, c in enumerate(('#e8f4e0', '#f4dce8', '#dceaf8')): X, Y = 2746+(k % 2)*4, 384+k*20; B(gl, True).add(tr(cyl(8, 3, 24, .8), X, Y, 34), c); [B(gl, True).add(tr(ball(RNG.uniform(1, 2.2), 6), X+RNG.uniform(-4, 4), Y+RNG.uniform(-4, 4), 37), ['#5aa860', '#c84a8a', '#3a7ac8'][k]) for _ in range(6)]
+    B(me).add(tr(cbox(16, 44, 9, 1.2), 2774, 512, 34), '#8a95a2'); [B(glow(1.4), True).add(tr(cyl(2.8, 9, 10, .8), 2770+a*8, 496+b*8, 40), ['#5affa0', '#5ad0ff', '#d88aff'][(a+b) % 3]) for a in (0, 1) for b in range(5)]
+    for x, y, r_ in ((2874, 556, .4), (2860, 372, -.5), (2888, 330, 1.1)): B(cloth()).add(tr(cbox(24, 32, .7, .1), x, y, 2.6, rot=r_), '#e8e6da'); [B(cloth()).add(tr(tr(cbox(15, 1.6, .5, .1), 0, -9+q*6, 0), x, y, 3.2, rot=r_), '#7a8a94') for q in range(4)]
 def bodega():
     x0, y0, x1, y1 = IN['bodega'].bounds
     for i, (x, y) in enumerate(((290, 1130), (290, 1970), (1190, 1130), (1190, 1970))):   # bahías numeradas
@@ -259,4 +292,4 @@ def piezas(out):
     bush(840, 330, 116, 0, cols=('#1f5a34', '#2f8a4a', '#6ad070', '#d8ffa8'), blobs=crown(114, 5, 11), leafs=7.5, dens=.1, flowers=(['#ffffff', '#ffc0e0'], .05))
     slab(sbox(20, 420, 620, 470), 10, 20, '#d8a03a', acero(), 3); slab(sbox(20, 436, 620, 454), 18, 24, '#39424f', acero(), 1.4); [slab(Polygon([(30+k*40, 422), (46+k*40, 422), (62+k*40, 434), (46+k*40, 434)]), 19, 21, '#1c2028', pint(), .3) for k in range(14)]
     shoot(out, 0, 0, 1040, 520, 1.4, 40, alpha=True)
-if __name__ == '__main__': correr('nave', [suelos, mamparos, pasillos, puente_, criogenia, enfermeria, bodega, camarotes, nido, huerto, muelle, motores], {'piezas': piezas}, alpha=True)
+if __name__ == '__main__': correr('nave', [suelos, mamparos, pasillos, puente_, criogenia, enfermeria, bodega, camarotes, nido, huerto, muelle, motores, labo], {'piezas': piezas}, alpha=True)
