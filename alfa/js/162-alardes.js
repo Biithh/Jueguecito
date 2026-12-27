@@ -650,6 +650,8 @@ aiReg('zh', {
       const R = o.R * 2, w = 1 - Math.min(1, u * 2.6); if (w > 0) { g.save(); g.beginPath(); g.moveTo(x, y); g.arc(x, y, R * 1.6, o.a + Math.PI * (1 - w), o.a + Math.PI * (1 + w)); g.clip(); efPompa(g, x, y, R * (1 + 0.14 * u), 1, 0.4); g.restore(); }
       for (let i = 0; i < (low ? 9 : 20); i++) { const a = i * TAU / (low ? 9 : 20) + 0.3 * srnd(i + o.sd, 6821), d = R * (0.86 + (0.35 + 0.75 * srnd(i + o.sd, 6822)) * e), l = 3.4 * (0.5 + srnd(i, 6823)) * (1 - u); g.globalAlpha = Math.min(1, (1 - u) * 1.8); zhGota(g, x + Math.cos(a) * d, y + Math.sin(a) * d, l, a); }   // gotas de jabón
       for (let i = 0; i < (low ? 3 : 7); i++) { const a = i * 2.4 + o.sd, d = R * (0.2 + 0.75 * e * (0.5 + 0.6 * srnd(i + o.sd, 6824))), v = 0.55 + 0.45 * srnd(i, 6825); if (u < v) efPompa(g, x + Math.cos(a) * d, y + Math.sin(a) * d - 16 * e, R * (0.13 + 0.14 * srnd(i, 6826)), 1, i); }
+    } else if (o.k === 'zhsombra') {   // hondura: la sombra del pozo cae sobre los que están dentro
+      const R = o.R * 0.98; g.globalAlpha = 0.5 * Math.min(1, o.t * 5) * Math.min(1, (o.life - o.t) * 3); g.drawImage(cdSoft('18,9,4'), x - R, y - R, R * 2, R * 2);
     } else if (o.k === 'zhlagrima') {   // la lágrima se estampa: corona de agua hacia delante y lagrimitas que saltan
       const R = o.R, N = low ? 9 : 18, v = 1 - u * u; efOnda(g, x, y, R * (0.7 + 2 * e), Math.min(0.96, u), '#8fd0ff', 0.9 * v, low);
       for (let i = 0; i < N; i++) { const a = o.a + (srnd(i + o.sd, 6841) - 0.5) * (i % 3 ? 2.2 : TAU), d = R * (0.5 + (1 + 2.4 * srnd(i + o.sd, 6842)) * e), h = R * 1.3 * srnd(i, 6843) * Math.sin(Math.PI * Math.min(1, u * 1.15)); g.globalAlpha = Math.min(1, (1 - u) * 2.4); zhGota(g, x + Math.cos(a) * d, y + Math.sin(a) * d - h, (2.2 + 4.2 * srnd(i, 6844)) * (1 - 0.5 * u), a, 1.9 - 0.8 * u); }
@@ -661,3 +663,11 @@ aiReg('zh', {
     g.restore();
   }
 });
+// Trampa de túnel del Topo: la tierra se hunde y queda un pozo con galerías (arte/madriguera.py); los de dentro quedan en sombra
+SKZ.zhpozo = function (z, x, y, fade) {
+  const g = ctx, im = artGet('fx-madriguera'), sd = (z.x * 3 + z.y * 5) & 1023, u = Math.min(1, z.t / 0.34), fin = Math.min(1, Math.max(0, (z.life - z.t) / 0.5)), low = OPT.fx === 'bajo';
+  if (!im) { efAura(g, x, y, z.r, z.col, fade, z.t, z.x * 0.01); return; }
+  const k = (0.12 + 0.88 * rkBack(u)) * (0.2 + 0.8 * rkOut(fin)), W = z.r / 92 * 300 * k, t = u < 1 ? 2.5 * (1 - u) : 0;
+  g.save(); efSinMuros(g, x, y, z.r * 1.7); g.globalAlpha = Math.min(1, u * 9) * Math.min(1, fin * 4); g.translate(x + Math.sin(z.t * 90) * t, y + Math.cos(z.t * 77) * t); g.rotate(sd); g.drawImage(im, -W / 2, -W / 2, W, W); g.restore();
+  if (!z._zh) { z._zh = 1; rfx({ k: 'zhsombra', x: z.x, y: z.y, R: z.r, life: Math.max(0.3, z.life - z.t) }); if (!low) for (let i = 0; i < 14; i++) { const a = i * TAU / 14 + srnd(i + sd, 6901); rkChunk(z.x + Math.cos(a) * z.r * 0.6, z.y + Math.sin(a) * z.r * 0.6, a, 120 + 190 * srnd(i + sd, 6902), i % 2 ? '#7a4e2c' : '#5a3820'); } kjDust(z.x, z.y, z.r * 0.8, 0.7); }
+};

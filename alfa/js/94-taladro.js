@@ -155,13 +155,18 @@ function tlGigaDraw(Q, x, y) {
 // ---------------------------------------------------------------- bala del taladro lanzado (C)
 function tlDrawShot(b, x, y, a) {
   const g = ctx; g.save(); g.translate(x, y); g.rotate(a);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7; g.drawImage(rkGlowSpr(TL_G), -40, -16, 64, 32); g.globalAlpha = 1;
-  g.strokeStyle = `rgba(${TL_G},.6)`; g.lineWidth = 2.5; g.lineCap = 'round';   // estela en hélice
-  for (const ph of [0, Math.PI]) { g.beginPath(); for (let i = 0; i <= 14; i++) { const u = i / 14; g.lineTo(-12 - u * 60, Math.sin(u * 9 + game.t * 30 + ph) * 9 * (1 - u)); } g.stroke(); }
-  g.globalCompositeOperation = 'source-over';
-  tlDrill(g, -14, 36, 18, game.t * 30, 0.8);
+  const cl = efClaro(), low = OPT.fx === 'bajo', ox = b._tx0 ?? (b._tx0 = b.x), oy = b._ty0 ?? (b._ty0 = b.y), L = Math.min(230, Math.hypot(b.x - ox, b.y - oy) + 26), t = game.t;   // la estela nunca sale de detrás de quien lo lanzó
+  g.globalAlpha = 0.28; g.drawImage(cdSoft('6,14,10'), -34, -8, 80, 34); g.globalCompositeOperation = cl ? 'source-over' : 'lighter';
+  g.globalAlpha = cl ? 0.55 : 0.8; g.drawImage(cdSoft(TL_G), -44, -30, 96, 60);
+  for (let h = 0; h < (low ? 2 : 5); h++) {   // hebras de poder espiral que se abren detrás y se deshacen
+    const fa = h * TAU / (low ? 2 : 5), M = low ? 14 : 26, W = u => (4 + 20 * Math.pow(u, 0.7)) * (1 - 0.35 * u), Y = u => Math.sin(fa + u * L / 26 - t * 34) * W(u), an = u => (h % 2 ? 1.5 : 2.6) * Math.sin(Math.PI * Math.min(1, 0.12 + 0.88 * u));
+    g.globalAlpha = (cl ? 0.95 : 0.8) * (h % 2 ? 1 : 0.85); g.fillStyle = h % 2 ? '#eafff1' : cl ? '#16a34a' : '#4ade80'; g.beginPath();
+    for (let i = 0; i <= M; i++) { const u = i / M; g.lineTo(-8 - u * L, Y(u) - an(u)); } for (let i = M; i >= 0; i--) { const u = i / M; g.lineTo(-8 - u * L, Y(u) + an(u) * (1 - u)); } g.closePath(); g.fill();
+  }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  tlDrill(g, -20, 60, 30, t * 30, 0.8);
   g.restore();
-  const hl = b.hitsLeft || 0; if (b._tlh !== undefined && hl < b._tlh) { rkSparks(b.x, b.y, 4, 260, TL_OR, a + Math.PI, 1.2); rfx({ k: 'tlswirl', x: b.x, y: b.y, life: 0.3, r: 18, a0: a, gl: 1 }); } b._tlh = hl;
+  const hl = b.hitsLeft || 0; if (b._tlh !== undefined && hl < b._tlh) { rkSparks(b.x, b.y, 4, 260, TL_OR, a + Math.PI, 1.2); rfx({ k: 'tlswirl', x: b.x, y: b.y, life: 0.34, r: 30, a0: a, gl: 1 }); } b._tlh = hl;
 }
 
 // ---------------------------------------------------------------- capas
