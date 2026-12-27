@@ -62,23 +62,38 @@ function mtTick(dt) {
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (m.R + e.r) ** 2) { damageEnemy(e, 12 * P.wDmg); e.slow = Math.max(e.slow || 0, 0.6); }
   for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < m.R * m.R) { Q.bDmg = Math.max(Q.bDmg || 0, 0.6); if (m.mixed) asP(Q, () => heal(2)); }
 }
+const mtBaldosa = j => efEstHoja('mtbald' + j, 88, (q, H) => {   // cristal oscuro con canto de luz: 44 px en el mundo
+  const c = [MT_B, MT_V, MT_P][j], G = q.createLinearGradient(-H, -H, H, H); G.addColorStop(0, '#2b1a66'); G.addColorStop(0.5, '#170d3c'); G.addColorStop(1, '#0d0726'); q.fillStyle = `rgba(${c},.55)`; q.fillRect(-H, -H, H * 2, H * 2); q.fillStyle = '#0a0520'; q.fillRect(-H + 2, -H + 2, H * 2 - 4, H * 2 - 4);
+  q.fillStyle = G; q.beginPath(); q.roundRect(-H + 5, -H + 5, H * 2 - 10, H * 2 - 10, 8); q.fill(); q.strokeStyle = `rgba(${c},.75)`; q.lineWidth = 2; q.stroke(); q.strokeStyle = 'rgba(255,255,255,.4)'; q.lineWidth = 2; q.lineCap = 'round'; q.beginPath(); q.moveTo(-H + 10, H - 20); q.lineTo(-H + 10, -H + 14); q.quadraticCurveTo(-H + 10, -H + 10, -H + 14, -H + 10); q.lineTo(H - 24, -H + 10); q.stroke();
+  q.fillStyle = 'rgba(255,255,255,.055)'; q.beginPath(); q.moveTo(-H + 8, H - 26); q.lineTo(H - 26, -H + 8); q.lineTo(H - 8, -H + 8); q.lineTo(-H + 8, H - 8); q.fill();
+});
+const mtVoxel = j => efEstHoja('mtvox' + j, 64, (q, H) => {
+  const [a, b, c] = [['#d6ecff', '#4f9dff', '#1c4fc0'], ['#ecdcff', '#a368ff', '#5a22b8'], ['#ffd9f0', '#ff62bb', '#b01f77']][j], r = H * 0.86, P = i => [Math.cos(i * Math.PI / 3 - Math.PI / 2) * r, Math.sin(i * Math.PI / 3 - Math.PI / 2) * r], F = (L, col) => { q.fillStyle = col; q.beginPath(); L.forEach(p => q.lineTo(p[0], p[1])); q.closePath(); q.fill(); };
+  q.lineJoin = 'round'; F([5, 0, 1, [0, 0]].map(i => Array.isArray(i) ? i : P(i)), a); F([P(5), [0, 0], P(3), P(4)], b); F([[0, 0], P(1), P(2), P(3)], c); q.strokeStyle = '#1b0f3d'; q.lineWidth = 3.4; q.beginPath(); for (let i = 0; i < 6; i++) q.lineTo(...P(i)); q.closePath(); q.stroke(); q.strokeStyle = 'rgba(255,255,255,.6)'; q.lineWidth = 1.6; q.beginPath(); q.moveTo(P(5)[0] * 0.9, P(5)[1] * 0.9 + 2); q.lineTo(0, 0); q.lineTo(P(1)[0] * 0.9, P(1)[1] * 0.9 + 2); q.moveTo(0, 0); q.lineTo(0, r * 0.88); q.stroke();
+});
+const mtVisor = () => efEstHoja('mtvisor', 128, (q, H) => {   // gafas de realidad virtual vistas desde arriba, mirando a la derecha: correa, cuerpo y cristal
+  const u = H / 1.25; q.translate(-H + H * 0.72, 0); q.strokeStyle = '#141a2b'; q.lineWidth = u * 0.24; q.beginPath(); q.arc(0, 0, u * 0.86, 0.7, TAU - 0.7); q.stroke(); q.strokeStyle = '#5b6785'; q.lineWidth = u * 0.12; q.stroke();
+  const C = (x, w, h, col) => { q.fillStyle = col; q.beginPath(); q.roundRect(x, -h, w, h * 2, u * 0.16); q.fill(); }; C(u * 0.3, u * 0.66, u * 0.78, '#0c1020'); const G = q.createLinearGradient(u * 0.34, 0, u * 0.92, 0); G.addColorStop(0, '#f3f6ff'); G.addColorStop(0.6, '#c3cbe2'); G.addColorStop(1, '#7f8aac'); C(u * 0.36, u * 0.5, u * 0.7, G);
+  const V = q.createLinearGradient(0, -u * 0.6, 0, u * 0.6); V.addColorStop(0, '#2f9bff'); V.addColorStop(0.5, '#8d4dff'); V.addColorStop(1, '#ff5cb6'); C(u * 0.74, u * 0.2, u * 0.62, '#0c1020'); C(u * 0.78, u * 0.12, u * 0.56, V); q.strokeStyle = 'rgba(255,255,255,.9)'; q.lineWidth = u * 0.05; q.lineCap = 'round'; q.beginPath(); q.moveTo(u * 0.46, -u * 0.5); q.lineTo(u * 0.46, u * 0.1); q.stroke();
+});
 function mtGround(Q, cx, cy) {   // el suelo del metaverso: rejilla de neón que late, recortada en círculo
   const m = Q.meta; if (!m || m.t <= -0.6) return;
   const g = ctx, t = game.t, age = m.L - m.t, inn = rkOut(Math.min(1, age / 0.6)), out = m.t > 0 ? 1 : Math.max(0, (m.t + 0.6) / 0.6), R = m.R * inn * (0.6 + 0.4 * out), x = Q.x - cx, y = Q.y - cy, al = out;
   g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip();
-  g.globalAlpha = 0.55 * al; g.fillStyle = '#0b0620'; g.fillRect(x - R, y - R, R * 2, R * 2);
-  const S = 40, ox = ((Q.x % S) + S) % S, oy = ((Q.y % S) + S) % S;   // la rejilla está pegada al mundo
-  g.globalCompositeOperation = 'lighter'; g.lineWidth = 1.5;
-  g.globalAlpha = 0.3 * al; g.strokeStyle = `rgb(${MT_V})`; g.beginPath(); for (let i = -R - S; i <= R + S; i += S) { const gx = x + i - ox; g.moveTo(gx, y - R); g.lineTo(gx, y + R); } g.stroke();
-  g.strokeStyle = `rgb(${MT_B})`; g.beginPath(); for (let i = -R - S; i <= R + S; i += S) { const gy = y + i - oy; g.moveTo(x - R, gy); g.lineTo(x + R, gy); } g.stroke();
-  const pr = (t * 0.6) % 1; g.globalAlpha = 0.5 * al * (1 - pr); g.strokeStyle = `rgb(${MT_P})`; g.lineWidth = 3; efCirc(g, x, y, R * pr);   // pulso del tick
-  for (let i = 0; i < 14; i++) {   // cubitos de píxel que flotan
-    const h = Math.sin(i * 77.7 + m.id) * 43758.5, v = h - Math.floor(h), a = v * TAU + t * 0.2, d = (0.25 + ((i * 0.37) % 0.7)) * R, s = 3 + (i % 3) * 2, bob = Math.sin(t * 2 + i) * 6;
-    g.globalAlpha = 0.6 * al; g.fillStyle = `rgb(${[MT_B, MT_V, MT_P][i % 3]})`; g.fillRect(x + Math.cos(a) * d - s / 2, y + Math.sin(a) * d - s / 2 + bob, s, s);
+  g.globalAlpha = 0.5 * al; g.fillStyle = '#0b0620'; g.fillRect(x - R, y - R, R * 2, R * 2);
+  const S = 44, low = OPT.fx === 'bajo', i0 = Math.floor((Q.x - m.R) / S), i1 = Math.ceil((Q.x + m.R) / S), j0 = Math.floor((Q.y - m.R) / S), j1 = Math.ceil((Q.y + m.R) / S);   // baldosas pegadas al mundo que se colocan solas desde el centro hacia fuera
+  for (let i = i0; i < i1; i++) for (let j = j0; j < j1; j++) {
+    const wx = (i + 0.5) * S - cx, wy = (j + 0.5) * S - cy; if (wx < -S || wy < -S || wx > VW + S || wy > VH + S) continue; const d = Math.hypot(wx - x, wy - y); if (d > R + S * 0.5) continue;
+    const n = Math.abs(i * 13 + j * 29), u = clamp((age - d / m.R * 0.7) / 0.3, 0, 1); if (u <= 0) continue; const z = S * rkBack(u), on = Math.max(0, Math.cos(d / 26 - t * 4.4)) ** 6, chi = srnd(n + Math.floor(t * 1.3 + srnd(n, 5601)) * 17, 5602) > 0.93 ? 1 : 0;
+    g.globalAlpha = al * Math.min(1, u * 1.4) * (low ? 0.8 : 0.9); g.drawImage(mtBaldosa((n + (i & 1)) % 3), wx - z / 2, wy - z / 2, z, z); const b = Math.max(on * 0.55 * (1 - d / m.R * 0.5), chi * 0.6); if (b > 0.04) { g.globalAlpha = al * b * u; g.fillStyle = `rgb(${[MT_B, MT_V, MT_P][n % 3]})`; g.fillRect(wx - z * 0.41, wy - z * 0.41, z * 0.82, z * 0.82); }
+  }
+  for (let i = 0; i < (low ? 7 : 14); i++) {   // cubos de vóxel que flotan, con sus tres caras y su sombra en el suelo
+    const a = srnd(i + (m.id || 0), 5610) * TAU + t * 0.2, d = (0.25 + ((i * 0.37) % 0.68)) * R, s = 9 + (i % 4) * 4, h = 16 + 7 * Math.sin(t * 2 + i), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d;
+    g.globalAlpha = 0.4 * al; g.drawImage(cdSoft('0,0,0'), px - s * 0.7 + 5, py - s * 0.45 + 7, s * 1.6, s * 1.1); g.globalAlpha = al; g.drawImage(mtVoxel(i % 3), px - s, py - s - h, s * 2, s * 2);
   }
   g.restore();
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * al; g.lineWidth = 6; g.strokeStyle = mtGrad(g, x, y, R); efCirc(g, x, y, R);   // borde con el degradado del logo
-  g.globalAlpha = 0.3 * al; g.lineWidth = 18; g.stroke(); g.restore();
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * al; g.lineWidth = 4; g.strokeStyle = mtGrad(g, x, y, R); efCirc(g, x, y, R);   // borde con el degradado del logo
+  g.globalAlpha = 0.22 * al; g.lineWidth = 14; g.stroke(); g.restore();
 }
 function mtAir(Q, cx, cy) {
   const m = Q.meta, st = Q._mt || (Q._mt = {}); if (!m || m.t <= -0.6) return;
@@ -90,9 +105,7 @@ function mtAir(Q, cx, cy) {
   const blink = 0.6 + 0.3 * Math.sin(t * 6); g.lineWidth = 1.4;
   for (const e of enemies) {   // gafas de RV sobre cada mob que esté dentro de algún metaverso
     if (e.dead || !act.some(o => d2(e.x, e.y, o.x, o.y) < o.meta.R * o.meta.R)) continue; const x = e.x - cx, y = e.y - cy, r = e.r;
-    g.fillStyle = '#111827'; g.fillRect(x - r * 0.85, y - r * 0.55, r * 1.7, r * 0.62);
-    g.fillStyle = `rgba(${MT_B},${blink})`; g.fillRect(x - r * 0.7, y - r * 0.42, r * 1.4, r * 0.14);
-    g.strokeStyle = '#334155'; g.beginPath(); g.arc(x, y - r * 0.2, r * 0.95, Math.PI * 1.1, Math.PI * 1.9); g.stroke();
+    const c = act.reduce((p, o) => d2(e.x, e.y, o.x, o.y) < d2(e.x, e.y, p.x, p.y) ? o : p), z = r * 1.25; g.save(); g.translate(x, y); g.rotate(Math.atan2(c.y - e.y, c.x - e.x)); g.drawImage(mtVisor(), -z * 0.72, -z, z * 2, z * 2); g.globalAlpha = blink * 0.8; g.fillStyle = `rgb(${MT_B})`; g.beginPath(); g.arc(r * 0.79, -r * 0.42, r * 0.07, 0, TAU); g.fill(); g.globalAlpha = 1; g.restore();
   }
 }
 

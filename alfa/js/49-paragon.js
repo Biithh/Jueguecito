@@ -41,6 +41,36 @@ function drawPgFrost(z, cx, cy) {
   g.globalAlpha = 1;
 }
 
+// Estela del vuelo: cinta roja entre dos filos azules que sigue el rumbo de verdad, y rachas de aire a los lados
+function pgTrail(g, Q, F, cx, cy, a) {
+  const t = game.t, H = F.H || (F.H = []), h = H[H.length - 1]; if (!h || t - h[2] > 0.018 && d2(h[0], h[1], Q.x, Q.y) > 36) H.push([Q.x, Q.y, t]);
+  while (H.length && t - H[0][2] > 0.42) H.shift(); if (H.length < 3) return;
+  const T = [...H, [Q.x, Q.y, t]], n = T.length, N = T.map((p, i) => { const q = T[Math.max(0, i - 1)], w = T[Math.min(n - 1, i + 1)], l = Math.hypot(w[0] - q[0], w[1] - q[1]) || 1; return [-(w[1] - q[1]) / l, (w[0] - q[0]) / l]; });
+  const cinta = (off, w, col, al) => { g.globalAlpha = al; g.fillStyle = col; g.beginPath(); for (const s of [1, -1]) for (let j = 0; j < n; j++) { const i = s > 0 ? j : n - 1 - j, u = Math.max(0, 1 - (t - T[i][2]) / 0.42), d = off * (0.5 + 0.5 * u) + s * w * u + Math.sin(t * 16 - i * 0.7) * (1 - u) * 3; g[j || s < 0 ? 'lineTo' : 'moveTo'](T[i][0] + N[i][0] * d - cx, T[i][1] + N[i][1] * d - cy); } g.closePath(); g.fill(); };
+  cinta(0, Q.r * 1.15, '#dc2626', 0.3); cinta(0, Q.r * 0.72, '#ef4444', 0.45); cinta(0, Q.r * 0.22, '#ffd9d0', 0.55);
+  if (OPT.fx !== 'bajo') for (const s of [-1, 1]) { cinta(s * Q.r * 1.25, Q.r * 0.22, '#2563eb', 0.7); cinta(s * Q.r * 1.25, Q.r * 0.08, '#dbeafe', 0.9); }
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 4 : 9); i++) {   // rachas que se quedan atrás
+    const v = (t * 3.1 + srnd(i, 4101)) % 1, k = Math.floor(t * 3.1 + srnd(i, 4101)), b = (srnd(i + k * 7, 4102) - 0.5) * Q.r * 7, d = Q.r * 2.4 - v * Q.r * 11, L = Q.r * (2 + 2 * srnd(i, 4103)), x = Q.x - cx + Math.cos(a) * d - Math.sin(a) * b, y = Q.y - cy + Math.sin(a) * d + Math.cos(a) * b;
+    g.save(); g.translate(x, y); g.rotate(a); for (const [w, c, al] of [[2.6, '#7fa9e6', 0.45], [1.3, '#ffffff', 0.9]]) { g.globalAlpha = al * Math.sin(v * Math.PI); g.fillStyle = c; g.beginPath(); g.moveTo(w * 2, 0); g.quadraticCurveTo(0, w, -L, 0); g.quadraticCurveTo(0, -w, w * 2, 0); g.fill(); } g.restore();
+  }
+  g.globalAlpha = 1;
+}
+// Cono de vapor que se forma al romper la barrera del sonido: el morro abre el aire y la niebla se pega a los lados
+const pgCono = () => efEstHoja('pgcono', 260, q => {
+  for (const s of [-1, 1]) for (let i = 0; i < 46; i++) {
+    const u = srnd(i, 4110 + s), v = srnd(i, 4113 + s), x0 = 104 - u * 60, y0 = s * (10 + (104 - x0) * 0.62), L = 60 + 90 * v, k = 0.5 + 0.5 * v;
+    q.strokeStyle = i % 4 ? `rgba(255,255,255,${0.1 + 0.2 * k})` : `rgba(120,170,235,${0.24 * k})`; q.lineWidth = 2 + 7 * v; q.lineCap = 'round';
+    q.beginPath(); q.moveTo(x0, y0 * 0.92); q.quadraticCurveTo(x0 - L * 0.5, y0 + s * L * 0.34, x0 - L, y0 + s * L * (0.42 + 0.1 * u)); q.stroke();
+  }
+  q.globalCompositeOperation = 'destination-out'; const G = q.createLinearGradient(-20, 0, -122, 0); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(1, '#000'); q.fillStyle = G; q.fillRect(-130, -130, 112, 260); q.globalCompositeOperation = 'source-over';
+  for (const [w, c] of [[13, '110,160,230'], [7, '255,255,255'], [2.6, '255,255,255']]) { const G2 = q.createLinearGradient(-20, 0, 96, 0); G2.addColorStop(0, `rgba(${c},0)`); G2.addColorStop(1, `rgba(${c},${w > 10 ? 0.4 : w > 5 ? 0.6 : 1})`); q.fillStyle = G2;   // media luna: gorda en el morro, afilada en las puntas
+    q.beginPath(); q.moveTo(-20, -92); q.quadraticCurveTo(66, -52, 100, -24); q.quadraticCurveTo(122, 0, 100, 24); q.quadraticCurveTo(66, 52, -20, 92); q.quadraticCurveTo(60, 50, 98 - w, 23); q.quadraticCurveTo(120 - w * 1.5, 0, 98 - w, -23); q.quadraticCurveTo(60, -50, -20, -92); q.fill(); }
+});
+function pgShock(Q, cx, cy) {   // por encima de él
+  const F = Q._pg && Q._pg.fly; if (!F || !Q.rush || !Q.rush.sonic) return; const g = ctx, t = game.t, z = Q.r * 4.4 * (1 + 0.04 * Math.sin(t * 40)), im = pgCono(); F.k = Math.min(1, (F.k || 0) + 0.08);
+  g.save(); g.translate(Q.x - cx, Q.y - cy); g.rotate(Q.angle); g.globalAlpha = 0.85 * F.k; g.scale(1, Math.sin(t * 23) > 0 ? 1 : -1); g.drawImage(im, -z * 0.86, -z, z * 2, z * 2); g.restore(); g.globalAlpha = 1;
+}
+
 // ---------------------------------------------------------------- vuelo supersónico (ulti): capa al viento, sombra en el suelo y estampidos
 function pgFlightFx(Q, cx, cy) {
   const r = Q.rush, st = Q._pg || (Q._pg = {});
@@ -48,8 +78,8 @@ function pgFlightFx(Q, cx, cy) {
     if (!st.fly) { st.fly = { last: 0, boom: 0 }; rkGlow(Q.x, Q.y, 140, 0.3, '255,255,255'); rkRing(Q.x, Q.y, 20, 200, 0.5, 9, PG_MIST, 5); for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; kjDust(Q.x + Math.cos(a) * 30, Q.y + Math.sin(a) * 30, 22, 0.8, Math.cos(a) * 260, Math.sin(a) * 260); } game.shake = Math.max(game.shake, 8); }
     const g = ctx, a = Q.angle, x = Q.x - cx, y = Q.y - cy;
     g.globalAlpha = 0.35; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 14, y + 26, Q.r * 0.9, Q.r * 0.45, 0, 0, TAU); g.fill(); g.globalAlpha = 1;   // sombra lejos: va volando
-    if (game.t - st.fly.last > 0.03) { st.fly.last = game.t; rfx({ k: 'pgcape', x: Q.x - Math.cos(a) * Q.r, y: Q.y - Math.sin(a) * Q.r, life: 0.3, a }); }
-    if (game.t - st.fly.boom > 0.45) { st.fly.boom = game.t; rfx({ k: 'pgcone', x: Q.x + Math.cos(a) * 20, y: Q.y + Math.sin(a) * 20, life: 0.35, a, big: true }); }
+    pgTrail(g, Q, st.fly, cx, cy, a);
+    if (game.t - st.fly.boom > 0.5) { st.fly.boom = game.t; rfx({ k: 'pgcone', x: Q.x - Math.cos(a) * 10, y: Q.y - Math.sin(a) * 10, life: 0.55, a, big: true }); }
   } else if (st.fly) { st.fly = null; rkRing(Q.x, Q.y, 10, 120, 0.4, 7, PG_MIST, 0); kjCracks(Q.x, Q.y, 16, 90, 8, 1.2); }
 }
 
@@ -59,10 +89,16 @@ function drawPgAir(cx, cy) {
   const g = ctx;
   for (const o of RFX) {
     const f = o.t / o.life;
-    if (o.k === 'pgcone') { const s = (o.big ? 46 : 22) * (0.5 + rkOut(f)); g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.globalAlpha = 0.8 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = o.big ? 3 : 2; g.beginPath(); g.ellipse(0, 0, s * 0.35, s, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); g.restore(); }
+    if (o.k === 'pgcone') {   // disco de vapor visto de canto: se abre de lado a lado y se deshace en jirones
+      const s = (o.big ? 78 : 30) * (0.35 + 0.65 * rkOut(f)), v = 1 - f; g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a); g.save(); g.scale(0.34, 1); efOnda(g, 0, 0, s, f, '#8fb6ee', 0.9 * v, true); efOnda(g, 0, 0, s * 0.8, f, '#ffffff', 0.9 * v, true); g.restore();
+      if (o.big && OPT.fx !== 'bajo') for (let i = 0; i < 18; i++) {   // jirones que el aire se lleva hacia atrás
+        const th = i * TAU / 18 + 0.2 * srnd(i, 4120), X = Math.cos(th) * s * 0.3, Y = Math.sin(th) * s * 0.92, L = s * (0.35 + 0.7 * srnd(i, 4121)) * (0.3 + f), w = 5 + 6 * srnd(i, 4122); g.globalAlpha = 0.5 * v; g.fillStyle = i % 3 ? '#ffffff' : '#a9c8f2'; g.beginPath(); g.moveTo(X + 5, Y); g.quadraticCurveTo(X - L * 0.3, Y - w, X - L, Y + Math.sin(th) * L * 0.2); g.quadraticCurveTo(X - L * 0.3, Y + w, X + 5, Y); g.fill();
+      }
+      g.restore();
+    }
     else if (o.k === 'pgmist') { const r = o.r * (0.6 + f * 0.8); efBocanada(g, o.x - cx, o.y - cy, r * 0.9, f, '#8f86a8', 0.5, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 * (1 - f); g.drawImage(rkGlowSpr(PG_MIST), o.x - cx - r * 0.6, o.y - cy - r * 0.6, r * 1.2, r * 1.2); g.globalCompositeOperation = 'source-over'; }
-    else if (o.k === 'pgcape') { g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.a + Math.PI); g.globalAlpha = 0.7 * (1 - f); g.fillStyle = '#dc2626'; g.beginPath(); g.moveTo(0, -9); g.quadraticCurveTo(14 + f * 10, -6, 22 + f * 16, Math.sin(o.t * 30) * 4); g.quadraticCurveTo(14 + f * 10, 6, 0, 9); g.closePath(); g.fill(); g.restore(); }
   }
+  for (const Q of players) if (!Q.dead && Q.c.id === 'paragon') pgShock(Q, cx, cy);
   g.globalAlpha = 1;
 }
 

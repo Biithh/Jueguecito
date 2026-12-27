@@ -462,3 +462,36 @@ aiReg('kz', {
     g.restore();
   },
 });
+
+// =============================================================== Gyro: bolas de acero con peso
+// Esfera de metal con la luz quieta y el grabado girando debajo; alrededor, brazos de la espiral áurea que se abren.
+// La del Ball Breaker es de oro viejo, con la espiral grabada y una calavera en relieve que mira hacia donde va.
+function gyGrabado(q, H, oro) {   // surcos: canto oscuro por dentro y brillo por fuera
+  const R = H * 0.9, os = oro ? '#5c3208' : '#063d2a', cl = oro ? '#fff0b0' : '#c9ffe4', V = (fn, w) => { q.lineCap = 'round'; for (const [c, z, o] of [[cl, w, 1.6], [os, w, 0]]) { q.save(); q.translate(o, o); q.strokeStyle = c; q.lineWidth = z; q.beginPath(); fn(); q.stroke(); q.restore(); } };
+  for (let k = 0; k < 4; k++) V(() => { for (let i = 0; i <= 26; i++) { const u = i / 26, b = k * Math.PI / 2 + u * 2.5, d = R * 0.2 * Math.exp(u * 1.42); q[i ? 'lineTo' : 'moveTo'](Math.cos(b) * d, Math.sin(b) * d); } }, R * 0.06);
+  V(() => q.arc(0, 0, R * 0.9, 0, TAU), R * 0.035); for (let i = 0; i < 16; i++) { const b = i * TAU / 16; q.fillStyle = os; q.beginPath(); q.arc(Math.cos(b) * R * 0.82, Math.sin(b) * R * 0.82, R * 0.022, 0, TAU); q.fill(); }
+}
+function gyCalavera(q, H) {   // frente a la derecha
+  const s = H * 0.0105, P = () => { q.beginPath(); q.moveTo(-34 * s, 0); q.bezierCurveTo(-36 * s, -34 * s, 8 * s, -42 * s, 24 * s, -24 * s); q.bezierCurveTo(30 * s, -19 * s, 30 * s, -15 * s, 36 * s, -15 * s); q.lineTo(50 * s, -13 * s); q.quadraticCurveTo(56 * s, 0, 50 * s, 13 * s); q.lineTo(36 * s, 15 * s); q.bezierCurveTo(30 * s, 15 * s, 30 * s, 19 * s, 24 * s, 24 * s); q.bezierCurveTo(8 * s, 42 * s, -36 * s, 34 * s, -34 * s, 0); q.closePath(); };
+  q.save(); q.translate(-6 * s, 0); q.lineJoin = 'round'; q.save(); q.translate(3, 4); P(); q.fillStyle = 'rgba(60,28,4,.55)'; q.fill(); q.restore();
+  P(); const G = q.createRadialGradient(-14 * s, -18 * s, 2, 0, 0, 52 * s); G.addColorStop(0, '#fffbe6'); G.addColorStop(0.55, '#f0dca6'); G.addColorStop(1, '#b98a3c'); q.fillStyle = G; q.fill(); q.strokeStyle = '#4a2607'; q.lineWidth = 3.4 * s; q.stroke();
+  for (const z of [-1, 1]) { q.fillStyle = '#2a1204'; q.beginPath(); q.ellipse(13 * s, z * 13 * s, 9.5 * s, 8.5 * s, z * 0.35, 0, TAU); q.fill(); q.fillStyle = '#ffd34a'; q.beginPath(); q.ellipse(15 * s, z * 12 * s, 3 * s, 2.6 * s, 0, 0, TAU); q.fill(); q.fillStyle = '#2a1204'; q.beginPath(); q.moveTo(33 * s, z * 1.2 * s); q.lineTo(26 * s, z * 5 * s); q.lineTo(26 * s, z * 1.2 * s); q.fill(); }
+  q.strokeStyle = '#4a2607'; q.lineWidth = 2 * s; q.beginPath(); for (let i = -2; i <= 2; i++) { q.moveTo(38 * s, i * 5 * s); q.lineTo(52 * s, i * 4.6 * s); } q.moveTo(44.5 * s, -12 * s); q.lineTo(44.5 * s, 12 * s); q.stroke();
+  q.lineWidth = 1.6 * s; q.beginPath(); q.moveTo(-30 * s, 8 * s); q.lineTo(-18 * s, 5 * s); q.lineTo(-12 * s, 11 * s); q.lineTo(-3 * s, 8 * s); q.stroke(); q.restore();
+}
+function gyBola(g, x, y, R, a, oro) {
+  const N = oro ? 260 : 96, n = oro ? 'gyoro' : 'gyacero', low = OPT.fx === 'bajo', t = game.t, sp = t * (oro ? 5 : 20);
+  const base = efEstHoja(n + 'b', N, (q, H) => { const r = H * 0.94, G = q.createRadialGradient(-r * 0.34, -r * 0.38, r * 0.04, 0, 0, r); (oro ? [[0, '#fff6cf'], [0.3, '#f6c93d'], [0.68, '#c98412'], [0.9, '#7a4207'], [1, '#a8690f']] : [[0, '#f4fffa'], [0.3, '#7fe0b4'], [0.68, '#1f9a66'], [0.9, '#0b4d35'], [1, '#22825c']]).forEach(c => G.addColorStop(...c)); q.fillStyle = G; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill(); });
+  const gra = efEstHoja(n + 'g', N, (q, H) => gyGrabado(q, H, oro));
+  const luz = efEstHoja(n + 'l', N, (q, H) => { const r = H * 0.94, G = q.createRadialGradient(-r * 0.3, -r * 0.34, r * 0.3, 0, 0, r); G.addColorStop(0, 'rgba(0,0,0,0)'); G.addColorStop(0.72, 'rgba(20,8,0,.22)'); G.addColorStop(1, 'rgba(20,8,0,.62)'); q.fillStyle = G; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.fill(); q.strokeStyle = oro ? '#3a1d04' : '#04271b'; q.lineWidth = H * 0.045; q.beginPath(); q.arc(0, 0, r, 0, TAU); q.stroke();
+    q.lineCap = 'round'; q.strokeStyle = oro ? 'rgba(255,214,120,.8)' : 'rgba(150,255,210,.75)'; q.lineWidth = H * 0.03; q.beginPath(); q.arc(0, 0, r * 0.93, 0.25, 1.35); q.stroke(); q.save(); q.rotate(-0.84); q.fillStyle = 'rgba(255,255,255,.92)'; q.beginPath(); q.ellipse(0, -r * 0.62, r * 0.27, r * 0.11, 0, 0, TAU); q.fill(); q.restore(); });
+  g.save(); g.translate(x, y); g.globalAlpha = 0.36; g.drawImage(cdSoft('0,0,0'), -R * 1.1 + R * 0.24, -R * 1.1 + R * 0.34, R * 2.2, R * 2.2); g.globalAlpha = 1;
+  const m = low ? 2 : oro ? 5 : 3; for (let k = 0; k < m; k++) {   // brazos de la espiral áurea: se abren girando y se afilan
+    const u = (t * (oro ? 1.1 : 2.2) + k / m) % 1, o = Math.sin(u * Math.PI), b0 = sp * 0.35 + k * TAU / m; if (o < 0.05) continue; const Pu = [], Pd = [];
+    for (let i = 0; i <= 14; i++) { const v = i / 14, b = b0 + v * 2.1, d = R * (1.06 + u * 0.35) * Math.exp(v * 0.62), w = R * 0.075 * Math.sin(Math.PI * Math.min(1, v * 1.05)) ** 0.8; Pu.push([Math.cos(b) * (d + w), Math.sin(b) * (d + w)]); Pd.unshift([Math.cos(b) * (d - w), Math.sin(b) * (d - w)]); }
+    g.beginPath(); for (const p of Pu.concat(Pd)) g.lineTo(p[0], p[1]); g.closePath(); g.globalAlpha = 0.85 * o; g.lineJoin = 'round'; g.strokeStyle = oro ? '#a4660c' : '#0d7a50'; g.lineWidth = Math.max(1, R * 0.05); g.stroke(); g.fillStyle = oro ? '#ffe27a' : '#9dffd2'; g.fill();
+  }
+  g.globalAlpha = 1; g.drawImage(base, -R, -R, R * 2, R * 2); g.save(); g.rotate(sp); if (!oro) for (let i = low ? 0 : 1; i > 0; i--) { g.globalAlpha = 0.4; g.rotate(-0.4); g.drawImage(gra, -R, -R, R * 2, R * 2); g.rotate(0.4); g.globalAlpha = 1; } g.drawImage(gra, -R, -R, R * 2, R * 2); g.restore();
+  if (oro) { g.save(); g.rotate(a); const c = efEstHoja('gycala', 220, gyCalavera), z = R * 0.8; g.drawImage(c, -z, -z, z * 2, z * 2); g.restore(); }
+  g.drawImage(luz, -R, -R, R * 2, R * 2); g.restore(); g.globalAlpha = 1; return true;
+}

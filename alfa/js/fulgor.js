@@ -598,6 +598,19 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        if(t>.02&&t<1)efZarpa(ctx,r*t-l*.62,0,l*.9,-1.15,1.15,2+l*.085,h,o*sin(t*PI)*.75,'#ffffff',.6)   // frente de aire: media luna que se afila en las puntas
      }ctx.restore();break;
    case 'L': // abanico de plumas
+     if(id==='angel'&&ult)break;   // la Valquiria ya abre las suyas
+     if(id==='furia'){   // el dragón no tiene plumas: alas de membrana, con dedos y borde festoneado, que se abren de golpe
+       const ab=min(1,d*1.5)-.18*max(0,sin(f*9)),L=o*min(1,(1-f)*2.4),R=v*1.02;ctx.save();ctx.rotate(a);ctx.globalCompositeOperation='source-over';
+       for(const q of [-1,1]){const D=[],O=[-10,q*R*.1];for(let i=0;i<5;i++){const b=q*(PI/2-.62+i*.46)*(.35+.65*ab),l=R*[.98,1.06,.94,.78,.56][i];D.push([O[0]+cos(b)*l*.72,O[1]+sin(b)*l])}
+         const mu=[O[0]+R*.22*ab,q*R*.42*(.4+.6*ab)],G=ctx.createRadialGradient(O[0],O[1],R*.1,O[0],O[1],R*1.05);G.addColorStop(0,'rgba(38,24,78,.92)');G.addColorStop(.6,'rgba(94,58,190,.72)');G.addColorStop(1,'rgba(190,160,255,.5)');
+         ctx.beginPath();ctx.moveTo(O[0],O[1]);ctx.quadraticCurveTo(mu[0],O[1]+(mu[1]-O[1])*.3,mu[0],mu[1]);ctx.lineTo(D[0][0],D[0][1]);
+         for(let i=1;i<5;i++){const A=D[i-1],B=D[i],m=[(A[0]+B[0])/2,(A[1]+B[1])/2];ctx.quadraticCurveTo(m[0]+(mu[0]-m[0])*.3,m[1]+(mu[1]-m[1])*.3,B[0],B[1])}
+         ctx.quadraticCurveTo(O[0]-R*.2,O[1]+q*R*.14,O[0]-R*.08,O[1]);ctx.closePath();ctx.globalAlpha=min(1,L*1.5);ctx.fillStyle=G;ctx.fill();ctx.lineJoin=ctx.lineCap='round';
+         ctx.strokeStyle='#1b1038';ctx.lineWidth=max(2,R*.022);ctx.stroke();
+         for(const[w,z]of[[R*.034,'#1b1038'],[R*.014,'#d9c6ff']]){ctx.strokeStyle=z;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(O[0],O[1]);ctx.quadraticCurveTo(mu[0],O[1]+(mu[1]-O[1])*.3,mu[0],mu[1]);for(const B of D){ctx.moveTo(mu[0],mu[1]);ctx.quadraticCurveTo((mu[0]+B[0])/2+R*.05,(mu[1]+B[1])/2,B[0],B[1])}ctx.stroke()}
+       }
+       ctx.restore();break
+     }
      if(v>1&&artGet('fx-alas')){   // un par de alas de luz que se abren a los lados de quien lanza (fx-alas), y plumas que se sueltan
        const k=v/165,ab=min(1,d*1.5)-.25*max(0,sin(f*9)),L=o*min(1,(1-f)*2.4);ctx.save();ctx.rotate(a);
        ctx.globalCompositeOperation='source-over';for(const q of [-1,1])efAla(ctx,-6,q*8,q,k,ab,luzDe(c),min(1,L*1.7),c)

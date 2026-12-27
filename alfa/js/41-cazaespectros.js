@@ -59,7 +59,10 @@ function gbCrossFx(Q, cx, cy) {
   if (!on && st.cross) { st.cross = false; for (let i = 0; i < 6; i++) rkSmoke(Q.x + rand(-14, 14), Q.y + rand(-14, 14), 18, 0.9, 40); }
   if (!on) return;
   const ent = Math.min(1, (4 - Q.crossT) * 3, Q.crossT * 2), low = OPT.fx === 'bajo'; efAura(g, x, y, 118, '#ff9a2e', ent * 0.8, game.t, 5);
-  for (let k = 0; k < (low ? 2 : 4); k++) { const a = game.t * (k % 2 ? -2.3 : 1.9) + k * 1.57, R = 92 + 14 * Math.sin(game.t * 5 + k), b = a + 2.3; efRelamp(g, x + Math.cos(a) * R, y + Math.sin(a) * R, x + Math.cos(b) * R, y + Math.sin(b) * R, k % 2 ? GB_BLUE : GB_OR, k * 9 + Math.floor(game.t * 18) * 0.7, ent * 0.85, 4, 46, 2); }   // los dos haces, trenzados a su alrededor mientras dura
+  for (let k = 0; k < (low ? 2 : 4); k++) {   // haces de protones de verdad, dos en cada sentido: se retuercen a su alrededor y se cruzan
+    const d = k % 2 ? -1 : 1, a = game.t * d * 1.9 + k * 1.57, R = (k % 2 ? 112 : 84) + 12 * Math.sin(game.t * 3 + k * 2), b = a + d * 1.9, m = a + d * 0.95, C = R * 1.72, p = (q, r) => [x + Math.cos(q) * r, y + Math.sin(q) * r];
+    efProton(g, ...p(a, R * 0.9), ...p(m, C), ...p(b, R), (k % 2 ? 11 : 14) * ent, game.t + k * 0.37);
+  }
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 + 0.15 * Math.sin(game.t * 20); g.drawImage(rkGlowSpr(GB_OR), x - 70, y - 70, 140, 140); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.5) { const a = Math.random() * TAU; rkBolt(Q.x + Math.cos(a) * 14, Q.y + Math.sin(a) * 14, Q.x + Math.cos(a) * rand(40, 70), Q.y + Math.sin(a) * rand(40, 70), 0.08, Math.random() < 0.5 ? GB_BLUE : GB_OR); }
 }

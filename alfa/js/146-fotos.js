@@ -278,6 +278,35 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
     g.save(); g.beginPath(); g.arc(o, o, R, 0, TAU); g.clip(); g.lineWidth = 1.3; const h = 26; for (let j = -17; j <= 17; j++) for (let i = -17; i <= 17; i++) { const u = (i + (j & 1) * 0.5) * h * 1.732, v = j * h * 1.5, d = Math.hypot(u, v) / R; if (d < 0.55 || d > 1.1) continue; const k = 1 - 0.35 * d * d, x = o + u * k * 1.3, y = o + v * k * 1.3, dd = Math.hypot(x - o, y - o) / R; if (dd < 0.6) continue; g.strokeStyle = `rgba(200,245,255,${Math.min(0.5, (dd - 0.6) * 1.1)})`; g.beginPath(); for (let n = 0; n < 6; n++) { const a = n * TAU / 6 + TAU / 12; g.lineTo(x + Math.cos(a) * h * k, y + Math.sin(a) * h * k); } g.closePath(); g.stroke(); } g.restore();
     return c;
   }
+  const rinS = (g, t, low) => {   // la vida de los rincones del bosque
+    const D = FT_DATA.sanctum, V = (k, w, q = 0.52, sd = 0) => ftWalker(g, 'gente', 65 + (k % 8) * 130, 65 + (k >> 3) * 130, 130, w, t, q, 1, sd), G = () => { g.save(); g.globalCompositeOperation = 'lighter'; }, L = (c, x, y, r, a) => { g.globalAlpha = a; g.drawImage(cdSoft(c), x - r, y - r, r * 2, r * 2); }; if (!D.cripto) return;
+    if (cdSee(1010, 170, 190)) {   // las cápsulas respiran y sueltan vaho; una pareja vigila
+      V(2, ftWalk([[1010, 300], [1090, 262], [1120, 200]], t, 17), 0.52, 3); G(); for (let k = 0; k < 7; k++) { if (k === 2) continue; const a = k * TAU / 7 + 0.3, x = 1010 + Math.cos(a) * 92, y = 170 + Math.sin(a) * 92; L('120,225,255', x, y, 40, 0.2 + 0.16 * Math.sin(t * 1.1 + k * 1.7)); } L('140,235,255', 1010, 170, 62, 0.4 + 0.15 * Math.sin(t * 1.6)); g.restore();
+      if (!low) for (let i = 0; i < 9; i++) { const f = (t * 0.2 + i / 9) % 1, a = srnd(i, 1801) * TAU, d = 24 + f * 96, R = 14 + f * 26; g.globalAlpha = 0.3 * Math.sin(Math.PI * f); g.drawImage(cdSoft('225,245,255'), 1010 + Math.cos(a) * d - R, 170 + Math.sin(a) * d - R, R * 2, R * 2); } g.globalAlpha = 1;
+    }
+    if (cdSee(2150, 165, 190)) {   // el corazón del árbol late: el pulso sale por los anillos y corre por las raíces
+      V(4, [2060, 256, -0.8 + 0.05 * Math.sin(t), false], 0.52, 1); V(6, [2238, 262, -2.3 + 0.05 * Math.sin(t + 1), false], 0.52, 2); const c = (t * 0.55) % 1, b = Math.exp(-c * 5) + 0.6 * Math.exp(-Math.abs(c - 0.22) * 16); G(); L('255,140,225', 2150, 165, 84 + b * 26, 0.24 + 0.4 * b); g.strokeStyle = '#ffb8f0'; for (let i = 0; i < 2; i++) { const f = (c + i * 0.5) % 1, R = 14 + f * 44; g.globalAlpha = 0.75 * (1 - f); g.lineWidth = 3.4 * (1 - f) + 0.5; g.beginPath(); g.arc(2150, 165, R, 0, TAU); g.stroke(); }
+      if (!low) for (let i = 0; i < 11; i++) { const a = i * TAU / 11, d = 58 + c * 84; L('255,160,235', 2150 + Math.cos(a) * d, 165 + Math.sin(a) * d, 13, 0.75 * Math.sin(Math.PI * c)); } g.restore(); g.globalAlpha = 1;
+    }
+    if (cdSee(3010, 1110, 200)) {   // los dos soles dan vueltas por sus órbitas y cada aguja mueve su sombra
+      const S2 = [[86, 0.23, 15, '255,205,90', '#ffd35c'], [58, -0.41, 10, '255,130,90', '#ff8a5a']]; g.save(); g.lineCap = 'round'; for (const [R, w, , , ] of S2) { const a = t * w + Math.PI; g.globalAlpha = 0.34; g.strokeStyle = '#0a0c1e'; g.lineWidth = 7; g.beginPath(); g.moveTo(3010 + Math.cos(a) * 14, 1110 + Math.sin(a) * 14); g.lineTo(3010 + Math.cos(a) * 88, 1110 + Math.sin(a) * 88); g.stroke(); } g.restore();
+      for (const [R, w, q, c, h] of S2) { const a = t * w, x = 3010 + Math.cos(a) * R, y = 1110 + Math.sin(a) * R; G(); L(c, x, y, q * 3.4, 0.7); g.restore(); g.globalAlpha = 1; efBola(g, x, y, q, h, 1, t, 3); } V(0, ftWalk([[3010, 1262], [2890, 1230], [2850, 1130]], t, 18), 0.52, 4); g.globalAlpha = 1;
+    }
+    if (cdSee(3010, 2040, 190)) {   // la pista: luces que corren, un mecánico y una moto que prueba el motor
+      V(8, [2920, 2090, -0.5 + 0.12 * Math.sin(t * 5), false], 0.46, 2); V(1, ftWalk([[2900, 1950], [2950, 1995], [3020, 1980]], t, 18), 0.52, 6); G(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6, f = Math.max(0, Math.cos(t * 3 - k * TAU / 6)); L('120,235,255', 3010 + Math.cos(a) * 104, 2040 + Math.sin(a) * 104, 26, 0.15 + 0.6 * f * f); } const m = 0.5 + 0.5 * Math.sin(t * 14); if ((t * 0.12) % 1 < 0.45) L('150,240,255', 3070, 1992, 46, 0.3 + 0.2 * m); g.restore(); g.globalAlpha = 1;
+    }
+    if (cdSee(185, 1240, 190)) {   // las runas se encienden por turno y el portal ondula
+      G(); const c = (t * 1.6) % 15; for (let k = 0; k < 15; k++) { if (k === 4 || k === 9) continue; const a = (k + 0.5) * TAU / 15, q = Math.min(Math.abs(c - k), 15 - Math.abs(c - k)), f = Math.max(0, 1 - q / 2.4); L('120,255,225', 185 + Math.cos(a) * 78, 1240 + Math.sin(a) * 78, 24, 0.12 + 0.85 * f); }
+      g.strokeStyle = '#9ffff0'; for (let i = 0; i < 4; i++) { const f = (t * 0.28 + i / 4) % 1; g.globalAlpha = 0.6 * Math.sin(Math.PI * f); g.lineWidth = 2.2; g.beginPath(); for (let k = 0; k <= 40; k++) { const a = k * TAU / 40, R = f * 57 * (1 + 0.05 * Math.sin(a * 5 + t * 2 + i)); g[k ? 'lineTo' : 'moveTo'](185 + Math.cos(a) * R, 1240 + Math.sin(a) * R); } g.stroke(); } L('110,255,225', 185, 1240, 66, 0.28 + 0.1 * Math.sin(t * 1.4)); g.restore(); g.globalAlpha = 1; V(5, [282, 1356, -2.3 + 0.06 * Math.sin(t), false], 0.52, 3);
+    }
+    if (cdSee(205, 2060, 200)) {   // termas: burbujas, brillos y dos bañistas asomados
+      for (const [j, [x, y, r]] of D.termas.entries()) for (let i = 0; i < (low ? 2 : 4); i++) { const c = t * 0.6 + srnd(i + j * 5, 1811), f = c % 1, n = Math.floor(c), a = srnd(n + i * 3 + j, 1812) * TAU, d = Math.sqrt(srnd(n + i * 3 + j, 1813)) * r * 0.8; g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = '#ffffff'; g.lineWidth = 1.4; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1.5 + f * 8, 0, TAU); g.stroke(); } g.globalAlpha = 1; V(3, ftWalk([[60, 2100], [66, 2020], [110, 1950]], t, 14), 0.5, 5); V(0, [338, 2024, 2.6 + 0.08 * Math.sin(t), false], 0.5, 1);
+    }
+    if (cdSee(1080, 3010, 200)) {   // las antenas escuchan: pulsos que bajan del cielo y onda en la pantalla
+      V(1, [1106, 3092, -Math.PI / 2 + 0.06 * Math.sin(t * 2), false], 0.52, 7); G(); for (const [i, [x, y, w]] of [[988, 2966, 62], [1134, 2938, 48], [1188, 3044, 36]].entries()) { for (let k = 0; k < 3; k++) { const f = 1 - (t * 0.5 + k / 3 + i * 0.2) % 1; g.globalAlpha = 0.55 * Math.sin(Math.PI * f); g.strokeStyle = '#a8f0ff'; g.lineWidth = 2; g.beginPath(); g.arc(x, y, w * 0.95 * f + 2, 0, TAU); g.stroke(); } L('255,120,100', x, y, 16, 0.4 + 0.4 * (Math.sin(t * 4 + i * 2) > 0.4)); } const [X, Y] = D.consola; g.globalAlpha = 0.95; g.strokeStyle = '#d8ffe8'; g.lineWidth = 1.6; g.beginPath(); for (let k = 0; k <= 18; k++) g[k ? 'lineTo' : 'moveTo'](X - 18 + k * 2, Y - 2 + Math.sin(k * 0.9 + t * 9) * 5 * Math.sin(k / 18 * Math.PI) * (0.4 + 0.6 * Math.abs(Math.sin(t * 1.3)))); g.stroke(); g.restore(); g.globalAlpha = 1;
+    }
+    if (cdSee(2150, 3015, 200)) { ftWalker(g, HOJA, 650, 650, 250, [2050, 3030, -2 + 0.05 * Math.sin(t * 0.8), false], t, 0.36, 0.5, 9); ftWalker(g, HOJA, 650, 650, 250, ftWalk([[2230, 3110], [2130, 3125], [2060, 3100]], t, 15), t, 0.38, 0.5, 11); G(); for (let i = 0; i < (low ? 4 : 10); i++) { const f = (t * 0.17 + i / 10) % 1, a = srnd(i, 1821) * TAU, d = 30 + srnd(i, 1822) * 110; L(i % 2 ? '150,230,255' : '215,170,255', 2150 + Math.cos(a) * d + Math.sin(f * 6 + i) * 8, 3015 + Math.sin(a) * d - f * 50, 7, 0.9 * Math.sin(Math.PI * f)); } g.restore(); g.globalAlpha = 1; }   // ciervos que velan a sus crías
+  };
   FT.sanctum = {
     bg: '#3f7a4a', copa: copas,
     ground(g, t, low) {
@@ -287,6 +316,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
         g.globalAlpha = 0.45 + 0.2 * Math.sin(t * 2) + ec * 0.3; g.drawImage(cdSoft('140,255,200'), 2790 - 66, 420 - 66, 132, 132); g.globalAlpha = 0.3 + ec * (0.4 + 0.2 * Math.sin(t * 3)); g.drawImage(cdSoft('60,255,160'), 2790 - 190, 420 - 190, 380, 380); g.restore();
       }
       GEN.forEach(([k, P], i) => ftWalker(g, 'gente', 65 + (k % 8) * 130, 65 + (k >> 3) * 130, 130, ftWalk(P, t + i * 7, k > 6 ? 40 : 26), t, k > 6 ? 0.4 : 0.52, 1, i));   // vecinos del refugio
+      rinS(g, t, low);
       CIE.forEach((P, i) => ftWalker(g, HOJA, 650, 650, 250, ftWalk(P, t + i * 7, 30), t, 0.36, 0.5, i));   // ciervos lunares
       if (game.ecl > 0.01) eclipse(g, t, game.ecl, low);
       const e = game.ecl || 0, S = SANC, pul = 0.5 + 0.5 * Math.sin(t * (2 + e * 4));
@@ -306,7 +336,7 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
       for (let i = 0; i < 18; i++) { const [hx, hy] = HIVES[i % 6], u = t * (0.9 + srnd(i, 541)) + i * 2.1, x = hx + Math.cos(u) * (18 + 16 * Math.sin(u * 0.37 + i)), y = hy + Math.sin(u * 1.3) * 22; if (!cdSee(x, y, 20)) continue; g.fillStyle = '#2b1a0c'; g.beginPath(); g.arc(x, y, 1.9, 0, TAU); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(x - 1, y, 1.4, 0, TAU); g.fill(); }   // abejas
       g.globalCompositeOperation = 'lighter';   // luz verde que sube del vórtice
       if (cdSee(2790, 420, 340)) for (let i = 0; i < 26; i++) { const c = t * 0.22 + srnd(i, 551), f = c % 1, a = srnd(i, 552) * TAU + t * 0.5 + f * 2, r = 120 * (1 - f) + 12, x = 2790 + Math.cos(a) * r, y = 420 + Math.sin(a) * r - f * 70, s = 3 + 6 * (1 - f); g.globalAlpha = 0.9 * Math.sin(Math.PI * f); g.drawImage(cdSoft('130,255,190'), x - s, y - s, s * 2, s * 2); }
-      g.globalCompositeOperation = 'source-over'; ftSmoke(g, 440, 2745, t, '210,205,215', 0.8, 0.3); ftFog(g, t, 0, 0, 3200, 520, '190,180,240', 0.13, 12, 561); ftFog(g, t, 0, 2700, 3200, 3200, '170,220,230', 0.13, 12, 571);
+      g.globalCompositeOperation = 'source-over'; if (cdSee(205, 2060, 260)) for (const [j, [x, y, r]] of (FT_DATA.sanctum.termas || []).entries()) ftSmoke(g, x, y, t, '245,240,250', r / 78, j * 0.14); ftSmoke(g, 440, 2745, t, '210,205,215', 0.8, 0.3); ftFog(g, t, 0, 0, 3200, 520, '190,180,240', 0.13, 12, 561); ftFog(g, t, 0, 2700, 3200, 3200, '170,220,230', 0.13, 12, 571);
     },
   };
 }

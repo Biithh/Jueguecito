@@ -2013,6 +2013,7 @@ function drawBullet(b, cx, cy) {
       break;
     }
     case 'sball': case 'bbreak': {   // bola de acero de Gyro (y la gigante de la ulti) con ondas de rotación
+      if (gyBola(ctx, x, y, b.r, a, b.style === 'bbreak')) break;
       const big = b.style === 'bbreak', R = b.r, sp = game.t * (big ? 6 : 22);
       ctx.save(); ctx.translate(x, y);
       ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = big ? 'rgba(250,204,21,.45)' : 'rgba(74,222,128,.4)'; ctx.lineWidth = 2; for (let k = 1; k <= 3; k++) { efCirc(ctx, 0, 0, R * (1 + k * 0.28 + (game.t * 2 % 0.28))); } ctx.globalCompositeOperation = 'source-over';

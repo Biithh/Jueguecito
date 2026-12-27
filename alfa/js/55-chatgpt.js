@@ -61,6 +61,9 @@ function gtVoiceFx(Q, cx, cy) {
   for (let i = 0; i < N; i++) { const a = i / N * TAU, h = (6 + 18 * Math.abs(Math.sin(t * 7 + i * 1.7) * Math.sin(t * 3.1 + i * 0.6)) + kick * 16) * k, r0 = Q.r + 22; g.strokeStyle = i % 2 ? `rgba(${GT_W},${0.75 * k})` : `rgba(${GT_B},${0.8 * k})`; g.lineWidth = 3; efPua(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * (r0 + h), y + Math.sin(a) * (r0 + h)); }
   g.globalAlpha = 0.25 * k; g.strokeStyle = `rgb(${GT_B})`; g.lineWidth = 2; efAlcance(g, x, y, R); g.globalAlpha = 1;   // alcance
 }
+const gtNube = (V, n, j) => efEstHoja('gtnube' + j, 160, (q, H) => {   // voluta blanca con la panza azulada
+  q.drawImage(V, (1 + j) * n, 0, n, n, -H, -H, H * 2, H * 2); q.globalCompositeOperation = 'source-atop'; const G = q.createLinearGradient(0, -H, 0, H); G.addColorStop(0, '#ffffff'); G.addColorStop(0.55, '#f2f8ff'); G.addColorStop(1, '#9cc4f7'); q.globalAlpha = 0.82; q.fillStyle = G; q.fillRect(-H, -H, H * 2, H * 2); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over';
+});
 function gtVoiceAir(Q, cx, cy) {   // la esfera: nubes azules y blancas que giran por dentro y respiran
   if (!(Q.voice > 0)) return; const st = Q._gt || {}, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, (t - (st.on || t)) / 0.4 + 0.01) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3);
   const R = (Q.r + 13) * (1 + 0.08 * Math.sin(t * 5) + kick * 0.18);
@@ -68,11 +71,14 @@ function gtVoiceAir(Q, cx, cy) {   // la esfera: nubes azules y blancas que gira
     const H = Z / 2, r = H - 3; let G = q.createRadialGradient(H, H, 0, H, H, r); G.addColorStop(0, 'rgba(226,240,255,.10)'); G.addColorStop(0.62, 'rgba(120,175,255,.16)'); G.addColorStop(0.86, 'rgba(40,92,220,.62)'); G.addColorStop(0.97, 'rgba(18,48,150,.9)'); G.addColorStop(1, 'rgba(18,48,150,0)'); q.fillStyle = G; q.fillRect(0, 0, Z, Z);
     q.beginPath(); q.arc(H, H, r * 0.97, 0, TAU); q.clip(); G = q.createRadialGradient(H * 1.22, H * 1.5, 0, H * 1.22, H * 1.5, r * 0.75); G.addColorStop(0, 'rgba(190,226,255,.75)'); G.addColorStop(1, 'rgba(150,205,255,0)'); q.fillStyle = G; q.fillRect(0, 0, Z, Z);
     q.filter = 'blur(2.5px)'; q.fillStyle = 'rgba(255,255,255,.95)'; q.beginPath(); q.ellipse(H * 0.66, H * 0.56, r * 0.34, r * 0.19, -0.72, 0, TAU); q.fill(); q.beginPath(); q.ellipse(H * 0.44, H * 0.98, r * 0.09, r * 0.05, -1.3, 0, TAU); q.fill(); q.filter = 'none'; });
-  g.save(); g.globalAlpha = 0.32 * k; g.drawImage(cdSoft('0,0,0'), x - R * 1.15 + 5, y - R * 1.05 + 10, R * 2.4, R * 2.4); g.globalAlpha = 0.85 * k; g.beginPath(); g.arc(x, y, R * 0.96, 0, TAU); g.clip();
-  g.fillStyle = '#4f8df5'; g.fillRect(x - R, y - R, R * 2, R * 2); const V = artGet('fx-humo'), n = V ? V.naturalHeight / 2 : 0;
-  for (let i = 0; i < 5; i++) { const a = t * (0.5 + i * 0.17) * (i % 2 ? -1 : 1) + i * 1.6, d = R * (0.3 + 0.12 * i), s = R * (1.5 - i * 0.13); g.globalAlpha = (i % 2 ? 0.5 : 0.38) * k; if (V) { g.save(); g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(a * 1.3 + i); g.drawImage(V, (2 + i % 2) * n, 0, n, n, -s, -s, s * 2, s * 2); g.restore(); } else g.drawImage(rkGlowSpr(GT_W), x + Math.cos(a) * d - R, y + Math.sin(a) * d - R, R * 2, R * 2); }   // nubes de verdad que giran en sentidos contrarios
+  g.save(); g.globalAlpha = 0.5 * k; g.drawImage(cdSoft('70,140,255'), x - R * 1.9, y - R * 1.9, R * 3.8, R * 3.8); g.globalAlpha = 0.32 * k; g.drawImage(cdSoft('0,0,0'), x - R * 1.15 + 5, y - R * 1.05 + 10, R * 2.4, R * 2.4); g.globalAlpha = 0.85 * k; g.beginPath(); g.arc(x, y, R * 0.96, 0, TAU); g.clip();
+  const cielo = g.createLinearGradient(x - R * 0.5, y - R, x + R * 0.4, y + R); cielo.addColorStop(0, '#1746c9'); cielo.addColorStop(0.5, '#2f7df2'); cielo.addColorStop(1, '#a8dcff'); g.fillStyle = cielo; g.fillRect(x - R, y - R, R * 2, R * 2); const V = artGet('fx-humo'), n = V ? V.naturalHeight / 2 : 0;
+  for (let i = 0; i < 6; i++) {   // nubes de verdad que cruzan el cielo a distinta altura, con hueco entre ellas para que se vea el azul
+    const v = (t * (0.16 + 0.05 * (i % 3)) + i * 0.37) % 1, s = R * (0.62 + 0.3 * srnd(i, 5501)), px = x + (v * 2 - 1) * R * 1.5, py = y + (srnd(i + Math.floor(t * (0.16 + 0.05 * (i % 3)) + i * 0.37) * 7, 5502) * 2 - 1) * R * 0.75 + 4 * Math.sin(t * 1.7 + i); if (!V) { g.globalAlpha = 0.7 * k; g.drawImage(cdSoft('255,255,255'), px - s, py - s * 0.6, s * 2, s * 1.2); continue; }
+    g.save(); g.translate(px, py); g.scale(1, 0.62); g.globalAlpha = 0.95 * k * Math.min(1, Math.sin(v * Math.PI) * 2.2); g.drawImage(gtNube(V, n, i % 3), -s, -s, s * 2, s * 2); g.restore();
+  }
   g.restore(); g.globalAlpha = k; g.drawImage(ef, x - R, y - R, R * 2, R * 2);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * k; g.drawImage(rkGlowSpr(GT_B), x - R * 2.2, y - R * 2.2, R * 4.4, R * 4.4); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- capas

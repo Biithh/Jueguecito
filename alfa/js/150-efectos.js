@@ -321,6 +321,10 @@ function efCabezaAgua(g, Q, cx, cy) {   // cabeza de la sierpe de agua vista des
   }), x = Q.x - cx, y = Q.y - cy, H = Q._agH, t = game.t; if (H && H.length > 2) { const p = H[Math.max(0, H.length - 4)]; if (Math.hypot(Q.x - p[0], Q.y - p[1]) > 12) Q._agA = Math.atan2(Q.y - p[1], Q.x - p[0]); }
   const a = (Q._agA ?? Q.angle ?? 0) + 0.06 * Math.sin(t * 11), al = Math.min(1, (Q.rush.total - Q.rush.t) * 6 + 0.1); g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al; const im = artGet('fx-espuma');
   if (im) for (let i = 0; i < 7; i++) { const b = Math.PI + (i - 3) * 0.42, d = 34 + 5 * Math.sin(t * 13 + i * 1.8); g.save(); g.translate(Math.cos(b) * d * 0.7, Math.sin(b) * d); g.rotate(b + Math.PI / 2 + 0.2 * Math.sin(t * 9 + i)); g.drawImage(im, (i % 4) * 256, 0, 256, 158, -30, -30, 60, 37); g.restore(); }
+  for (let i = 0; i < (OPT.fx === 'bajo' ? 8 : 20); i++) {   // gotas que la cabeza va apartando: salen de los carrillos y se quedan atrás
+    const q = t * 2.3 + srnd(i, 5161), v = q % 1, k = Math.floor(q) * 31 + i, s = i & 1 ? 1 : -1, x = 34 - 26 * srnd(k, 5162) - v * (70 + 60 * srnd(k, 5163)), y = s * (40 + v * (26 + 54 * srnd(k, 5164))), z = (3.2 + 4.6 * srnd(k, 5165)) * Math.min(1, v * 6) * (1 - v * v), L = z * (2 + 2.4 * (1 - v)), b = Math.atan2(s * 60, -110);
+    if (z < 0.4) continue; g.save(); g.translate(x, y); g.rotate(b); for (const [o, c] of [[1.3, '#0a4a86'], [1, i % 3 ? '#6fc8f7' : '#d9f5ff']]) { g.fillStyle = c; g.beginPath(); g.moveTo(-L * o, 0); g.quadraticCurveTo(-z * 0.4, -z * o * 0.9, z * 0.5, -z * o * 0.72); g.quadraticCurveTo(z * o * 1.5, 0, z * 0.5, z * o * 0.72); g.quadraticCurveTo(-z * 0.4, z * o * 0.9, -L * o, 0); g.fill(); } g.fillStyle = '#fff'; g.beginPath(); g.ellipse(z * 0.35, -z * 0.28, z * 0.34, z * 0.17, 0, 0, TAU); g.fill(); g.restore();
+  }
   g.lineCap = 'round'; for (const s of [1, -1]) for (const [c, w] of [['#073a6b', 5], ['#d9f5ff', 2.6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(47, s * 10); g.bezierCurveTo(40, s * (34 + 6 * Math.sin(t * 9)), 4, s * (40 + 9 * Math.sin(t * 9 - 1)), -34, s * (50 + 13 * Math.sin(t * 9 - 2))); g.stroke(); }
   g.drawImage(S, -92 * 0.94, -100 * 0.94, 200 * 0.94, 200 * 0.94); g.restore();
 }
@@ -908,7 +912,8 @@ function efProton(g, x0, y0, xc, yc, x1, y1, w, t) {   // rayo de protones que s
   const tr = (P, s, z, al) => { g.strokeStyle = s; g.lineWidth = z; g.globalAlpha = al; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
   g.save(); g.lineCap = g.lineJoin = 'round'; for (let k = 0; k < 3; k++) { const P = hebra(k, 1, 0.052); tr(P, '#c8380a', w * 0.42, 0.4); tr(P, '#f0620e', w * 0.24, 0.75); } g.globalCompositeOperation = 'lighter'; const gl = cdSoft('255,110,24'); g.globalAlpha = 0.34; for (let i = 0; i <= n; i += 2) { const p = pt(i / n, 0), s = w * (1.5 + 0.25 * Math.sin(i * 1.3 + t * 30)); g.drawImage(gl, p[0] - s, p[1] - s, s * 2, s * 2); }
   for (let k = 0; k < 3; k++) { const P = hebra(k, 1, 0.052); tr(P, '#ff6a12', w * 0.16, 0.45); tr(P, '#ffd08a', w * 0.05, 0.9); }
-  tr(hebra(5, 0.45, 0.03), '#fff3d8', w * 0.13, 0.9); if (!low) for (let k = 0; k < 4; k++) { const s = Math.floor(t * 20) + k * 31, u = 0.04 + 0.78 * srnd(s, 3231), A = pt(u, amp(u) * (k % 2 ? 1.1 : -1.1)), B = pt(Math.min(1, u + 34 / L + 0.05), amp(u) * (k % 2 ? -1.3 : 1.3)); efRelamp(g, A[0], A[1], B[0], B[1], '90,170,255', s * 0.7, 0.95, w * 0.13, 9, 1); }
+  tr(hebra(5, 0.45, 0.03), '#fff3d8', w * 0.13, 0.9); if (w < 16) for (const k of [7, 8]) { const P = hebra(k, 1.25, 0.07); tr(P, '#2f7bff', w * 0.17, 0.75); tr(P, '#cfe6ff', w * 0.07, 0.95); }   // haz fino: las venas azules van trenzadas
+  else if (!low) for (let k = 0; k < 4; k++) { const s = Math.floor(t * 20) + k * 31, u = 0.04 + 0.78 * srnd(s, 3231), A = pt(u, amp(u) * (k % 2 ? 1.1 : -1.1)), B = pt(Math.min(1, u + 34 / L + 0.05), amp(u) * (k % 2 ? -1.3 : 1.3)); efRelamp(g, A[0], A[1], B[0], B[1], '90,170,255', s * 0.7, 0.95, w * 0.13, 9, 1); }
   g.restore(); efBola(g, x0, y0, w * 0.42, '#ff8a22', 0.9, t * 2); efBola(g, x1, y1, w * 0.66, '#ff8a22', 1, -t * 3); g.globalAlpha = 1; return true;
 }
 
