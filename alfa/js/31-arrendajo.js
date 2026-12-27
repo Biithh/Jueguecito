@@ -72,7 +72,7 @@ function arShoutFx(Q, cx, cy) {
     // «OOOOOH!» gigante curvado sobre el frente de cada oleada
     if (p > 0.06 && p < 0.9) { const word = 'OOOOOOH!', n = word.length, fs = Math.round(20 + r * 0.07), tx = -Math.sin(a), flip = Math.abs(tx) > 0.3 ? tx < 0 : Math.cos(a) < 0;   // letras siempre derechas, y se lee de izquierda a derecha o de arriba abajo
       g.font = `900 ${fs}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
-      for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * Math.min(0.17, 46 / Math.max(60, r)), wob = Math.sin(game.t * 30 + i) * 2; g.save(); g.translate(x + Math.cos(b) * (r - fs * 0.6) , y + Math.sin(b) * (r - fs * 0.6) + wob); g.rotate(Math.sin(i * 2.1 + game.t * 14) * 0.13); g.globalAlpha = Math.min(1, (1 - p) * 2.2); const ch = word[flip ? n - 1 - i : i]; g.lineWidth = 5; g.strokeStyle = '#1e3a8a'; g.strokeText(ch, 0, 0); g.fillStyle = w === 1 ? '#fde68a' : '#f0f9ff'; g.fillText(ch, 0, 0); g.restore(); } }
+      for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * Math.min(0.17, 46 / Math.max(60, r)), wob = Math.sin(game.t * 30 + i) * 2; g.save(); g.translate(x + Math.cos(b) * (r - fs * 0.6) , y + Math.sin(b) * (r - fs * 0.6) + wob); g.rotate(Math.sin(i * 2.1 + game.t * 14) * 0.13); g.globalAlpha = Math.min(1, (1 - p) * 2.2); const LT = efLetra(word[flip ? n - 1 - i : i], w === 1 ? '#ffc93c' : '#5fb2ff'), ez = fs / 48 * (1.08 + 0.12 * Math.sin(game.t * 22 - i * 0.9)); g.scale(ez, ez); g.drawImage(LT.c, -LT.c.width / 2, -LT.c.height / 2); g.restore(); } }
   }
   // Rigby aparece a su lado y grita con él (siempre lo hacen juntos)
   arRigbyCameo(g, Q, x, y, a, dt);

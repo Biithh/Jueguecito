@@ -220,17 +220,25 @@ def picos(X, Y):   # cumbres con aristas que bajan hasta el llano y se bifurcan:
         dx, dy = X-x, Y-y; d = np.hypot(dx, dy); a = (np.arctan2(dy, dx)+.22*n0+.05*np.sin(d*.035+i)) % TAU; e = np.concatenate([[an[-1]-TAU], an, [an[0]+TAU]]); l = np.array([lar[-1], *lar, lar[0]]); k = np.clip(np.searchsorted(e, a)-1, 0, n); u = (a-e[k])/(e[k+1]-e[k]); L = l[k]*(1-u)+l[k+1]*u
         s1 = np.abs(u*2-1); s2 = np.abs((u*2 % 1)*2-1); s3 = np.abs((u*6 % 1)*2-1); f = np.clip(d/r, 0, 1); q = r*L*(1.1-.3*(1-s1**.8)*np.clip(f*2.4, .3, 1)+.1*(s2-.5)*np.clip(f*3-.6, 0, 1)+.12*n0); t = 1-d/q
         H_ = .8*h*np.where(t > 0, t**1.32, t*.25)+3.4*(s3-.5)*np.clip(f*3-.8, 0, 1)*np.clip(t*4, 0, 1); C = np.where(H_ > H, np.clip(t, 0, 1)*(.8+.2*h/330)+.16*(s1-.5), C); H = np.maximum(H, H_)
-    return H+(5*fnoise(X, Y, .035, 46, 3)+2.5*fnoise(X, Y, .1, 47, 2))*np.clip((H-4)/40, 0, 1), C
+    rg = 1-np.abs(fnoise(X, Y, .03, 48, 3)); return H+(5*fnoise(X, Y, .035, 46, 3)+1.6*fnoise(X, Y, .1, 47, 2)+9*(rg-.72)*np.clip(C*2, 0, 1))*np.clip((H-4)/40, 0, 1), C
 mont0 = lambda X, Y: picos(X, Y)[0]
 def mont(X, Y):   # la montaña con el patio excavado y sus paredes de hielo
     d = shapely.distance(PAT, shapely.points(X, Y)); return np.minimum(mont0(X, Y), np.where(d <= 0, -14, 2+d*3.4+4*np.sin(d*.4)*(d < 40)))
 def helado_():
     def cf(X, Y, Z):
-        C = picos(X, Y)[1]; n1, n2, n3 = fnoise(X, Y, .02, 31, 3), fnoise(X, Y, .07, 33, 2), fnoise(X, Y, .19, 34, 2); c = ramp(np.clip(.45+n1*.5+.35*n2+.3*n3+.14*np.sin(Z*.21+n1*3), 0, 1), [(0, '#4a6aa4'), (.35, '#6388c0'), (.7, '#8bb0de'), (1, '#b4d0ee')])   # roca helada con estratos
-        k = np.clip(np.maximum((C+.2*n1+.14*n2+.08*n3-.34)*6, (46-Z+20*n2+16*n1)*.05), 0, 1)[..., None]; return c*(1-k)+lin('#d2dff0')*k   # nieve en las cumbres y al pie
+        st = X[0, 1]-X[0, 0]
+        def borra(A, n):   # media móvil en las dos direcciones, dos pasadas
+            for _ in range(2):
+                for e in (0, 1): B_ = np.cumsum(np.pad(A, [(n+1, n) if q == e else (0, 0) for q in (0, 1)], mode='edge'), axis=e); A = (np.take(B_, range(2*n+1, B_.shape[e]), e)-np.take(B_, range(0, B_.shape[e]-2*n-1), e))/(2*n+1)
+            return A
+        gy, gx = np.gradient(borra(np.maximum(Z, -4), int(9/st)), st); pe = np.hypot(gx, gy); fy, fx = np.gradient(borra(Z, 1), st); pf = np.hypot(fx, fy); alto = np.clip(Z/40, 0, 1); C = picos(X, Y)[1]; n1, n2, n3 = fnoise(X, Y, .012, 31, 3), fnoise(X, Y, .05, 33, 3), fnoise(X, Y, .24, 34, 2); th = np.arctan2(gy, gx)
+        es = .5+.5*np.sin(Z*.16+n1*5+1.6*n2); c = ramp(np.clip(.16+.5*es+.2*n2+.12*n3, 0, 1), [(0, '#34507f'), (.35, '#4f74aa'), (.7, '#7ba0cf'), (1, '#a9c8e6')])*(1-.3*np.clip((np.sin(Z*.52+n1*9+2*n2)-.72)*3.6, 0, 1))[..., None]   # roca helada en estratos: bandas que siguen la altura, con juntas oscuras
+        u = pe*.8+pf*.2-(1.02+.3*n1+.13*n2+.05*n3)+.2*np.cos(th-.9)-1.5*np.clip(C-.58, 0, 1); k = 1-np.clip(u*5.5+.5, 0, 1); k = np.maximum(k, np.clip((21-Z+13*n2+7*n1)*.11, 0, 1)); k = np.where(alto < .02, 1, k)[..., None]   # la nieve se queda donde la pendiente la deja y resbala de las paredes, más en la ladera del viento
+        som = (1-.13*np.clip(np.cos(th-3.9), 0, 1)*np.clip(pe, 0, 1)*alto-.05*np.clip(-n2, 0, 1)*alto)[..., None]
+        return c*(1-k)+lin('#d2dff0')*som*k
     NV = mat('nieve', .7, noise=.04, ao=.3); hielo = mat('hielo', .5, noise=.05, nscale=3, bump=.3, bscale=9, ao=.7)
-    terrain(940, -90, 2300, 560, 3, mont, cf, hielo, smooth=True, mask=lambda X, Y: mont0(X, Y) > -3)
-    for a, b in ((-90, 620), (2600, 3300)): terrain(a, -90, b, 300, 3.5, mont0, cf, hielo, smooth=True, mask=lambda X, Y: mont0(X, Y) > -3)
+    terrain(940, -90, 2300, 560, 1.5, mont, cf, hielo, smooth=True, mask=lambda X, Y: mont0(X, Y) > -3)
+    for a, b in ((-90, 620), (2600, 3300)): terrain(a, -90, b, 300, 1.8, mont0, cf, hielo, smooth=True, mask=lambda X, Y: mont0(X, Y) > -3)
     M0 = lambda x, y: float(mont0(np.array([float(x)]), np.array([float(y)]))[0]); HZ = lambda x, y: float(mont(np.array([float(x)]), np.array([float(y)]))[0])
     hoyo(PAT); slab(PAT.buffer(3), -10, -3, '#7fb4e2', stone(), 1); IC = ['#cfe8fb', '#b6daf6', '#dff1fd', '#a3cdf0']; x, y = 1600, 338
     for k, (r0, r1, n) in enumerate([(30, 54, 12), (54, 78, 18), (78, 101, 26)]): ringstones(x, y, r0, r1, n, -4, 6, IC if k != 1 else ['#8fc4ee', '#7db6e6'], off=(k % 2)*.5, b=2, m=gloss())
@@ -250,7 +258,10 @@ def helado_():
     solmasa(unary_union([sbox(a-7.5, b-7.5, a+7.5, b+7.5) for a, b in zip(XX[hz], YY[hz])]).buffer(6).buffer(-4), 24)
     for reg in LAGOS:
         hoyo(reg); pool(reg.buffer(5), 9, water('hielo2', '#4f9ed6', '#a9dcf5', '#f2fbff', scale=.9, wave=.05, rough=.05), 34); ln = reg.exterior
-        for i in range(int(ln.length/26)): p = ln.interpolate(i*26+RNG.uniform(-6, 6)); B(mat('nieve', .7, noise=.04, ao=.3), True).add(tr(ball(RNG.uniform(9, 16), 14), p.x, p.y, gz(p.x, p.y)-4, s=1), '#f2f8ff')
+        shapely.prepare(reg); DS = lambda X, Y: shapely.distance(ln, shapely.points(X, Y))*np.where(shapely.contains_xy(reg, X, Y), -1, 1); a0, b0, a1, b1 = reg.buffer(46).bounds   # ventisquero en la orilla: cornisa de nieve ondulada con el canto de hielo azul; las bolas parecían un collar
+        def ori(X, Y, reg=reg): d = DS(X, Y)+4*fnoise(X, Y, .035, 71, 3); n = .5+.5*fnoise(X, Y, .018, 72, 2); return base_h(X, Y)-3+(4+9*n)*sm((d+9)/9)*(1-sm((d-3)/(9+22*n*n)))
+        terrain(a0, b0, a1, b1, 1.6, ori, lambda X, Y, Z: ramp(np.clip((DS(X, Y)+4*fnoise(X, Y, .035, 71, 3)+10)/13+.1*fnoise(X, Y, .2, 73, 2), 0, 1), [(0, '#4f9ed0'), (.35, '#9fd0ee'), (.7, '#e4f1fc'), (1, '#e6eff9')]), mat('nieve', .7, noise=.04, ao=.3), mask=lambda X, Y: (DS(X, Y) > -15) & (DS(X, Y) < 40))
+        for i in range(int(ln.length/26)): RNG.uniform(-6, 6); RNG.uniform(9, 16)   # (gasta el azar de siempre)
     for x, y, s in CRIS:
         for i in range(6): a = RNG.uniform(0, TAU); L = s*RNG.uniform(.6, 1.2); k = RNG.uniform(.25, .7); b = (x+math.cos(a)*s*.2, y+math.sin(a)*s*.2); n = 6; R = s*.2; T = (b[0]+math.cos(a)*L*k, b[1]+math.sin(a)*L*k, L); V = [(b[0]+math.cos(j*TAU/n)*R, b[1]+math.sin(j*TAU/n)*R, 0) for j in range(n)]+[(b[0]+(T[0]-b[0])*.75+math.cos(j*TAU/n)*R*.8, b[1]+(T[1]-b[1])*.75+math.sin(j*TAU/n)*R*.8, L*.75) for j in range(n)]+[T]; B(gloss()).add((np.array(V)+np.array([0, 0, gz(x, y)-3]), [[j, (j+1) % n, n+(j+1) % n, n+j] for j in range(n)]+[[n+j, n+(j+1) % n, 2*n] for j in range(n)]), pick(['#7cc8f5', '#a6e0ff', '#5aa9e6', '#c8efff']))
         sol(x, y, s*.42); luz(x, y, s*2, '120,200,255', .1)

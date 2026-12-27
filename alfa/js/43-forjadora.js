@@ -56,6 +56,12 @@ function glHL(g, path, o) {
     const n = im.naturalWidth / 4;
     if (b < 1) { path(g); const L = o.L || R * 7; g.setLineDash([L * clamp(b / 0.55, 0, 1), L]); g.lineJoin = 'round'; g.globalAlpha = al * 0.5 * (1 - fa); g.strokeStyle = `rgb(${GL_G})`; g.lineWidth = 6 / s; g.stroke(); g.globalAlpha = al * Math.min(1, (1 - b) * 2); g.strokeStyle = `rgb(${GL_L})`; g.lineWidth = 2 / s; g.stroke(); g.setLineDash([]); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = fa * 0.95; for (const [k, X, Y, w, h] of path.art) g.drawImage(im, (k % 4) * n, (k >> 2) * n, n, n, X - w / 2, Y - h / 2, w, h);
+    if (o.nucleo && fa > 0.1) {   // construcciones enormes: luz de arriba, sombra al otro lado y energía que circula por dentro
+      const t = o.t === undefined ? game.t : o.t, ro = -(o.rot || 0), c = Math.cos(ro - 2.36) * R, d = Math.sin(ro - 2.36) * R; g.save(); path(g); g.clip();
+      const L = g.createLinearGradient(c, d, -c, -d); L.addColorStop(0, 'rgba(210,255,228,.42)'); L.addColorStop(0.42, 'rgba(120,255,180,0)'); L.addColorStop(1, 'rgba(0,28,14,.62)'); g.globalAlpha = fa; g.fillStyle = L; g.fillRect(-190, -90, 260, 180);
+      g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 6; i++) { const f = (t * (0.7 + i * 0.07) + i / 6) % 1, X = -175 + 200 * f, w = 26 + 14 * (i % 3); g.globalAlpha = fa * 0.7 * Math.sin(f * Math.PI); g.drawImage(cdSoft('150,255,200'), X - w, (i % 2 ? 1 : -1) * 4 * (1 - f) - 13, w * 2, 26); }   // del mango al corazón
+      const pu = 0.5 + 0.5 * Math.sin(t * 9); g.globalAlpha = fa * (0.5 + 0.4 * pu); g.drawImage(cdSoft('190,255,220'), -46 - 8 * pu, -46 - 8 * pu, 92 + 16 * pu, 92 + 16 * pu); for (const q of [-1, 1]) { g.globalAlpha = fa * 0.55 * (1 - pu * 0.6); g.drawImage(cdSoft('110,255,170'), -52, q * 62 - 24, 104, 48); } g.restore();
+    }
     if (fa > 0.2 && path.art.length && OPT.fx !== 'bajo') {   // reflejo que la recorre
       const ph = (((o.t === undefined ? game.t : o.t) * 0.8 + (o.ph || 0)) % 1.7) - 0.35; g.save(); path(g); g.clip(); g.rotate(-(o.rot || 0) - 0.75); g.globalCompositeOperation = 'lighter'; g.globalAlpha = fa * 0.28; g.fillStyle = '#d8ffe8'; g.fillRect(-R * 1.4 + ph * R * 2.2, -R * 2, R * 0.26, R * 4); g.fillRect(-R * 1.4 + ph * R * 2.2 + R * 0.36, -R * 2, R * 0.08, R * 4); g.restore();
     }
@@ -436,7 +442,7 @@ function glCageFx(Q, cx, cy, air) {
 }
 
 // ---------------------------------------------------------------- ulti: juramento + martillo gigante que se construye en el aire y cae
-const GL_OATH = ['En el día más brillante,', 'en la noche más oscura,', 'ningún mal escapará de mi vista…', '¡TEMED MI LUZ!'];
+const GL_OATH = '¡Temed mi luz!';
 function glHammerCast(Q, mx, my) {
   glRingFlash(Q); const rp = glRingPos(Q); rkRing(rp.x, rp.y, 6, 60, 0.4, 4, GL_L, 0); glBits(rp.x, rp.y, 12, 200);
   game.flash = Math.max(game.flash || 0, 0.08);
@@ -495,34 +501,26 @@ function glUltAir(m, cx, cy) {
       for (let i = 0; i < 12; i++) { const aa = i / 12 * TAU + 0.2, r1 = 170 + 50 * glH(i, 2), r0 = r1 + 60 + 40 * p; g.globalAlpha = 0.55 * p; efPua(g, x + Math.cos(aa) * r0, y + Math.sin(aa) * r0, x + Math.cos(aa) * r1, y + Math.sin(aa) * r1); }
       g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     }
-    glShape(g, hx, hy, a, sc, glBigHammerP, { R: 110, L: 1300, b, lines: glBigHammerL, h: 0, t: T * 1.5 });
+    glShape(g, hx, hy, a, sc, glBigHammerP, { R: 110, L: 1300, nucleo: 1, b, lines: glBigHammerL, h: 0, t: T * 1.5 });
     if (b > 0.6) { g.save(); g.translate(hx, hy); g.rotate(a + Math.PI / 2); g.globalCompositeOperation = 'lighter'; glSymbol(g, 0, 0, 30 * sc, 0.9 * clamp((b - 0.6) / 0.4, 0, 1)); g.restore(); g.globalCompositeOperation = 'source-over'; }
   } else if (m.glHam2) {
     if (m.t < 0.4) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.2 * (1 - m.t / 0.4); g.fillStyle = `rgb(${GL_G})`; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }
     if (Q && !Q.dead && m.t < 0.6) { const lx = Q.x - cx - Math.cos(a) * 46 + Math.sin(a) * 26, ly = Q.y - cy - Math.sin(a) * 46 - Math.cos(a) * 26; glShards(g, lx, ly, 16, m.t / 0.6, 12, 21, 0.9); }
     const T = m.t, sq = 1.2 + 0.09 * Math.exp(-T * 14), gone = clamp((T - 0.32) / 0.12, 0, 1);
     if (gone < 1) {
-      glShape(g, x, y, a, sq, glBigHammerP, { R: 110, L: 1300, al: (1 - gone) * (T > 0.22 ? (Math.floor(T * 36) % 2 ? 0.55 : 1) : 1), lines: glBigHammerL, h: 0, t: T * 1.5 });
+      glShape(g, x, y, a, sq, glBigHammerP, { R: 110, L: 1300, nucleo: 1, al: (1 - gone) * (T > 0.22 ? (Math.floor(T * 36) % 2 ? 0.55 : 1) : 1), lines: glBigHammerL, h: 0, t: T * 1.5 });
       g.save(); g.translate(x, y); g.rotate(a + Math.PI / 2); g.globalCompositeOperation = 'lighter'; glSymbol(g, 0, 0, 36, 0.9 * (1 - gone)); g.restore(); g.globalCompositeOperation = 'source-over';
     }
     const p = clamp((T - 0.34) / 0.75, 0, 1);
     if (p > 0) { glShards(g, x, y, 95, p, 34, 11, 2.4); glShards(g, x - Math.cos(a) * 130, y - Math.sin(a) * 130, 34, p, 12, 5, 1.3); }
   }
 }
-function glOathDraw(m, cx, cy) {   // el juramento encima de ella, verso a verso
+function glOathDraw(m, cx, cy) {   // el final del juramento, en el lado contrario al golpe para que la explosión no lo tape
   const Q = glOwnerAt(m.ox, m.oy); if (!Q) return;
-  const g = ctx, T = m.glHam ? m.t : 0.9 + m.t, x = Q.x - cx, y0 = Q.y - cy + Q.r + 122, fade = m.glHam2 ? clamp(1 - (m.t - 0.9) / 0.4, 0, 1) : 1;
+  const g = ctx, T = m.glHam ? m.t : 0.9 + m.t, x = clamp(Q.x - cx - clamp((m.x - Q.x) * 0.6, -70, 70), 110, VW - 110), y = Q.y - cy + (m.y > Q.y ? -1 : 1) * (Q.r + 50), fade = m.glHam2 ? clamp(1 - (m.t - 0.55) / 0.35, 0, 1) : 1, p = clamp(T / 0.28, 0, 1);
   if (fade <= 0) return;
-  g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.globalAlpha = 0.8 * fade * clamp(T / 0.2, 0, 1); for (const [w, h] of [[330, 104], [250, 84]]) g.drawImage(cdSoft('2,26,14'), x - w / 2, y0 - 25 - h / 2, w, h);   // velo oscuro: se lee también en la nieve
-  for (let i = 0; i < 4; i++) {
-    const st = i * 0.2, p = clamp((T - st) / 0.18, 0, 1); if (p <= 0) continue;
-    const last = i === 3, txt = GL_OATH[i], nch = Math.ceil(txt.length * p), yy = y0 - (3 - i) * 17 + (last ? 7 : 0), sz = last ? 22 : 13, pop = last ? rkBack(clamp((T - st) / 0.15, 0, 1)) : 1;
-    g.font = `italic 800 ${Math.round(sz * pop)}px Inter, Segoe UI, sans-serif`;
-    const s = txt.slice(0, nch);
-    g.globalAlpha = fade * (last ? 1 : 0.92); g.lineWidth = last ? 5 : 3.5; g.strokeStyle = 'rgba(2,20,10,.9)'; g.strokeText(s, x, yy);
-    if (last) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * fade; g.drawImage(rkGlowSpr(GL_G), x - 90, yy - 26, 180, 52); g.globalCompositeOperation = 'source-over'; g.globalAlpha = fade; }
-    g.fillStyle = last ? '#f0fdf4' : '#dcfce7'; g.fillText(s, x, yy);
-  }
+  const s = GL_OATH.slice(0, Math.ceil(GL_OATH.length * p)); g.save(); g.globalAlpha = 0.75 * fade * p; g.drawImage(cdSoft('2,26,14'), x - 130, y - 28, 260, 56);   // velo oscuro: se lee también en la nieve
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `italic 900 ${Math.round(21 * rkBack(p))}px Inter, Segoe UI, sans-serif`; g.lineJoin = 'round'; g.globalAlpha = fade; g.lineWidth = 5; g.strokeStyle = 'rgba(2,20,10,.92)'; g.strokeText(s, x, y); g.fillStyle = '#d9ffe9'; g.fillText(s, x, y);
   g.restore(); g.globalAlpha = 1;
 }
 

@@ -15,10 +15,18 @@ def bl(P_, z0, z1, col=MED, b=1.6, f=.7, m=None):   # pieza de luz con el canto 
     if f:
         q = G.buffer(-b*.9); [borde(p, z1+.2, f) for p in (q.geoms if hasattr(q, 'geoms') else [q]) if not p.is_empty]; [borde(list(h.coords)[:-1], z1+.2, f) for p in (q.geoms if hasattr(q, 'geoms') else [q]) for h in p.interiors]
 def caja(x0, y0, x1, y1, r=2): return sbx(x0+r, y0+r, x1-r, y1-r).buffer(r)
-def cabeza():   # local 96 × 156
-    bl(caja(-40, -56, 40, 56, 5), 4, 58, MED, 7, 1.2)
-    for s in (-1, 1): bl(caja(-48, *sorted((s*50, s*78)), 48, 7) if 0 else sbx(-48, min(s*50, s*78), 48, max(s*50, s*78)).buffer(-6).buffer(6), 0, 70, MED, 7, 1.5); bl(caja(-43, min(s*36, s*43), 43, max(s*36, s*43), 3), 40, 63, OSC, 2.4, .8)
-    bl(Point(0, 0).buffer(27, 40), 50, 62, OSC, 3, 1.4); [bl(caja(*q, 3), 50, 61, OSC, 2, .8) for q in ((-44, -20, -33, 20), (33, -20, 44, 20))]
+def talla(P_, z0, z1, d, col, col2):   # bloque tallado como una gema: base oscura, cuatro faldones y mesa clara
+    G = Polygon(P_) if isinstance(P_, list) else P_; n = 18
+    for i in range(n): slab(G.buffer(-d*i/n, join_style=2), z0+(z1-z0)*i/n, z0+(z1-z0)*(i+1)/n, mix(col, col2, (i/(n-1))**1.6), cr(), .15)
+    borde(G.buffer(-d*.96, join_style=2), z1+.2, .75)
+def cabeza():   # local 96 × 156: martillo de guerra tallado en luz, con el corazón encendido
+    oc = lambda w, a, b, c: Polygon([(-w+c, a), (w-c, a), (w, a+c), (w, b-c), (w-c, b), (-w+c, b), (-w, b-c), (-w, a+c)])
+    HO, ME = '#04743a', '#0fa653'; talla(oc(35, -58, 58, 6), 2, 40, 10, HO, ME); talla(oc(40, -38, 38, 10), 6, 56, 12, HO, '#2fd67c')
+    for s in (-1, 1):
+        talla(oc(48, *sorted((s*47, s*78)), 8), 0, 70, 12, HO, '#46e890'); bl(oc(41, *sorted((s*38, s*46)), 3), 20, 60, '#035026', 2, 0); borde(oc(38, *sorted((s*40, s*44)), 1.5), 60.6, .9)
+        [B(cr()).add(tr(lathe([(0, 0), (5.5, 1), (3.4, 5), (0, 8)], 6), x, s*62.5, 69), '#d6ffe6') for x in (-24, 0, 24)]; [B(fil(), True).add(tube([(s2*30, s*20, 56.6), (s2*22, s*31, 56.6), (s2*10, s*31, 56.6)], .7, 6), FIL) for s2 in (-1, 1)]
+    bl(Point(0, 0).buffer(25, 8), 50, 60, '#012312', 2.5, 1.2); B(glow(1.5), True).add(tr(lathe([(0, 0), (20, 0), (19, 4), (12, 9), (0, 11)], 8), 0, 0, 58), '#19c76a')
+    B(fil(), True).add(tr(torus(20.5, .8, 40, 6), 0, 0, 61), FIL)
 def mango():   # local 130 × 20, se estira
     B(cr(), True).add(cil(8, 8, 128, 1, -64, 0, 12), MED)
     for x in range(-56, 60, 14): B(hondo(), True).add(tr(torus(8.2, 1.7, 28, 8), x, 0, 12, tilt=('Y', math.pi/2)), OSC); B(fil(), True).add(tr(torus(8.5, .55, 28, 6), x+7, 0, 12, tilt=('Y', math.pi/2)), FIL)
@@ -76,6 +84,8 @@ def bloque(): bl(caja(-13, -9, 13, 9, 1.8), 0, 12, MED, 2.2, .45); bl(caja(-9, -
 # celda: pieza, escala, centro en x (JS: GL_ART en 43-forjadora.js)
 PIEZAS = [(cabeza, .7, 0), (mango, .85, 0), (puno, 4.6, -2.5), (guante, 2.8, -2), (sierra, 1.2, 0), (misil, 3.7, 1.6), (tripode, 2.4, 0), (cabezal, 3, 8), (coche, 1.62, 1), (canon, 1.85, 4), (iman, 2.9, 0), (cruz, 3.2, 0), (empunadura, 2.9, 11), (hoja, 1.1, 0), (farol, 2.4, 0), (bloque, 4, 0)]
 def piezas(out):
-    for i, (f, s, cx) in enumerate(PIEZAS): seed(30+i); grupo(f, 60+(i % 4)*120-cx*s, 60+(i//4)*120, 0, 0, s)
+    for i, (f, s, cx) in enumerate(PIEZAS):
+        if os.environ.get('SOLO', str(i)) != str(i): continue
+        seed(30+i); grupo(f, 60+(i % 4)*120-cx*s, 60+(i//4)*120, 0, 0, s)
     shoot(out, 0, 0, 480, 480, float(os.environ.get('ESC', 2.6)), int(os.environ.get('MU', 40)), alpha=True, expo=-.1)
 if __name__ == '__main__': correr('luzdura', [], {'piezas': piezas})

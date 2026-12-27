@@ -105,18 +105,35 @@ function drawGmBubble(Q, cx, cy) {   // burbuja personal (habilidad)
   drawGmBubbleBody(x, y, R, game.t, amp, al, Q.x * 0.01, Q.y * 0.01);
   drawGmDents(Q.x, Q.y, R, cx, cy, al);
 }
+function gmPetaloCristal(i) {   // pétalo tallado de la rosa grande: tres caras de cristal, canto encendido y nervio (i: vuelta, de fuera adentro)
+  return rkSpr('gmpc' + i, 192, (g, S) => {
+    g.translate(0, S / 2); const L = S * 0.96, w = S * 0.46, T = [['#ffd3e8', '#f27cb4', '#c13a82'], ['#ffc2df', '#ea5fa3', '#a92b72'], ['#ffb0d4', '#d9478f', '#8d1f60']][i];
+    const forma = () => { g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(L * 0.2, -w * 0.75, L * 0.62, -w * 1.12, L * 0.9, -w * 0.42); g.quadraticCurveTo(L * 0.94, -w * 0.12, L, 0); g.quadraticCurveTo(L * 0.94, w * 0.12, L * 0.9, w * 0.42); g.bezierCurveTo(L * 0.62, w * 1.12, L * 0.2, w * 0.75, 0, 0); g.closePath(); };
+    g.save(); forma(); g.clip(); const cara = (p, c, o) => { g.globalAlpha = o; g.fillStyle = c; g.beginPath(); for (const [x, y] of p) g.lineTo(x * L, y * w); g.closePath(); g.fill(); };
+    cara([[0, 0], [1, -1.2], [1, 1.2]], T[1], 0.62); cara([[0, 0], [0.5, -1.2], [1, -1.2], [0.66, -0.16]], T[0], 0.7); cara([[0, 0], [0.66, 0.2], [1, 1.2], [0.4, 1.2]], T[2], 0.62); cara([[0.66, -0.16], [1, -0.7], [1, 0.1]], '#fff2f9', 0.62); cara([[0.66, 0.2], [1, 0.1], [1, 0.75]], T[1], 0.7);
+    const G = g.createLinearGradient(0, 0, L, 0); G.addColorStop(0, 'rgba(90,10,60,.55)'); G.addColorStop(0.45, 'rgba(90,10,60,0)'); g.globalAlpha = 1; g.fillStyle = G; g.fillRect(0, -w * 1.3, L, w * 2.6); g.restore();
+    g.lineJoin = 'round'; g.globalAlpha = 0.9; g.strokeStyle = 'rgba(255,240,248,.9)'; g.lineWidth = S * 0.014; forma(); g.stroke(); g.globalAlpha = 0.5; g.lineWidth = S * 0.008; g.beginPath(); g.moveTo(L * 0.08, 0); g.lineTo(L * 0.66, -w * 0.02); g.lineTo(L * 0.97, 0); g.stroke();
+  });
+}
+function gmRosaCristal(g, x, y, R, t, al) {   // la rosa de Rose Quartz en el suelo: tres vueltas de pétalos que se abren una tras otra y un destello que las recorre
+  for (let v = 0; v < 3; v++) { const n = 9 - v * 2, im = gmPetaloCristal(v), r0 = R * [0.88, 0.62, 0.38][v], gi = t * 0.05 * (v % 2 ? -1 : 1) + v * 0.4;
+    for (let k = 0; k < n; k++) { const op = rkBack(clamp((t - 0.12 - v * 0.14 - k * 0.025) / 0.4, 0, 1)); if (op <= 0) continue; const a = gi + k * TAU / n, L = r0 * op, W = r0 * 0.92 * (0.4 + 0.6 * op), br = Math.max(0, Math.cos(a - t * 1.6));
+      g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = al * (0.42 + 0.34 * br * br * br); g.drawImage(im, 0, -W / 2, L, W); g.restore(); } }
+}
 function drawGmBigBubble(z, cx, cy) {   // burbuja gigante (ulti): z.t y z.seed vienen sincronizados
   const t = z.t, x = z.x - cx, y = z.y - cy, sc = rkBack(Math.min(1, t / 0.45)), endF = clamp((t - (z.life - 1.2)) / 1.2, 0, 1), R = z.r * sc;
   if (!z._gm) { z._gm = 1; rkGlow(z.x, z.y, 300, 0.4, GM_PINK); rkRing(z.x, z.y, 20, z.r * 1.15, 0.6, 8, GM_LIGHT, 0); gmPetals(z.x, z.y, 16, 320); game.shake = Math.max(game.shake, 6); }
   const amp = 0.06 * Math.exp(-t * 3) + endF * 0.025, al = endF > 0 ? 0.8 + 0.2 * Math.sin(t * (20 + endF * 30)) : 1, g = ctx;
   // suelo: luz rosa y la estrella amarilla de la camiseta
   g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.22 * al * Math.min(1, t * 3); g.drawImage(rkGlowSpr(GM_PINK), x - R, y - R, R * 2, R * 2);
-  efEstrella(g, x, y, R * 0.55, t * 0.15, GM_GOLD, Math.min(1, t * 2) * al * (0.8 + 0.2 * Math.sin(t * 2.4)));
+  g.globalCompositeOperation = 'source-over'; gmRosaCristal(g, x, y, R, t, al); g.globalCompositeOperation = 'lighter';
+  efEstrella(g, x, y, R * 0.17, t * 0.15, GM_GOLD, Math.min(1, t * 2) * al * (0.8 + 0.2 * Math.sin(t * 2.4)));
   const hp = (t % 1.2) / 1.2; g.globalAlpha = 0.35 * (1 - hp) * al; g.strokeStyle = `rgb(${GM_HEAL})`; g.lineWidth = 3; efCirc(g, x, y, R * (0.15 + 0.8 * rkOut(hp)));   // pulso de curación
   g.restore();
   // pétalos que flotan dentro (posiciones deterministas)
   const ps = gmPetalSpr(), n = OPT.fx === 'bajo' ? 6 : 12;
   for (let i = 0; i < n; i++) { const s0 = (z.seed || 0) * 13 + i * 7.31, a = s0 + t * (0.25 + (i % 3) * 0.08) * (i % 2 ? 1 : -1), d = R * (0.25 + 0.6 * ((s0 * 0.37) % 1)), px = x + Math.cos(a) * d, py = y + Math.sin(a) * d + Math.sin(t * 1.5 + i) * 6; g.save(); g.globalAlpha = 0.75 * al * Math.min(1, t * 2); g.translate(px, py); g.rotate(s0 + t * (1 + i % 3)); g.scale(1, 0.6 + 0.4 * Math.sin(t * 3 + i)); g.drawImage(ps, -7, -7, 14, 14); g.restore(); }
+  { const rs = gmRoseSpr(), m = OPT.fx === 'bajo' ? 12 : 26; for (let i = 0; i < m; i++) { const q = i + (z.seed || 0) * 9, a = i / m * TAU + srnd(i, 41) * 0.14, op = rkBack(clamp((t - 0.25 - 0.02 * i) / 0.4, 0, 1)); if (op <= 0) continue; const s = (17 + 15 * srnd(i, 42)) * op * z.r / 230, d = R * (0.9 + 0.05 * srnd(i, 43)); g.save(); g.globalAlpha = al; g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(q * 1.7 + Math.sin(t * 1.4 + i) * 0.06); g.drawImage(rs, -s / 2, -s / 2, s, s); g.restore(); } }   // seto de rosas que brota junto a la pared
   drawGmBubbleBody(x, y, R, t, amp, al, z.seed, z.seed * 2);
   drawGmDents(z.x, z.y, R, cx, cy, al);
   if (z.maxHp) drawCracks(x, y, z, '#fdf2f8');

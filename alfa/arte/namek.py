@@ -15,7 +15,7 @@ def hf(X, Y):
     for i, (x, y, r) in enumerate(ISL): e = np.maximum(e, borde(r, np.arctan2(Y-y, X-x), i*1.7)-np.hypot(X-x, Y-y))
     h = np.interp(e, [-90, -34, -4, 26, 34, 60], [-66, -34, -7, 7, 19, 23]); return h+np.where(e > 34, 4*fnoise(X, Y, .006, 25)+2*fnoise(X, Y, .02, 26), 0)*np.clip((e-34)/40, 0, 1)*np.clip((np.min([np.hypot(X-x, Y-y)-q for x, y, q in ISL[9:]], axis=0)+34)/30, 0, 1)   # los islotes pequeños, llanos: llevan una escena encima
 mundo(3200, hf); M.sol = dict(sun=4.0, elev=48, az=-126, warm=(1, .95, .8), skyk=1.35)
-PIED = ['#8f9f9a', '#74887f', '#a9b8b0', '#5f746c']; BL = ['#f1ead8', '#e6dcc4', '#faf5e6']; HIE = ['#1f6f66', '#2f9a80', '#6fd0a0']; VI = ['#7a5ac8', '#a884e8', '#5a3fa8']
+PIED = ['#8f9f9a', '#74887f', '#a9b8b0', '#5f746c']; BL = ['#cdc4ae', '#c0b59b', '#d6cebb']; HIE = ['#1f6f66', '#2f9a80', '#6fd0a0']; VI = ['#7a5ac8', '#a884e8', '#5a3fa8']
 def isla(i): x, y, r = ISL[i]; return Polygon([(x+math.cos(a)*borde(r, a, i*1.7), y+math.sin(a)*borde(r, a, i*1.7)) for a in np.linspace(0, TAU, 120, endpoint=False)])
 TIE = unary_union([isla(i) for i in range(len(ISL))]); shapely.prepare(TIE); HIER = TIE.buffer(-38); shapely.prepare(HIER)
 def mar():
@@ -35,10 +35,18 @@ def mar():
 def coral(x, y):
     c = pick(['#ff8fb0', '#ffb070', '#c890ff', '#7fe8ff'], .1); [B(gloss(), True).add(tube(cur([(x, y, -14), (x+math.cos(a)*7, y+math.sin(a)*7, -4), (x+math.cos(a)*RNG.uniform(10, 18), y+math.sin(a)*RNG.uniform(10, 18), 3)]), 2.6, 7, 1.7), c) for a in np.linspace(0, TAU, 7)[:-1]]
 def cuerno(p0, p1, p2, r, c): B(gloss(), True).add(tube(cur([p0, p1, p2], 3), r, 14, .8), c)
+def piel(prof, n, c, tipo):   # cúpula con dibujo propio: nácar con estrías de crecimiento e irisado, o casco con juntas de panel; en blanco liso se quemaba y perdía el volumen
+    V, F = lathe(prof, n)[:2]; V = np.asarray(V, float); R = np.hypot(V[:, 0], V[:, 1]); u = R/R.max(); a = np.arctan2(V[:, 1], V[:, 0]); z = V[:, 2]/V[:, 2].max()
+    if tipo == 'nacar':
+        g = np.sin(a*26+u*9)*.055+np.sin(a*9+u*17+.6)*.05; q = (np.sin(a*2+u*7)*.5+.5)[:, None]; T = lin('#d8b8d8')*(1-q)+lin('#b4d8dc')*q; k = .52+.13*z**2+g*(.35+u)
+        C = lin(c)*np.array([1.06, .97, .84])*.8+T*.2; C = C*k[:, None]
+    else:
+        w = (a/TAU*12) % 1; j = (np.abs(w-.5) > .477)|(np.abs(u-.62) < .012)|(np.abs(u-.86) < .01); k = (.5+.1*z+.045*np.sin(np.floor(a/TAU*12)*2.4+np.floor(u*4)*1.9))*np.where(j, .42, 1); C = lin(c)*k[:, None]
+    return (V, F), np.clip(C, 0, 1)
 def caracola(x, y, r, rot, c='#f1ead8', c2='#e0b86a', puerta=True):   # casa caracola: cúpula de nácar con una costura en espiral, cuernos curvos, ojos de buey y puerta redonda
     z = gz(x, y)
     def en():
-        ringstones(0, 0, r-4, r+14, int(r/4), -6, 14, PIED, b=3); prof = [(r*.94, 0), (r*1.02, r*.2), (r, r*.42), (r*.86, r*.68), (r*.62, r*.88), (r*.32, r*1.0), (.4, r*1.04)]; m = mat('nacar', .38, noise=.1, nscale=4, bump=.12, bscale=20, coat=.5, ao=.6); B(m, True).add(lathe(cur(prof, 2), 56), c)
+        ringstones(0, 0, r-4, r+14, int(r/4), -6, 14, PIED, b=3); prof = [(r*.94, 0), (r*1.02, r*.2), (r, r*.42), (r*.86, r*.68), (r*.62, r*.88), (r*.32, r*1.0), (.4, r*1.04)]; m = mat('nacar', .38, noise=.1, nscale=4, bump=.12, bscale=20, coat=.5, ao=.6); B(m, True).add(*piel(cur(prof, 3), 208, c, 'nacar'))
         def sup(q, a): i = min(len(prof)-2, int(q*(len(prof)-1))); f = q*(len(prof)-1)-i; R = prof[i][0]*(1-f)+prof[i+1][0]*f; Z = prof[i][1]*(1-f)+prof[i+1][1]*f; return (math.cos(a)*R*1.01, math.sin(a)*R*1.01, Z)
         B(m, True).add(tube([sup(.12+.86*t, 1.0+t*TAU*2.4) for t in np.linspace(0, 1, 110)], r*.055, 9, r*.02), c2); [B(gloss(), True).add(tr(ball(r*.035, 8), *sup(.16+.8*t, 1.35+t*TAU*2.4)), '#58c8b8') for t in np.linspace(0, .9, 22)]
         for a in (2.3, 3.98, 3.14): p = sup(.55, a); k = .95 if a != 3.14 else 1.25; cuerno((p[0]*.9, p[1]*.9, p[2]), (p[0]*(1+.42*k), p[1]*(1+.42*k), r*1.0), (p[0]*(1.0+.5*k), p[1]*(1+.5*k), r*(1.25+.3*k)), r*.15, c2)
@@ -64,7 +72,7 @@ def aldea():   # la aldea de las casas caracola con su plaza y el pozo de agua l
 def cesta(x, y): z = gz(x, y); B(wood(), True).add(tr(lathe([(12, 0), (16, 12), (17, 15), (14, 14), (12, 6)], 22), x, y, z), '#c09a5a'); [B(gloss(), True).add(tr(ball(5, 10), x+math.cos(i*2.1)*7, y+math.sin(i*2.1)*7, z+14), pick(['#7fe8c0', '#ff8fb0', '#ffc070'])) for i in range(5)]; sol(x, y, 15)
 def nave_():   # nave redonda posada sobre su huella quemada, con rampa, antenas y cápsulas alrededor
     x, y, r = ISL[2]; x -= 10; z = gz(x, y); m = mat('casco', .3, noise=.04, coat=.7, ao=.55); [B(metal(), True).add(tube(cur([(x+math.cos(a)*92, y+math.sin(a)*92, z+44), (x+math.cos(a)*150, y+math.sin(a)*150, z+50), (x+math.cos(a)*176, y+math.sin(a)*176, z)]), 9, 12, 7), '#6f7f8a') or B(metal(), True).add(tr(cyl(20, 7, 22, 2), x+math.cos(a)*176, y+math.sin(a)*176, z-1), '#56646e') or sol(x+math.cos(a)*176, y+math.sin(a)*176, 20) for a in [i*TAU/6+.3 for i in range(6)]]
-    B(m, True).add(tr(lathe(cur([(60, 0), (120, 14), (152, 36), (146, 54), (104, 84), (60, 104), (24, 112), (.4, 113)], 2), 72), x, y, z+30), '#efe8dc'); B(m, True).add(tr(lathe([(153, 30), (157, 38), (153, 47)], 72, False), x, y, z+30), '#8a5ac8')
+    g_, c_ = piel(cur([(60, 0), (120, 14), (152, 36), (146, 54), (104, 84), (60, 104), (24, 112), (.4, 113)], 3), 288, '#efe8dc', 'casco'); B(m, True).add(tr(g_, x, y, z+30), c_); B(m, True).add(tr(lathe([(153, 30), (157, 38), (153, 47)], 72, False), x, y, z+30), '#8a5ac8')
     for i in range(12): a = i*TAU/12; B(gloss(), True).add(tr((ball(1, 16)[0]*np.array([15, 15, 9]), ball(1, 16)[1]), x+math.cos(a)*122, y+math.sin(a)*122, z+100), '#4a3a78'); B(glow(3), True).add(tr((ball(1, 14)[0]*np.array([10.5, 10.5, 7]), ball(1, 14)[1]), x+math.cos(a)*123, y+math.sin(a)*123, z+104), '#ff9ad0' if i % 3 == 0 else '#8fe8ff')
     B(glass('#c8f4ff'), True).add(tr((ball(1, 30)[0]*np.array([44, 44, 26]), ball(1, 30)[1]), x, y, z+140), '#d8f8ff'); B(gloss(), True).add(tr(cyl(20, 10, 24, 2), x, y, z+142), '#e0b86a'); [B(m).add(tr(tr(cbox(66, 9, 5, 2), 84, 0, 0, tilt=('Y', .36)), x, y, z+124, rot=i*TAU/6), '#8a5ac8') for i in range(6)]
     for s in (-1, 1): B(metal(), True).add(tube(cur([(x-20, y+s*46, z+130), (x-50, y+s*74, z+150), (x-46, y+s*96, z+190)]), 3, 8, 1.6), '#c8d0d8'); B(glow(5), True).add(tr(ball(6, 10), x-46, y+s*96, z+192), '#ff6a8a')
@@ -101,7 +109,7 @@ def termas():   # termas en terrazas de travertino con vapor
         for q in range(0, 360, 24): a_ = math.radians(q); p = g.buffer(5).exterior.interpolate(q/360, normalized=True); B(stone(), True).add(tr(ball(RNG.uniform(5, 8), 9), p.x, p.y, z+3), '#f6f0e2')
     [B(stone()).add(tr(cyl(11, 13, 16, 2), x+a, y+b, gz(x+a, y+b)), pick(BL)) for a, b in ((-140, 50), (-120, 96), (150, -80))]
 def cupula():   # casa cúpula de un visitante: jardín, piscina, antenas y moto flotante
-    x, y, r = ISL[6]; z = gz(x, y); m = mat('casco', .3, noise=.04, coat=.7, ao=.55); B(m, True).add(tr(lathe([(96, 0), (98, 14), (90, 46), (66, 76), (34, 92), (.4, 97)], 64), x-20, y-20, z-2), '#f6f4ee'); B(m, True).add(tr(lathe([(99, 6), (102, 13), (99, 20)], 64, False), x-20, y-20, z-2), '#f0784a'); B(m, True).add(tr(lathe([(50, 0), (48, 34), (30, 52), (.4, 58)], 44), x+76, y+34, z-2), '#fbe6b0')
+    x, y, r = ISL[6]; z = gz(x, y); m = mat('casco', .3, noise=.04, coat=.7, ao=.55); g_, c_ = piel(cur([(96, 0), (98, 14), (90, 46), (66, 76), (34, 92), (.4, 97)], 3), 288, '#f6f4ee', 'casco'); B(m, True).add(tr(g_, x-20, y-20, z-2), c_); B(m, True).add(tr(lathe([(99, 6), (102, 13), (99, 20)], 64, False), x-20, y-20, z-2), '#f0784a'); B(m, True).add(tr(lathe([(50, 0), (48, 34), (30, 52), (.4, 58)], 44), x+76, y+34, z-2), '#c8ad72')
     for a in (.2, 1.3, 2.5, -1.2, -2.3): B(gloss(), True).add(tr((ball(1, 20)[0]*np.array([19, 19, 12]), ball(1, 20)[1]), x-20+math.cos(a)*66, y-20+math.sin(a)*66, z+66), '#27465c'); B(gloss(), True).add(tr(torus(18, 3, 26, 8), x-20+math.cos(a)*66, y-20+math.sin(a)*66, z+72), '#f0784a')
     B(metal(), True).add(tube([(x-20, y-20, z+92), (x-20, y-20, z+138)], 2.4, 8), '#c8d0d8'); B(m, True).add(tr(tr(lathe([(.4, 0), (20, 5), (27, 13), (25, 14), (.4, 4)], 28), tilt=('Y', .8)), x-20, y-20, z+122), '#e8eef2'); sol(x-20, y-20, 100); sol(x+76, y+34, 50)
     g = irreg(Point(x-60, y+134).buffer(44), -6, 8, 9, 26); slab(g.buffer(12), z-3, z+5, '#e6dcc4', stone(), b=2); pool(g, z+6, water('terma', '#1fa8b0', '#a8fff0', '#ffffff', scale=2.6), 24); poza(g.buffer(-4), 'agua'); solmasa(g.buffer(6), 22); senda([(x+30, y+92), (x+20, y+140), (x+4, y+190)], 40)

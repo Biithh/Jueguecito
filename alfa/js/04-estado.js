@@ -337,7 +337,7 @@ function buildSynPanel() {
       icons.appendChild(b);
       const pc = b.querySelector('canvas').getContext('2d'); pc.setTransform(2, 0, 0, 2, 0, 0); avCabe(pc, CHARS[i], 34, 34, 60);
     });
-    const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>${S.name}</b><span>${esTxt(S.desc)}</span>`;
+    const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>${S.name}</b><span>${esTxt(S.desc).replace(/ · /g, '\u00a0· ')}</span>`;
     row.appendChild(icons); row.appendChild(info); wrap.appendChild(row);
   }
 }
@@ -612,7 +612,7 @@ function mapaVivo() {   // vista grande del mapa elegido: un vuelo lento por enc
 const TAC_TX = [[/ ?[:;,]? se recarga con R/i, ''], [/(el )?clic derecho( ?\(o Espacio\)| o Espacio| ?\/ ?Espacio)?/gi, 'el botón de habilidad'], [/Al hacer clic/g, 'Al atacar'], [/Haz clic/g, 'Toca el botón de ataque'], [/haz clic/g, 'toca el botón de ataque'], [/el clic( izquierdo)?/g, 'el botón de ataque'], [/ con C\b/g, ' con la segunda'], [/\(tecla C\)/g, '(botón C)'], [/con la tecla (<b>)?C/g, 'con el botón $1C'], [/con la C\b/g, 'con el botón C'], [/mueve el ratón/g, 'mueve el dedo']];
 function tacTx(s) { if (!(typeof MOBILE !== 'undefined' && MOBILE) || !s) return s; for (const [a, b] of TAC_TX) s = s.replace(a, b); return s.replace(/a el botón/g, 'al botón'); }   // en táctil no hay clic ni teclas: los textos nombran los botones de la pantalla
 let detPes = 0;   // pestaña de la ficha: 0 habilidad, 1 segunda (C), 2 ulti, 3 pasiva. Se conserva al pasar de un personaje a otro, para comparar
-function colLegible(h) { const n = parseInt(h.slice(1, 7), 16), l = (0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255)) / 255; return h.length === 7 && l < 0.58 ? shade(h, 0.62 - l) : h; }   // los colores muy oscuros se aclaran para poder leer nombres y títulos
+function colLegible(h) { if (h === '#57534e') return '#d6ab78'; const n = parseInt(h.slice(1, 7), 16), l = (0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255)) / 255; return h.length === 7 && l < 0.58 ? shade(h, 0.62 - l) : h; }   // los colores muy oscuros se aclaran para poder leer nombres y títulos
 function showDetail(i) {
   menuSel = i;
   const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)

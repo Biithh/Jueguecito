@@ -249,6 +249,15 @@ def plaza():
     for x in (3000,):   # máquina de premios con peluches
         y = 1600; B(lac(), True).add(tr(cbox(110, 110, 52, 8), x, y), '#e84a8a'); B(lac()).add(tr(cbox(92, 92, 2, .4), x, y, 52), '#3a2a6a'); [ge.elip(x+RNG.uniform(-36, 36), y+RNG.uniform(-36, 36), 58+RNG.uniform(0, 8), *[RNG.uniform(8, 11)]*3, pick(['#ffb0d0', '#8ad8f0', '#ffe07a', '#b8f0a0', '#d0a8ff'])) for _ in range(30)]; [B(glow(3), True).add(tr(ball(3, 8), x+a*52, y+b*52, 56), '#fff0a0') for a, b in [(p, q) for p in (-1, -.5, 0, .5, 1) for q in (-1, 1)]+[(q, p) for p in (-.5, 0, .5) for q in (-1, 1)]]; B(metal(), True).add(tube([(x-50, y-10, 96), (x+50, y-10, 96)], 2.6, 8), '#d0d6dc'); B(metal(), True).add(tube([(x+10, y-10, 96), (x+10, y-10, 74)], 2, 8), '#d0d6dc'); [B(metal(), True).add(tube([(x+10, y-10, 76), (x+10+math.cos(a)*9, y-10+math.sin(a)*9, 68), (x+10+math.cos(a)*5, y-10+math.sin(a)*5, 60)], 1.4, 6), '#e8ecf0') for a in (0, 2.1, 4.2)]; solcaja(x, y, 110, 110); luz(x, y, 150, '255,150,210', .2)
 def maceta(x, y, r=17, f=None): pot(x, y, r, f); sol(x, y, r)
+def servicio(k, px, py, a, i):   # cada sitio con lo suyo: dos tazas iguales y una flor en medio parecían una cara
+    if k == 0:
+        B(gloss(), True).add(tr(cyl(6, 1.2, 20, .4), px, py, 37), '#ffffff'); B(gloss(), True).add(tr(cyl(3.6, 5, 16, .8), px, py, 38), '#ffffff'); B(gloss(), True).add(tr(cyl(2.8, .4, 14, .1), px, py, 43), '#6a3a1c'); B(gloss(), True).add(tr(tr(torus(2, .6, 12, 6), 0, 0, 0, tilt=('X', math.pi/2)), px+4.6, py, 41), '#ffffff'); B(metal(), True).add(tube([(px-5, py+4.4, 39), (px+4, py+5.6, 39)], .5, 5), '#c8d0d8')
+    elif k == 1:   # media luna de hojaldre en un plato de color
+        B(gloss(), True).add(tr(cyl(8, 1.2, 24, .4), px, py, 37), ['#8fc4d8', '#f2b8c8', '#bcd8a0'][i % 3]); [B(cloth(), True).add(tr(ball(1, 12), px+math.cos(t+a)*4, py+math.sin(t+a)*4, 39.4, s=(2.6-abs(t)*.7, 2.5-abs(t)*.7, 2.4), rot=t+a), pick_(['#d98a3a', '#c8772c'], n)) for n, t in enumerate(np.linspace(-1.5, 1.5, 7))]
+    else: B(gloss(), True).add(tr(lathe([(2.6, 0), (3.6, 9), (3, 9), (2.8, 8.4), (0, 8.4)], 16), px, py, 37), '#ff9a4a'); B(cloth(), True).add(tube([(px, py, 45), (px+3, py-4, 51)], .6, 5), '#ffffff')
+def pick_(L, n): return L[n % len(L)]
+def florero(x, y):
+    B(gloss(), True).add(tr(lathe([(2.4, 0), (3.6, 3), (2.2, 7)], 14), x, y, 37), '#5a9ab0'); [(B(cloth(), True).add(tube([(x, y, 43), (x+math.cos(t)*5, y+math.sin(t)*5, 47)], .5, 5), '#4f9a48'), [B(cloth(), True).add(tr(ball(1.5, 8), x+math.cos(t)*5+math.cos(u)*1.7, y+math.sin(t)*5+math.sin(u)*1.7, 48), c) for u in np.arange(5)*TAU/5], B(cloth(), True).add(tr(ball(1.2, 8), x+math.cos(t)*5, y+math.sin(t)*5, 49.2), '#ffd23f')) for t, c in ((.4, '#ff8fb0'), (2.4, '#ffffff'), (4.4, '#ffb0c8'))]
 def cafeteria():
     x0, x1 = 2800, 3200; B(wood()).add(tr(cbox(70, 330, 46, 4), 3150, 640), '#7a4a2a'); B(stone()).add(tr(cbox(76, 336, 5, 2), 3150, 640, 46), '#efe6d8'); wall(3112, 474, 100, 332)
     B(metal(), True).add(tr(cbox(38, 60, 34, 5), 3156, 540, 51), '#c83a34'); [B(metal(), True).add(tr(cyl(5, 8, 14, 1), 3132, 524+i*16, 51), '#d8dde2') for i in range(3)]; [B(gloss(), True).add(tr(cyl(5, 7, 16, 1), 3136+(i % 3)*13, 590+(i//3)*13, 51), '#ffffff') for i in range(9)]
@@ -256,8 +265,8 @@ def cafeteria():
     cartel('CAFÉ', 3010, 442, 190, '#5a3420')
     for i, (x, y) in enumerate([(2900, 600), (3010, 740), (2890, 880), (3040, 960), (2900, 1090), (3060, 1180), (2920, 1290)]):
         c = ['#e2553a', '#3fa0a8', '#f0b03a'][i % 3]; B(metal(), True).add(tr(cyl(4, 32, 12, 1), x, y), '#3a3d45'); B(wood(), True).add(tr(cyl(27, 5, 40, 2), x, y, 32), '#c9935a'); n = 2+i % 2
-        for k in range(n): a = i*1.1+k*TAU/n; cx, cy = pol(x, y, a, 43); B(cloth(), True).add(tr(cyl(12.5, 7, 24, 3), cx, cy, 20), c); B(metal(), True).add(tr(cyl(3, 20, 8, .5), cx, cy), '#3a3d45'); B(wood(), True).add(tube([(*pol(cx, cy, a+t, 13), 38) for t in np.linspace(-1, 1, 8)], 2.6, 8), '#7a4a2a'); sol(cx, cy, 11); p = pol(x, y, a, 15); B(gloss(), True).add(tr(cyl(6, 1.2, 20, .4), *p, 37), '#ffffff'); B(gloss(), True).add(tr(cyl(3.6, 5, 16, .8), *p, 38), '#ffffff'); B(gloss(), True).add(tr(cyl(2.8, .4, 14, .1), *p, 43), '#6a3a1c')
-        k = i % 3; B(gloss(), True).add(tr(ball(4, 10), x, y, 40), '#ff8fb0') if k == 0 else B(cloth()).add(tr(cbox(13, 18, .8, .2), x+2, y, 37, rot=.4), '#fff8ea'); sol(x, y, 24)
+        for k in range(n): a = i*1.1+k*TAU/n; cx, cy = pol(x, y, a, 43); B(cloth(), True).add(tr(cyl(12.5, 7, 24, 3), cx, cy, 20), c); B(metal(), True).add(tr(cyl(3, 20, 8, .5), cx, cy), '#3a3d45'); B(wood(), True).add(tube([(*pol(cx, cy, a+t, 13), 38) for t in np.linspace(-1, 1, 8)], 2.6, 8), '#7a4a2a'); sol(cx, cy, 11); p = pol(x, y, a+.35, 14.5); servicio(k, *p, a, i)
+        k = i % 3; florero(*pol(x, y, i*1.1+1.9, 9)) if k == 0 else B(cloth()).add(tr(cbox(11, 15, .8, .2), *pol(x, y, i*1.1+2.6, 12), 37, rot=.4+i), '#fff8ea'); sol(x, y, 24)
     [maceta(px, py, 20) for px, py in ((2815, 455), (2815, 720), (2815, 1000), (2815, 1345), (3175, 1345))]; luz(3010, 640, 330, '255,205,140', .06); luz(2990, 1080, 300, '255,205,140', .06); [lamp(px, py, 130, '#ffcf90', 6, 9) for px, py in ((2900, 600), (3040, 960), (2920, 1290), (3140, 640))]
 def floristeria():
     cartel('FLORES', 3010, 1846, 220, '#3f8a4a')
@@ -287,11 +296,21 @@ def cajas_():   # líneas de caja con cinta, pantalla y separadores; en medio, l
         solcaja(bx, 3022, 48, 190)
     B(lac(), True).add(tr(cbox(230, 60, 42, 6), 2020, 2990), '#2f9a5a'); B(lac()).add(tr(cbox(238, 68, 5, 2), 2020, 2990, 42), '#f4f6f4'); words('INFORMACIÓN', 2020, 3008, 21, 47, 1, '#2f9a5a', NEG); solcaja(2020, 2990, 230, 60); B(lac()).add(tr(cbox(26, 6, 18, 1), 1960, 2982, 47), '#20262c'); pot(2100, 2984, 10, ['#ffd84a', '#fff'], 47)
 def detalles():   # charco con cartel amarillo, cajas a medio colocar, palé, globos caídos, escalera
-    for x, y in ((890, 700), (2210, 2480)):   # charco y caballete de «suelo mojado»
-        q = irreg(Point(x, y).buffer(34), -9, 12, int(x), 18); slab(q, -1, .8, '#bfe0ee', mat('charco', .02, noise=0, coat=1, ao=0), .2); X, Y = x+46, y-4
-        for s in (-1, 1):
-            G = lambda g, d=0: tr(tr(g, 0, s*d, 0), tilt=('X', s*.62)); B(plas()).add(tr(G(cbox(34, 2.6, 38, .8)), X, Y+s*21), '#ffd21f'); B(plas()).add(tr(G((lambda p: (np.array([(a, -.0, b) for a, b, _ in p[0]])@np.eye(3), [f[::-1] for f in p[1]]))(prism([(-10, 9), (10, 9), (0, 28)], 0, .4, .1)), 1.6), X, Y+s*21), '#20242a')
-        B(plas()).add(tr(cbox(36, 5, 4, 1.4), X, Y, 29), '#e0a800'); sol(X, Y, 18)
+    for x, y, sl, ro in ((890, 700, '#a9c4a6', .35), (2210, 2480, '#dfc593', -.3)):   # agua derramada: cerco húmedo, baldosa que se transparenta, tubos del techo reflejados, salpicaduras y caballete de «suelo mojado»
+        q = irreg(Point(x, y).buffer(31), -8, 11, int(x), 16); q = suave(LineString(list(q.exterior.coords)), 5); q = Polygon(q.coords).buffer(0); PQ = q.exterior; shapely.prepare(q); lm = lambda c, k: mix(c, '#2c4a58', k)
+        slab(q.buffer(7).buffer(-2), -.4, .35, lm(sl, .11), mat('humedo', .25, noise=.05, coat=.6, ao=0), .1)
+        D_ = lambda X, Y: shapely.distance(PQ, shapely.points(X, Y)); a, b, c_, d = q.bounds
+        def col(X, Y, Z):
+            t = np.clip(D_(X, Y)/20, 0, 1); u = X*.8+Y*.6+3*np.sin(Y*.16+X*.05); f = np.exp(-((u-(x*.8+y*.6)+9)/3.2)**2)+.6*np.exp(-((u-(x*.8+y*.6)-5)/1.5)**2); C = ramp(t, [(0, lm(sl, .2)), (.25, mix(sl, '#8fc4d6', .3)), (1, mix(sl, '#a6dcee', .62))]); j_ = np.minimum(np.abs((X-x) % 25-12.5), np.abs((Y-y) % 25-12.5)); C = C*np.where((j_ < .9) & (t > .2), .84, 1)[..., None]; k = np.clip(f*np.clip(t*2.4-.5, 0, 1), 0, 1)[..., None]*.8; return C*(1-k)+lin('#fbfeff')*k
+        terrain(a, b, c_, d, .8, lambda X, Y: .5+1.5*sm(D_(X, Y)/5), col, mat('charco2', .03, noise=0, coat=1, ao=0), mask=lambda X, Y: shapely.contains_xy(q, X, Y)); R = random.Random(int(x))
+        for _ in range(9): t_, e = R.uniform(0, TAU), R.uniform(42, 62); s_ = R.uniform(1.6, 4.4); B(mat('charco2', .03, noise=0, coat=1, ao=0), True).add(tr(ball(1, 16, half=True), x+math.cos(t_)*e, y+math.sin(t_)*e, 0, s=(s_*R.uniform(1, 1.5), s_, 1.3), rot=t_), mix(sl, '#7fb6cc', .6))
+        X, Y = x+47, y-4
+        def caballete():
+            for s in (-1, 1):
+                H = lambda A, B_: 34-np.abs(B_)*1.25; pan = Polygon([(-11, 0), (11, 0), (16, 25), (9, 25), (7.5, 17), (-7.5, 17), (-9, 25), (-16, 25)]); f_ = lambda g: shapely.affinity.scale(g, 1, s, origin=(0, 0)); drape(f_(pan), H, 0, '#ffcf14', plas(), 3); drape(f_(pan.exterior.buffer(.9).intersection(pan)), H, .35, '#c99400', plas(), 3)
+                t_ = Polygon([(0, 3.4), (8.6, 15.6), (-8.6, 15.6)]); t_ = t_ if s > 0 else shapely.affinity.rotate(t_, 0); drape(f_(t_.buffer(.6).difference(t_.buffer(-1.7))), H, .7, '#1d2127', plas(), 3); drape(f_(unary_union([Polygon([(-.9, 7.4), (.9, 7.4), (.55, 11.6), (-.55, 11.6)]), Point(0, 13.2).buffer(.95)])), H, .75, '#1d2127', plas(), 3)
+            B(plas(), True).add(tube([(-11.5, 0, 34.4), (11.5, 0, 34.4)], 2.1, 10), '#e0a800'); B(plas()).add(tr(rrect_p(9, 2.6), 0, 0, 36), '#6a5000')
+        rrect_p = lambda w, h: prism(sbox(-w/2, -h/2, w/2, h/2).buffer(.6), 0, .8, .2); grupo(caballete, X, Y, 0, ro); sol(X, Y, 18)
     for k, (x, y) in enumerate(((330, 620), (660, 1240), (990, 560), (1320, 1300), (1650, 520), (1980, 880), (2310, 1290), (330, 2100), (660, 2640), (990, 2000), (1320, 2330), (1650, 2690), (1980, 2020), (2310, 2660), (2640, 2060))):   # expositores de cartón arrimados al lado izquierdo de cada estantería
         x += 2; c, c2, c3 = [('#ff7ab0', '#fff4dc', '#8ad8f0'), ('#3f8fd8', '#ffd23f', '#e2453a'), ('#2f9a5a', '#fff4dc', '#f0a82a'), ('#7a4ab0', '#ffd23f', '#ff8fb8')][k % 4]
         B(cloth()).add(tr(cbox(44, 60, 30, 2), x, y), c); B(cloth()).add(tr(cbox(38, 54, 1, .2), x, y, 30), mix(c, '#000000', .45)); B(cloth()).add(tr(cbox(7, 64, 58, 2), x+21, y), c2); [B(cloth(), True).add(tr(cyl(6, 5, 18, 1), x+21, y+(q-1)*20, 57), c) for q in range(3)]

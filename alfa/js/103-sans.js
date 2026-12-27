@@ -279,10 +279,10 @@ function drawSnAir(cx, cy) {
       g.restore();
     } else if (k === 'snsay') {   // bocadillo de Undertale: caja blanca con borde negro y texto que se escribe
       const Q = o.o; if (!Q || Q.dead) continue;
-      const n = Math.min(o.txt.length, Math.floor(o.t * 26)), al = Math.min(1, (o.life - o.t) * 4, o.t * 10), bx = Q.x - cx + 22, by = Q.y - cy - 62;
-      g.save(); g.globalAlpha = al; g.font = `bold 13px ${SN_FONT}`; const W = g.measureText(o.txt).width + 18;
+      const n = Math.min(o.txt.length, Math.floor(o.t * 26)), al = Math.min(1, (o.life - o.t) * 4, o.t * 10), by = Q.y - cy - 62;
+      g.save(); g.font = `bold 13px ${SN_FONT}`; const W = g.measureText(o.txt).width + 18, izq = o.izq === undefined ? (o.izq = Math.cos(Q.angle || 0) > -0.1) : o.izq, bx = izq ? Q.x - cx - 22 - W : Q.x - cx + 22, px = izq ? bx + W - 28 : bx; g.globalAlpha = al * (hayDebajo(Q.x + (izq ? -22 - W / 2 : 22 + W / 2), Q.y - 49, W, 26) ? 0.78 : 1);   // a la espalda de donde apunta, y si hay alguien debajo se transparenta
       g.fillStyle = '#fff'; g.strokeStyle = '#000'; g.lineWidth = 2.5; g.beginPath(); g.roundRect ? g.roundRect(bx, by, W, 26, 4) : g.rect(bx, by, W, 26); g.fill(); g.stroke();
-      g.beginPath(); g.moveTo(bx + 8, by + 26); g.lineTo(bx - 4, by + 38); g.lineTo(bx + 20, by + 26); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.fillRect(bx + 9, by + 23, 10, 4);
+      g.beginPath(); g.moveTo(px + 8, by + 26); g.lineTo(izq ? px + 32 : px - 4, by + 38); g.lineTo(px + 20, by + 26); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.fillRect(px + 9, by + 23, 10, 4);
       g.fillStyle = '#000'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(o.txt.slice(0, n), bx + 9, by + 13.5); g.restore();
     }
   }

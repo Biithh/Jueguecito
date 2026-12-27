@@ -44,8 +44,13 @@ def mina():
 def tnt():   # caja de cartuchos atados
     [cil(-30+i*20, 0, 0, 0, 0, '#c02020') for i in ()]; [T([(-44, y, z), (0, y, z), (44, y, z)], 11, jit('#d02a24', .05), cloth(), n=20) for y, z in ((-33, 12), (-11, 12), (11, 12), (33, 12), (-22, 31), (0, 31), (22, 31))]; [(E(s*44, y, z, 1.6, 10, 10, '#f0d8b0', cloth()), E(s*45.4, y, z, 1.4, 3, 3, '#4a3a2a', cloth())) for s in (-1, 1) for y, z in ((-22, 31), (0, 31), (22, 31))]
     [T([(x, -46, 10), (x, -34, 34), (x, 0, 44), (x, 34, 34), (x, 46, 10)], 3, '#e8d8b0', cloth(), n=8) for x in (-22, 22)]; caja(0, 0, 40, 34, 26, 7, '#2e3440', b=2); caja(-3, -3, 47, 20, 11, 1.6, '#ff3a2a', glow(2), .4); [cil(-10+i*8, 8, 47, 2.4, 2, ['#ffd23a', '#4ad06a', '#e8e8f0'][i], gloss(), .5) for i in range(3)]; [T([(s*16, 6, 44), (s*30, 14*s, 48), (s*38, 22, 38)], 1.3, c, gloss(), n=6) for s, c in ((-1, '#2f6ae0'), (1, '#ffd23a'))]
-def yunque():
-    caja(-2, 0, 0, 56, 40, 10, '#3a4250', b=3); caja(-2, 0, 10, 32, 24, 14, '#4a5464', b=3); P([(-44, -17), (24, -17), (24, 17), (-44, 17)], 24, 46, '#5e6a7c', acero(), 3); T([(20, 0, 37), (40, 0, 38), (60, 0, 41)], 15, '#5e6a7c', acero(), 2, 20); P([(-42, -14.5), (22, -14.5), (22, 14.5), (-42, 14.5)], 45, 47, '#a8b4c4', acero(), 1); caja(-33, 0, 46.4, 8, 8, 1, '#1a1e26', gloss(), .3); cil(-20, 7, 46.4, 2.6, 1, '#1a1e26', gloss(), .3); words('100 kg', -4, -2, 11, 47, .6, '#2a303a')
+def yunque():   # yunque tumbado de costado, que es como se reconoce: cuerno, mesa, cintura y base, con el peso forjado en la chapa
+    C, H = '#39414e', '#4a5362'; M_ = lambda P_: [(x, y) for x, y in P_]
+    cu = cur([(-15, -10, 0), (-11, 4, 0), (-17, 16, 0), (-34, 24, 0)], 3); cu = [(p[0], p[1]) for p in cu]; perfil = [(-46, -34), (20, -34), (20, -14)]+[(-x, y) for x, y in cu]+[(36, 38), (-36, 38)]+cu[::-1]+[(-40, -20), (-46, -23)]
+    P(perfil, 0, 26, C, acero(), 4); P(Polygon(perfil).buffer(-5.5), 25, 29, H, acero(), 2)
+    T([(14, -23, 13), (32, -24, 13), (48, -27, 13), (62, -31, 13)], 12.5, C, acero(), 2.6, 24); P([(-46, -38), (22, -38), (22, -30), (-46, -30)], 3, 23, '#aeb9c8', acero(), 2.4); P([(-36, 33), (36, 33), (36, 39), (-36, 39)], 4, 22, '#6d7888', acero(), 2)
+    P(rrect(-21, -4, 21, 12, 3), 28, 30.4, '#2a313c', acero(), 1); [cil(a, b, 30, 1.7, 1.2, '#aeb9c8', acero(), .4) for a, b in ((-18, -1), (18, -1), (-18, 9), (18, 9))]; words('100 kg', 0, 4.2, 11, 30.2, 1.6, '#ffd68a')
+    P(rrect(-38, -29, -31, -22, 1), 28, 29.6, '#12151b', acero(), .3)
 def bomba():
     E(0, 0, 40, 40, 40, 40, '#262c38', gloss(), n=44); B(acero(), True).add(tr(lathe([(15, 0), (15, 8), (12, 10)], 24), 12, -14, 72, tilt=('X', .3)), '#7a8494'); T([(14, -18, 80), (22, -30, 92), (36, -34, 88), (44, -28, 80)], 3, '#d8b880', cloth(), n=9); B(gold(), True).add(tr(torus(39.6, 2.4, 44, 8), 0, 0, 40, tilt=('X', .5)), '#e0b04a')
 def trampa(ab):   # caja con franjas y dos tapas
@@ -989,7 +994,7 @@ def rejilla_(tapa):   # respiradero: 0 = marco atornillado con el conducto a osc
 
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
-    if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS) if i >= int(os.environ.get('DESDE', 0))]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
+    if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS) if i >= int(os.environ.get('DESDE', 0)) and str(i) == os.environ.get('SOLO', str(i))]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'altavoz': grupo(ampli, 65, 65); grupo(torre_, 195, 65); shoot(sys.argv[1], 0, 0, 260, 130, esc, 24, alpha=True, expo=-.1, look='High Contrast')
     elif hoja == 'meteoro': grupo(bolido, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.15, look='Medium High Contrast')   # fx-meteoro.webp
     elif hoja == 'anillo': grupo(anillo, 128, 128); shoot(sys.argv[1], 0, 0, 256, 256, esc, 40, alpha=True, expo=.05, look='Medium High Contrast')   # fx-anillo.webp

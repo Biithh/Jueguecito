@@ -68,14 +68,18 @@ function drawGachaMachine(x, y, crank, shake, t, balls) {
   ctx.restore();
 }
 function gcSala(W, H, t, vela) {   // el decorado, con las bombillas de la tarima en carrera, polvo en el haz y un velo cuando salen las cartas
-  const im = artGet('gacha-sala'); ctx.fillStyle = '#160d2c'; ctx.fillRect(0, 0, W, H); if (im) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, 0, 0, W, H); }
+  const im = artGet('gacha-sala'); ctx.fillStyle = '#160d2c'; ctx.fillRect(0, 0, W, H); if (im) { ctx.imageSmoothingQuality = 'high'; if (W > 700) ctx.drawImage(im, 0, 0, W, H); else { const z = im.naturalWidth / 760, k = 78; ctx.drawImage(im, 0, 0, (W - k) * z, im.naturalHeight, 0, 0, W - k, H); ctx.drawImage(im, (760 - k) * z, 0, k * z, im.naturalHeight, W - k, 0, k, H); } }   // de pie: el mismo decorado, más estrecho
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(255,226,170,.26)'); g.addColorStop(1, 'rgba(255,200,140,.03)'); for (const [a, b, k] of [[170, 170, 0], [470, 430, 1]]) { ctx.globalAlpha = 0.75 + 0.1 * Math.sin(t * 0.9 + k * 2); ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(a - 26, -4); ctx.lineTo(a + 26, -4); ctx.lineTo(b + 130, H - 26); ctx.lineTo(b - 130, H - 26); ctx.fill(); }
   for (let k = 0; k < 26; k++) { ctx.globalAlpha = 0.5 * (1 + Math.sin(k * 2.1)) * (0.5 + 0.5 * Math.abs(Math.sin(t * 0.7 + k))); if (k % 1 === 0) { const X = 15 + k * 30; ctx.globalAlpha = (Math.floor(t * 3) + k) % 3 ? 0.18 : 0.7; ctx.drawImage(cdSoft('255,214,130'), X - 16, 352, 32, 32); } }
   ctx.fillStyle = '#ffe9c0'; for (let k = 0; k < 22; k++) { const u = (t * 0.03 * (1 + srnd(k, 71)) + srnd(k, 72)) % 1, X = 90 + srnd(k, 73) * 480 + Math.sin(t * 0.5 + k) * 12; ctx.globalAlpha = 0.5 * Math.sin(u * Math.PI); circle(X, H - 30 - u * (H - 60), 0.8 + srnd(k, 74)); ctx.fill(); } ctx.restore();
   if (vela > 0) { ctx.save(); ctx.globalAlpha = 0.72 * vela; ctx.fillStyle = '#0a0618'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
 }
 // ---------- panel con la animación
-let gachaAnim = null, gachaRaf = 0;
+let gachaAnim = null, gachaRaf = 0, gcK = 2;   // gcK: puntos del lienzo por unidad
+function gcMide() {   // con el móvil de pie el escenario crece a lo alto y las cartas van en cuatro columnas: a cinco no se leían
+  const cv = $('gachaCv'), pie = innerWidth <= 760 && innerHeight > innerWidth, an = Math.min(560, innerWidth * 0.94), al = clamp(innerHeight - (innerHeight < 720 ? 430 : 482), an / 2, an * 1.1), W = pie ? Math.round(380 * an / al) : 760, k = pie ? 3 : 2;
+  if (cv.width === W * k && gcK === k) return; gcK = k; cv.width = W * k; cv.height = 380 * k; cv.style.aspectRatio = W + '/380'; const A = gachaAnim; if (A && (A.phase === 'pick' || A.phase === 'done')) { const S = gachaSlots(A.n, W, 380); A.caps.forEach((c, i) => { const p = S.at(i); c.x = p.x + S.cw / 2; c.y = p.y + S.ch / 2; }); }
+}
 function buildGachaPanel() {
   const coins = getCoins(), frags = getFrags(), pity = getPity();
   $('gachaInfo').innerHTML = `<span>${iconHtml('moneda', '#facc15')}<b>${miles(coins)}</b> monedas</span><span>${iconHtml('gem', '#c084fc')}<b style="color:#c084fc">${miles(frags)}</b> fragmentos</span><span>Legendario asegurado en <b style="color:#facc15">${GACHA.pity - pity}</b> tiradas</span>`;
@@ -84,8 +88,9 @@ function buildGachaPanel() {
   startGachaLoop();
 }
 function buildGachaShop() {   // canjear fragmentos por un personaje concreto
-  const frags = getFrags(), locked = CHARS.filter(c => !isUnlocked(c.id)).sort((a, b) => RAR_ORDER.indexOf(charRarity(b.id)) - RAR_ORDER.indexOf(charRarity(a.id)));
-  $('gachaShop').innerHTML = locked.length ? locked.map(c => { const R = RARITY[charRarity(c.id)], ok = frags >= R.cost; return `<button class="gtile${ok ? '' : ' no'}" data-id="${c.id}" style="border-color:${R.col};--c:${R.glow}"><canvas width="144" height="144"></canvas><b style="color:${c.color}">${c.name}</b><i style="color:${R.col}">${R.name}</i><span>${iconHtml('gem', '#c084fc')}${R.cost}</span></button>`; }).join('') : '<div class="subtitle" style="grid-column:1/-1;margin:26px 0">¡Ya tienes a todos los personajes!</div>';
+  const frags = getFrags(), locked = CHARS.filter(c => !isUnlocked(c.id)).sort((a, b) => (RARITY[charRarity(b.id)].cost <= frags) - (RARITY[charRarity(a.id)].cost <= frags) || RAR_ORDER.indexOf(charRarity(b.id)) - RAR_ORDER.indexOf(charRarity(a.id)));   // primero los que te alcanzan
+  $('gachaShop').innerHTML = locked.length ? locked.map(c => { const R = RARITY[charRarity(c.id)], ok = frags >= R.cost; return `<button class="gtile${ok ? '' : ' no'}" data-id="${c.id}" style="border-color:${R.col};--c:${R.glow}"><canvas width="144" height="144"></canvas><b style="color:${c.color}">${c.name}</b><i style="color:${R.col}">${R.name}</i><span>${iconHtml('gem', ok ? '#c084fc' : '#f87171')}${miles(R.cost)}</span>${ok ? '' : `<small>Te faltan ${miles(R.cost - frags)}</small>`}</button>`; }).join('') : `<div class="gvacia"><canvas width="320" height="300"></canvas><b>Máquina vacía</b><span>Ya tienes a los ${CHARS.length} personajes. ¡Colección completa!</span></div>`;
+  const vac = $('gachaShop').querySelector('.gvacia canvas'); if (vac) { const pinta = () => { if (!vac.isConnected) return; const g = vac.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 320, 300); g.setTransform(0.76, 0, 0, 0.76, 160, 150); withCtx(g, () => drawGachaMachine(0, 0, 0, 0, 0, [])); }; artGet('gacha-maquina') ? pinta() : [300, 1200].forEach(q => setTimeout(pinta, q)); }   // la máquina, sin una sola cápsula
   $('gachaShop').querySelectorAll('.gtile').forEach(el => { const c = CHARS.find(q => q.id === el.dataset.id); const g = el.querySelector('canvas').getContext('2d'); g.setTransform(2, 0, 0, 2, 0, 0); avCabe(g, c, 36, 36, 66);
     el.addEventListener('click', () => { if (gachaRedeem(c.id)) { buildGachaPanel(); buildGachaShop(); buildMenu(); $('gachaMsg').textContent = `¡${c.name} desbloqueado con fragmentos!`; } }); });
 }
@@ -116,15 +121,15 @@ function stepBalls(list, dt, inCircle, floorY, walls) {
   for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) { const a = list[i], b = list[j]; if (inCircle && !(a.hard && b.hard)) continue; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, m = a.r + b.r;
     if (d < m) { const nx = dx / d, ny = dy / d, o = (m - d) / 2; a.x -= nx * o; a.y -= ny * o; b.x += nx * o; b.y += ny * o; const rv = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (rv < 0) { const imp = -1.6 * rv / 2; a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny; } } }
 }
-function gachaSlots(n, W, H) { const cols = n === 1 ? 1 : 5, cw = n === 1 ? 200 : Math.min(132, (W - 40) / 5 - 8), ch = n === 1 ? 250 : 150, rows = Math.ceil(n / cols), x0 = W / 2 - (cols * (cw + 8) - 8) / 2, y0 = H / 2 - (rows * (ch + 8) - 8) / 2;
-  return { cw, ch, at: k => ({ x: x0 + (k % cols) * (cw + 8), y: y0 + Math.floor(k / cols) * (ch + 8) }) }; }
+function gachaSlots(n, W, H) { const es = W < 560, cols = n === 1 ? 1 : !es ? 5 : n === 5 ? 3 : 4, rows = Math.ceil(n / cols), cw = n === 1 ? 200 : Math.min(132, (W - (es ? 16 : 40)) / cols - 8), ch = n === 1 ? 250 : Math.min(150, (H - 38) / rows - 8), y0 = H / 2 - (rows * (ch + 8) - 8) / 2 + (es && rows > 2 ? 10 : 0);
+  return { cw, ch, at: k => ({ x: W / 2 - (Math.min(cols, n - Math.floor(k / cols) * cols) * (cw + 8) - 8) / 2 + (k % cols) * (cw + 8), y: y0 + Math.floor(k / cols) * (ch + 8) }) }; }
 function openCap(k) { const A = gachaAnim; if (!A || A.phase !== 'pick') return; const c = A.caps[k]; if (!c || c.opened) return; c.opened = true; c.openT = 0; const r = RAR_ORDER.indexOf(A.res[k].rar); sfx(r >= 3 ? 'jackpot' : r >= 2 ? 'ult' : 'level'); }
 function revealAll() { const A = gachaAnim; if (!A) return; if (A.phase !== 'pick') skipGacha(); A.caps.forEach((c, k) => { if (!c.opened) setTimeout(() => openCap(k), 130 * k); }); }
-function skipGacha() { const A = gachaAnim; if (!A || A.phase === 'pick' || A.phase === 'done') return; const cv = $('gachaCv'), S = gachaSlots(A.n, cv.width / 2, cv.height / 2);   // salta a las cápsulas colocadas
+function skipGacha() { const A = gachaAnim; if (!A || A.phase === 'pick' || A.phase === 'done') return; const cv = $('gachaCv'), S = gachaSlots(A.n, cv.width / gcK, cv.height / gcK);   // salta a las cápsulas colocadas
   for (let k = A.caps.length; k < A.n; k++) A.caps.push({ x: GM.x - 40, y: GM.y + 120, vx: 0, vy: 0, r: A.n === 1 ? 34 : 24, rot: 0, col: RARITY[A.res[k].rar].glow });
   A.caps.forEach((c, k) => { const p = S.at(k); c.x = p.x + S.cw / 2; c.y = p.y + S.ch / 2; }); A.phase = 'pick'; A.t = 0; $('gachaReveal').style.display = ''; }
 function gachaClick(ev) {
-  const cv = $('gachaCv'), rc = cv.getBoundingClientRect(), x = (ev.clientX - rc.left) * cv.width / 2 / rc.width, y = (ev.clientY - rc.top) * cv.height / 2 / rc.height, A = gachaAnim;
+  const cv = $('gachaCv'), rc = cv.getBoundingClientRect(), x = (ev.clientX - rc.left) * cv.width / gcK / rc.width, y = (ev.clientY - rc.top) * cv.height / gcK / rc.height, A = gachaAnim;
   if (!A || A.phase === 'done') return;
   if (A.phase !== 'pick') { skipGacha(); return; }
   A.caps.forEach((c, k) => { if (!c.opened && Math.hypot(x - c.x, y - c.y) < c.r + 14) openCap(k); });
@@ -138,12 +143,12 @@ function drawResultCard(k, x, y, cw, ch, f, t) {   // la carta del personaje que
   ctx.imageSmoothingQuality = 'high'; const pop = 1 + 0.16 * Math.sin(Math.PI * f); ctx.drawImage(cdSoft('0,0,0'), -ps * 0.42, cy + ps * 0.08, ps * 0.84, ps * 0.46); ctx.drawImage(charPortrait(r.id), -ps * pop / 2, cy - ps * pop / 2, ps * pop, ps * pop);
   ctx.fillStyle = 'rgba(6,8,16,.82)'; ctx.fillRect(-cw / 2, ch / 2 - pie, cw, pie); ctx.fillStyle = R.glow; ctx.fillRect(-cw / 2, ch / 2 - pie, cw, 1.6); const br = (t * 0.45 + k * 0.13) % 2.4; if (rk && br < 1) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35 * Math.sin(br * Math.PI); ctx.fillStyle = '#fff'; const X = -cw + br * cw * 2; ctx.beginPath(); ctx.moveTo(X, -ch / 2); ctx.lineTo(X + 18, -ch / 2); ctx.lineTo(X - 26, ch / 2); ctx.lineTo(X - 44, ch / 2); ctx.fill(); } ctx.restore();
   ctx.strokeStyle = shade(R.glow, 0.25); ctx.lineWidth = 2.6; rrect(-cw / 2, -ch / 2, cw, ch, 13); ctx.stroke(); ctx.textAlign = 'center'; const y0 = ch / 2 - pie; ctx.fillStyle = '#fff'; ctx.font = `900 ${gr ? 20 : 13.5}px "Segoe UI", system-ui, sans-serif`; ctx.fillText(c.name, 0, y0 + (gr ? 25 : 17), cw - 12);
-  ctx.fillStyle = R.col; ctx.font = `800 ${gr ? 14 : 11}px "Segoe UI", system-ui, sans-serif`; ctx.fillText(R.name, 0, y0 + (gr ? 44 : 30)); ctx.fillStyle = r.isNew ? '#86efac' : '#d8b4fe'; ctx.fillText(r.isNew ? '¡Nuevo!' : `Repetido: +${r.frags}`, r.isNew ? 0 : -8, y0 + (gr ? 63 : 42));
-  if (!r.isNew) { const w = ctx.measureText(`Repetido: +${r.frags}`).width, s = gr ? 20 : 15; ctx.drawImage(iconCanvas('gem', '#c084fc'), w / 2 - 6, y0 + (gr ? 48 : 31), s, s); }
+  ctx.fillStyle = R.col; ctx.font = `800 ${gr ? 14 : 11}px "Segoe UI", system-ui, sans-serif`; ctx.fillText(R.name, 0, y0 + (gr ? 44 : 30)); ctx.fillStyle = r.isNew ? '#86efac' : '#d8b4fe'; const rep = gr ? `Repetido: +${r.frags}` : `+${r.frags}`; if (!gr) ctx.font = '900 13px "Segoe UI", system-ui, sans-serif'; ctx.fillText(r.isNew ? '¡Nuevo!' : rep, r.isNew ? 0 : -8, y0 + (gr ? 63 : 43));
+  if (!r.isNew) { const w = ctx.measureText(rep).width, s = gr ? 20 : 16; ctx.drawImage(iconCanvas('gem', '#c084fc'), w / 2 - 6, y0 + (gr ? 48 : 31), s, s); }
   ctx.restore();
 }
 function drawGachaStage(dt) {
-  const cv = $('gachaCv'), W = cv.width / 2, H = cv.height / 2, A = gachaAnim, t = performance.now() / 1000, floor = H - 26, g2 = cv.getContext('2d'); g2.setTransform(2, 0, 0, 2, 0, 0);   // lienzo al doble para que se vea nítido
+  gcMide(); const cv = $('gachaCv'), W = cv.width / gcK, H = cv.height / gcK, A = gachaAnim, t = performance.now() / 1000, floor = H - 26, g2 = cv.getContext('2d'); g2.setTransform(gcK, 0, 0, gcK, 0, 0);   // lienzo al doble para que se vea nítido
   withCtx(g2, () => {
     gcSala(W, H, t, !A || A.phase === 'shake' || A.phase === 'drop' ? 0 : A.phase === 'arrange' ? Math.min(1, A.t / 0.5) : 1);
     const dome = { x: GM.x, y: GM.y - 40 * GM.s, r: 47.5 * GM.s }, balls = domeBalls();
@@ -171,7 +176,7 @@ function drawGachaStage(dt) {
         if (f > 0) drawResultCard(k, p.x, p.y, S.cw, S.ch, f, t); return; }
       const bob = phase === 'pick' ? Math.sin(t * 3 + k) * 4 : 0; if (phase === 'pick') { const Q = c.r * (2.3 + 0.25 * Math.sin(t * 5 + k)); ctx.save(); ctx.globalAlpha = 0.85; ctx.drawImage(cdSoft(efRGB(c.col)), c.x - Q, c.y + bob - Q, Q * 2, Q * 2); ctx.restore(); } drawCapsule(c.x, c.y + bob, c.r, c.col, 0, c.rot || 0);
     });
-    if (phase === 'pick') { ctx.fillStyle = '#fff'; ctx.font = '800 15px "Segoe UI", system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Toca las cápsulas para abrirlas', W / 2, 24);
+    if (phase === 'pick') { ctx.fillStyle = '#fff'; ctx.font = `800 ${W < 560 ? 13 : 15}px "Segoe UI", system-ui, sans-serif`; ctx.textAlign = 'center'; ctx.fillText('Toca las cápsulas para abrirlas', W / 2, 24);
       if (A.caps.every(c => c.opened && c.openT > 0.6)) { A.phase = 'done'; $('gachaReveal').style.display = 'none'; buildGachaPanel(); } }
   });
 }

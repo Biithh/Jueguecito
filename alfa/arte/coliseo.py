@@ -210,8 +210,14 @@ def romano(i, arriba):   # espectador sentado visto desde arriba; mira a la dere
     else: [B(cloth(), True).add(tube(cur([(0, s*14, 17), (8, s*13, 14), (15, s*6, 13)]), 3.6, 10, 2.8), p) for s in (-1, 1)]
 def emperador():
     elip(2, 0, 10, 16, 20, 12, '#f5ecda', cloth()); [elip(15, s*8, 7, 12, 6, 7, '#f5ecda', cloth()) for s in (-1, 1)]; B(cloth(), True).add(tube(cur([(-10, -18, 15), (4, -9, 24), (10, 6, 21), (2, 19, 14)]), 6, 12), '#8e3aa0'); elip(2, 0, 30, 10, 9.4, 9, '#e6b48c'); elip(-1, 0, 32, 9.6, 9.8, 8, '#8c8378')
-    for i in range(16): a = i*TAU/16*.86+.4; B(gold(), True).add(tr((ball(1, 10)[0]*np.array([4.4, 1.7, 1.2]), ball(1, 10)[1]), 0+math.cos(a)*9.6, math.sin(a)*9.8, 35, rot=a+1.2), '#f2c94e')
-    B(cloth(), True).add(tube(cur([(2, 18, 18), (12, 22, 20), (24, 18, 22)]), 4.6, 10, 3.6), '#e6b48c'); elip(26, 17, 22, 4.4, 4, 4, '#e6b48c'); B(gold(), True).add(tube([(2, -26, 14), (32, -22, 20)], 2.4, 10), '#e8b84a'); elip(34, -22, 20, 5, 5, 5, '#f7d271', gold())
+    for i in range(22): a = i*2.4; r = 8.4*math.sqrt(i/22); elip(-1+math.cos(a)*r, math.sin(a)*r, 39-r*r*.05, 2.5, 2.2, 1.9, pick(['#8c8378', '#9d9488', '#7b7268']))   # rizos canos
+    hoja = [(0, 0), (2, -1.5), (4.6, -1.7), (7.4, 0), (4.6, 1.7), (2, 1.5)]
+    for s in (-1, 1):   # corona de laurel: dos ramas de hojas en punta, abiertas en la frente y atadas atrás con cinta roja
+        B(gold(), True).add(tube([(-1+math.cos(a)*9.9, s*math.sin(a)*9.9, 35.4) for a in np.linspace(math.pi, .34, 16)], .7, 6), '#c89a2c')
+        for i in range(8): a = math.pi-.2-i*.36; [B(gold()).add(tr(tr(prism(hoja, 0, .9, .25), 0, 0, 0, s=.82 if i < 7 else .7, tilt=('Y', -.25)), -1+math.cos(a)*9.9, s*math.sin(a)*9.9, 35.6+q*.5, rot=s*(a-math.pi/2+(.62 if q else -.62))), '#ffe08a' if q else '#e0ae36') for q in (0, 1)]
+        B(cloth(), True).add(tube(cur([(-10.6, 0, 35.6), (-15, s*3, 33), (-19, s*2.4, 30), (-23, s*5, 27)]), 1.3, 6, .7), '#c02f35')
+    B(cloth(), True).add(tube(cur([(-2, 15, 19), (5, 22, 20), (14, 24, 20)]), 7.4, 14, 6.6), '#f0e4d0'); [B(cloth(), True).add(tube(cur([(q, 15.5+q*.4, 26-q*.1), (q+2.4, 20.5+q*.25, 27-q*.1), (q+3, 27+q*.12, 23)]), .8, 6, .4), '#d8c8ae') for q in (0, 4, 8)]; B(gold(), True).add(tube([(13.4, 24, 20), (15.6, 24, 20)], 7.2, 16), '#e8b84a')   # manga de la túnica con su galón
+    B(cloth(), True).add(tube([(15, 24, 20), (21.5, 22.6, 20)], 4, 12, 3.4), '#e6b48c'); B(gold(), True).add(tube([(18.4, 23.3, 20), (19.8, 23, 20)], 4.3, 14), '#e0ae36'); elip(25, 21.6, 20.6, 4.6, 5, 3.6, '#e6b48c'); [B(cloth(), True).add(tube(cur([(27, 18.4+q*2.2, 21), (31, 18.6+q*2.1, 22), (29.6, 18.8+q*2.1, 24.6)]), 1.35, 8, 1.1), '#e2ac82') for q in range(4)]; B(cloth(), True).add(tube(cur([(23.4, 24.6, 22), (26, 28.6, 22.6), (29.6, 30.6, 22.8)]), 1.7, 8, 1.25), '#e6b48c'); B(gold(), True).add(tube([(2, -26, 14), (32, -22, 20)], 2.4, 10), '#e8b84a'); elip(34, -22, 20, 5, 5, 5, '#f7d271', gold())
 def foso(abierta):
     B(soil()).add(cbox(108, 108, 1, .2), '#120b08'); [B(wood()).add(tr(cbox(4, 104, 34, 1), s*56, 0, -8), '#6b4526') for s in (-1, 1)]
     for i in range(5):
