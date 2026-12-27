@@ -52,9 +52,9 @@ function irBeamFx(Q, b, cx, cy, w, fade) {
   const g = ctx, ox = Q.x - cx + Math.cos(b.ang) * (b.eye || 14), oy = Q.y - cy + Math.sin(b.ang) * (b.eye || 14), ex = ox + Math.cos(b.ang) * b.len, ey = oy + Math.sin(b.ang) * b.len, t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter';
   g.globalAlpha = fade; g.drawImage(rkGlowSpr(IR_C), ox - w * 2.2, oy - w * 2.2, w * 4.4, w * 4.4);
-  g.translate(ox, oy); g.rotate(b.ang + Math.PI / 2); g.globalAlpha = fade * 0.7; g.fillStyle = '#e0f2fe'; g.beginPath(); g.ellipse(0, 0, w * 2.4, 2.2, 0, 0, TAU); g.fill(); g.restore();   // destello en forma de lente
-  g.save(); g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#e0f2fe';
-  for (let k = 0; k < 5; k++) { const p = (t * 1.8 + k / 5) % 1, px = ox + (ex - ox) * p, py = oy + (ey - oy) * p; g.globalAlpha = fade * (1 - p) * 0.8; g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, w * 0.5 * (0.6 + p * 0.6), w * 0.9 * (0.6 + p * 0.6), b.ang, 0, TAU); g.stroke(); }   // aros de calor que recorren el rayo
+  g.translate(ox, oy); g.rotate(b.ang); g.globalAlpha = fade * (0.8 + 0.2 * Math.sin(t * 38)); g.drawImage(rkGlowSpr(IR_W), -w * 0.5, -w * 1.15, w * 1.5, w * 2.3); g.restore();   // boca del reactor: la luz se aplasta contra el pecho
+  g.save(); g.globalCompositeOperation = 'lighter'; if (OPT.fx !== 'bajo') { g.translate(ox, oy); g.rotate(b.ang); g.fillStyle = '#e0f2fe'; const n = Math.min(1100, b.len);
+    for (let k = 0; k < 12; k++) { const v = t * (2 + srnd(k, 1241)) + srnd(k, 1242), p = v % 1, s2 = k % 2 ? 1 : -1, y = s2 * w * (0.5 + 0.35 * srnd(Math.floor(v) * 13 + k, 1243)) * Math.min(1, p * 6), L = 26 + 46 * srnd(k, 1244); g.globalAlpha = fade * Math.sin(Math.PI * p) * 0.85; g.beginPath(); g.moveTo(p * n + L, y); g.quadraticCurveTo(p * n + L * 0.4, y - 2.1, p * n, y); g.quadraticCurveTo(p * n + L * 0.4, y + 2.1, p * n + L, y); g.fill(); } g.rotate(-b.ang); g.translate(-ox, -oy); }   // esquirlas de luz que corren pegadas al rayo
   g.globalAlpha = fade; g.drawImage(rkGlowSpr(IR_W), ex - w * 1.4, ey - w * 1.4, w * 2.8, w * 2.8);
   g.restore();
   if (Math.random() < 0.6) rkSparks(ex + cx, ey + cy, 2, 300, IR_F);

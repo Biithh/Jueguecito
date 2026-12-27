@@ -5,6 +5,10 @@
 // Solo visual (motor RFX y marcas KFX).
 
 const CO_SPARK = '253,186,116', CO_RED = '239,68,68', CO_GRN = '74,222,128';
+const CO_CHAPA = ['M-15 -8 L6 -11 L15 -4 L12 9 L-9 11 L-16 3 Z', 'M-12 -11 Q4 -15 14 -6 L10 2 Q0 -4 -8 1 L-14 -2 Z', 'M-14 -5 L-2 -12 L13 -7 L9 6 L-4 12 L-13 7 Z', 'M-16 -4 L14 -7 L16 3 L4 5 L2 10 L-6 9 L-7 5 L-15 6 Z'], coChapa = i => efEstHoja('cochapa' + i, 96, (q, H) => {   // chapa de blindaje arrancada: canto grueso, acero con luz, remaches y un arañazo
+  q.scale(H / 20, H / 20); const P = new Path2D(CO_CHAPA[i]); q.lineJoin = 'round'; q.save(); q.translate(0.8, 1.8); q.fillStyle = '#141a24'; q.strokeStyle = '#141a24'; q.lineWidth = 2.4; q.fill(P); q.stroke(P); q.restore(); q.strokeStyle = '#1b2330'; q.lineWidth = 2.2; q.stroke(P); const G = q.createLinearGradient(-9, -12, 9, 12); G.addColorStop(0, '#dfe6ee'); G.addColorStop(0.42, '#9aa7b8'); G.addColorStop(0.58, '#6f7d90'); G.addColorStop(1, '#8b98aa'); q.fillStyle = G; q.fill(P);
+  q.save(); q.clip(P); q.strokeStyle = 'rgba(255,255,255,.75)'; q.lineWidth = 1.3; q.translate(0.5, 0.9); q.stroke(P); q.translate(-0.5, -0.9); q.strokeStyle = 'rgba(30,40,56,.55)'; q.lineWidth = 0.8; q.beginPath(); q.moveTo(-7, 6); q.lineTo(5, -5); q.moveTo(-4, 7); q.lineTo(1, 2); q.stroke(); q.restore(); for (const [x, y] of [[-9, -3], [8, -3], [0, 4]]) { q.fillStyle = '#2b3546'; q.beginPath(); q.arc(x + 0.3, y + 0.4, 1.7, 0, TAU); q.fill(); q.fillStyle = '#d5dde7'; q.beginPath(); q.arc(x, y, 1.2, 0, TAU); q.fill(); }
+});
 function coPlates(x, y, n) { for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.2, 0.2); rfx({ k: 'coplate', x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 20, vx: Math.cos(a) * rand(80, 150), vy: Math.sin(a) * rand(80, 150), drag: 0.05, life: 0.5, rot: a, vr: rand(-6, 6) }); } }
 
 // ---------------------------------------------------------------- puñetazo de hierro
@@ -67,7 +71,7 @@ function coWarFx(Q, cx, cy, lay) {
 function drawColosoGround(cx, cy) { for (const Q of players) if (!Q.dead && Q.c.id === 'coloso') coWarFx(Q, cx, cy, 0); }
 function drawColosoAir(cx, cy) {
   const g = ctx;
-  for (const o of RFX) if (o.k === 'coplate') { const f = o.t / o.life; g.save(); g.translate(o.x - cx, o.y - cy); g.rotate(o.rot); g.globalAlpha = 1 - f; g.fillStyle = '#64748b'; g.strokeStyle = '#1e293b'; g.lineWidth = 1.5; g.fillRect(-8, -5, 16, 10); g.strokeRect(-8, -5, 16, 10); g.fillStyle = '#94a3b8'; g.fillRect(-6, -3, 3, 3); g.restore(); }
+  for (const o of RFX) if (o.k === 'coplate') { const f = o.t / o.life, im = coChapa((o._i ?? (o._i = Math.floor(srnd(o.x + o.y, 1231) * 4))) & 3), h = 14 * Math.sin(Math.PI * Math.min(1, f * 1.15)), z = 15 + h * 0.4; g.save(); g.globalAlpha = 0.3 * (1 - f); g.drawImage(cdSoft('0,0,0'), o.x - cx - 13 + h * 0.5, o.y - cy - 9 + h, 28, 22); g.translate(o.x - cx, o.y - cy - h); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.drawImage(im, -z, -z * (0.55 + 0.45 * Math.abs(Math.cos(o.t * 9 + o._i))), z * 2, z * 2 * (0.55 + 0.45 * Math.abs(Math.cos(o.t * 9 + o._i)))); g.restore(); }
   g.globalAlpha = 1;
   for (const Q of players) if (!Q.dead && Q.c.id === 'coloso') coWarFx(Q, cx, cy, 1);
 }

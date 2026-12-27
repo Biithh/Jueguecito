@@ -38,9 +38,9 @@ function vsBeamFx(Q, b, cx, cy, w, fade) {
   if (!Q._vsB || Q._vsB.b !== b) { Q._vsB = { b, last: 0, wave: 0 }; rkGlow(ox, oy, 120, 0.3, '255,255,255'); game.shake = Math.max(game.shake, 10); }
   const st = Q._vsB;
   g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 6; i++) {   // ondas de choque que avanzan por el rayo (anillos aplastados)
-    const p = (t * 1.8 + i / 6) % 1, d = p * Math.min(L, 1100), x = ox + ux * d - cx, y = oy + uy * d - cy;
-    g.save(); g.translate(x, y); g.rotate(b.ang); g.scale(0.26, 1); efOnda(g, 0, 0, w * (0.62 + p * 0.3), 0.25 + p * 0.5, '#ff6a7e', fade * (1 - p), true); g.restore();
+  const lb = Math.min(L, 1300); if (OPT.fx !== 'bajo' && lb > 60) for (let i = 0; i < 9; i++) {   // hebras de fuerza que se escapan del chorro y vuelven a él, y pulsos de luz que lo recorren
+    const v = t * 2.1 + i / 9, p = v % 1, k = Math.floor(v) * 17 + i, q = srnd(k, 1221) < 0.5 ? 1 : -1, d0 = 50 + p * (lb - 50), l = 90 + 120 * srnd(k, 1222), h = w * (0.52 + 0.2 * srnd(k, 1223)) * Math.min(1, d0 / 170), X = d => ox + ux * d - cx, Y = d => oy + uy * d - cy;
+    g.globalAlpha = fade * Math.sin(Math.PI * p) * 0.9; g.strokeStyle = i % 3 ? '#ff5a6e' : '#ffb3b8'; g.lineCap = 'round'; g.lineWidth = i % 3 ? 3.4 : 1.8; g.beginPath(); g.moveTo(X(d0) - uy * q * h * 0.7, Y(d0) + ux * q * h * 0.7); g.quadraticCurveTo(X(d0 + l * 0.5) - uy * q * h * 1.02, Y(d0 + l * 0.5) + ux * q * h * 1.02, X(d0 + l) - uy * q * h * 0.75, Y(d0 + l) + ux * q * h * 0.75); g.stroke();
   }
   const ir = w * 2.5 + Math.sin(t * 40) * 6; g.globalAlpha = fade; g.drawImage(rkGlowSpr(VS_RED), ox + ux * L - cx - ir, oy + uy * L - cy - ir, ir * 2, ir * 2);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;

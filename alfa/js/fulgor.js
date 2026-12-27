@@ -1629,7 +1629,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      const f=frac(i*.279+t*(1.5+seed(i)));
      ray(f*L,(i%2?1:-1)*r*(1.03+seed(i)),PI,min(L*f,17+seed(i+8)*48),1.3,c,o)
    }
-   star(0,0,r*1.82,c,o,t);star(L,0,r*2.22,c,o,-t);
+   star(L,0,r*2.22,c,o,-t);
    if(!few)for(let i=0;i<12;i++){
      const f=frac(seed(i)+t*3),b=i*2.4,d=r*(.33+f*2.1);
      ray(L+cos(b)*d,sin(b)*d,b+PI,r*.9,1.8,c,(1-f)*o)
