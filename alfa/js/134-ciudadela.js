@@ -38,6 +38,7 @@ function cdSolids() {   // [x, y, radio]
   S.push([228, 860, 62], [328, 760, 20]);                                                                                          // mesa del mundo y globo
   S.push([202, 1408, 11], [302, 1406, 11], [366, 1480, 11]);                                                                       // taburetes
   S.push([660, 1478, 72], [772, 1556, 14], [782, 1526, 11], [772, 1418, 17], [764, 1482, 19]);                                       // taller
+  S.push([2270, 1006, 19], [2124, 966, 11], [2418, 966, 11]);   // zona de pruebas: botiquín y macetas
   S.push([1040, 1470, 60]); ring(1040, 1470, 111, 12, 11, -0.22, Math.PI + 0.22);                                                   // trofeos
   S.push([1470, 1494, 86]); ring(1700, 264, 100, 3, 13, -Math.PI / 2, -Math.PI / 2 + TAU);                                           // gachapón y teletransportador
   S.push([2170, 1430, 58]); for (let i = 0; i < 15; i++) { const a = -0.75 + i * (Math.PI + 1.2) / 14; S.push([2170 + Math.cos(a) * 155, 1430 + Math.sin(a) * 145, 22]); }   // castillo y corona de cristales

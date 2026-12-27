@@ -175,7 +175,7 @@ def main():
     for px, py, r_ in [(2130, 260, 15), (2160, 285, 11), (2330, 350, 16), (2362, 330, 11), (2310, 240, 13), (2110, 330, 10)]: lily(px, py, -8, r_)
     bridge(2260, 170, 2215, 425); stonelamp(2030, 215); stonelamp(2462, 360)
     # ---------------- patio helado
-    seed(131); g = smoothr.intersection(sbox(0, 1100, W, H)); x, y = ST['hielo']; snow(g, x, y)
+    seed(131); g = smoothr.intersection(sbox(0, 1100, W, H)); x, y = ST['hielo']; None if os.environ.get('SIN_NIEVE') else snow(g, x, y)
     # ---------------- explanada: mosaico del sol y carro de flores
     seed(137); mosaico(700, 266); grupo(carro, 556, 196, 0, -.08)
     # ---------------- casas, faroles y vida
@@ -191,7 +191,7 @@ def main():
     for tx, ty, tr_, c, s in TREES: tree(tx, ty, tr_, s)
     for px, py, a_ in [(1935, 660, 0), (1935, 1060, 0), (560, 742+15, math.pi/2)][:2]: bench(px, py, a_)
     for px, py in [(1360, 770), (1500, 770), (1360, 950), (1500, 950), (580, 770), (440, 770), (580, 950), (440, 950)]: bench(px+70, py+(12 if py < 860 else -12), math.pi/2)
-    banners(); None if os.environ.get('SIN_JUEGOS') else jardines(unary_union(JAR))
+    banners(); import patio_armas; patio_armas.poner(A, FONT); None if os.environ.get('SIN_JUEGOS') else jardines(unary_union(JAR))
     prados()
     boca_canal(); extramuros(rr, isl)
     import json; json.dump(HEDGES, open(out+'.setos.json', 'w')); shoot(out, *crop, k, smp, alpha=True, expo=.0)
@@ -278,21 +278,14 @@ def console(x, y):   # mesa de mando con pantalla inclinada y teclas de luz
 def sandy(ar):
     x0, y0, x1, y1 = ar.bounds; n = 6; nx, ny = int((x1-x0)/n), int((y1-y0)/n); X, Y = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(y0, y1, ny)); r = np.hypot(X-x0-20, (Y-(y0+y1)/2)); Z = np.sin(r*.42+wob(X, Y, .02)*1.2)*1.1+wob(X, Y, .017, 3)*2.2; t = np.clip(.5+.5*wob(X, Y, .011, 6), 0, 1)[..., None]; C = lin('#e2bb74')*t+lin('#d3a65c')*(1-t); C = arena_usada(X, Y, C); F = [[j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i] for j in range(ny-1) for i in range(nx-1)]; B(soil(), True, 'arena').add((np.c_[X.ravel(), Y.ravel(), Z.ravel()-3], F), C.reshape(-1, 3))
     dx, dy = x0-990, y0-290
-    for yy in (540, 630):   # carriles de tiro pintados con cal
-        for s in (-18, 18):
-            for u in np.arange(1008, 1560, 26): B(cloth()).add(tr(cbox(15, 3.4, 1.4, .4), u+dx, yy+s+dy, -1.6), '#c9483b')
-    for t_, xx, yy, c in [('MUÑECOS', 1285, 452, '#8a5420'), ('LÍNEA DE TIRO', 1285, 585, '#a02f20'), ('CURAS', 1300, 812, '#1f5590')]: words(t_, xx+dx, yy+dy, 25, -1.2, 1.4, c, FONT, sp=1.25)
-    zone = rrect(1178+dx, 690+dy, 1422+dx, 790+dy, 16); slab(zone.difference(zone.buffer(-4)), -4, 1.6, '#4f8fd0', cloth(), b=.3)
-    for cx_ in (1230+dx, 1370+dx):
-        for a in (0, math.pi/2): B(cloth()).add(tr(cbox(26, 8, 1.4, .3), cx_, 740+dy, .2, rot=a), '#f4f4f0')
-    for q in (1090, 1220, 1350, 1480):   # diana en el suelo bajo cada muñeco
-        yy = 400 if q in (1090, 1480) else 380
-        for r0, r1, c in [(26, 32, '#c9483b'), (14, 20, '#f4f4f0')]: slab(circle(q+dx, yy+dy, r1, 40).difference(circle(q+dx, yy+dy, r0, 40)), -4, 1.4, c, cloth(), b=.3)
+    for t_, xx, yy, c in [('MUÑECOS', 1285, 452, '#8a5420'), ('LÍNEA DE TIRO', 1285, 585, '#a02f20'), ('CURAS', 1300, 823, '#1f5590')]: words(t_, xx+dx, yy+dy, 25, -1.2, 1.4, c, FONT, sp=1.25)
     for i in range(60): B(stone()).add(tr(rock(RNG.uniform(2, 4.5)), RNG.uniform(x0+30, x1-30), RNG.uniform(y0+30, y1-30), -2), pick(['#b98a4a', '#a47a45']))
 def arena_usada(X, Y, C):   # quemaduras, surcos de pisadas y arena removida
     R = random.Random(8); C = C.copy()
     for px, py, q, k in [(2110, 720, 26, .8), (2392, 700, 32, .85), (2250, 760, 20, .7), (2470, 830, 24, .7), (2040, 860, 18, .6), (2330, 905, 16, .6), (2180, 690, 15, .7)]:
         a = np.arctan2(Y-py, X-px); d = np.hypot(X-px, Y-py)/(q*(1+.25*np.sin(a*7+px)+.15*np.sin(a*13))); m = (np.clip(1.25-d, 0, 1)*k)[..., None]; C = C*(1-m)+lin('#3a2616')*m; m = (np.clip(1-abs(d-1.35)/.3, 0, 1)*.3)[..., None]; C = C*(1-m)+lin('#f3d9a0')*m
+    for px, py in ((2060, 670), (2190, 650), (2320, 650), (2450, 670)): d = np.hypot(X-px, Y-py*1.0); m = (np.clip(1-abs(d-62)/24, 0, 1)*(.5+.5*np.sin(d*.9))*.34)[..., None]; C = C*(1-m)+lin('#a9803f')*m   # rastrillado en círculos alrededor de cada muñeco
+    b_ = np.minimum(np.minimum(Y-A[1], A[3]-Y), A[2]-X); m = (np.clip(1-b_/(46+16*np.sin(X*.05)*np.sin(Y*.043+1)), 0, 1)*.5)[..., None]; C = C*(1-m)+lin('#9a7a42')*m   # tierra más húmeda junto a los troncos
     for yy in (690, 780, 870): m = (np.clip(1-abs(Y-yy-6*np.sin(X*.02))/26, 0, 1)*(.28+.1*np.sin(X*.11)))[..., None]; C = C*(1-m)+lin('#b98848')*m
     return C
 def atrezo():   # flechas clavadas, escudos, barriles de armas, huellas y tablones

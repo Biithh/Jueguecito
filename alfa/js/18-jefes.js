@@ -69,7 +69,7 @@ Object.assign(BOSS_AI, {
     e.shotT -= dt; e.jumpT -= dt; e.mortT -= dt;
     if (e.shotT <= 0) { e.shotT = p2 ? 1.5 : 2.1; const n = p2 ? 9 : 7; for (let k = 0; k < n; k++) enemyShot(e.x, e.y, toP + (k - (n - 1) / 2) * 0.15, 230, 8 * e.dmgScale, 9, '#7dd3fc'); sfx('frost'); }   // abanico de fragmentos de hielo
     if (e.jumpT <= 0) { e.jumpT = p2 ? 4.2 : 6; hazards.push({ kind: 'quake', x: e.x, y: e.y, r: 0, max: 460, t: 0, life: 1, dmg: 14 * e.dmgScale, hitP: [] }); for (const Q of alivePlayers()) if (d2(Q.x, Q.y, e.x, e.y) < 460 * 460) Q.wet = Math.max(Q.wet || 0, 0.5); game.shake = Math.max(game.shake, 16); sfx('punch'); }   // pisotón que congela el suelo
-    if (p2 && e.mortT <= 0) { e.mortT = 3.4; for (const Q of alivePlayers()) for (let k = 0; k < 5; k++) { const a = k * TAU / 5, r = 110; hazards.push({ kind: 'mortar', x: clamp(Q.x + Math.cos(a) * r, 30, WORLD.w - 30), y: clamp(Q.y + Math.sin(a) * r, 30, WORLD.h - 30), r: 60, t: 0, life: 1.1, dmg: 14 * e.dmgScale }); } }   // estacas de hielo alrededor
+    if (p2 && e.mortT <= 0) { e.mortT = 3.4; for (const Q of alivePlayers()) for (let k = 0; k < 5; k++) { const a = k * TAU / 5, r = 110; hazards.push({ kind: 'mortar', x: clamp(Q.x + Math.cos(a) * r, 30, WORLD.w - 30), y: clamp(Q.y + Math.sin(a) * r, 30, WORLD.h - 30), r: 60, t: 0, life: 1.1, hielo: 1, dmg: 14 * e.dmgScale }); } }   // estacas de hielo alrededor
   },
 });
 // ---------- aspecto de los jefes nuevos

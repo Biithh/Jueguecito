@@ -674,8 +674,8 @@ function updateHazards(dt) {
     if (h.kind === 'mortar' || h.kind === 'glob') {
       if (h.t >= h.life && !h.done) {
         h.done = true;
-        rings.push({ x: h.x, y: h.y, r: 0, max: h.r, t: 0, life: 0.3, color: h.kind === 'glob' ? '#a3e635' : '#f97316' });
-        burst(h.x, h.y, h.kind === 'glob' ? '#a3e635' : '#fb923c', 16, 260, 4);
+        rings.push({ x: h.x, y: h.y, r: 0, max: h.r, t: 0, life: h.kind === 'glob' ? 0.3 : EF_BOOM, color: h.kind === 'glob' ? '#a3e635' : h.hielo ? '#7dd3fc' : '#f97316' });
+        burst(h.x, h.y, h.kind === 'glob' ? '#a3e635' : h.hielo ? '#bae6fd' : '#fb923c', 16, 260, 4);
         hurtPlayers(Q => d2(Q.x, Q.y, h.x, h.y) < (h.r + Q.r) ** 2, h.dmg);
         if (h.kind === 'glob') hazards.push({ kind: 'acid', x: h.x, y: h.y, r: 65, t: 0, life: 5, dmg: 6, tick: 0 });
         game.shake = Math.max(game.shake, 4);
