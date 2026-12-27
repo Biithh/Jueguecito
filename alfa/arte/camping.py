@@ -135,7 +135,7 @@ def lago_():
     for i in range(46):
         q = LAGO.buffer(-RNG.uniform(34, 90)).exterior.interpolate(RNG.random(), normalized=True); r = RNG.uniform(10, 19); a0 = RNG.uniform(0, 6)
         if unary_union(MU).buffer(60).contains(q) or ISLA.buffer(50).contains(q) or q.y < 900 and q.x < 2360: continue
-        B(leaf(), True).add((np.array([(q.x, q.y, -6)]+[(q.x+math.cos(a0+.4+k*(TAU-.7)/18)*r, q.y+math.sin(a0+.4+k*(TAU-.7)/18)*r, -5.2) for k in range(19)]), [[0, k+1, k+2] for k in range(18)]), pick(['#4f8f4a', '#6fae5c', '#3f7a42'])); flower(q.x+2, q.y, -3, 7, RNG.choice(['#ffb0cf', '#fff', '#ffe08a']), n=8) if i % 3 == 0 else None
+        nenufar(q.x, q.y, -6, r, a0, pick(['#4f8f4a', '#6fae5c', '#3f7a42'])); flower(q.x+2, q.y, -3, 7, RNG.choice(['#ffb0cf', '#fff', '#ffe08a']), n=8) if i % 3 == 0 else None
     # playa: silla del socorrista, toallas, sombrillas y piraguas en su soporte
     px, py = 1640, 1010; z = gz(px, py); [B(wood()).add(tr(cbox(7, 7, 66, 1.6), px+a*17, py+b*17, z), '#f2ead6') for a in (-1, 1) for b in (-1, 1)]; B(wood()).add(tr(cbox(48, 48, 6, 2), px, py, z+64), '#e8574a'); B(wood()).add(tr(cbox(10, 40, 26, 3), px-18, py, z+70), '#f2ead6'); sol(px, py, 27)
     for a, b, q, c in [(1640, 850, .5, '#e8574a'), (1570, 900, .3, '#4a90c4'), (1650, 730, .7, '#f0b43c')]: z = gz(a, b); [B(cloth()).add(tr(tr(cbox(12, 34, 2, .6), -24+i*12, 0, 1), a, b, z, rot=q), c if i % 2 else '#f6f1e2') for i in range(5)]
@@ -219,7 +219,7 @@ def seco(x, y, r):
     z = gz(x, y); B(corteza(), True).add(tr(lathe([(r*.28, 0), (r*.17, 10), (r*.12, r)], 10), x, y, z), '#4a4038'); sol(x, y, 14)
     for i in range(7): a = i*TAU/7+RNG.uniform(-.3, .3); q = r*RNG.uniform(.8, 1.2); p1 = (x+math.cos(a)*q*.5, y+math.sin(a)*q*.5, z+r*1.05); p2 = (x+math.cos(a+.25)*q, y+math.sin(a+.25)*q, z+r*1.25); B(corteza(), True).add(tube([(x, y, z+r*.8), p1, p2], 5, 7, 1.4), '#4a4038'); [B(corteza(), True).add(tube([p1, (p1[0]+math.cos(a+s*.9)*q*.4, p1[1]+math.sin(a+s*.9)*q*.4, z+r*1.3)], 2.4, 6, .6), '#53483f') for s in (-1, 1)]
 def banos():   # caseta de baños y mapa del campamento
-    x, y = BAN; cabana(x, y, 0, 150, 100, TE[3], None, False, 40, 12); z = gz(x, y); B(wood()).add(tr(cbox(8, 8, 60, 2), 1420, 700, gz(1420, 700)), '#7a4d24'); B(wood()).add(tr(cbox(8, 8, 60, 2), 1510, 700, gz(1420, 700)), '#7a4d24'); inclina(lambda: (B(wood()).add(cbox(112, 72, 5, 2), '#8a5a2b'), B(cloth()).add(tr(cbox(100, 60, 1, .3), 0, 0, 5), '#e9dcb4'), B(cloth()).add(prism(irreg(Point(14, -6).buffer(17), -3, 4, 3, 8, 2), 6, 6.6, .1), '#5fb0c8'), [B(cloth()).add(tr(cbox(7, 6, 1, .2), a, b, 6), c) for a, b, c in ((-34, -12, '#8a3f30'), (-40, 4, '#4f6b45'), (-32, 16, '#3f5f72'), (6, 20, '#d8433f'), (34, 16, '#8a5aa8'))]), 1465, 706, gz(1465, 700)+48, .5); solcaja(1465, 700, 112, 16); poste(1540, 712, 58)
+    x, y = BAN; cabana(x, y, 0, 150, 100, TE[3], None, False, 40, 12); z = gz(x, y); B(wood()).add(tr(cbox(8, 8, 60, 2), 1420, 700, gz(1420, 700)), '#7a4d24'); B(wood()).add(tr(cbox(8, 8, 60, 2), 1510, 700, gz(1420, 700)), '#7a4d24'); inclina(lambda: (B(wood()).add(cbox(112, 72, 5, 2), '#8a5a2b'), B(cloth()).add(tr(cbox(100, 60, 1, .3), 0, 0, 5), '#e9dcb4'), plano_()), 1465, 706, gz(1465, 700)+48, .5); words('CAMPING', 1465, 687.2, 7.4, gz(1465, 700)+47, .5, '#f6e7c0'); solcaja(1465, 700, 112, 16); poste(1540, 712, 58)
 def huerto():   # huerto, colmenas y tótem de señales
     x, y = 1240, 1130; z = gz(x, y)
     for i in range(4): B(wood()).add(tr(cbox(150, 32, 12, 3), x, y-75+i*50, z), '#8a5a2b'); B(soil()).add(tr(cbox(142, 25, 2, .3), x, y-75+i*50, z+11.5), '#4a3422'); grupo(lambda: surco([1, 0, 3, 2][i], 0, -74, 148), x, y-75+i*50, z+3.6, math.pi/2); solcaja(x, y-75+i*50, 150, 32, 0, 0)
@@ -309,6 +309,14 @@ def arbolado():
         elif k < .68: [bush(x+RNG.uniform(-20, 20), y+RNG.uniform(-15, 15), RNG.uniform(12, 22), z, leafs=5.5, dens=.08, flowers=(RNG.choice([['#d8433f', '#ff8a7a'], ['#4f5fc8', '#8a9aff'], ['#fff', '#ffe08a']]), .1) if RNG.random() < .5 else None) for _ in range(2)]
         elif k < .95: s = RNG.uniform(12, 27); B(stone()).add(tr(rock(s, .75), x, y, z+s*.2), pick(PIED)); B(stone()).add(tr(rock(s*.55, .75), x+s*1.2, y+s*.4, z+s*.1), pick(PIED)); sol(x, y, s*.95) if s > 15 else None
         else: a = RNG.uniform(0, 3); L = RNG.uniform(40, 70); tronco((x-math.cos(a)*L, y-math.sin(a)*L), (x+math.cos(a)*L, y+math.sin(a)*L), RNG.uniform(10, 14), z-3, pick(['#6b5a44', '#7a6348', '#5f5140'])); matas(x+NR.uniform(-L*.7, L*.7, 14)*math.cos(a), y+NR.uniform(-L*.7, L*.7, 14)*math.sin(a), 8, ['#5f7f3f', '#7a9a4c'], alto=3); solcaja(x, y, L*2, 26, a, 0)
+def plano_():   # el plano del camping que cuelga de los postes: lago, pinar, senderos, tiendas y el «estás aquí»
+    c = cloth(); P = lambda g, col, z, h=.35: [B(c).add(prism(q, z, z+h, .08), col) for q in polys(g)]
+    P(sbox(-49, -29, 49, -20), '#7a3b24', 6)
+    P(irreg(Point(18, 4).buffer(17), -4, 4, 3, 8, 2), '#3f8fae', 6); P(irreg(Point(18, 4).buffer(12), -3, 3, 5, 8, 2), '#6fbdd2', 6.3); P(Point(21, 5).buffer(3), '#8fb45c', 6.6)
+    for L in ([(-46, 12), (-30, 7), (-14, 10), (-2, 2), (2, -12), (6, -18)], [(-14, 10), (-10, 20), (4, 25), (30, 25), (46, 20)], [(-30, 7), (-32, -6), (-22, -16)]): P(LineString(cur(L)).buffer(1.1), '#b98a50', 6.4)
+    for x, y in ((-44, -8), (-39, -12), (-43, -16), (-36, -4), (-8, -14), (-14, -10), (-12, -17), (40, -14), (44, -8), (36, -17), (42, 9), (-40, 22), (-34, 25), (-46, 26)): P(Polygon([(x-2.8, y+3), (x+2.8, y+3), (x, y-4)]), '#4d7a44', 6.5)
+    for x, y, q in ((-23, 2, '#d8433f'), (-18, 18, '#e8a63a'), (-6, -4, '#3f6fa8'), (-26, 16, '#8a5aa8')): P(Polygon([(x-3.4, y+2.6), (x+3.4, y+2.6), (x, y-3)]), q, 6.7); P(Polygon([(x-1, y+2.6), (x+1, y+2.6), (x, y-.6)]), '#3a2418', 7)
+    P(Point(-2, 14).buffer(3.6).difference(Point(-2, 14).buffer(1.8)), '#e0352b', 6.8); P(Point(-2, 14).buffer(1.1), '#e0352b', 6.8)
 def suelo_():
     CAM = unary_union(M.CAM); shapely.prepare(CAM); PL = LAGO.buffer(1); shapely.prepare(PL)
     def cf(X, Y, Z):
