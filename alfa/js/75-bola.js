@@ -47,7 +47,9 @@ function wbCampo(g, x, y, R, u) {   // líneas de campo: arcos que se curvan hac
     const r1 = srnd(i, 7501), a = i * TAU / n + r1 * 0.2, gi = i % 2 ? 0.75 : -0.75, L = R * (0.82 + 0.2 * r1), pt = q => { const b = a + gi * (1 - q) * q * 1.7, d = 20 + (L - 20) * q; return [x + Math.cos(b) * d, y + Math.sin(b) * d]; };
     const trazo = (q0, q1) => { g.beginPath(); for (let k = 0; k <= 9; k++) { const c = pt(q0 + (q1 - q0) * k / 9); k ? g.lineTo(c[0], c[1]) : g.moveTo(c[0], c[1]); } };
     g.globalAlpha = 0.28 * al; trazo(0, 0.8); g.strokeStyle = '#a9c8f2'; g.lineWidth = 1.2; g.stroke();
-    for (let m = 0; m < (low ? 1 : 2); m++) { const c = 1 - ((u * 2.4 + srnd(i, 7502) + m * 0.5) % 1), w = Math.min(1, c * 5) * Math.min(1, (1 - c) * 5), col = i % 3 ? '#6fb0ff' : '#ff9a3c'; for (let k = 0; k < 6; k++) { const q0 = Math.min(1, c + k * 0.035), q1 = Math.min(1, c + (k + 1) * 0.035 + 0.004); trazo(q0, q1); g.globalAlpha = al * w * (1 - k / 6); g.strokeStyle = col; g.lineWidth = 5.4 * (1 - k / 7); g.stroke(); if (k < 4) { g.strokeStyle = '#ffffff'; g.lineWidth = 2.2 * (1 - k / 5); g.stroke(); } } }   // cometa: cabeza blanca y cola que se afila
+    for (let m = 0; m < (low ? 1 : 2); m++) { const c = 1 - ((u * 2.4 + srnd(i, 7502) + m * 0.5) % 1), w = Math.min(1, c * 5) * Math.min(1, (1 - c) * 5), col = i % 3 ? '#6fb0ff' : '#ff9a3c'; const N = 7, B = []; for (let k = 0; k <= N; k++) B.push(pt(Math.min(1, c + k * 0.034)));   // cometa de luz: cabeza hacia la garra y cola que se afila
+      const cinta = (W, co, al2) => { const A = [], D = []; for (let k = 0; k <= N; k++) { const p = B[Math.max(0, k - 1)], q = B[Math.min(N, k + 1)], h = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, w2 = W * (k ? (1 - k / N) ** 0.8 : 0.72), nx = -(q[1] - p[1]) / h * w2, ny = (q[0] - p[0]) / h * w2; A.push([B[k][0] + nx, B[k][1] + ny]); D.push([B[k][0] - nx, B[k][1] - ny]); } g.globalAlpha = al * w * al2; g.fillStyle = co; g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (const p of D.reverse()) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); g.beginPath(); g.arc(B[0][0], B[0][1], W * 0.74, 0, TAU); g.fill(); };
+      cinta(4.4, col, 0.28); cinta(2.5, col, 0.95); cinta(1.2, '#ffffff', 1); }
   } g.restore();
 }
 function wbCable(g, x0, y0, x1, y1, t, fl) {   // cable de acero trenzado; al salir va suelto y luego se tensa
@@ -98,7 +100,7 @@ function drawBolaAir(cx, cy) {
     else if (o.k === 'wbhook') {   // garra-imán con cable trenzado: sale, tira de todos con su campo y se recoge
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, tx = o.tx - cx, ty = o.ty - cy, p = o.t < 0.13 ? rkOut(o.t / 0.13) : o.t < 0.62 ? 1 : 1 - rkOut((o.t - 0.62) / 0.33), a = Math.atan2(ty - qy, tx - qx), hx = qx + (tx - qx) * p, hy = qy + (ty - qy) * p;
       if (o.t > 0.1 && o.t < 0.7) wbCampo(g, tx, ty, 160, (o.t - 0.1) / 0.6);
-      wbCable(g, qx, qy, hx, hy, o.t, o.t < 0.13 ? 1 - p : 0); wbGarra(g, hx, hy, a, clamp((o.t - 0.1) / 0.2, 0, 1), o.t > 0.1 && o.t < 0.66 ? 1 : 0.25);
+      { const L = Math.hypot(hx - qx, hy - qy), b = Math.min(L, (Q ? Q.r : 15) * 1.02); if (L > b + 6) { const bx = qx + Math.cos(a) * b, by = qy + Math.sin(a) * b; wbCable(g, bx, by, hx, hy, o.t, o.t < 0.13 ? 1 - p : 0); g.save(); g.translate(bx, by); g.rotate(a); g.fillStyle = '#141c28'; g.fillRect(-4, -7, 9, 14); g.fillStyle = '#8494ab'; g.fillRect(-2.4, -5.4, 5.8, 10.8); g.fillStyle = '#dfe8f4'; g.fillRect(-2.4, -5.4, 5.8, 2.4); g.restore(); } } wbGarra(g, hx, hy, a, clamp((o.t - 0.1) / 0.2, 0, 1), o.t > 0.1 && o.t < 0.66 ? 1 : 0.25);
     }
     else if (o.k === 'wbpull') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${WB_STEEL})`; g.lineWidth = 2; efHilo(g, x, y, o.tx - cx, o.ty - cy, 3); g.restore(); }
   }

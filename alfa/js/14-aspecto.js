@@ -815,15 +815,33 @@ function shade(hex, f) {   // aclara (+) u oscurece (-) un color #rrggbb
   if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; } else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
   return `rgb(${r | 0},${g | 0},${b | 0})`;
 }
-function drawHorse(g, col, mane, hoof) {   // caballo visto desde arriba, debajo del jinete
-  const r = g.r, mv = g.o.moving ? Math.sin(g.t * 14) : 0;
-  for (const [lx, s2, ph] of [[r * 1.15, 1, 0], [r * 1.15, -1, 1], [-r * 1.25, 1, 1], [-r * 1.25, -1, 0]]) { const st = mv * (ph ? -1 : 1) * 6; ctx.strokeStyle = shade(col, -0.35); ctx.lineWidth = r * 0.28; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lx, s2 * r * 0.55); ctx.lineTo(lx + st, s2 * r * 1.05); ctx.stroke(); hcirc(lx + st, s2 * r * 1.1, r * 0.17, hoof); }   // patas abiertas a los lados
-  ctx.strokeStyle = mane; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-r * 1.8, 0); ctx.quadraticCurveTo(-r * 2.5, mv * 6, -r * 3.0, mv * 3); ctx.stroke();   // cola
-  hell(-r * 0.15, 0, r * 1.95, r * 0.82, 0, col, shade(col, -0.45), 1.5);   // cuerpo
-  ctx.save(); ctx.translate(r * 1.75, 0); hell(r * 0.55, 0, r * 0.85, r * 0.38, 0, col, shade(col, -0.45), 1.5); hell(r * 1.2, 0, r * 0.35, r * 0.3, 0, shade(col, -0.25)); for (const s2 of [-1, 1]) hell(r * 1.42, s2 * r * 0.12, 1.6, 1.2, 0, '#111');   // cuello y cabeza
-  for (const s2 of [-1, 1]) hpoly([[r * 0.25, s2 * r * 0.2], [-r * 0.05, s2 * r * 0.45], [r * 0.4, s2 * r * 0.3]], shade(col, -0.3), shade(col, -0.5), 1); ctx.restore();   // orejas
-  ctx.strokeStyle = mane; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(r * 2.2, 0); ctx.lineTo(r * 1.0, 0); ctx.stroke();   // crin
-  hell(-r * 0.35, 0, r * 0.8, r * 0.75, 0, '#7c2d12', '#451a03', 1);   // silla
+const HO_PERFIL = [[-1.98, 0.1], [-1.8, 0.46], [-1.4, 0.74], [-0.85, 0.69], [-0.2, 0.6], [0.45, 0.67], [0.95, 0.6], [1.4, 0.47], [1.8, 0.4], [2.12, 0.46], [2.45, 0.43], [2.8, 0.27], [3.05, 0.27], [3.2, 0.12]];   // media anchura de la grupa al hocico
+function drawHorse(g, col, mane, hoof) {   // caballo visto desde arriba, debajo del jinete: una sola silueta con grupa, cruz, cuello y cabeza; la crin y la cola, por mechones
+  const r = g.r, on = g.o.moving ? 1 : 0, t = g.t, mv = Math.sin(t * 14) * on, [lx, ly] = fqLuz(g), os = gzMix(col, '#140a06', 0.55), so = gzMix(col, '#140a06', 0.3), cl = gzMix(col, '#fff2d8', 0.34), cab = Math.sin(t * 7) * 0.05 * on + Math.sin(t * 1.3) * 0.03 * (1 - on), lin = gzMix(col, '#0c0503', 0.82);
+  ctx.save(); ctx.scale(r, r); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  for (const [x, s, ph] of [[0.85, 1, 0], [0.85, -1, 0.9], [-1.35, 1, 2.6], [-1.35, -1, 3.5]]) {   // patas: galopan por parejas, casi escondidas bajo el cuerpo
+    const w = Math.sin(t * 14 + ph) * on, dx = (x > 0 ? 0.12 : -0.1) + w * 0.52, y0 = s * 0.46, y1 = s * (0.74 + 0.07 * Math.abs(w)), hx = x + dx, a = Math.atan2(y1 - y0, dx || 0.01) * 0.4;
+    for (const [q, c] of [[0.36, lin], [0.25, so]]) { ctx.strokeStyle = c; ctx.lineWidth = q; ctx.beginPath(); ctx.moveTo(x, y0); ctx.quadraticCurveTo(x + dx * 0.4, y1, hx, y1); ctx.stroke(); }
+    ctx.save(); ctx.translate(hx, y1); ctx.rotate(a * s); hell(0.05, 0, 0.17, 0.13, 0, hoof, lin, 0.05); ctx.restore();
+  }
+  for (let k = 0; k < 5; k++) {   // cola: cinco mechones que ondean y se abren
+    const q = (k - 2) * 0.06, L = 1.0 + 0.2 * srnd(k, 851), w = p => Math.sin(t * (3 + 5 * on) - p * 2.4 + k * 0.5) * 0.13 * p, w0 = 0.1, X = p => -1.86 - L * p, Y = p => q * (1 + 1.5 * p) + w(p); ctx.beginPath(); ctx.moveTo(X(0), Y(0) - w0); ctx.bezierCurveTo(X(0.35), Y(0.35) - w0 * 1.7, X(0.7), Y(0.7) - w0, X(1), Y(1)); ctx.bezierCurveTo(X(0.7), Y(0.7) + w0, X(0.35), Y(0.35) + w0 * 1.7, X(0), Y(0) + w0); ctx.closePath(); ctx.strokeStyle = lin; ctx.lineWidth = 0.09; ctx.stroke(); ctx.fillStyle = k % 2 ? gzMix(mane, '#ffe9c8', 0.28) : mane; ctx.fill();
+  }
+  const pt = (x, y) => { const k = clamp((x - 1) / 2.3, 0, 1); return [x, y + cab * k * k * 6]; }, sil = () => { const P = [...HO_PERFIL.map(([x, h]) => pt(x, -h)), ...HO_PERFIL.slice().reverse().map(([x, h]) => pt(x, h))], n = P.length; ctx.beginPath(); ctx.moveTo((P[n - 1][0] + P[0][0]) / 2, (P[n - 1][1] + P[0][1]) / 2); for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; ctx.quadraticCurveTo(a[0], a[1], (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); } ctx.closePath(); };
+  for (const s of [-1, 1]) { const e = pt(1.86, s * 0.22), f = pt(1.62, s * 0.6), h = pt(2.1, s * 0.38); hpoly([e, f, h], so, lin, 0.07); }   // orejas
+  sil(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = lin; ctx.lineWidth = 0.1; ctx.stroke(); ctx.save(); ctx.clip();
+  for (const [x, y, a, b, k] of [[-1.3, 0, 0.75, 0.75, 1], [0.6, 0, 0.8, 0.66, 0.9], [2.35, cab * 3, 0.75, 0.32, 0.9]]) { const cx = x + lx * a * 0.3, cy = y + ly * b * 0.45, G = ctx.createRadialGradient(cx, cy, 0.03, cx, cy, a); G.addColorStop(0, cl); G.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = 0.8 * k; ctx.fillStyle = G; ctx.fillRect(x - 1.2, y - 1.2, 2.4, 2.4); } ctx.globalAlpha = 1;
+  { const s = ly > 0 ? -1 : 1; ctx.strokeStyle = 'rgba(20,8,6,.3)'; ctx.lineWidth = 0.34; ctx.beginPath(); HO_PERFIL.forEach(([x, h], i) => { const p = pt(x, s * h); i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke(); }   // costado en sombra
+  { const p = pt(3.1, 0); hell(p[0], p[1], 0.3, 0.32, 0, os); for (const s of [-1, 1]) { const q = pt(3.06, s * 0.12); hell(q[0], q[1], 0.05, 0.035, 0, '#0a0403'); } const e = pt(2.3, 0); hpoly([[e[0] - 0.2, e[1]], [e[0], e[1] - 0.1], [e[0] + 0.5, e[1]], [e[0], e[1] + 0.1]], '#fff6e4'); }   // hocico y lucero
+  ctx.restore();
+  for (const s of [-1, 1]) { const q = pt(2.32, s * 0.33); hell(q[0], q[1], 0.1, 0.075, 0, '#120805'); hcirc(q[0] + 0.02, q[1] - 0.02, 0.022, '#ffffff'); }
+  for (let i = 0; i < 8; i++) {   // crin: mechones que caen a un lado del cuello, con su cara clara
+    const x = 2.14 - i * 0.17, s = 1, p = pt(x, -0.04), sw = Math.sin(t * (4 + 4 * on) + i) * 0.04, L = (i ? 0.27 : 0.2) + 0.08 * srnd(i, 853), tx = p[0] - L * 0.75, ty = p[1] + s * L * 0.8 + sw, m = [p[0] - 0.04, p[1] + s * 0.14];
+    ctx.beginPath(); ctx.moveTo(p[0] + 0.1, p[1] - 0.03 * s); ctx.quadraticCurveTo(m[0] + 0.12, m[1], tx, ty); ctx.quadraticCurveTo(m[0] - 0.14, m[1] - s * 0.06, p[0] - 0.12, p[1] - 0.05 * s); ctx.closePath(); ctx.strokeStyle = lin; ctx.lineWidth = 0.07; ctx.stroke(); ctx.fillStyle = mane; ctx.fill(); ctx.beginPath(); ctx.moveTo(p[0] + 0.1, p[1] - 0.03 * s); ctx.quadraticCurveTo(m[0] + 0.12, m[1], tx, ty); ctx.quadraticCurveTo(m[0], m[1] - s * 0.03, p[0] + 0.1, p[1] - 0.03 * s); ctx.fillStyle = gzMix(mane, '#ffe9c8', 0.34); ctx.fill();
+  }
+  { const a = pt(2.78, 0), b = pt(2.08, 0); ctx.strokeStyle = '#2a1008'; ctx.lineWidth = 0.075; ctx.beginPath(); ctx.moveTo(a[0], a[1] - 0.27); ctx.lineTo(a[0], a[1] + 0.27); ctx.moveTo(b[0], b[1] - 0.44); ctx.lineTo(b[0], b[1] + 0.44); for (const s of [-1, 1]) { ctx.moveTo(a[0], a[1] + s * 0.27); ctx.lineTo(b[0], b[1] + s * 0.43); ctx.quadraticCurveTo(1.5, s * 0.6 + cab, 0.62, s * 0.3); } ctx.stroke(); for (const s of [-1, 1]) hcirc(a[0], a[1] + s * 0.28, 0.06, '#f2c64a', '#4a2a06', 0.02); }   // cabezada y riendas
+  hrect(-1.02, -0.8, 1.36, 1.6, '#9c2f2a', '#3a0b0a', 0.09, 0.22); ctx.strokeStyle = '#f0c766'; ctx.lineWidth = 0.05; ctx.strokeRect(-0.93, -0.71, 1.18, 1.42); hell(-0.35, 0, 0.62, 0.56, 0, '#7a3a1a', '#2a0f06', 0.08); hell(-0.5, -0.12, 0.3, 0.2, 0, 'rgba(255,220,170,.28)');   // manta y silla
+  ctx.restore();
 }
 function drawTusk(g) {   // el espíritu Tusk flotando al lado: crece con cada acto
   const act = g.o.act || 1, r = g.r, t = g.t, inf = g.o.inf4;
