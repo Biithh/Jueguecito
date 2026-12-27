@@ -622,4 +622,5 @@ aiReg('zc', {
     g.restore();
   }
 });
-aiReg('em', { air(o, f, x, y, g) { if (o.k === 'empuje') { g.strokeStyle = 'rgba(235,225,220,.5)'; g.lineWidth = 3; efEmpujeAire(g, o, x, y); } } });   // Empuje de la Fuerza (Vader)
+aiReg('em', { air(o, f, x, y, g) { if (o.k === 'empuje') { g.strokeStyle = 'rgba(235,225,220,.5)'; g.lineWidth = 3; efEmpujeAire(g, o, x, y); } else if (o.k === 'emlente' && OPT.fx !== 'bajo') {   // onda de presión que dobla el aire: entera o en abanico (a, arc)
+  const R = o.R * (1 - (1 - f) ** 2.4), v = (1 - f) ** 0.8; g.save(); if (o.arc) { g.beginPath(); g.moveTo(x, y); g.arc(x, y, o.R + 10, o.a - o.arc / 2, o.a + o.arc / 2); g.clip(); } efLente(g, x, y, R, Math.min(R * 0.5, o.w || 46), 0.12 * v); g.restore(); } } });   // Empuje de la Fuerza (Vader), aplauso de Hulk, Sonic Boom de Peacemaker y rugido de Broly

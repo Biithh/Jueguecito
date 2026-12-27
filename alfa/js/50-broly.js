@@ -140,7 +140,7 @@ function blFuryFx(Q, cx, cy) {
   const st = Q._bl || (Q._bl = {}), g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t, r = blRage(Q), on = Q.lssj > 0;
   if (on && !st.ss) {   // ¡transformación!: columna de luz, cráter, onda de polvo, rocas, rayos y el rugido
     st.ss = { t0: t, px: Q.x, py: Q.y, step: 0 };
-    rfx({ k: 'blpillar', x: Q.x, y: Q.y, life: 1.3 }); rfx({ k: 'blscream', x: Q.x, y: Q.y - 70, life: 1.6, w: '¡GRAAAAAAH!' });
+    rfx({ k: 'blpillar', x: Q.x, y: Q.y, life: 1.3 }); for (let i = 0; i < 3; i++) later(0.05 + i * 0.26, () => rfx({ k: 'emlente', x: Q.x, y: Q.y, R: 330, life: 0.7, w: 54 })); rfx({ k: 'blscream', x: Q.x, y: Q.y - 70, life: 1.6, w: '¡GRAAAAAAH!' });
     rkGlow(Q.x, Q.y, 300, 0.6, BL_G); rkGlow(Q.x, Q.y, 140, 0.35, '255,255,255');
     for (let k = 0; k < 3; k++) rkRing(Q.x, Q.y, 20, 260 + k * 110, 0.6 + k * 0.15, 14 - k * 4, k === 1 ? BL_GOLD : k ? BL_G : BL_L, 10);
     kjCracks(Q.x, Q.y, 30, 260, 18, 4, BL_G); kfx({ k: 'crater', x: Q.x, y: Q.y, r: 110, life: 5 });

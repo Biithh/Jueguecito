@@ -98,7 +98,7 @@ function hkClap(Q) {
   const a = Q.angle, hx = Q.x + Math.cos(a) * 30, hy = Q.y + Math.sin(a) * 30, R = 430;
   rkGlow(hx, hy, 220, 0.35, HK_W); rkGlow(hx, hy, 340, 0.6, HK_G); hkStar(hx, hy, 4.5, a); hkText(hx, hy - 60, '¡¡CLAP!!', 1.8);
   rfx({ k: 'hkwave', x: hx, y: hy, a, R, life: 0.6 }); rfx({ k: 'hkwave', x: hx, y: hy, a, R: R * 0.8, life: 0.8, slow: 1 });
-  kfx({ k: 'hkcone', x: hx, y: hy, a, R, life: 4 });
+  kfx({ k: 'hkcone', x: hx, y: hy, a, R, life: 4 }); rfx({ k: 'emlente', x: hx, y: hy, a, arc: 1.5, R: R * 1.05, life: 0.5, w: 60 });
   rkRing(hx, hy, 10, 120, 0.25, 8, HK_W, 0);
   for (let i = 1; i <= 7; i++) { const d = i / 7 * R; later(d / 1200, () => { for (let k = -2; k <= 2; k++) { const aa = a + k * 0.18 + rand(-0.06, 0.06), px = hx + Math.cos(aa) * d, py = hy + Math.sin(aa) * d; hkRocks(px, py, 2, 180, aa, 0.5, i > 3); if (k % 2 === 0) hkDust(px, py, 1, 6, 120, 1.1); } }); }   // el suelo salta conforme pasa la onda
   for (const e of enemies) { if (e.dead) continue; const dx = e.x - Q.x, dy = e.y - Q.y; if (dx * dx + dy * dy > (R + e.r) ** 2 || Math.abs(Math.atan2(Math.sin(Math.atan2(dy, dx) - a), Math.cos(Math.atan2(dy, dx) - a))) > 0.95) continue; rfx({ k: 'hktrail', x: e.x, y: e.y, e, life: 0.7 }); rfx({ k: 'hkstun', x: e.x, y: e.y, e, life: 2 }); }   // los mobs salen volando dejando polvo
