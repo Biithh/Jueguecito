@@ -18,6 +18,7 @@ def el(x, y, z, a, b, c, col, m=None, rot=0): B(m or pint(), True).add(tr((ball(
 def neon(P_, c=CIAN, r=2.4, e=5, z=1): B(glow(e), True).add(tube([(*p, z) for p in P_], r, 6), c)
 def neonr(reg, c=CIAN, w=4, e=4, z=0): slab(reg.difference(reg.buffer(-w)), z, z+1.6, c, glow(e), .2)
 REJ_, TUB_ = [], []
+SIN_REJ = []   # sitios con rótulo en el suelo: ahí no cae ninguna rejilla
 def placas(reg, t, cols, m=None, z=0):   # chapas de tamaños distintos, con junta, remaches y alguna rejilla
     shapely.prepare(reg); x0, y0, x1, y1 = reg.bounds; ya = set()
     for i in range(int(x0//t), int(x1//t)+1):
@@ -27,7 +28,9 @@ def placas(reg, t, cols, m=None, z=0):   # chapas de tamaños distintos, con jun
             q = sbox(i*t+1.2, j*t+1.2, (i+w)*t-1.2, (j+d)*t-1.2); ent = reg.contains(q); q = q if ent else q.intersection(reg); c = pick(cols, .05); h = z+RNG.uniform(-.6, .6)
             for p in polys(q): p.area > 40 and B(m or chapa()).add(prism(p, z-12, h, 1.6), c)
             if ent and RNG.random() < .3: [B(metal(), True).add(tr(cyl(1.7, 1, 8, .3), a, b, h), '#3a4250') for a in (i*t+8, (i+w)*t-8) for b in (j*t+8, (j+d)*t-8)]
-            if ent and RNG.random() < .06: x, y = (i+w/2)*t, (j+d/2)*t; REJ_.append((x, y)); B(soil()).add(tr(cbox(44, 44, .8, .2), x, y, h), '#10141c'); [B(metal()).add(tr(cbox(44, 3, 2, .4), x, y-18+k*7.2, h+.6), '#6c788a') for k in range(6)]
+            if ent and RNG.random() < .06: x, y = (i+w/2)*t, (j+d/2)*t; REJ_.append((x, y))
+            else: continue
+            if not any(k.contains(Point(x, y)) for k in SIN_REJ): B(soil()).add(tr(cbox(44, 44, .8, .2), x, y, h), '#10141c'); [B(metal()).add(tr(cbox(44, 3, 2, .4), x, y-18+k*7.2, h+.6), '#6c788a') for k in range(6)]
 def cubierta():
     slab(CUB.difference(FOSO).difference(unary_union(VEN)), -60, -12, '#20252f', acero(), 2); isla = circle(C, C, 540, 160); aro = circle(C, C, 900, 160).difference(circle(C, C, 690, 160)); rest = PISO.difference(circle(C, C, 900, 160)); shapely.prepare(rest)
     placas(PISO.intersection(isla), 62, BLA); placas(PISO.intersection(aro.union(PUE.intersection(circle(C, C, 692))).difference(isla)), 58, OSC); SUE = [['#6f8d9a', '#7e9ba8', '#62808d', '#8aa6b2'], ['#93b0a0', '#a3bfae', '#86a393', '#b0cabb'], ['#a0937e', '#aea18b', '#928570', '#b9ad98'], ['#b0927c', '#bda089', '#a3856f', '#c7ab95'], ['#7b89b0', '#8896bb', '#6e7ca2', '#96a3c6'], ['#a19c8a', '#aea997', '#938e7d', '#bbb6a4'], BLA, AC]   # cada sector, con su chapa: reactor, jardín, cañón, cantina, cartas, hangar, puente y lanzadera

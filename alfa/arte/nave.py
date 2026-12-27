@@ -42,6 +42,7 @@ def cont(x, y, a, c, n='', L=236, W=96, h=78, alto=0):   # contenedor de carga c
     grupo(en, x, y, 0, a); alto or solcaja(x, y, L, W, a)
 # ---------------------------------------------------------------- casco
 def suelos():
+    SIN_REJ.append(sbox(2620, 880, 2900, 960))
     slab(FUE, -60, -12, '#161a20', acero(), 2); PAS = TODO.difference(unary_union(list(R.values()))).difference(unary_union([VENT, BRE])).union(HUE.difference(unary_union(list(IN.values())))); shapely.prepare(PAS); placas(PAS, 64, ['#59636e', '#626d78', '#505963', '#6b7682'])
     placas(IN['crio'], 74, ['#b4c0c8', '#c0ccd4', '#a6b2ba']); placas(IN['puente'].difference(VENT.buffer(8)), 58, ['#4a5668', '#536074', '#424d5e']); placas(IN['enfer'], 58, ['#c4d0cc', '#d0dad6', '#b8c4c0']); placas(IN['bodega'], 100, ['#6f6a60', '#7a746a', '#645f56', '#827c70']); placas(IN['nido'], 80, ['#4a4652', '#534f5c', '#413d48']); placas(IN['huerto'], 70, ['#6a7466', '#747e6e', '#5e685a']); placas(IN['muelle'].difference(BRE), 92, ['#767e88', '#828a94', '#6b737d']); placas(IN['motor'], 66, ['#5a5250', '#645c58', '#4e4745'])
     x0, y0, x1, y1 = IN['camar'].bounds
