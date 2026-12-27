@@ -52,8 +52,8 @@ function luWallFx(Q) {
   for (const e of enemies) { if (e.dead || (e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 > 240 * 240) continue; const a = Math.atan2(e.y - Q.y, e.x - Q.x); rfx({ k: 'ctline', x: e.x, y: e.y, life: 0.3, a: a + Math.PI }); }
   game.shake = Math.max(game.shake, 7);
 }
-function luPared(g, o, x, y, f) {   // tres murallas seguidas: la primera es la más alta; cada una se deshace por abajo según llega
-  const low = OPT.fx === 'bajo'; for (let k = low ? 1 : 2; k >= 0; k--) { const u = clamp((f - k * 0.13) / 0.72, 0, 1); if (u <= 0 || u >= 1) continue; const e = rkOut(u), R = 26 + 196 * e, N = low ? 30 : 48, al = Math.min(1, (1 - u) * 2.2);
+function luPared(g, o, x, y, f) {   // dos murallas seguidas: la primera es la más alta; cada una se deshace por abajo según llega
+  const low = OPT.fx === 'bajo'; for (let k = low ? 0 : 1; k >= 0; k--) { const u = clamp((f - k * 0.2) / 0.72, 0, 1); if (u <= 0 || u >= 1) continue; const e = rkOut(u), R = 26 + 196 * e, N = low ? 30 : 48, al = Math.min(1, (1 - u) * 2.2);
     luBarras(g, x, y, R, N, k * 0.06, i => (2.4 + 2.8 * Math.abs(Math.sin(i * 2.17 + k + o.t * 20))) * (1 - k * 0.25) * (1 - u * 0.45), R * TAU / N * 0.56, 7.5 - k, al * (1 - k * 0.18), (o.s + k) % 2); }
   const v = clamp(f / 0.55, 0, 1); if (v < 1) { g.globalAlpha = 1; efOnda(g, x, y, 40 + 230 * rkOut(v), v, o.s ? '#ffe27a' : '#c9ff7a', 0.8 * (1 - v), low, 'ritmo'); }
 }

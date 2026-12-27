@@ -262,6 +262,7 @@ function drawAmpZone(z, cx, cy) {
   const zf = landed ? 0 : Math.pow(1 - t / drop, 2) * 260, sq = landed ? 1 + 0.18 * Math.max(0, 1 - (t - drop) / 0.18) * Math.sin((t - drop) * 40) : 1;
   const shake = dying ? rand(-2.5, 2.5) : 0, S = 35 * (1 + pump * 0.05), bx = x + z.ax + shake, by = y + z.ay - zf + shake;
   g.globalAlpha = 0.45 * (1 - zf / 300); g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(x + z.ax + 6, y + z.ay + 8, S * 1.25 * (1 - zf / 500), S * 0.8 * (1 - zf / 500), 0, 0, TAU); g.fill(); g.globalAlpha = 1;
+  if (landed) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.5 + pump * 0.4) * fadeOut; g.drawImage(rkGlowSpr(RK_PINK), bx - S * 2.5, by - S * 2.5, S * 5, S * 5); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }   // luz por debajo: el mueble es negro y en los mapas oscuros no se veía
   g.save(); g.translate(bx, by); g.scale(sq, 2 - sq);
   const alta = artGet('fx-altavoz'); if (alta) { const q = alta.naturalHeight, d = S * 2.72; g.drawImage(alta, 0, 0, q, q, -d / 2, -d / 2, d, d); rkConos(g, [[-21, -25], [21, -25], [-21, 13], [21, 13]], 18, d / 130, pump); } else {
   const rr = (x0, y0, w, h, r) => { g.beginPath(); if (g.roundRect) g.roundRect(x0, y0, w, h, r); else g.rect(x0, y0, w, h); };
@@ -277,6 +278,7 @@ function drawAmpZone(z, cx, cy) {
   }
   g.fillStyle = '#e9d5ff'; g.font = '900 8px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ROCK', 0, 0.5); }
   g.restore();
+  { g.save(); g.translate(bx, by); g.scale(sq, 2 - sq); const q = S * 0.93; g.lineJoin = 'round'; g.globalAlpha = 0.85; g.strokeStyle = `rgba(${RK_PINK},.45)`; g.lineWidth = 6; g.strokeRect(-q, -q, q * 2, q * 2); g.strokeStyle = '#ffd3ea'; g.lineWidth = 1.8; g.strokeRect(-q, -q, q * 2, q * 2); g.restore(); }   // tubo de neón en el canto
   if (pump > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = pump * 0.55 * fadeOut; g.drawImage(rkGlowSpr(RK_PINK), bx - 60, by - 60, 120, 120); g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 1;
 }

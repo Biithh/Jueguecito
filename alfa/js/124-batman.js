@@ -151,7 +151,7 @@ aiReg('bm', {
     if (o.k === 'bmghost') {   // silueta oscura que deja al saltar de un mob a otro
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = 0.55 * (1 - f);
       ctx.save(); bmCapePath(16, 0); g.fillStyle = '#0b0b10'; g.fill(); g.strokeStyle = `rgba(${BM_BL},.7)`; g.lineWidth = 1.5; g.stroke(); ctx.restore();
-      g.restore(); lgSilueta(g, o, x, y, o.a, 0.7 * (1 - f), '96,110,190', 'sombra');
+      g.restore(); lgSilueta(g, o, x, y, o.a, 0.75 * (1 - f) ** 1.6, '26,28,50', 'sombra');
     } else if (o.k === 'bmpow') {   // estallido del puñetazo
       g.save(); g.translate(x, y); g.rotate(o.rot); const s = (o.big ? 20 : 12) * rkBack(Math.min(1, f * 4)); g.globalAlpha = 1 - f;
       g.fillStyle = '#fff'; g.beginPath(); for (let i = 0; i < 12; i++) { const a = i * TAU / 12, rr = i % 2 ? s * 0.45 : s; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill();

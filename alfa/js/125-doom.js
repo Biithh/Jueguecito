@@ -163,7 +163,7 @@ function ddCircleSpr() {
   const S = 640, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), m = S / 2, R = S / 2 - 6;
   g.translate(m, m); g.strokeStyle = `rgb(${DD_GL})`; g.fillStyle = `rgb(${DD_GL})`; g.lineCap = 'round';
   g.lineWidth = 5; efCirc(g, 0, 0, R);
-  g.lineWidth = 2; efCirc(g, 0, 0, R - 62);
+  g.lineWidth = 2; for (let k = 0; k < 8; k++) { g.beginPath(); g.arc(0, 0, R - 62, k * TAU / 8 + 0.09, (k + 1) * TAU / 8 - 0.09); g.stroke(); }
   for (let i = 0; i < 24; i++) {   // runas entre los dos aros de fuera
     const a = i / 24 * TAU; g.save(); g.rotate(a); g.translate(R - 34, 0); g.rotate(Math.PI / 2); g.lineWidth = 2.2; const h = ddHash(i + 3);
     g.beginPath(); g.moveTo(-6, 8); g.lineTo(-6, -8); if (h < 0.33) { g.moveTo(-6, -8); g.lineTo(6, 0); g.lineTo(-6, 0); } else if (h < 0.66) { g.moveTo(-6, -2); g.lineTo(6, -8); g.moveTo(-6, 4); g.lineTo(6, 8); } else { g.moveTo(-6, 0); g.lineTo(6, -6); g.lineTo(6, 8); }
@@ -256,7 +256,6 @@ function ddGround(Q, cx, cy) {
   g.globalCompositeOperation = 'lighter';
   g.translate(x, y); g.rotate(el * 0.35); const s = R * (0.6 + 0.4 * rkOut(p)) / (spr.width / 2 - 6);
   g.globalAlpha = (0.5 + 0.2 * Math.sin(game.t * 6)) * fade * p; g.drawImage(spr, -spr.width / 2 * s, -spr.height / 2 * s, spr.width * s, spr.height * s);
-  g.rotate(-el * 0.9); g.globalAlpha = 0.25 * fade * p; g.drawImage(spr, -spr.width / 2 * s * 0.55, -spr.height / 2 * s * 0.55, spr.width * s * 0.55, spr.height * s * 0.55);
   g.restore();
 }
 

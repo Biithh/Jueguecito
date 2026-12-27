@@ -115,7 +115,7 @@ function pmEaglyState(z) {   // se llama una vez por fotograma (capa de suelo): 
     rfx({ k: 'pmclaw', x: z.tx, y: z.ty, life: 0.5, a: ha }); rkGlow(z.tx, z.ty, 44, 0.16, '255,255,255');
     rfx({ k: 'pmimp', x: z.tx, y: z.ty, life: 0.3, a: ha });
     const nf = OPT.fx === 'bajo' ? 3 : 7; for (let i = 0; i < nf; i++) rfx({ k: 'pmfeather', x: z.tx, y: z.ty, z: 10, vz: rand(20, 60), g: 60, vx: rand(-110, 110), vy: rand(-110, 110), drag: 0.15, life: rand(0.8, 1.3), rot: Math.random() * TAU, vr: rand(-6, 6), w: Math.random() < 0.4 });
-    if (Math.random() < 0.3) rfx({ k: 'pmword', x: z.tx, y: z.ty - 30, life: 0.7, w: ['¡CRAAA!', '¡SKRIII!', '¡KIII!'][(Math.random() * 3) | 0] });
+    if (Math.random() < 0.3) rfx({ k: 'pmword', x: z.tx, y: z.ty - 74, life: 0.7, w: ['¡CRAAA!', '¡SKRIII!', '¡KIII!'][(Math.random() * 3) | 0] });
     game.shake = Math.max(game.shake, 2);
   }
   // posición: en reposo da vueltas sobre el jugador; en picado baja hasta el mob y vuelve a subir
