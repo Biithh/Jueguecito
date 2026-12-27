@@ -40,7 +40,7 @@ function fePinta(cv, o, t) {
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * (oro ? 0.3 : 0.62) * (0.88 + 0.12 * Math.sin(t * 3.1)); g.drawImage(cdSoft(o.aura), mx - s * 0.85, my - s * 0.75, s * 1.7, s * 1.5); g.restore();
     g.globalAlpha = a * 0.55; g.drawImage(o.silueta, mx - s / 2 + 7 * u, my - s / 2 + 12 * u, s, s); g.globalAlpha = a; g.drawImage(o.malo, mx - s / 2, my - s / 2, s, s); if (oro) { g.globalAlpha = a * 0.5; g.drawImage(o.silueta, mx - s / 2, my - s / 2, s, s); } g.globalAlpha = 1;
   }
-  else if (o.modo === 'vuelve') fePortal(g, W * (alto ? 0.74 : 0.845), HE * 0.54, (alto ? 56 : 66) * u * easeOut(clamp((t - 0.1) / 0.7, 0, 1)), t, low);
+  else if (o.modo === 'vuelve') fePortal(g, W * (alto ? 0.74 : 0.845), HE * (alto ? 0.54 : 0.5), (alto ? 56 : 57) * u * easeOut(clamp((t - 0.1) / 0.7, 0, 1)), t, low);
   const h = o.heroe, r = (P.c.r || 16), esc = (oro ? 2.15 : o.modo === 'cae' ? 2 : 2.05) * u, S = h.c.width / h.z * esc, R = r * esc;
   g.globalAlpha = 0.6; g.drawImage(cdSoft('4,4,14'), hx - R * 1.9 + 3, hy - R * 1.4 + 8 * u, R * 3.8, R * 3.2); g.globalAlpha = 1;
   if (oro) { const n = easeOut(clamp(t / 0.6, 0, 1)); g.save(); g.translate(hx, hy); g.globalCompositeOperation = 'lighter'; efHaces(g, 150 * u * n, low ? 8 : 14, '255,190,60', '255,246,214', 0.62, t * 0.16); g.globalAlpha = 0.6; g.drawImage(cdSoft('255,190,70'), -96 * u, -96 * u, 192 * u, 192 * u); g.restore(); efMandala(g, hx, hy + 3, 62 * u * n, t * 0.5, 0.95, '255,200,80', 'estrella'); }

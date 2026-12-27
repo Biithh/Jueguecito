@@ -253,9 +253,9 @@ function drawAmpZone(z, cx, cy) {
   const NB = OPT.fx === 'bajo' ? 32 : 48;
   for (let i = 0; i < NB; i++) {
     const a = i / NB * TAU, h = (4 + 13 * Math.abs(Math.sin(i * 1.9 + beatN * 2.3)) * (0.35 + pump * 0.9)) * fadeIn * fadeOut;
-    g.globalAlpha = 0.85; g.strokeStyle = `rgb(${RK_FRET_RGB[(i >> 2) % 5]})`; g.lineWidth = 3.4; g.beginPath(); g.moveTo(x + Math.cos(a) * (R - 2), y + Math.sin(a) * (R - 2)); g.lineTo(x + Math.cos(a) * (R - 2 - h), y + Math.sin(a) * (R - 2 - h)); g.stroke();
+    g.globalAlpha = 0.85; g.strokeStyle = `rgb(${RK_FRET_RGB[(i >> 2) % 5]})`; g.fillStyle = g.strokeStyle; efPuaR(g, x + Math.cos(a) * (R - 4 - h * 2.6), y + Math.sin(a) * (R - 4 - h * 2.6), x + Math.cos(a) * (R - 3), y + Math.sin(a) * (R - 3), 2.6);
   }
-  g.globalAlpha = 0.7 * fadeIn * fadeOut; g.strokeStyle = `rgb(${RK_PINK})`; g.lineWidth = 2; g.beginPath(); g.arc(x, y, R, 0, TAU); g.stroke();
+  g.globalAlpha = 0.7 * fadeIn * fadeOut; g.strokeStyle = `rgb(${RK_PINK})`; efAlcance(g, x, y, R * (1 + 0.012 * pump), 0.25);
   g.globalCompositeOperation = 'source-over';
   if (!vis) { g.globalAlpha = 1; return; }
   // el amplificador: cae del cielo con su sombra, se aplasta al aterrizar y bombea con el pulso
