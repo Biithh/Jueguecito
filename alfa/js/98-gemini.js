@@ -120,8 +120,8 @@ function gnStarsDraw(c, cx, cy, g, t) {   // estrellas y líneas de la constelac
   for (let i = 0; i < c.n; i++) {   // líneas que se van dibujando de estrella en estrella
     const p = clamp((T - 0.8 - i * (0.8 / c.n)) / (0.8 / c.n), 0, 1); if (p <= 0) continue;
     const ax = c['x' + i] - cx, ay = c['y' + i] - cy, j = (i + 1) % c.n, bx = ax + (c['x' + j] - cx - ax) * p, by = ay + (c['y' + j] - cy - ay) * p;
-    g.globalAlpha = (0.35 + boom * 0.6) * fade; g.strokeStyle = `rgb(${i % 2 ? GN_P : GN_B})`; g.lineWidth = 7 + boom * 14; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
-    g.globalAlpha = (0.85) * fade; g.strokeStyle = `rgb(${GN_W})`; g.lineWidth = 1.6 + boom * 4; g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+    const L = Math.hypot(bx - ax, by - ay) || 1, nx = -(by - ay) / L, ny = (bx - ax) / L, hilo = (w, col, al) => { g.globalAlpha = al * fade; g.fillStyle = `rgb(${col})`; g.beginPath(); g.moveTo(ax, ay); g.quadraticCurveTo((ax + bx) / 2 + nx * w, (ay + by) / 2 + ny * w, bx, by); g.quadraticCurveTo((ax + bx) / 2 - nx * w, (ay + by) / 2 - ny * w, ax, ay); g.fill(); }, C = i % 2 ? GN_P : GN_B;   // hebra de luz: gorda en medio y afilada en cada estrella
+    for (const k of OPT.fx === 'bajo' ? [0.6] : [1, 0.8, 0.62, 0.46, 0.33]) hilo((13 + boom * 48) * k, C, 0.13 + boom * 0.05); hilo(3.6 + boom * 14, C, 0.4); hilo(2.6 + boom * 9, GN_W, 0.9);
     if (p >= 1 && T < 1.8) { const u = ((t * 1.6 + i * 0.3) % 1); g.globalAlpha = 0.9 * fade; g.drawImage(rkGlowSpr(GN_W), ax + (bx - ax) * u - 6, ay + (by - ay) * u - 6, 12, 12); }   // la energía corre por la línea
   }
   for (let i = 0; i < c.n; i++) {   // estrellas que aparecen una a una
@@ -133,17 +133,28 @@ function gnStarsDraw(c, cx, cy, g, t) {   // estrellas y líneas de la constelac
 }
 function gnGround(Q, cx, cy) {   // cielo nocturno sobre la zona: velo oscuro con estrellas de fondo que titilan
   const c = Q.gnConst; if (!c || c.t > c.L) return;
-  const g = ctx, t = game.t, T = c.t, al = Math.min(1, T / 0.3) * (T > c.L - 0.6 ? Math.max(0, (c.L - T) / 0.6) : 1), X = c.cx - cx, Y = c.cy - cy, R = 560;
-  g.globalAlpha = 0.45 * al; g.drawImage(gnVeilSpr(), X - R, Y - R, R * 2, R * 2);
+  const g = ctx, t = game.t, T = c.t, fin = T > c.L - 0.6 ? Math.max(0, (c.L - T) / 0.6) : 1, al = Math.min(1, T / 0.2) * fin, low = OPT.fx === 'bajo', X = c.cx - cx, Y = c.cy - cy;
+  let R = 0; for (let i = 0; i < c.n; i++) R = Math.max(R, Math.hypot(c['x' + i] - c.cx, c['y' + i] - c.cy)); R = clamp(R + 150, 330, 640) * (0.2 + 0.8 * rkOut(Math.min(1, T / 0.55))) * (0.86 + 0.14 * fin);
+  g.save(); g.translate(X, Y); g.save(); g.rotate(c.id + t * 0.035); g.globalAlpha = 0.93 * al; g.drawImage(gnCielo(), -R, -R, R * 2, R * 2); g.restore();
   g.globalCompositeOperation = 'lighter';
-  for (let i = 0; i < 40; i++) { const h = Math.sin(i * 91.7 + c.id) * 43758.5, v = h - Math.floor(h), h2 = Math.sin(i * 37.1 + c.id * 1.3) * 24634.6, w = h2 - Math.floor(h2), a = v * TAU, d = Math.sqrt(w) * R * 0.85, tw = 0.5 + 0.5 * Math.sin(t * (2 + v * 4) + i);
-    g.globalAlpha = 0.55 * al * tw; g.fillStyle = i % 3 ? `rgb(${GN_W})` : `rgb(${GN_V})`; g.fillRect(X + Math.cos(a) * d - 1, Y + Math.sin(a) * d - 1, 2, 2); }
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  for (let i = 0; i < (low ? 10 : 26); i++) {   // las que titilan, con su cruz de luz
+    const a = srnd(i, 6901) * TAU, d = Math.sqrt(srnd(i, 6902)) * R * 0.8, w = 0.5 + 0.5 * Math.sin(t * (1.6 + 3 * srnd(i, 6903)) + i * 2), z = (3 + 6 * srnd(i, 6904)) * (0.5 + 0.7 * w); g.globalAlpha = al * (0.25 + 0.7 * w); g.fillStyle = `rgb(${i % 3 ? GN_W : i % 2 ? GN_P : GN_B})`; gnStar(g, Math.cos(a) * d, Math.sin(a) * d, z, 0); g.fill();
+  }
+  if (!low) for (let i = 0; i < 2; i++) { const u = (T * 0.62 + i * 0.5) % 1, a = -0.6 + i * 0.5 + c.id, y0 = (srnd(i, 6911) - 0.5) * R * 0.9, x0 = -R * 0.62 + u * R * 1.15, L = R * 0.26 * Math.sin(Math.PI * u); g.save(); g.rotate(a); g.globalAlpha = al * 0.85 * Math.sin(Math.PI * u); g.fillStyle = `rgb(${GN_W})`; g.beginPath(); g.moveTo(x0, y0 - 1.7); g.quadraticCurveTo(x0 + 3, y0, x0, y0 + 1.7); g.lineTo(x0 - L, y0); g.fill(); g.restore(); }   // estrellas fugaces
+  g.restore();
 }
-let gnVeil = null;
-function gnVeilSpr() {   // velo pre-dibujado (degradado radial oscuro azulado)
-  if (gnVeil) return gnVeil; const cv = document.createElement('canvas'); cv.width = cv.height = 256; const x = cv.getContext('2d'), gr = x.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gr.addColorStop(0, 'rgba(10,12,40,1)'); gr.addColorStop(0.7, 'rgba(14,16,52,.85)'); gr.addColorStop(1, 'rgba(14,16,52,0)'); x.fillStyle = gr; x.fillRect(0, 0, 256, 256); return (gnVeil = cv);
+let gnNoche = null;
+function gnCielo() {   // un trozo de noche: añil hondo, vía láctea en los colores de Gemini, polvo de estrellas y el borde en jirones
+  if (gnNoche) return gnNoche; const S = 1024, H = S / 2, cv = document.createElement('canvas'); cv.width = cv.height = S; const q = cv.getContext('2d'); q.translate(H, H);
+  const G = q.createRadialGradient(0, 0, 0, 0, 0, H); G.addColorStop(0, 'rgba(24,22,74,.93)'); G.addColorStop(0.55, 'rgba(13,14,50,.95)'); G.addColorStop(0.74, 'rgba(7,8,32,.95)'); G.addColorStop(0.9, 'rgba(7,8,32,.5)'); G.addColorStop(1, 'rgba(7,8,32,0)');
+  efBordeRoto(q, H * 0.97, G, 41, '7,8,32'); q.save(); q.globalCompositeOperation = 'source-atop'; const via = x => Math.sin(x * 2.3 + 0.4) * 0.13 * H;
+  const pon = (x, y, rx, ry, a, rgb, al) => { q.save(); q.translate(x, y); q.rotate(a); q.globalAlpha = al; q.drawImage(cdSoft(rgb), -rx, -ry, rx * 2, ry * 2); q.restore(); };
+  for (let i = 0; i < 150; i++) { const u = srnd(i, 6921) * 2 - 1, v = (srnd(i, 6922) + srnd(i, 6923) - 1), x = u * H * 0.92, y = via(u) + v * H * 0.34, z = H * (0.07 + 0.15 * srnd(i, 6924)); pon(x, y, z * 1.7, z, srnd(i, 6925) * 0.9 - 0.45, u < -0.2 ? GN_B : u < 0.35 ? GN_V : GN_P, 0.13 * (1 - Math.abs(v) * 0.7)); }
+  for (let i = 0; i < 46; i++) { const u = srnd(i, 6931) * 2 - 1, x = u * H * 0.86, y = via(u) + (srnd(i, 6932) - 0.5) * H * 0.1, z = H * (0.03 + 0.06 * srnd(i, 6933)); pon(x, y, z * 2, z * 0.8, srnd(i, 6934) - 0.5, '255,240,250', 0.12); }
+  for (let i = 0; i < 40; i++) { const u = srnd(i, 6941) * 2 - 1, x = u * H * 0.88, y = via(u) + (srnd(i, 6942) - 0.5) * H * 0.2, z = H * (0.02 + 0.05 * srnd(i, 6943)); pon(x, y, z * 2.6, z * 0.7, srnd(i, 6944) * 1.2 - 0.5, '6,6,28', 0.3); }   // vetas de polvo oscuro
+  for (let i = 0; i < 900; i++) { const b = i % 2, u = srnd(i, 6951) * 2 - 1, y = b ? via(u) + (srnd(i, 6952) + srnd(i, 6953) - 1) * H * 0.36 : (srnd(i, 6954) * 2 - 1) * H, z = 0.5 + 1.7 * srnd(i, 6955) ** 5; q.globalAlpha = 0.35 + 0.65 * srnd(i, 6956); q.fillStyle = ['#ffffff', '#cfe0ff', '#ffe3ee'][i % 3]; q.beginPath(); q.arc(u * H, y, z, 0, TAU); q.fill(); }
+  q.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 60; i++) { const a = i * 2.39996 + srnd(i, 6961), d = H * (0.93 + 0.1 * srnd(i, 6962)), z = H * (0.06 + 0.13 * srnd(i, 6963)); pon(Math.cos(a) * d, Math.sin(a) * d, z * 1.7, z, a + 1.2, '0,0,0', 0.75); }
+  q.restore(); return (gnNoche = cv);
 }
 function gnAir(Q, cx, cy) {
   const c = Q.gnConst, st = Q._gn || (Q._gn = {}); if (!c || c.t > c.L) return;
