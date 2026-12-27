@@ -866,7 +866,8 @@ function drawHero(c, x, y, a, o) {
   const H = HEROES[c.hero || c.id], r = c.r, hurt = o.hurtFlash > 0;
   FN_ANG = a; const g = { c, r, a, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
   const V = vdPose(o), stp = V.S ? vdOnda(V) : Math.sin(V.ph), breath = Math.sin(g.t * 2.6) * (1 - V.m);   // postura del cuerpo (131-vida.js)
-  g.V = V; y -= Math.abs(stp) * 1.7 * V.m * (V.S && (V.S.hop || !V.pie) ? 0 : 1 - V.h);   // pequeño rebote en cada paso
+  g.V = V; if (H.cuerpo) { const al = ctx.globalAlpha; if (o.blink) ctx.globalAlpha = al * 0.55; ctx.save(); ctx.translate(x, y); ctx.rotate(a); if (o.tend !== 2) H.cuerpo(g, V); ctx.restore(); ctx.globalAlpha = al; return; }   // fichas por piezas que se dibujan enteras (164 y 165)
+  y -= Math.abs(stp) * 1.7 * V.m * (V.S && (V.S.hop || !V.pie) ? 0 : 1 - V.h);   // pequeño rebote en cada paso
   if (o.tend === 2) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); HAND_BUSY = 2; if (c.kind === 'strum') drawGuitar(0, 0, 0, 0); else if (H.weapon) H.weapon(g); HAND_BUSY = 0; ctx.restore(); return; }   // solo el arma, la que se le escapa al caer (158-caida.js)
   const a0 = ctx.globalAlpha, fade = o.blink ? 0.55 : 1;
   ctx.globalAlpha = a0 * fade;
@@ -937,17 +938,18 @@ function siEncima(cx, cy) {   // el humo pinta después: el contorno se repasa p
 function drawAvatar(c, x, y, a, o) {
   o = o || {};
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
-  let alto = 0; if (big && o.pl && o.pl._vd && !o.preview && !o.tend) { alto = vdAlto(o.pl._vd, o.t || 0); a += vdGiro(o.pl._vd); }
+  const HF = c.skin ? null : HEROES[c.id]; let alto = 0; if (big && o.pl && o.pl._vd && !o.preview && !o.tend) { alto = vdAlto(o.pl._vd, o.t || 0); a += vdGiro(o.pl._vd); if (HF && HF.alto) alto += HF.alto(o.pl); }
   if (big && o.sinSombra) { o.scale = (o.scale || 1) * VIS_SCALE; o.noShadow = true; }
   else if (big) { o.scale = (o.scale || 1) * VIS_SCALE; const aire = Math.min(1, alto / 15), R = c.r * o.scale * (1 - 0.3 * aire), sx = x + 4 + alto * 0.55, sy = y + R * 0.7 + alto * 0.55, sg = ctx.createRadialGradient(sx, sy, 0, sx, sy, R * 1.5);   // cuanto más alto va, más pequeña y apartada queda la sombra
     sg.addColorStop(0, `rgba(0,0,0,${0.4 + 0.12 * aire})`); if (aire > 0.2) sg.addColorStop(0.5, `rgba(0,0,0,${0.34 * aire})`); sg.addColorStop(1, 'rgba(0,0,0,0)'); ctx.save(); ctx.translate(sx, sy); ctx.scale(1, 0.5 + 0.16 * aire); ctx.translate(-sx, -sy); ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(sx, sy, R * 1.5, 0, TAU); ctx.fill(); ctx.restore(); o.noShadow = true; }
   if (big) {   // respira en reposo; al andar no cambia de tamaño (lo pidió el usuario)
     const t = o.t || 0; { const V = vdPose(o); o.scale *= 1 + 0.018 * (1 - V.m) * Math.sin(t * 2.6); } y -= alto;
     const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
-    ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill();
+    if (!(HF && HF.cuerpo)) { ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill(); }
     if (o.moving && o.pl && alto < 4 && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
   }
-  if (!(o.pl && o.pl.megaMech > 0) && !(o.big && !big) && voFicha(x, y, c.r * (o.scale || 1), () => drawAvatarRaw(c, x, y, a, o))) return;   // figura con volumen (151-volumen.js)
+  if (HF && HF.bajo) { ctx.save(); ctx.translate(x, y); ctx.scale(o.scale || 1, o.scale || 1); HF.bajo(c.r, a, o, alto); ctx.restore(); }   // lo que asoma fuera del recuadro que se esculpe (el bastón del Rey)
+  if (!(HF && HF.sinVo) && !(o.pl && o.pl.megaMech > 0) && !(o.big && !big) && voFicha(x, y, c.r * (o.scale || 1), () => drawAvatarRaw(c, x, y, a, o))) return;   // figura con volumen (151-volumen.js)
   drawAvatarRaw(c, x, y, a, o);
   if (big && !(o.pl && (o.pl.megaMech > 0)) && !(HEROES[c.hero || c.id] || {}).sinBola) {
     const R = c.r * o.scale * 0.98; volume(x, y, R, false);
@@ -2462,6 +2464,7 @@ function render() {
 
     efVidaAliado(ctx, x, ry, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : al.nieve ? '#4fb4ee' : '#a95cff', al.imp || !al.badeline && allies.filter(o => o.c && al.c && o.c.name === al.c.name && !o.badeline).length > 1 ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.nieve ? 'Muñeco de nieve' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);
   }
+  acAire(cx, cy);   // espectros del Maestro y dobles del Rey (164-umbrarca.js)
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles de la ciudadela (134-ciudadela.js)
   drawHazards(cx, cy, true);

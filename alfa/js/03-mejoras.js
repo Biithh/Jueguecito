@@ -147,6 +147,8 @@ const LEGENDARY = {
   mrbeast: { id: 'leg', name: 'El youtuber más visto', desc: '+30 % de daño, los fajos atraviesan a un enemigo más y Feastables cura un 30 % más.', apply: () => { P.wDmg += 0.3; P.mbLeg = true; } },
   bakugo: { id: 'leg', name: 'Dynamight', desc: '+30 % de daño y el AP Shot deja la línea en llamas.', apply: () => { P.wDmg += 0.3; P.bkLeg = true; } },
   piccolo: { id: 'leg', name: 'Piccolo definitivo', desc: '+30 % de daño y +30 de vida máxima.', apply: () => { P.wDmg += 0.3; P.maxHp += 30; P.hp += 30; } },
+  umbrarca:    { id: 'leg', name: 'Noche sin fin', desc: 'Cada sombra que absorbes durante el Dominio del eclipse lo alarga 0,5 s (hasta 4 s más) y los espectros pegan un 30 % más.', apply: () => { P.umNoche = true; P.umEsp = (P.umEsp || 1) * 1.3; } },
+  reybestias:  { id: 'leg', name: 'Borrado del libro de los muertos', desc: 'Cada cambio de forma te cura un 4 % y te da 2 s de más daño.', apply: () => { P.rbInm = true; } },
   gambito:     { id: 'leg', name: 'El príncipe de los ladrones', desc: '+30 % de daño y las cartas estallan en un radio un 50 % mayor.', apply: () => { P.wDmg += 0.3; P.rlBoom = (P.rlBoom || 1) * 1.5; } },
   frieren:     { id: 'leg', name: 'La gran maga', desc: '+30 % de daño y el Campo de flores es un 30 % más grande.', apply: () => { P.wDmg += 0.3; P.frLeg = true; } },
   metaai:      { id: 'leg', name: 'Llama', desc: 'El metaverso dura 4 s más y es un 30 % más grande.', apply: () => { P.mtLeg = true; } },
@@ -522,6 +524,18 @@ Object.assign(PERKS, {
     { id: 'namek', name: 'Sangre de Namek', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },
     { id: 'pesas', name: 'Sin la capa pesada', max: 2, desc: 'Disparas un 15 % más rápido.', apply: () => { P.rateMult *= 1.15; } },
     { id: 'meditar', name: 'Meditación', max: 2, desc: 'El Makankosappo se recarga un 15 % antes.', apply: () => { P.abCdMult *= 0.85; } },
+  ],
+  umbrarca: [
+    { id: 'ramas', name: 'Grieta con ramas', max: 1, desc: 'La Garra del umbral alcanza a un enemigo más.', apply: () => { P.umMas = 1; } },
+    { id: 'memoria', name: 'Memoria del suelo', max: 1, desc: 'Las marcas duran 3 s más y puedes volver a ellas desde un 15 % más lejos.', apply: () => { P.umMem = 3; } },
+    { id: 'hambre', name: 'Hambre', max: 2, desc: 'Cada sombra absorbida te cura 1 de vida.', apply: () => { P.umCura = (P.umCura || 0) + 1; } },
+    { id: 'legion', name: 'Legión', max: 2, desc: 'Los espectros pegan un 25 % más.', apply: () => { P.umEsp = (P.umEsp || 1) * 1.25; } },
+  ],
+  reybestias: [
+    { id: 'pilar', name: 'Pilar de los mares', max: 1, desc: 'En el tercer golpe el bastón crece un 25 % más.', apply: () => { P.rbLargo = 1.25; } },
+    { id: 'formas', name: 'Formas firmes', max: 2, desc: 'Cada forma dura 1,5 s más.', apply: () => { P.rbMas = (P.rbMas || 0) + 1.5; } },
+    { id: 'pelaje', name: 'Pelaje de oro', max: 2, desc: 'Los dobles de Mil pelos pegan un 30 % más.', apply: () => { P.rbPel = (P.rbPel || 1) * 1.3; } },
+    { id: 'nube', name: 'Nube voltereta', max: 2, desc: 'El salto se recarga un 12 % antes.', apply: () => { P.abCdMult *= 0.88; } },
   ],
   gambito: [
     { id: 'cajun', name: 'Tahúr cajún', max: 2, desc: '+20 % de daño.', apply: () => { P.wDmg += 0.2; } },

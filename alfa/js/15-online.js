@@ -252,7 +252,7 @@ function netHostData(m, g) {
     if (m.vw) { G.view.w = m.vw; G.view.h = m.vh; g.gview = { w: m.vw, h: m.vh }; }
     if (m.lc !== undefined) G.lagComp = clamp(m.lc / 1000, 0, 0.25);
   } else if (m.k === 'ev') {
-    if (m.ax !== undefined) { G.inp.aimX = m.ax; G.inp.aimY = m.ay; }
+    if (m.ax !== undefined) { G.inp.aimX = m.ax; G.inp.aimY = m.ay; } if (m.aa !== undefined) G.apunta = !!m.aa;   // apunta solo: los saltos van hacia donde se mueve
     withPlayer(G, () => {
       P.angle = Math.atan2(P.inp.aimY - P.y, P.inp.aimX - P.x);
       if (m.e === 'tap') { mouse.tap = 0.25; if (P.c.kind === 'strum') { mouse.strumTap = true; mouse.tapTime = m.tt || game.t; } }
@@ -361,7 +361,7 @@ function netSnapshot(g, F) {
   // los enemigos más cercanos al invitado (como mucho 220)
   let ens = enemies.filter(e => !e.dead && near(e, 100));
   if (ens.length > 220) ens = ens.sort((a, b2) => d2(a.x, a.y, vx, vy) - d2(b2.x, b2.y, vx, vy)).slice(0, 220);
-  const moving = z => z.follow || z.vx || z.type === 'tornado';
+  const moving = z => z.follow || z.vx || z.type === 'tornado' || z.fx === 'umesp' || z.fx === 'rbdob';
   return {
     k: 's', n: g.snapN, lb: game.lobby ? 1 : 0, lm: OPT.map, vc: [r1(vx), r1(vy)], t: +game.t.toFixed(3), w: game.wave, ph: game.phase, pt: +game.phaseT.toFixed(1), st: { kills: stats.kills, bosses: stats.bosses, goldBonus: stats.goldBonus || 0 },
     bn: game.banner > 0 ? [game.bannerText, game.bannerSub, +game.banner.toFixed(2), game.bannerWho || '', game.bannerPi || 0] : null,
@@ -607,13 +607,14 @@ function netApply(sn) {
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
 function canPredict() {
   return !me.dead && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && me.c.id === 'forjadora')
-    && !me.mechDrop && !me.jump && !me.zip && !me.projRun && !(me.sgFly > 0) && !(me.bkUlt > 0) && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
+    && !me.mechDrop && !me.jump && !me.zip && !me.projRun && !(me.rbJt > 0) && !(me.sgFly > 0) && !(me.bkUlt > 0) && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
 }
 function guestReconcile(sx, sy, ak, ap) {
   net.srvX = sx; net.srvY = sy;
   if (ap) { sx = ap[0]; sy = ap[1]; }   // dónde estaba cuando le llegó esa tecla al anfitrión
   if (me._snap === undefined) { me.x = sx; me.y = sy; me._snap = 1; net.hist = []; return; }
-  if (!canPredict()) { net.hist = []; net.corr = null; return; }
+  if (!canPredict()) { net.hist = []; net.corr = null; net.saltoT = game.t; return; }
+  if (me.umJ !== undefined && me.umJ !== net.umJ) { net.umJ = me.umJ; if (me.umJ > 0) { me.x = net.srvX; me.y = net.srvY; net.hist = []; net.corr = null; net.saltoT = game.t; return; } }   // el Paso umbrío es instantáneo: aparece ya en su sitio, sin resbalar hasta él
   const h = (net.hist || []).find(q => q.n === ak);
   net.hist = (net.hist || []).filter(q => q.n > ak);
   if (!h) return;
@@ -638,7 +639,7 @@ function guestPredict(dt) {
   if (game.arena) keepInArena(me, game.arena);
   pushOutSolids(me);
   if (net.corr) {   // corrección suave
-    const k = Math.min(1, dt * 6), cx2 = net.corr.x * k, cy2 = net.corr.y * k;
+    const k = Math.min(1, dt * (game.t - net.saltoT < 0.7 && game.t >= net.saltoT ? 16 : 6)), cx2 = net.corr.x * k, cy2 = net.corr.y * k;
     me.x += cx2; me.y += cy2; net.corr.x -= cx2; net.corr.y -= cy2;
     for (const q of net.hist || []) { q.x += cx2; q.y += cy2; }
     if (Math.abs(net.corr.x) + Math.abs(net.corr.y) < 0.5) net.corr = null;
@@ -681,7 +682,7 @@ function guestUpdate(dt) {
   me.aimX = ax; me.aimY = ay;
   me.angle = Math.atan2(ay - me.y, ax - me.x);
 }
-function guestEv(e, extra) { if (me) netSend(Object.assign({ k: 'ev', e, ax: Math.round(me.aimX), ay: Math.round(me.aimY) }, extra || {})); }
+function guestEv(e, extra) { if (me) netSend(Object.assign({ k: 'ev', e, ax: Math.round(me.aimX), ay: Math.round(me.aimY), aa: me.autoAim ? 1 : 0 }, extra || {})); }
 function guestKeyUpQ(e) { if (e.code === 'KeyQ' && me && me.qHeld) { const held = performance.now() - me.qHeld; me.qHeld = 0; guestEv(held > 350 ? 'ultsw' : 'ult'); } }
 function guestKey(e) {
   keys.add(e.code);

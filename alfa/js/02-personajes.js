@@ -764,5 +764,15 @@ const CHARS = [
     bars: [0.7, 0.8, 0.75, 0.8], hp: 120, speed: 250, r: 15, dmg: 12, fireRate: 5, mag: 0, bulletSpeed: 1000, spread: 0.05, knock: 4,
     ability: { name: 'Makankosappo', cd: 8, desc: 'Cargas medio segundo con dos dedos en la frente y disparas un rayo fino con una espiral que atraviesa a todos en línea (120 de daño).' },
     ult: { name: 'Hellzone Grenade', desc: 'Lanzas 16 esferas de ki que se quedan flotando alrededor de los enemigos; cierras el puño y caen todas a la vez en una explosión enorme (220 de daño).' } },
+  { id: 'umbrarca', name: 'Maestro de las Sombras', weapon: 'Garra del umbral', kind: 'melee', color: '#a99cff', body: '#15121f', sound: 'umgarra',
+    desc: 'Una sombra viva con forma humana. Cada enemigo que derriba con sus propias garras le deja su sombra: con hasta seis encendidas en el cuerpo, decide cuándo gastarlas. Su última baja y cada salto dejan una marca a la que puede volver.',
+    bars: [0.72, 0.78, 0.8, 0.62], hp: 115, speed: 245, r: 16, dmg: 17, fireRate: 2.85, reach: 164, arc: 1.2, knock: 6,
+    ability: { name: 'Paso umbrío', cd: 3, desc: 'Se hunde en su sombra y sale hasta 134 unidades más allá, golpeando a quien haya al llegar. Si apunta a una de sus marcas (la de su última baja o la del último salto, 6 s cada una), vuelve a ella.' },
+    ult: { name: 'Dominio del eclipse', desc: 'Durante 8 s un círculo de oscuridad va contigo: frena a los enemigos de dentro y de él salen tres espectros que pelean por ti.' } },
+  { id: 'reybestias', name: 'Rey de las Bestias', weapon: 'Bastón de los mares', kind: 'melee', color: '#f3c04b', body: '#b98a45', sound: 'rbvara',
+    desc: 'Un guerrero mono salido de la leyenda del Viaje al Oeste. Encadena dos golpes de vara y un tercero en el que el bastón crece, o salta para convertirse en tigre, gorila, águila y dragón, cada uno con su forma de pelear.',
+    bars: [0.78, 0.82, 0.82, 0.7], hp: 125, speed: 248, r: 16, dmg: 16, fireRate: 3.3, reach: 117, arc: 2.1, knock: 8,
+    ability: { name: 'Setenta y dos formas', cd: 2.6, desc: 'Salta y cambia de forma 6 s, siempre en el mismo orden: tigre (zarpazos rápidos), gorila (golpe en área), águila (plumas a distancia y salto largo) y dragón (aliento de fuego). El marcador enseña cuál viene después.' },
+    ult: { name: 'Quilin celestial', desc: 'Clava el bastón y durante 10 s es un quilin: cada ataque es un rayo que salta a tres enemigos más. Puede seguir saltando.' } },
 ];
 
