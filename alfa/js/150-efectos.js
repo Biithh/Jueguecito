@@ -678,7 +678,7 @@ const efFirme = V => { const F = EF_FIRME[game.mode === 'base' ? 'base' : curBio
 let efGrDe = null; const EF_GRL = {};
 function efGrietaDe(Q, g, x, y, R, al, rot, nace) { efGrDe = Q && Q.c ? Q.c.id : null; const r = efGrieta(g, x, y, R, al, rot, nace); efGrDe = null; return r; }   // la grieta del personaje Q
 // Barco: fuera de la borda no hay suelo que romper. `efMar` dice si un punto (en las coordenadas de g) cae en el mar y `efChapuz` es lo que se ve ahí: hueco, corona de agua, gotas y dos anillos de espuma que se abren
-const EF_ISLAS = [[420, 660, 150], [2790, 2440, 150]], efMarT = new Map();
+const EF_ISLAS = [[420, 660, 150], [2790, 2440, 150], [2700, 560, 125]], efMarT = new Map();
 function enMar(x, y, m = 0) { return curBiome === 'barco' && game.mode !== 'base' && !onPlatform(x, y, -14 - m) && !EF_ISLAS.some(([a, b, r]) => (x - a) ** 2 + (y - b) ** 2 < r * r); }
 function efMar(g, x, y) { if (curBiome !== 'barco' || !efCT || efCT.g !== g || game.lobby) return null; const M = g.getTransform(), T = efCT.M, X = (M.a * x + M.c * y + M.e - T.e) / T.a + efCT.cx, Y = (M.b * x + M.d * y + M.f - T.f) / T.a + efCT.cy; return enMar(X, Y) ? [X, Y] : null; }
 function efChapuz(g, x, y, R, T, al, sd) {   // R: hasta donde llega la corona; T: segundos desde que cae. Los ocho momentos (fx-chapuz, arte/chapuz.py) se funden uno en otro y luego quedan ondas

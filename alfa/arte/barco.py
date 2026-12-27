@@ -23,14 +23,32 @@ def tabla(reg, z, cols, an=21, L=(150, 290), h=5):   # entablado con juntas cala
                 if p.area > 60: B(wood()).add(prism(p, z-3, z+h+RNG.uniform(-.7, .7), 1.1), c)
             for yy in (y+7, e-7): reg.contains(Point(x+an/2, yy)) and B(metal(), True).add(tr(cyl(1.5, 1, 8, .3), x+an/2, yy, z+h-.4), '#3a2a20')
             y = e
+ESC = ((250, 1240), (690, 1300), (180, 1560), (2540, 1500), (3010, 1700), (2480, 1900), (2620, 280), (3000, 420), (760, 2760), (330, 2840), (2300, 3080), (700, 170)); TES = (2700, 560)
+def roquedo(P, sd, paso=11, tonos=('#1c242c', '#3d4853', '#66717b', '#98a09f'), alga='#3f6b45', k=1., tapa=None):   # escollos de roca viva: riscos facetados con estratos, pie mojado, algas en la línea del agua y copetes claros. P: [x, y, radio, altura]
+    from scipy.spatial import Delaunay
+    G = np.random.default_rng(sd); P = np.array(P, float); x0, y0 = (P[:, :2]-P[:, 2:3]*1.75).min(0); x1, y1 = (P[:, :2]+P[:, 2:3]*1.75).max(0); X, Y = np.meshgrid(np.arange(x0, x1, paso), np.arange(y0, y1, paso)); X = X.ravel()+G.uniform(-.46, .46, X.size)*paso; Y = Y.ravel()+G.uniform(-.46, .46, Y.size)*paso
+    n1, n2 = gnoise(X, Y, .021, sd, 3), gnoise(X, Y, .06, sd+1, 2); Z = np.full(X.shape, MAR-40.)
+    for i, (a, b, r_, h) in enumerate(P):
+        t = G.uniform(0, TAU); dx, dy = X-a, Y-b; u, v = dx*math.cos(t)+dy*math.sin(t), (-dx*math.sin(t)+dy*math.cos(t))*G.uniform(1.05, 1.5); q = np.maximum(np.abs(u), np.maximum(np.abs(u*.5+v*.87), np.abs(u*.5-v*.87)))*.72+np.hypot(u, v)*.3; d = q/r_*(1+.3*n1+.16*n2); Z = np.maximum(Z, MAR-16+(h+16)*np.clip(1.35*(1-d**1.25), -.6, 1.15)+np.clip(u, -r_, r_)*G.uniform(-.24, .24)+np.clip(v, -r_, r_)*G.uniform(-.24, .24)-(d > 1.25)*60)
+    Z = Z+n2*5*k; Z = Z if tapa is None else np.where(np.hypot(X-tapa[0], Y-tapa[1]) < tapa[2], np.minimum(Z, tapa[3]), Z); Z = np.where(Z > MAR+6, Z+2.6*np.sin(Z/4.6+n1*3), Z); T = Delaunay(np.c_[X, Y]).simplices; T = T[(Z[T].max(1) > MAR-16)]; A = np.c_[X, Y, Z][T]; c = np.cross(A[:, 1]-A[:, 0], A[:, 2]-A[:, 0]); T = np.where((c[:, 2] < 0)[:, None], T[:, ::-1], T); A = np.c_[X, Y, Z][T]; m = A.mean(1); H = P[:, 3].max()
+    t = np.clip((m[:, 2]-MAR)/H, 0, 1); w = gnoise(m[:, 0], m[:, 1], .035, sd+4, 2); f = np.clip(t+.16*w+G.normal(0, .05, len(t))+.07*np.sin(m[:, 2]/3.2), 0, 1); C = ramp(f, [(0, tonos[0]), (.16, tonos[1]), (.6, tonos[2]), (1, tonos[3])]); al = np.clip(1-np.abs(t-.26)/.32, 0, 1)*np.clip(.35+2*w, 0, 1); C = C*(1-.8*al[:, None])+lin(alga)*.8*al[:, None]; gu = np.clip((t-.72)*4, 0, 1)*np.clip(gnoise(m[:, 0], m[:, 1], .09, sd+8, 2)*3-.7, 0, 1); C = C*(1-.75*gu[:, None])+lin('#e6e6dc')*.75*gu[:, None]
+    B(mat('risco', .86, noise=.25, nscale=9, bump=.6, bscale=30, ao=.7)).add((A.reshape(-1, 3), np.arange(3*len(T)).reshape(-1, 3)), np.repeat(C, 3, 0))
+def _roc():
+    G = random.Random(41); O = []
+    for x, y in ESC:
+        L = []
+        for k in range(G.randint(5, 9)): q = G.uniform(24, 62)*(1.15 if k == 0 else .85); L.append((x+G.gauss(0, 20+k*7), y+G.gauss(0, 16+k*5), q, q*G.uniform(.75, 1.25)))
+        O.append(L)
+    return O
+ROC = _roc()
+def espumar(): return unary_union([Point(a, b).buffer(q*.66, 6) for L in ROC for a, b, q, h in L]+[Point(*TES).buffer(120), Point(FARO[0]-12, FARO[1]+4).buffer(168), shapely.affinity.rotate(shapely.affinity.scale(Point(*NAU).buffer(1, 24), 225, 125), -28)])
 def mar_():   # la espuma del remolino no va en la foto: la pone el juego girando (remolino.py)
+    EP = espumar(); DATA['orilla'] = [[[round(c) for c in p.exterior.interpolate(k/n, normalized=True).coords[0]] for k in range(n)] for p in polys(EP.buffer(16).buffer(-7)) for n in [max(8, int(p.length/26))]]; shapely.prepare(EP)
     def cf(X, Y, Z):
-        h = np.clip((Z-MAR+6)/42, 0, 1); n = fnoise(X, Y, .03, 5); C = ramp(np.clip(h+n*.12, 0, 1), [(0, '#07202f'), (.35, '#0f3f55'), (.62, '#1f6a7c'), (.84, '#5fa8b2'), (1, '#dff2f4')]); d = shapely.distance(CASCO, shapely.points(X, Y)); f = np.clip(1-d/(34+26*fnoise(X, Y, .02, 7)), 0, 1)
+        h = np.clip((Z-MAR+6)/42, 0, 1); n = fnoise(X, Y, .03, 5); C = ramp(np.clip(h+n*.12, 0, 1), [(0, '#07202f'), (.35, '#0f3f55'), (.62, '#1f6a7c'), (.84, '#5fa8b2'), (1, '#dff2f4')]); d = shapely.distance(CASCO, shapely.points(X, Y)); f = np.clip(1-d/(34+26*fnoise(X, Y, .02, 7)), 0, 1); e = shapely.distance(EP, shapely.points(X, Y)); g1, g2 = gnoise(X, Y, .035, 61, 3), gnoise(X, Y, .11, 62, 2); f = np.maximum(f, np.clip(1-(e+g1*14)/20, 0, 1)**1.2*np.clip(.7+.9*g2, 0, 1)*.92); f = np.maximum(f, .75*np.clip(1-np.abs(e+g1*17-34)/6, 0, 1)*np.clip(.5+1.5*g2, 0, 1))   # espuma que rompe contra la roca y un segundo velo mar adentro
         r = np.hypot(X-REM[0], Y-REM[1]); k = np.clip(1-r/330, 0, 1)[..., None]; C = C*(1-.62*k**1.5)+lin('#041420')*.62*k**1.5; w = lin('#e4f4f6'); return C*(1-f[..., None])+w*f[..., None]
     suelo(cf, 3.2, mat('marejada', .16, noise=.05, nscale=5, bump=.55, bscale=26, ao=.15, coat=.8))
-    for x, y in ((250, 1240), (690, 1300), (180, 1560), (2540, 1500), (3010, 1700), (2480, 1900), (2620, 280), (3000, 420), (760, 2760), (330, 2840), (2300, 3080), (700, 170)):   # arrecifes
-        n = RNG.randint(4, 7)
-        for _ in range(n): r = RNG.uniform(20, 58); px, py = x+RNG.gauss(0, 46), y+RNG.gauss(0, 34); B(stone(), True).add(tr(rock(r, .9, .32), px, py, MAR+4), pick(['#3c4650', '#4a555e', '#323b45'])); B(leaf(), True).add(tr(rock(r*.55, .5, .3), px+4, py+3, MAR+r*.62), pick(['#2f5a4a', '#3f6e54'])) if RNG.random() < .5 else None
+    for i, L in enumerate(ROC): roquedo(L, 300+i)   # arrecifes
 def casco():
     poza(sbox(4, 4, 3196, 3196).difference(CASCO.buffer(14)).difference(Point(*FARO).buffer(196)).difference(shapely.affinity.scale(Point(*KRA).buffer(150), 1.7, 1)), 'mar')
     slab(CASCO, MAR-10, -4, '#3f2817', wood(), 3); curb(CASCO.buffer(10), 12, MAR+20, 34, ['#5a3a20', '#4a2f1a'], L=120, b=3); tabla(CUB, 0, MAD)
@@ -197,8 +215,9 @@ def faena():   # lo que deja la marinería a medias: partida de dados, hamaca, a
     x, y = 1306, 2694   # catalejo de latón en su trípode, en la toldilla
     [B(w, True).add(tube([(x, y, 66), (*pol(x, y, q*TAU/3+.4, 28), 17)], 2.8, 8), '#7a4e2a') for q in range(3)]; dx, dy = math.cos(2.7), math.sin(2.7); [B(gold() if i % 2 else cl, True).add(tube([(x+dx*a, y+dy*a, 68+a*.08), (x+dx*b, y+dy*b, 68+b*.08)], r, 20, r), ['#7a2f24', '#e0ae4a'][i % 2]) for i, (a, b, r) in enumerate(((-26, 4, 6), (2, 8, 7.6), (8, 34, 7.4), (32, 38, 9), (38, 62, 8.8), (60, 66, 10.6)))]; sol(x, y, 22)
 def faro():   # islote del faro con la casita del farero
-    x, y = FARO; M.hf_ = None
-    for _ in range(70): a, d = RNG.uniform(0, TAU), 190*RNG.random()**.45; r = RNG.uniform(30, 70)*(1.25-d/260); B(stone(), True).add(tr(rock(r, .95, .3), x+math.cos(a)*d, y+math.sin(a)*d*.9, MAR+18-d*.12), pick(['#4a545e', '#5a656f', '#3e4852', '#68737c']))
+    x, y = FARO; M.hf_ = None; RF = []
+    for _ in range(70): a, d = RNG.uniform(0, TAU), 190*RNG.random()**.45; r = RNG.uniform(30, 70)*(1.25-d/260); rock(r, .95, .3); pick(['#4a545e', '#5a656f', '#3e4852', '#68737c']); RF.append((x+math.cos(a)*d, y+math.sin(a)*d*.9, r*1.12, 18-d*.12+r*.95))
+    roquedo(RF, 340, tapa=(x-6, y+10, 112, -14))
     hf = M.hf; M.hf = lambda X, Y: np.full_like(np.asarray(X, float), 6.); q = irreg(Point(x-6, y+10).buffer(122), -14, 12, 3, 26, 8); slab(q, MAR, 1, '#5b4a34', soil(), 4); L = q.exterior   # tierra parda con la hierba comida por el viento y la orilla de piedra
     cam = unary_union([LineString(suave(LineString([(x+126, y+66), (x+70, y+62), (x+20, y+50), (x-22, y+74)])).coords).buffer(11), LineString([(x+34, y+50), (x+32, y+20)]).buffer(11), circle(x+30, y-26, 66, 40)]).intersection(q.buffer(-4)); hu = shapely.affinity.rotate(sbox(x-96, y-62, x-34, y-18), -14); casa_ = shapely.affinity.rotate(sbox(x-114, y+18, x-26, y+86), -17)
     pr = unary_union([irreg(Point(x+a, y+b).buffer(r_), -9, 10, 40+i, 18, 5) for i, (a, b, r_) in enumerate([(-50, -12, 78), (-14, 92, 46), (62, 78, 34), (76, -78, 34), (-96, 60, 36)])]).intersection(q.buffer(-9)); lawn(pr.difference(unary_union([cam.buffer(3), hu.buffer(3)])), 2.2, .12, ('#7f9650', '#9cab62', '#657d44', '#b5b572'), (4, 8), 2.4, 0, '#66743f'); cobbles(cam, 19, 0, 5, ['#a8a49a', '#98948a', '#b8b4a8', '#c2beb2'], gap=2.4)
@@ -218,10 +237,32 @@ def faro():   # islote del faro con la casita del farero
     casa(x-70, y+52, 74, 56, -.3, ('#4a5a6a', '#56687a', '#3e4c5a', '#64788a'), '#e8e0d0', 30, 22, 7, 10, '#38444f', True); M.hf = hf; [B(glow(4)).add(tr(cbox(10, 5, 1.6, .4), *rot2(x-70, y+52, -.3, q, 40), 8), '#ffc870') for q in (-14, 14)]; luz(x-60, y+94, 100, '255,200,120', .2)
     for k in range(9): B(wood()).add(tr(cbox(12, 46, 5, 1), x+128+k*13, y+66, -6, rot=.05), pick(MAD))
     DATA['faro'] = [[fx, fy]]
+def tesoro():   # islote del tesoro: arena con palmeras, cofre a medio desenterrar, balsa varada, hoguera apagada y un mensaje en una botella
+    x, y = TES; ns = len(DATA['sol']); Q = irreg(Point(x, y).buffer(128), -20, 14, 6, 40, 14); Q2 = Q.buffer(-24); shapely.prepare(Q); BO = Q.boundary; shapely.prepare(BO)
+    def h_(X, Y): d = shapely.distance(BO, shapely.points(X, Y)); d = np.where(shapely.contains_xy(Q, X, Y), d, -d); return MAR-26+60*sm((d+34)/86)-80*(1-sm((d+66)/36))+gnoise(X, Y, .02, 66, 2)*4*sm(d/30)+.8*np.sin(d*.42+gnoise(X, Y, .015, 67, 2)*4)*sm(d/20)
+    def c_(X, Y, Z): d = shapely.distance(BO, shapely.points(X, Y)); d = np.where(shapely.contains_xy(Q, X, Y), d, -d); n = gnoise(X, Y, .03, 68, 3); c = ramp(np.clip((d+26+n*8)/90, 0, 1), [(0, '#2a6470'), (.2, '#6f9a90'), (.32, '#a58f68'), (.45, '#d2b27a'), (.7, '#e8cf96'), (1, '#efdcae')]); q = np.clip(1-np.abs(d-2+n*9)/4.5, 0, 1)[..., None]; return c*(1-.85*q)+lin('#f4fbfb')*.85*q
+    h0 = M.hf; terrain(x-190, y-190, x+190, y+190, 3.4, h_, c_, mat('arenaT', .9, noise=.12, nscale=16, bump=.3, bscale=70), True, lambda X, Y: np.hypot(X-x, Y-y) < 178); M.hf = h_; gz_ = lambda a, b: float(h_(np.array([a]), np.array([b]))[0])
+    roquedo([(x-108, y-54, 40, 52), (x-128, y-18, 30, 34), (x-84, y-92, 30, 40), (x+104, y+74, 34, 44), (x+76, y+104, 24, 30), (x+128, y+40, 22, 26)], 342, 9)
+    briznas(irreg(Point(x-20, y-26).buffer(52), -14, 10, 9, 18, 6), .16, ('#7f9a3f', '#b4c763', '#5f8238'), (7, 15), 2.2); matas(x-20+NR.normal(0, 34, 16), y-26+NR.normal(0, 28, 16), 13, ['#3f7a3a', '#6aa850', '#9acb68'], None, 9)
+    for px, py, L, a, R_, sd in ((x-44, y-44, 74, .7, 62, 1), (x-6, y-62, 62, -.9, 54, 2), (x-62, y+6, 52, 2.4, 46, 3)):   # palmeras inclinadas: tronco anillado y palmas con sus foliolos
+        G = random.Random(sd); z = gz_(px, py); T_ = [(px+math.cos(a)*L*.62*t**1.7, py+math.sin(a)*L*.62*t**1.7, z+L*1.25*t) for t in np.linspace(0, 1, 15)]; B(wood(), True).add(tube(T_, 6, 10, 3.6), '#8a6a45'); [B(wood(), True).add(tr(torus(5.7-2.2*i/14, 1, 14, 6), *T_[i]), '#6d4f31') for i in range(1, 14)]; tx, ty, tz = T_[-1]
+        for k in range(11):
+            b = k*TAU/11+G.uniform(-.2, .2); Lk = R_*G.uniform(.85, 1.1); E_ = [(tx+math.cos(b+.16*t)*Lk*t, ty+math.sin(b+.16*t)*Lk*t, tz+9*math.sin(t*2.2)-25*t*t) for t in np.linspace(0, 1, 13)]; B(leaf(), True).add(tube(E_, 1.3, 6, .5), '#7d9a4a'); c = pick(['#3f8a3c', '#5aa648', '#2f7440', '#76b850'], .05)
+            for i in range(1, 13):
+                q0, q1 = np.array(E_[i-1]), np.array(E_[i]); D_ = (q1-q0)/np.linalg.norm(q1-q0); w = Lk*.3*math.sin(math.pi*min(1, .14+i/13*.92))**.7
+                for s_ in (-1, 1): N_ = np.array([-D_[1], D_[0], 0])*s_; e = q0+N_*w+D_*w*.75+np.array([0, 0, -w*.35]); B(leaf()).add((np.array([q0, q0+D_*3.4+N_*.6, e+D_*1, e]), [[0, 1, 2, 3] if s_ < 0 else [3, 2, 1, 0]]), jit(c, .07))
+        [B(gloss(), True).add(tr(ball(4.6, 12), tx+math.cos(q)*6, ty+math.sin(q)*6, tz-2), '#7a5230') for q in (.4, 2.5, 4.4)]
+    cx, cy = x+42, y+6; hoyo_ = irreg(Point(cx, cy).buffer(31), -5, 4, 4, 14, 5); slab(hoyo_, gz_(cx, cy)-2, gz_(cx, cy)+1, '#9a7a4c', soil(), .4); [B(soil(), True).add(tr(rock(G.uniform(6, 13), .55, .3), cx+math.cos(a)*36, cy+math.sin(a)*33, gz_(cx+math.cos(a)*36, cy+math.sin(a)*33)-1), pick(['#d6b67e', '#c8a66c', '#e2c68e'], .03)) for a in np.arange(17)*TAU/17+.2 if abs(math.sin(a/2-.4)) > .25]; grupo(lambda: cofre(0, 0, .35, 0), cx, cy, gz_(cx, cy)-7, 0, .82)
+    grupo(lambda: (B(wood(), True).add(tube([(-34, 0, 3), (22, 0, 3)], 2.3, 9), '#a9753f'), B(metal()).add(prism([(22, -8), (34, -8), (44, 0), (34, 8), (22, 8)], 1, 4, .8), '#8d98a6'), B(wood(), True).add(tube([(-36, -6, 3), (-36, 6, 3)], 2, 8), '#6b4526')), x+88, y-10, gz_(x+88, y-10)+1, 2.2)
+    grupo(lambda: ([B(wood(), True).add(tube([(-46, -22+k*9, 6), (46+(k % 2)*7, -22+k*9, 6)], 4.4, 10), pick(['#8a6238', '#9c7244', '#7a5430'])) for k in range(6)], [B(wood(), True).add(tube([(q, -27, 11), (q, 28, 11)], 2.8, 8), '#6b4526') for q in (-28, 28)], [B(cloth(), True).add(tr(torus(5.2, 1.2, 14, 6), q, -22+k*9, 8, tilt=('X', math.pi/2)), '#d8c08a') for q in (-28, 28) for k in range(6)], B(wood(), True).add(tube([(0, 0, 8), (10, 2, 60)], 2.6, 8), '#8a6238')), x+6, y+112, gz_(x+6, y+112)+5, .22)
+    fx, fy = x+4, y+56; z = gz_(fx, fy); [B(stone()).add(tr(rock(5.4, .7), fx+math.cos(a)*17, fy+math.sin(a)*17, z+1), pick(['#8a8f94', '#6d747b', '#a3a6a5'])) for a in np.arange(9)*TAU/9]; B(soil(), True).add(tr(cyl(13, 1.6, 20, .8), fx, fy, z-.4), '#2a2420'); [B(wood(), True).add(tube([(fx+math.cos(a)*12, fy+math.sin(a)*12, z+3), (fx-math.cos(a)*9, fy-math.sin(a)*9, z+6)], 2.2, 7), '#3a2a20') for a in (.3, 1.4, 2.5)]
+    grupo(lambda: (B(glass('#7fd0b0', .05), True).add(tr(tr(lathe([(0, 0), (6, .6), (6.4, 3), (6.4, 15), (4, 20), (2.4, 23), (2.4, 29), (0, 29)], 22), tilt=('Y', math.pi/2)), -14, 0, 5), '#7fd0b0'), B(cloth(), True).add(tube([(-9, 0, 5), (3, 1, 5)], 2.8, 10), '#f6e8c4'), B(cloth(), True).add(tube([(14, 0, 5), (19, 0, 5)], 2.3, 9), '#b07a44')), x-26, y+82, gz_(x-26, y+82)+1, -.5)
+    [B(gloss()).add(tr(prism(star(0, 0, 8, 3.4, 5), 0, 3, 1.2), x+a, y+b, gz_(x+a, y+b)+.5, rot=a), c) for a, b, c in ((-30, 102, '#f0803a'), (66, 64, '#e85a6a'))]; [B(stone(), True).add(tr(ball(2.6, 10), x+a, y+b, gz_(x+a, y+b)+1), '#f6ead8') for a, b in ((-88, 40), (-76, 58), (30, 60), (44, 78), (100, 20))]; M.hf = h0; seed(5); del DATA['sol'][ns:]   # está en alta mar: no choca con nada
 def rot2(x, y, a, u, v): return x+math.cos(a)*u-math.sin(a)*v, y+math.sin(a)*u+math.cos(a)*v
 def naufragio():   # costillas de un barco partido entre las rocas
-    x, y = NAU
-    for _ in range(40): a, d = RNG.uniform(0, TAU), RNG.uniform(60, 230); r = RNG.uniform(20, 56); B(stone(), True).add(tr(rock(r, .8, .3), x+math.cos(a)*d*1.1, y+math.sin(a)*d*.8, MAR+4), pick(['#3e4852', '#4a545e', '#5a656f']))
+    x, y = NAU; RF = []
+    for _ in range(40): a, d = RNG.uniform(0, TAU), RNG.uniform(60, 230); r = RNG.uniform(20, 56); rock(r, .8, .3); pick(['#3e4852', '#4a545e', '#5a656f']); RF.append((x+math.cos(a)*d*1.1, y+math.sin(a)*d*.8, r*1.1, r*.85+4))
+    RF = [(a, b, c, min(d, 34)) if abs((a-x)*math.sin(.5)+(b-y)*math.cos(.5)) < 100 else (a, b, c, d) for a, b, c, d in RF]; roquedo(RF, 341)
     def en():
         B(wood(), True).add(tube([(-250, 0, 0), (0, 6, -6), (230, -8, 6)], 13, 12, 9), '#5a3f2a')
         for k in range(15):
@@ -320,4 +361,4 @@ def piezas(out):
     def tibu(): B(gloss()).add(tr(prism([(-16, -2.6), (10, -1), (16, 0), (10, 1), (-16, 2.6)], 0, 24, 5), 0, 0, 0), '#5a6a78'); el(-4, 0, 0, 40, 15, 5, '#3a4a58'); B(gloss()).add(tr(prism([(-38, 0), (-60, -13), (-52, 0), (-60, 13)], 0, 5, 1), 0, 0, 0), '#4a5a68')
     grupo(tibu, 920, 200); barrel(910, 300, 20, 26, 0); crate(985, 300, 38, .3, 0)
     grupo(lambda: vela(470, 94, True), 520, 590); grupo(lambda: vela(380, 79), 420, 790); shoot(out, 0, 0, 1040, 830, 1.4, 40, alpha=True)
-if __name__ == '__main__': correr('barco', [mar_, casco, castillos, palos, cubierta, faro, naufragio, kraken, taracea, faena], {'piezas': piezas})
+if __name__ == '__main__': correr('barco', [mar_, casco, castillos, palos, cubierta, faro, naufragio, kraken, taracea, faena, tesoro], {'piezas': piezas})
