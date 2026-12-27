@@ -270,7 +270,7 @@ function travelTo(to) {
   enemies = []; ebullets = []; hazards = []; gems = []; items = []; walls = new OA(); markers = new OA();
   zones = zones.filter(z => z.follow);   // las zonas que te siguen (auras) viajan contigo
   mapExtras(); game.evT = undefined;
-  players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); });
+  players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); Q.wet = 0; });   // el frenado del terreno se queda en el mapa de antes
   for (const al of allies) { al.x = WORLD.w / 2 + rand(-60, 60); al.y = WORLD.h / 2 + rand(-60, 60); }
   for (const mn of minions) { mn.x = WORLD.w / 2 + rand(-60, 60); mn.y = WORLD.h / 2 + rand(-60, 60); }
   if (ftOn()) ftInicio(); updateCam();

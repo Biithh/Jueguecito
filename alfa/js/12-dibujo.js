@@ -735,7 +735,7 @@ function platformUpdate(dt) {
 }
 function liquidsUpdate(dt) {   // el agua y el barro frenan; la lava quema
   if (game.liqProps !== props) { game.liqProps = props; game.liquids = props.filter(o => o.kind === 'water' || o.kind === 'lavapool' || o.kind === 'puddle').map(o => ({ x: o.x, y: o.y, r: 0.4 * (BIG_S[o.kind] || 90) * (o.s || 1), lava: o.kind === 'lavapool' })); }
-  const L = game.liquids; if (!L.length) return;
+  const L = game.liquids;   // la lista puede estar vacía (Namek, Ooo): el frenado del terreno tiene que caducar igual
   const inL = (x, y) => { for (const q of L) if ((x - q.x) ** 2 + (y - q.y) ** 2 < q.r * q.r) return q; return null; };
   game.lavaT = (game.lavaT || 0) - dt; const tick = game.lavaT <= 0; if (tick) game.lavaT = 0.5;
   for (const Q of players) {
@@ -744,7 +744,7 @@ function liquidsUpdate(dt) {   // el agua y el barro frenan; la lava quema
     const q = inL(Q.x, Q.y); Q.wet = q && !q.lava && !home ? 0.25 : Math.max(0, (Q.wet || 0) - dt);
     if (q && q.lava) { if (Math.random() < 0.4) particles.push({ x: Q.x + rand(-8, 8), y: Q.y + rand(-8, 8), vx: 0, vy: -60, t: 0, life: 0.4, color: '#f97316', size: 4 }); if (tick) withPlayer(Q, () => { if (!invulnerable()) { hurt((8 + game.wave) * (home ? 0.5 : 1)); addText(P.x, P.y - 40, '¡Lava!', '#f97316', 14, true, 0.6); } }); }
   }
-  for (const e of enemies) { if (e.dead) continue; const q = inL(e.x, e.y); if (!q) continue; if (q.lava) { if (tick) asP(me, () => damageEnemy(e, 15 + game.wave * 2, true)); } else e.slow = Math.max(e.slow || 0, 0.3); }
+  if (L.length) for (const e of enemies) { if (e.dead) continue; const q = inL(e.x, e.y); if (!q) continue; if (q.lava) { if (tick) asP(me, () => damageEnemy(e, 15 + game.wave * 2, true)); } else e.slow = Math.max(e.slow || 0, 0.3); }
 }
 function mapEvents(dt) {
   liquidsUpdate(dt);
