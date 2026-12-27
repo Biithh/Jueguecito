@@ -2692,9 +2692,7 @@ function drawPlayerUnder(cx, cy) {
     efAgarre(ctx, x, y, ch.r, f, P.x - cx + Math.cos(P.angle) * 20, P.y - cy + Math.sin(P.angle) * 20, game.t);
   }
   if (P.c.kind === 'strum' && game.beatFlash > 0) {
-    ctx.globalAlpha = game.beatFlash * 2.5;
-    ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 2;
-    efCirc(ctx, P.x - cx, P.y - cy, P.r + 30 + (0.12 - game.beatFlash) * 300);
+    const u = clamp(1 - game.beatFlash / 0.12, 0, 1); efOnda(ctx, P.x - cx, P.y - cy, P.r + 24 + 44 * u, 0.1 + 0.7 * u, '#f472b6', 0.55 * (1 - u * 0.8), OPT.fx === 'bajo', 'rockera');   // latido: la cuerda que vibra, no un círculo
     ctx.globalAlpha = 1;
   }
   // rayo atómico
