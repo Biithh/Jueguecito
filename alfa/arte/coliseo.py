@@ -157,7 +157,7 @@ def puertas():
         x, y = pol(R, a)
         def en():
             for i in range(12):   # rampa empedrada que se mete en los fosos
-                for j in range(5): B(stone()).add(tr(cbox(15, 33, 8, 2), 8+i*16, -70+j*35, -8-i*2.4), pick(['#a08a66', '#8f7a58', '#b09a74']))
+                for j in range(5): B(stone()).add(tr(cbox(15, 33, 8, 2), 8+i*16, -70+j*35, -8.8-i*2.4), pick(['#a08a66', '#8f7a58', '#b09a74']))
             B(soil()).add(tr(cbox(30, 200, 130, 1), 186, 0, -60), '#140d09')
             for s in (-1, 1):
                 B(stone()).add(tr(cbox(176, 24, 100, 4), 90, s*94, -10), '#c9b38a'); [B(stone()).add(tr(cbox(42, 30, 9, 2.4), 32+i*45, s*96, 90), pick(MAR)) for i in range(4)]

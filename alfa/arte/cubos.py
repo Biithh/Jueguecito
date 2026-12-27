@@ -156,7 +156,7 @@ def bosque():
         mudo(mata_) if enS(x, y, -20) else mata_()
     for x, y in ((300, 2460), (540, 2560), (700, 2820), (240, 2900), (610, 2380)): libre_(x, y) and not enS(x, y) and calabaza(x, y)
 def calabaza(x, y, luzz=False, s=30): z = hc(x, y); bloque(x, y, z, s, s, s*.8, '#e8842a'); [bloque(x+q*s*.25, y, z+s*.8-1, 2.4, s, 2, '#c86a1c') for q in (-1, 0, 1)]; bloque(x, y, z+s*.8, 6, 6, 8, '#4f7a30'); sol(x, y, s*.55)
-def farolb(x, y, h=74): z = hc(x, y); bloque(x, y, z, 16, 16, 10, 'roca2'); bloque(x, y, z+10, 8, 8, h-10, 'tronco'); bloque(x, y, z+h, 20, 20, 5, '#3a3d45'); B(glow(5)).add(tr(cbox(16, 16, 14, 1), x, y, z+h+5), '#ffc864'); bloque(x, y, z+h+19, 9, 9, 3, '#3a3d45'); [bloque(x+a*8, y+b*8, z+h+5, 3, 3, 15, '#3a3d45') for a in (-1, 1) for b in (-1, 1)]; sol(x, y, 11); luz(x, y+6, 150, '255,205,120', .16); lamp(x+14, y+14, z+h+4, '#ffc870', 7, 7)
+def farolb(x, y, h=74): z = hc(x, y); bloque(x, y, z, 16, 16, 10, 'roca2'); bloque(x, y, z+10, 8, 8, h-10, 'tronco'); bloque(x, y, z+h, 20, 20, 5, "#565c68"); B(glow(5)).add(tr(cbox(16, 16, 14, 1), x, y, z+h+5), '#ffc864'); bloque(x, y, z+h+19, 9, 9, 3, "#8a909c"); [bloque(x+a*8, y+b*8, z+h+5, 3, 3, 15, "#565c68") for a in (-1, 1) for b in (-1, 1)]; sol(x, y, 11); luz(x, y+6, 150, '255,205,120', .16); lamp(x+14, y+14, z+h+4, '#ffc870', 7, 7)
 def casab(x, y, nx, ny, tj, muro='yeso', puerta=1, chim=True):   # casa de bloques: zócalo de piedra, vigas, tejado escalonado a dos aguas y chimenea
     w, d = nx*U, ny*U; z = 0; bloque(x, y, z, w, d, 18, 'roca'); bloque(x, y, 18, w-4, d-4, 66, muro); [bloque(x+a*(w/2-7), y+b*(d/2-7), 18, 14, 14, 68, 'tronco') for a in (-1, 1) for b in (-1, 1)]
     eje = nx >= ny; k = int(((d if eje else w)/2+20)//20)

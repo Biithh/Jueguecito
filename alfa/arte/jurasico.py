@@ -77,13 +77,16 @@ def hueso(cx, cy, z):   # esqueleto de saurópodo bajo la cúpula
     for i in range(4, 13): x_, y_, z_ = P_[i]; r = 15*math.sin((i-3)/10*math.pi)+4; [B(gloss(), True).add(tr(tube(cur([(x_, y_, z_), (x_+1, y_+s*r, z_-2), (x_+2, y_+s*r*.8, z_-12)]), 1.4, 6), cx, cy, z-14), c) for s in (-1, 1)]
     for i, s in ((5, -1), (5, 1), (12, -1), (12, 1)): x_, y_, z_ = P_[i]; B(gloss(), True).add(tr(tube([(x_, y_+s*6, z_), (x_+7, y_+s*20, z_-4), (x_+2, y_+s*30, z_-12)], 2.3, 7), cx, cy, z-14), c)
     B(gloss(), True).add(tr((ball(1, 14)[0]*np.array([10, 6, 5]), ball(1, 14)[1]), cx+68, cy+2, z+2), c)
+PILAS = set()
 def valla(x, y, w, d, gate, gap, alto=70):   # vallas eléctricas: zócalo de hormigón, postes inclinados con luz ámbar y cables; la puerta queda abierta (la mecánica la lleva el juego)
     gx = x+w/2; L = [((x+8, y+8), (x+8, y+d-8)), ((x+w-8, y+8), (x+w-8, y+d-8))]; oth = [((x+8, y+8), (x+w-8, y+8)), ((x+8, y+d-8), (x+w-8, y+d-8))]; k = 1 if gate == 'bottom' else 0; L.append(oth[1-k]); a, b = oth[k]; L += [(a, (gx-gap/2, a[1])), ((gx+gap/2, a[1]), b)]
     for p, q in L:
         n = max(1, round(math.hypot(q[0]-p[0], q[1]-p[1])/80)); an = math.atan2(q[1]-p[1], q[0]-p[0]); m = int(math.hypot(q[0]-p[0], q[1]-p[1])/40)
         for i in range(m): t = (i+.5)/m; px, py = p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t; B(stone()).add(tr(cbox(38.6, 18, 18, 3), px, py, gz(px, py)-4, rot=an), pick(HOR)); 
         for i in range(n+1):
-            t = i/n; px, py = p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t; z = gz(px, py); B(stone()).add(tr(cbox(26, 26, 24, 4), px, py, z-2, rot=an), '#8f928a'); B(metal()).add(tr(cbox(11, 11, alto, 2), px, py, z+10, rot=an), '#4f5660'); B(gloss()).add(tr(cbox(12, 12, 9, 2), px, py, z+alto*.55, rot=an), '#f2b92c'); B(glow(4), True).add(tr(ball(5, 10), px, py, z+alto+12), '#ffb03c')
+            t = i/n; px, py = p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t; z = gz(px, py)
+            if (round(px), round(py)) in PILAS: continue   # en la esquina llegan dos tramos: un solo pilar
+            PILAS.add((round(px), round(py))); B(stone()).add(tr(cbox(26, 26, 24, 4), px, py, z-2, rot=an), '#8f928a'); B(metal()).add(tr(cbox(11, 11, alto, 2), px, py, z+10, rot=an), '#4f5660'); B(gloss()).add(tr(cbox(12, 12, 9, 2), px, py, z+alto*.55, rot=an), '#f2b92c'); B(glow(4), True).add(tr(ball(5, 10), px, py, z+alto+12), '#ffb03c')
         for h in (28, 42, 56, 70): B(metal(), True).add(tube([(p[0], p[1], gz(*p)+h), (q[0], q[1], gz(*q)+h)], 1.3, 5), '#d5dae2')
     for s in (-1, 1):   # pilares de la puerta y hojas abiertas
         py = a[1]; px = gx+s*(gap/2+4); z = gz(px, py); B(stone()).add(tr(cbox(34, 40, 92, 5), px, py, z-4), '#a9aca4'); B(gloss()).add(tr(cbox(35, 41, 9, 2), px, py, z+66), '#f2b92c'); B(glow(5), True).add(tr(ball(7, 12), px, py, z+92), '#ff5a3c'); q = -.25 if s < 0 else math.pi+.25; dy = 1 if gate == 'bottom' else -1

@@ -91,7 +91,7 @@ def comedor():
             B(gold(), True).add(tr(cyl(16, 3, 26, 1), cx, cy, 33), LAT); [el(cx+math.cos(a)*8, cy+math.sin(a)*8, 39, 5, 5, 5, cc, gloss()) for a, cc in zip(np.linspace(0, TAU, 6)[:-1], ['#e0303a', '#f0a030', '#8ac040', '#8a3a8a', '#f0d040'])]
     # tarima de profesores, con atril de búho y sillón alto
     slab(rrect(1300, 1100, 1900, 1236, 14), 0, 10, '#8a7a64', stone(), 2); slab(rrect(1290, 1100, 1910, 1246, 14).difference(rrect(1300, 1090, 1900, 1236, 14)), 0, 5, '#a89880', stone(), 1.6); rug(rrect(1316, 1112, 1884, 1226, 10), 10, '#5a1f3a', LAT)
-    for cx in (1410, 1790): B(wood()).add(tr(cbox(190, 48, 7, 2), cx, 1180, 34), '#7a4a2a'); B(cloth()).add(tr(cbox(196, 20, 1.4, .3), cx, 1180, 41), '#f0e6d0'); [silla(cx+q, 1144, math.pi/2, '#5a3a86') for q in (-62, 0, 62)]; candelabro(cx, 1180, 42, 5, 11); [B(gold(), True).add(tr(cyl(9, 1.4, 22, .5), cx+q, 1186, 41), '#f0cc6a') for q in (-70, -40, 40, 70)]; solcaja(cx, 1172, 196, 80)
+    for cx in (1410, 1790): B(wood()).add(tr(cbox(190, 48, 7, 2), cx, 1180, 34), '#7a4a2a'); B(cloth()).add(tr(cbox(196, 20, 1.4, .3), cx, 1180, 41), '#f0e6d0'); [silla(cx+q, 1144, math.pi/2, '#5a3a86') for q in (-62, 0, 62)]; candelabro(cx, 1180, 42, 5, 11); [B(gold(), True).add(tr(cyl(9, 1.4, 22, .5), cx+q, 1180, 42.4), '#f0cc6a') for q in (-70, -40, 40, 70)]; solcaja(cx, 1172, 196, 80)
     # lámparas de brasero junto a las columnas del salón
     for a in (1120, 2080):
         for b in (1500, 1700): B(stone(), True).add(tr(lathe([(30, 0), (30, 8), (22, 14), (20, 70), (30, 78), (30, 84)], 32), a, b), '#b0a48e'); B(gold(), True).add(tr(torus(25, 3, 36, 8), a, b, 84), LAT); slab(star(a, b, 17, 7, 6), 84, 86, LAT, gold(), .4); sol(a, b, 30)

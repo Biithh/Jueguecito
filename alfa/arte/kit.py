@@ -134,9 +134,10 @@ def glass(tint='#dff4ff', rough=.02):
 
 # ---------------------------------------------------------------- mallas por lotes: miles de piezas en un solo objeto
 class Batch:
+    n = 0
     def __init__(s, name, material, smooth=False, coll=None): s.name, s.m, s.smooth, s.coll = name, material, smooth, coll; s.V, s.I, s.N, s.C, s.S, s.Nr, s.nv = [], [], [], [], [], [], 0
     def add(s, geo, col, smooth=None, normals=None):   # geo = (V n×3, F lista de caras) o (V, I plano, tamaños)
-        V, F = geo[0], geo[1]; V = np.asarray(V, float)
+        Batch.n += 1; V, F = geo[0], geo[1]; V = np.asarray(V, float)+np.array([0, 0, (Batch.n*7 % 11)*.006])   # cada pieza, una pizca más arriba que la anterior: dos caras a la misma altura salían negras donde se pisan
         if len(geo) == 3: I, N = np.asarray(geo[1]), np.asarray(geo[2])
         else: I = np.concatenate([np.asarray(f) for f in F]); N = np.array([len(f) for f in F])
         c = lin(col) if isinstance(col, str) else np.asarray(col, float)

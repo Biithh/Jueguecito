@@ -282,7 +282,9 @@ def huerto():
     for x, y, c, p in ((240, 2470, V, ['#ff4a3a', '#ff7a4a']), (240, 2580, L_, None), (240, 2690, V, ['#ffe04a']), (240, 2900, RO, None), (240, 3010, L_, ['#ffffff'])): banco(x, y, 260, 74, c, p)
     for x, y, c, p in ((880, 2470, V, ['#c05ae0', '#e08aff']), (880, 2580, L_, None), (880, 2920, V, ['#ff9a3a']), (880, 3030, RO, None)): banco(x, y, 250, 74, c, p)
     x, y = 570, 2760; slab(circle(x, y, 172, 90), 0, 16, '#c8ced0', pint(), 5); slab(circle(x, y, 156, 90), 15, 18, '#3a2c20', soil(), .5); pool(circle(x, y, 156, 90).difference(circle(x, y, 122, 80)), 19, water('estanquito', '#0c4a5a', '#3ab0b0'), 13, 4); X, Y = pts_in(circle(x, y, 118), 700); hf0 = M.hf; M.hf = lambda A, Bb: np.full(np.shape(A), 18.); matas(X, Y, 9, V, ['#ffffff', '#ffd0f0'], 7, 5); M.hf = hf0; sol(x, y, 168); arbol(x, y, 170, 'n', 4); solcaja(x, y, 200, 200)
-    [B(leaf(), True).add(tr(cyl(RNG.uniform(7, 12), 1.4, 18, .4), *pol(x, y, a, 139), 19), pick(V)) for a in RNG_a(16)]
+    for i, a in enumerate(RNG_a(16)):   # nenúfares con su corte, cada uno a su altura (a la misma se pintaban de negro donde se pisaban)
+        r = RNG.uniform(7, 12); c = pick(V); P_ = Polygon([(0, 0)]+[(math.cos(b)*r, math.sin(b)*r) for b in np.linspace(.32, TAU-.32, 26)]); B(leaf(), True).add(tr(prism(P_, 0, .9, .3), *pol(x, y, a, 139+(i*37 % 11-5)*.8), 20.2+i*.3, rot=i*2.4), c)
+        if i % 5 == 2: [B(leaf(), True).add(tr(prism(Polygon([(0, -1.2), (3.4, -1.7), (6, 0), (3.4, 1.7), (0, 1.2)]), 0, .7, .2), *pol(x, y, a, 139), 25.6+k*.07, rot=k*TAU/8), '#ffd6ea') for k in range(8)]; B(gold(), True).add(tr(ball(1.7, 10), *pol(x, y, a, 139), 26.8), '#ffd24a')
     for x, y in ((130, 2790), (1010, 2690)): B(pint(), True).add(tr(lathe([(44, 0), (44, 70), (34, 84), (8, 88)], 40), x, y), '#5aa0c8'); words('H₂O', x, y, 24, 89, .8, '#eaf6ff', NEG); sol(x, y, 44)
     cano([(100, 2392), (470, 2392)], 7, '#5ab0d0', 22, 120)
     for k in range(9): x, y = RNG.choice([(1052, RNG.uniform(2880, 3110)), (RNG.uniform(120, 1000), 3108), (88, RNG.uniform(2400, 3100))]); bush(x, y, RNG.uniform(20, 34), 0, leafs=6)

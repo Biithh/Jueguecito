@@ -759,6 +759,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Bomba del Champiñón del Lich**: `fx-hongo.webp` (4×4 fotogramas, `arte/hongo.py`, volumen calculado como `fx-fuego`).
   - **Avisos de rayos**: `efCarril` (pasillo con flechas) para lo que hacen los enemigos; `efPunteria` (dos haces que se cierran) para los cráneos de Sans.
   - **Rótulos propios** (`cbTxtPon` de Caballo de Aura, `mpWordPon` de Rigby): los pinta `efTextos`, por encima de las copas. Un rótulo nuevo que se dibuje con `RFX` va ahí.
+  - **Caras a la misma altura**: donde dos piezas se pisaban a la misma `z` salía una mancha negra (cruces de lápidas, esquinas de vallas, rejas). Desde el 27-12-2026 `Batch.add` de `kit.py` sube cada pieza una milésima distinta; si aun así tiene que verse una encima de otra, dale su altura. Dos postes en el mismo sitio, uno solo.
   - **Hielo de lago**: `hielo_lago()` en `arte/kit.py` (fondo hondo, fracturas por dentro, burbujas y nieve barrida). Lo usan el lago y el arroyo de la Nieve. **Tanques de la Nave**: `especimenes()` en `arte/nave.py`; `sierpe(P, R, col)` hace cuerpos de grosor variable con color por vértice.
   - **Tiendas** (`tienda(..., tipo=)` en `arte/mapa.py`): `raya`, `lisa`, `cono`, `cob`, `iglu`, `tunel`; las dos últimas, con la boca hacia +x.
   - **Orilla de las épocas** (`147-epocas.js`, `pedir()`): contorno roto único y trozos flotantes; `updateCam` deja asomar 104 px por los cuatro lados.

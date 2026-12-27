@@ -112,8 +112,13 @@ def huerta():
     x, y = x0+316, y0+120; B(metal(), True).add(tr(cyl(9, 15, 22, 1.6), x, y, gz(x, y)), '#5a8a94'); B(metal(), True).add(tr(cyl(6.6, .6, 20, .1), x, y, gz(x, y)+14.8), '#24444c'); B(metal(), True).add(tube([(x, y+7, 8), (x+2, y+18, 15), (x+2, y+23, 18)], 1.8, 8), '#5a8a94'); B(metal(), True).add(tr(cyl(4, 2.4, 14, .5), x+2, y+25, 17), '#7ab0ba'); B(metal(), True).add(tube(cur([(x, y-8, 7), (x-1, y-17, 13), (x, y-4, 20)]), 1.3, 7), '#3f6a74')   # regadera
     for p, q in (((x0-22, y0-22), (x0+300, y0-22)), ((x0+300, y0-22), (x0+300, y0+252)), ((x0-22, y0+70), (x0-22, y0+252)), ((x0-22, y0+252), (x0+300, y0+252))): valla(p, q)
     x, y = x0+120, y0-54; esp(x, y)
+POSTES = set()
 def valla(p, q):
-    L = LineString([p, q]); n = max(1, round(L.length/42)); P_ = [L.interpolate(i/n, normalized=True).coords[0] for i in range(n+1)]; [B(wood(), True).add(tr(cyl(4.4, 24, 9, 1.4), *e, gz(*e)-1), pick(['#8a6242', '#7a5434'])) for e in P_]; [B(wood(), True).add(tube([(*a, gz(*a)+z), (*b, gz(*b)+z)], 2.6, 7), pick(['#a07a50', '#92693f'])) for a, b in zip(P_, P_[1:]) for z in (10, 19)]; solpath([(OX+a, OX+b) for a, b in (p, q)], 9, 18)
+    L = LineString([p, q]); n = max(1, round(L.length/42)); P_ = [L.interpolate(i/n, normalized=True).coords[0] for i in range(n+1)]; 
+    for e in P_:   # en las esquinas llegan dos tramos: un solo poste, que dos en el mismo sitio salían con un agujero negro
+        c = pick(['#8a6242', '#7a5434']); k = (round(e[0]), round(e[1]))
+        if k not in POSTES: POSTES.add(k); B(wood(), True).add(tr(cyl(4.4, 24, 9, 1.4), *e, gz(*e)-1), c)
+    [B(wood(), True).add(tube([(*a, gz(*a)+z), (*b, gz(*b)+z)], 2.6, 7), pick(['#a07a50', '#92693f'])) for a, b in zip(P_, P_[1:]) for z in (10, 19)]; solpath([(OX+a, OX+b) for a, b in (p, q)], 9, 18)
 def esp(x, y): B(wood(), True).add(tube([(x, y, 0), (x, y, 50)], 3.6, 8), '#6a4a30'); B(wood(), True).add(tube([(x-32, y, 36), (x+32, y, 36)], 3, 8), '#6a4a30'); el(x, y, 34, 11, 17, 12, '#5a7aa0'); el(x, y, 52, 9, 9, 8, '#d8b878'); B(cloth(), True).add(tr(lathe([(17, 0), (15, 2), (8, 4), (6, 14)], 22), x, y, 56), '#a8823a'); briznal(x, y, 7, 19, 60, 57, 420, PAJ, .7); briznal(x, y, 1, 7.6, 72, 61, 200, PAJ, .7, .15); B(cloth(), True).add(tr(torus(8, 1.5, 28, 8), x, y, 62), '#b8402a'); [B(cloth(), True).add(tr(cbox(8, 5, 1.6, .5), x+s*33, y, 36, rot=u), '#e0b85c') for s in (-1, 1) for u in (-.5, 0, .5)]; B(cloth()).add(tr(cbox(46, 13, 4, 2), x, y+1, 38), '#b8482e'); [B(cloth()).add(tr(cbox(2.4, 13.4, 4.4, .4), x+q, y+1, 38), '#f0e2c0') for q in (-20, -14, 14, 20)]; sol(OX+x, OX+y, 10)
 def corral():
     x0, y0, x1, y1 = C-470, C+260, C-230, C+470; [valla(p, q) for p, q in (((x0, y0), (x1-70, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0)))]
