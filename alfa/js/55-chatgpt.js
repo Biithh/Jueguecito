@@ -48,6 +48,16 @@ function gtImageFx(p) {   // un lienzo «generándose» (se va revelando de arri
 function gtImageBoom(x, y) { for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { const px = x - 54 + i * 36, py = y - 54 + j * 36, a = Math.atan2(py + 18 - y, px + 18 - x); rfx({ k: 'gttile', x: px + 18, y: py + 18, vx: Math.cos(a) * rand(180, 320), vy: Math.sin(a) * rand(180, 320), life: rand(0.5, 0.8), rot: 0, vr: rand(-8, 8), i, j }); } rkGlow(x, y, 160, 0.35, GT_M); game.shake = Math.max(game.shake, 7); }
 
 // ---------------------------------------------------------------- Modo voz (ulti): la esfera azul que respira y ondas de sonido
+const GT_ARO = [[0.6, 72, '#1d4fd8', '#8ec5ff', 5], [0.93, 118, '#2f7df2', '#e6f3ff', 5.4]];
+function gtEspectro(g, x, y, R, k, kick, t) {   // la voz se ve: dos espectros de audio enrollados; las barras respiran a compases y cada palabra las estira en una ola que da la vuelta
+  g.save(); g.translate(x, y); g.lineCap = 'round'; g.globalAlpha = 0.34 * k; g.drawImage(cdSoft('58,132,246'), -R * 1.12, -R * 1.12, R * 2.24, R * 2.24);
+  for (let j = 0; j < 2; j++) {
+    const [b, n0, c1, c2, w] = GT_ARO[j], n = OPT.fx === 'bajo' ? n0 >> 1 : n0, e = Math.max(0, Math.min(1, kick * 1.25 - j * 0.2)), dir = j ? -1 : 1, r0 = R * b * (0.5 + 0.5 * rkOut(k)), H = [];
+    for (let i = 0; i < n; i++) { const a = i / n * TAU, m = 0.5 + 0.5 * Math.sin(a * 4 - t * 2.1 * dir + j), q = 0.5 + 0.5 * Math.sin(a * 11 + t * 5.3 * dir), z = 0.55 + 0.45 * Math.sin(i * 2.4 + t * 11); H.push((1 + (13 + 13 * e) * m * m * (0.35 + 0.65 * q) * z + 3 * e) * k); }
+    for (const [col, gr, al, f] of [[c1, w, 0.8, 1], [c2, w * 0.42, 0.95, 0.82]]) { g.strokeStyle = col; g.lineWidth = gr; g.globalAlpha = al * k; g.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * TAU + t * 0.12 * dir, c = Math.cos(a), s = Math.sin(a), h = H[i] * f; g.moveTo(c * (r0 - h * 0.7), s * (r0 - h * 0.7)); g.lineTo(c * (r0 + h), s * (r0 + h)); } g.stroke(); }
+  }
+  g.restore();
+}
 function gtVoiceFx(Q, cx, cy) {
   const st = Q._gt || (Q._gt = {}), on = Q.voice > 0, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy;
   if (on && !st.on) { st.on = t; st.say = 0; st.sayT = t - 1; rkGlow(Q.x, Q.y, 200, 0.5, GT_B); rkRing(Q.x, Q.y, 10, 260, 0.6, 8, GT_W, 0); game.shake = Math.max(game.shake, 5); }
@@ -56,6 +66,7 @@ function gtVoiceFx(Q, cx, cy) {
   st.vt = Q.voiceT || 0;
   if (t - st.sayT > 1.5) { st.sayT = t; rfx({ k: 'gtsub', x: Q.x, y: Q.y, o: Q, life: 1.4, s: GT_SAY[st.say++ % GT_SAY.length] }); }
   const k = Math.min(1, (t - st.on) / 0.4) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3), R = 200 * (Q.voiceBig || 1);
+  gtEspectro(g, x, y, R, k, kick, t);
   // barras del ecualizador alrededor (la voz)
   const N = 40; g.lineCap = 'round';
   for (let i = 0; i < N; i++) { const a = i / N * TAU, h = (6 + 18 * Math.abs(Math.sin(t * 7 + i * 1.7) * Math.sin(t * 3.1 + i * 0.6)) + kick * 16) * k, r0 = Q.r + 22; g.strokeStyle = i % 2 ? `rgba(${GT_W},${0.75 * k})` : `rgba(${GT_B},${0.8 * k})`; g.lineWidth = 3; efPua(g, x + Math.cos(a) * r0, y + Math.sin(a) * r0, x + Math.cos(a) * (r0 + h), y + Math.sin(a) * (r0 + h)); }
