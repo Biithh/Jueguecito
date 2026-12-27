@@ -116,7 +116,7 @@ function cdFloor(cx, cy) {
 const cdPiece = (g, u, v, w, h, x, y, k, a) => { const im = artGet('ciudadela-piezas'); if (!im) return; const K = im.naturalWidth / 1040; g.save(); g.translate(x, y); if (a) g.rotate(a); g.drawImage(im, (u - w / 2) * K, (v - h / 2) * K, w * K, h * K, -w / 2 * k, -h / 2 * k, w * k, h * k); g.restore(); };   // pieza suelta (unidades de piezas(): celdas de 260)
 const cdInCanal = (x, y) => { const d = Math.hypot(x - CD.x, y - CD.y); return d > 270 && d < 298 && Math.abs(x - CD.x) > 118 && Math.abs(y - CD.y) > 100; };
 const cdPondIn = (x, y) => ((x - 2230) / 195) ** 2 + ((y - 300) / 112) ** 2 < 1 && Math.abs(x - 2237 + (y - 300) * 0.18) > 34;
-function cdRipple(g, x, y, t) { for (let k = 0; k < 3; k++) { const f = (t * 1.1 + k / 3) % 1; g.globalAlpha = 0.65 * (1 - f); g.strokeStyle = '#eafcff'; g.lineWidth = 2.2; g.beginPath(); g.arc(x, y, 12 + f * 28, 0, TAU); g.stroke(); } g.globalAlpha = 1; }
+function cdRipple(g, x, y, t) { efVado(g, x, y, 21, t, 0.4); }   // ondas del que va por el agua (150-efectos.js)
 function cdFish(g, x, y, h, s, c1, c2, w) {   // carpa koi: cuerpo afinado, aletas y cola que ondea
   g.save(); g.translate(x, y); g.rotate(h); g.scale(s, s); g.globalAlpha = 0.28; g.fillStyle = '#04324a'; g.beginPath(); g.ellipse(4, 6, 12, 5, 0, 0, TAU); g.fill(); g.globalAlpha = 0.8;
   g.fillStyle = c1; g.beginPath(); g.moveTo(-8, 0); g.quadraticCurveTo(-15, -4 + w * 5, -21, -6 + w * 9); g.quadraticCurveTo(-17, w * 6, -21, 6 + w * 9); g.quadraticCurveTo(-15, 4 + w * 5, -8, 0); g.fill();

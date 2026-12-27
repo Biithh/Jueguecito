@@ -1193,6 +1193,14 @@ function efCurvo(g, x, y, r, a0, a1, ccw) {   // lo mismo para un arco: pincelad
   for (const s of [1, -1]) for (let k = 0; k <= n; k++) { const u = (s > 0 ? k : n - k) / n, a = a0 + d * u, q = r + s * w * Math.pow(Math.sin(Math.PI * u), 0.65); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); }
   g.closePath(); g.fill(); g.fillStyle = f;
 }
+function efVado(g, x, y, r, t, sd) {   // con el agua por la cintura: orla de espuma rota pegada al cuerpo y ondas irregulares que se abren y se deshacen
+  const orla = efEstHoja('vado', 256, (q, H) => { for (let i = 0; i < 150; i++) { const a = i / 150 * TAU, h = 0.5 + 0.5 * Math.sin(a * 3 + 1) * Math.cos(a * 2.3), d = H * (0.72 + 0.05 * Math.sin(a * 5) + (srnd(i, 5391) - 0.5) * 0.13), s = H * (0.018 + 0.06 * h * srnd(i, 5392)); q.globalAlpha = 0.25 + 0.65 * h; q.fillStyle = i % 4 ? '#ffffff' : '#cdf3ee'; q.beginPath(); q.arc(Math.cos(a) * d, Math.sin(a) * d, s, 0, TAU); q.fill(); } });
+  const onda = efEstHoja('vadoonda', 256, (q, H) => { q.lineCap = 'round'; const R = a => H * (0.84 + 0.035 * Math.sin(a * 3 + 0.6) + 0.025 * Math.sin(a * 5 + 2)); for (let i = 0; i < 120; i++) { const a = i / 120 * TAU, b = (i + 1.2) / 120 * TAU, k = Math.max(0, 0.35 + 0.65 * Math.sin(a * 2 + 0.9) * Math.sin(a * 3.5 + 2)); for (const [m, c, w] of [[1.045, 'rgba(6,52,66,', 0.035], [1, 'rgba(240,255,252,', 0.028]]) { q.strokeStyle = c + (0.9 * k).toFixed(3) + ')'; q.lineWidth = H * w * (0.4 + 0.8 * k); q.beginPath(); q.moveTo(Math.cos(a) * R(a) * m, Math.sin(a) * R(a) * m); q.lineTo(Math.cos(b) * R(b) * m, Math.sin(b) * R(b) * m); q.stroke(); } } });
+  g.save(); g.translate(x, y); const n = OPT.fx === 'bajo' ? 1 : 2;
+  for (let k = 0; k < n; k++) { const c = t * 0.62 + sd + k / n, f = c % 1, s = r * (1.15 + 1.25 * easeOut(f)); g.save(); g.rotate(Math.floor(c) * 2.4 + sd + k); g.globalAlpha = 0.8 * Math.sin(Math.PI * Math.min(1, f * 0.85 + 0.15)); g.drawImage(onda, -s, -s, s * 2, s * 2); g.restore(); }
+  const s = r * (1.62 + 0.06 * Math.sin(t * 3.1 + sd * 4)); g.rotate(Math.sin(t * 0.7 + sd) * 0.5 + sd); g.globalAlpha = 0.85; g.drawImage(orla, -s, -s, s * 2, s * 2); g.restore();
+}
+const efVadea = e => curBiome === 'namek' && e.slow <= 0.31 && !onIsland(e.x, e.y);   // la lentitud es solo por ir vadeando
 function efLento(g, x, y, r, sd) {   // ralentizado: tres medias lunas de aire helado que le frenan los pies, girando al revés
   const c = efEstHoja('lento', 256, (q, H) => { for (let i = 0; i < 3; i++) efZarpa(q, 0, 0, H * 0.84, i * TAU / 3, i * TAU / 3 + 1.35, H * 0.055, '#5fbdf0', 0.95, '#f2fcff', 1.1); });
   const s = r * 1.72; g.save(); g.translate(x, y); g.rotate(-game.t * 1.6 + sd); g.globalAlpha = 0.8; g.drawImage(c, -s, -s, s * 2, s * 2); g.restore();
