@@ -10,11 +10,22 @@ const omH = (i, s) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; 
 const OM_RGB = { llama: '249,115,22', diamante: '74,222,128', turbo: '96,165,250', cuatro: '248,113,113', espectro: '196,181,253', enredadera: '163,230,53', fiera: '251,146,60', circuito: '74,222,128', minusculo: '209,213,219', chispa: '147,197,253' };
 
 // símbolo del reloj: círculo con dos triángulos que se tocan por la punta
+const omEsfera = rgb => efEstHoja('omsym' + rgb, 300, (q, H) => {   // la esfera del reloj: aro metálico biselado, cristal oscuro y el reloj de arena encendido por dentro
+  const R = H * 0.8, c = `rgb(${rgb})`, luz = `rgb(${rgb.split(',').map(v => Math.round(+v + (255 - v) * 0.72))})`, hondo = `rgb(${rgb.split(',').map(v => Math.round(v * 0.32))})`, negro = `rgb(${rgb.split(',').map(v => Math.round(v * 0.09 + 4))})`;
+  const rad = (r, L) => { const G = q.createRadialGradient(-R * 0.1, -R * 0.12, 0, 0, 0, r); L.forEach(([p, k]) => G.addColorStop(p, k)); return G; }, disco = r => { q.beginPath(); q.arc(0, 0, r, 0, TAU); };
+  q.shadowColor = c; q.shadowBlur = H * 0.17; q.fillStyle = hondo; disco(R); q.fill(); q.shadowBlur = 0;
+  let G = q.createLinearGradient(-R * 0.7, -R * 0.7, R * 0.7, R * 0.7); [[0, '#f2f6f4'], [0.28, '#9aa8a2'], [0.5, '#39423e'], [0.72, '#7d8a85'], [1, '#1d2421']].forEach(([p, k]) => G.addColorStop(p, k)); q.fillStyle = G; disco(R); q.fill();   // aro de metal
+  G = q.createLinearGradient(-R * 0.6, -R * 0.6, R * 0.6, R * 0.6); G.addColorStop(0, '#1b211e'); G.addColorStop(1, '#a9b6b0'); q.fillStyle = G; disco(R * 0.885); q.fill();
+  q.fillStyle = c; disco(R * 0.86); q.fill(); q.fillStyle = rad(R * 0.8, [[0, hondo], [0.7, negro], [1, '#030504']]); disco(R * 0.8); q.fill();   // ranura de luz y cristal negro
+  for (let i = 0; i < 24; i++) { q.save(); q.rotate(i * TAU / 24); q.fillStyle = i % 6 ? 'rgba(10,14,12,.75)' : luz; q.fillRect(R * 0.915, -R * (i % 6 ? 0.008 : 0.02), R * 0.05, R * (i % 6 ? 0.016 : 0.04)); q.restore(); }
+  q.save(); disco(R * 0.775); q.clip();
+  const reloj = k => { q.beginPath(); for (const s of [-1, 1]) { q.moveTo(-R * 0.6 * k, s * R * 0.9); q.lineTo(-R * 0.045 * k, s * R * 0.03); q.lineTo(R * 0.045 * k, s * R * 0.03); q.lineTo(R * 0.6 * k, s * R * 0.9); q.closePath(); } };
+  q.shadowColor = c; q.shadowBlur = H * 0.14; q.fillStyle = c; reloj(1); q.fill(); q.fill(); q.shadowBlur = 0; q.fillStyle = rad(R * 0.8, [[0, '#ffffff'], [0.22, luz], [0.7, c], [1, c]]); q.fill();
+  q.save(); reloj(1); q.clip(); q.lineWidth = R * 0.05; q.strokeStyle = 'rgba(0,0,0,.42)'; q.translate(-R * 0.012, -R * 0.02); reloj(1); q.stroke(); q.translate(R * 0.03, R * 0.045); q.lineWidth = R * 0.03; q.strokeStyle = luz; q.globalAlpha = 0.8; reloj(1); q.stroke(); q.globalAlpha = 0.2; q.strokeStyle = '#fff'; q.lineWidth = R * 0.012; for (let i = 1; i < 6; i++) { disco(R * 0.15 * i); q.stroke(); } q.restore();
+  G = q.createLinearGradient(0, -R * 0.8, 0, R * 0.1); G.addColorStop(0, 'rgba(255,255,255,.34)'); G.addColorStop(1, 'rgba(255,255,255,0)'); q.fillStyle = G; q.beginPath(); q.ellipse(-R * 0.08, -R * 0.42, R * 0.6, R * 0.32, -0.16, 0, TAU); q.fill(); q.restore();   // brillo del cristal
+});
 function omSymbol(g, x, y, R, rgb, al, rot) {
-  g.save(); g.translate(x, y); g.rotate(rot || 0); g.globalAlpha = al;
-  g.strokeStyle = `rgb(${rgb})`; g.lineWidth = Math.max(2, R * 0.12); efCirc(g, 0, 0, R);
-  g.fillStyle = `rgb(${rgb})`; g.beginPath(); g.moveTo(-R * 0.72, -R * 0.62); g.lineTo(R * 0.72, -R * 0.62); g.lineTo(0, -R * 0.04); g.closePath(); g.moveTo(-R * 0.72, R * 0.62); g.lineTo(R * 0.72, R * 0.62); g.lineTo(0, R * 0.04); g.closePath(); g.fill();
-  g.restore(); g.globalAlpha = 1;
+  const s = omEsfera(rgb), K = R / 0.8; g.save(); g.translate(x, y); g.rotate(rot || 0); g.globalAlpha = al; g.globalCompositeOperation = 'source-over'; g.drawImage(s, -K, -K, K * 2, K * 2); g.restore(); g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- transformación y fin del reloj (detectados por cambio de estado)
@@ -203,7 +214,7 @@ function drawOmAir(cx, cy) {
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     g.globalCompositeOperation = 'lighter';
     if (o.k === 'omflash') { const Q = o.q, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 22 + 40 * rkOut(f); g.globalAlpha = (1 - f) * 0.6; g.drawImage(rkGlowSpr(o.rgb), qx - R * 1.4, qy - R * 1.4, R * 2.8, R * 2.8); g.globalAlpha = Math.max(0, 0.8 - f * 3); g.strokeStyle = '#f0fdf4'; g.lineWidth = 3; efCirc(g, qx, qy, 18 + 10 * f); }   // el cuerpo se enciende y se apaga
-    else if (o.k === 'omsym') { const p = rkOut(Math.min(1, f * 2)), R = o.r * (o.beep ? 1 : 0.4 + 0.6 * p), al = o.beep ? (Math.sin(o.t * 30) > 0 ? 0.9 : 0.25) * (1 - f) : (1 - f) * 0.9; g.globalCompositeOperation = 'source-over'; const pal = o.rgb === OM_RED ? '127,18,18' : '9,66,38'; omSymbol(g, x + 1.5, y + 2, R * 1.04, pal, al * 0.8, 0); omSymbol(g, x, y, R, o.rgb, al, 0); g.globalAlpha = al * 0.7; g.strokeStyle = o.beep ? '#fecaca' : '#dcfce7'; g.lineWidth = Math.max(1, R * 0.035); efCirc(g, x, y, R * 1.03); }
+    else if (o.k === 'omsym') { const p = rkOut(Math.min(1, f * 2)), R = o.r * (o.beep ? 1 : 0.4 + 0.6 * p), al = o.beep ? (Math.sin(o.t * 30) > 0 ? 0.9 : 0.25) * (1 - f) : (1 - f) * 0.9; g.globalCompositeOperation = 'source-over'; omSymbol(g, x, y, R, o.rgb, al, 0); }
     else if (o.k === 'omray') { const d0 = o.v * f * 0.3, d1 = o.v * Math.min(0.4, f * 0.6) + 20; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 3 * (1 - f) + 1; g.lineCap = 'round'; efPua(g, x + Math.cos(o.a) * (14 + d0), y + Math.sin(o.a) * (14 + d0), x + Math.cos(o.a) * (14 + d1 + 40), y + Math.sin(o.a) * (14 + d1 + 40)); }
     else if (o.k === 'omhelix') { const Q = o.q, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, rr = 60 * (1 - rkOut(f)) + 8; g.globalAlpha = (1 - f); g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2.5; g.beginPath(); for (let k = 0; k <= 30; k++) { const q = k / 30, a = o.ph + q * TAU * 1.5 + o.t * 14, d = rr * (0.3 + 0.7 * q); k ? g.lineTo(qx + Math.cos(a) * d, qy + Math.sin(a) * d) : g.moveTo(qx + Math.cos(a) * d, qy + Math.sin(a) * d); } g.stroke(); }
     else if (o.k === 'omring') { if (o.t < o.d) continue; const q = (o.t - o.d) / (o.life - o.d); g.globalAlpha = 1 - q; g.strokeStyle = `rgb(${o.rgb})`; g.lineWidth = 2.5; efCirc(g, x, y, 14 + o.r * q); }

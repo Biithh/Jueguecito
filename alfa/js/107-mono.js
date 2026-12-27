@@ -31,17 +31,19 @@ function dmHeroBack(g) {   // cola larga enroscada en espiral, que se mueve sola
   ctx.strokeStyle = 'rgba(255,220,180,.35)'; ctx.lineWidth = 1; ctx.stroke();
   dmTrigger(g);
 }
-function dmHeroWeapon(g) {   // mano izquierda delante; la derecha tira el dardo (vacía justo al lanzar)
-  const r = g.r, rc = g.rc, pl = dmPl(g);
-  const throwX = 4 + rc * 13, throwY = r * 0.75 - rc * 4;
-  if (dmUlt(pl)) {   // bola de pinchos en la mano, lista para tirar
-    if (rc < 0.55) dmSpikeBall(ctx, throwX + 8, throwY, 7, g.t * 2, false);
-  } else if (rc < 0.55) {
-    if (pl && pl.tripleT > 0) for (const k of [-0.5, 0, 0.5]) { ctx.save(); ctx.translate(throwX - 2, throwY); ctx.rotate(k); dmDart(ctx, -3, 0, 1); ctx.restore(); }   // tres dardos en abanico
-    else dmDart(ctx, throwX - 4, throwY, 0.9);
+function dmHeroWeapon(g) {   // dos brazos peludos: uno lanza con el hombro y el otro espera con el siguiente dardo; se turnan
+  const r = g.r, pl = dmPl(g), V = HH_V, tm = pl && pl._vd ? pl._vd.tm || 1 : 1, u = pl && pl._vd ? (pl._vd.at2 === undefined ? 9 : pl._vd.at2) : 9, ulti = dmUlt(pl);
+  const tira = u < 0.26 ? Math.sin(Math.PI * Math.min(1, u / 0.26 * 0.7 + 0.3)) : 0, lleva = u > 0.2; HH_V = null;
+  for (const s of [-1, 1]) {
+    if (HAND_BUSY === 2 || HAND_BUSY && HAND_BUSY * s > 0) continue; const act = s === tm, prox = s === -tm && lleva, atras = prox ? clamp((u - 0.2) * 7, 0, 1) : 0;   // el que toca después se arma hacia atrás
+    const hx = act ? r * (0.86 + tira * 0.78) : r * (0.86 - atras * 0.12), hy = s * r * (act ? 0.74 - tira * 0.46 : 0.76 + atras * 0.24), sx = -r * 0.12, sy = s * r * 0.74, mx = (sx + hx) / 2 + (act ? 0 : -r * 0.06), my = (sy + hy) / 2 + s * r * (0.26 - (act ? tira * 0.24 : 0));
+    ctx.lineCap = 'round'; for (const [w, c] of [[r * 0.5, DM_LINE], [r * 0.36, DM_FUR]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo(mx, my, hx, hy); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(255,226,180,.3)'; ctx.lineWidth = r * 0.09; ctx.beginPath(); ctx.moveTo(sx, sy - r * 0.08); ctx.quadraticCurveTo(mx, my - r * 0.09, hx, hy - r * 0.08); ctx.stroke();
+    if (ulti) { if (prox) dmSpikeBall(ctx, hx + 6, hy, 7, g.t * 2, false); }
+    else if (prox && atras > 0.3) { const tri = pl && pl.tripleT > 0 ? [-0.45, 0, 0.45] : [0]; for (const k of tri) { ctx.save(); ctx.translate(hx, hy); ctx.rotate(k - s * 0.12); dmDart(ctx, -3, 0, 1.15); ctx.restore(); } }
+    hhand(hx, hy, DM_FACE, DM_LINE, 3.8);
   }
-  hhand(throwX, throwY, DM_FACE, DM_LINE, 3.6);
-  hhand(8, -r * 0.7, DM_FACE, DM_LINE, 3.4);
+  HH_V = V;
 }
 function dmHeroTop(g) {   // orejas grandes, mechón y cara en forma de corazón
   const r = g.r;

@@ -43,7 +43,7 @@ function vdTick(Q) {   // una vez por fotograma y jugador
   V.cl = clamp(V.cl, -0.7, 0.7); V.sh = clamp(V.sh, -0.4, 0.4);
   const rc = Q.recoil || 0;
   const melee = Q.c.kind === 'melee', swung = melee && Q.swing !== V.sw; V.sw = Q.swing;   // cada golpe cambia de lado (P.swing)
-  if (swung || rc > V.rc + 0.25) { if (melee) { V.atk = 0; V.tw = Q.swing || 1; } else { V.kick = Math.max(V.kick, Math.min(1, rc)); if (VD_MANO.has(Q.c.id)) { V.at2 = 0; V.tm = -(V.tm || 1); } } }
+  if (swung || rc > V.rc + 0.25) { if (melee) { V.atk = 0; V.tw = Q.swing || 1; } else { V.kick = Math.max(V.kick, Math.min(1, rc)); if (VD_MANO.has(Q.c.id) || VD_HOM[Q.c.id]) { V.at2 = 0; V.tm = -(V.tm || 1); } } }
   V.rc = rc; V.kick = Math.max(0, V.kick - left * 8); V.atk += left; V.at2 = (V.at2 === undefined ? 9 : V.at2) + left;
   if (Q.hp < V.hp - 0.5 && Q.hurtCd > 0) V.hit = 1; V.hp = Q.hp; V.hit = Math.max(0, V.hit - left * 5.5);
   return V;
@@ -53,7 +53,9 @@ function vdAtk(V) { const u = V.atk / 0.24; return u < 1 ? (1 - u) * (1 - u) : 0
 // cuánto se separa del suelo (la sombra se queda abajo) y cuánto gira el cuerpo en cada paso
 function vdOnda(V) { const s = Math.sin(V.ph); return V.S && V.S.seco ? clamp(s * 2.4, -1, 1) : s; }
 function vdAlto(V, t) { const S = V.S; if (!S) return 0; const q = 1 - 0.75 * V.oc; return (S.hop ? S.hop * Math.abs(Math.sin(V.ph)) * V.m * q : 0) + (V.h > 0.02 ? V.h * (14 + 2 * Math.sin(t * 2.3) * q) : 0); }
-function vdGiro(V) { return V.S && V.S.gi ? V.S.gi * vdOnda(V) * V.m * (1 - 0.7 * V.oc) : 0; }
+const VD_HOM = { mono: 0.24, aracnido: 0.2, mercenario: 0.1, saltarin: 0.16, chef: 0.18, gambito: 0.18, mrbeast: 0.2, balatro: 0.18, isaac: 0 };   // cuánto adelanta el hombro del brazo que lanza (o que dispara), uno y luego el otro
+function vdHombro(V) { const k = V.c && VD_HOM[V.c.id], u = (V.at2 === undefined ? 9 : V.at2) / 0.2; return k && u < 1 ? -k * (V.tm || 1) * Math.sin(Math.PI * Math.min(1, u * 0.75 + 0.25)) : 0; }
+function vdGiro(V) { return vdHombro(V) + (V.S && V.S.gi ? V.S.gi * vdOnda(V) * V.m * (1 - 0.7 * V.oc) : 0); }
 function vdBody(Q, V) {
   const busy = Q.anim || Q.breath || Q.windup || Q.kiCharge ? 0 : 1, a = Q.angle, k = vdAtk(V) * busy, push = k * 5.5 - V.kick * 3.2 * busy, R = VD_B;
   R.dx = Math.cos(a) * push + V.vx * 0.0055 * busy; R.dy = Math.sin(a) * push + V.vy * 0.0055 * busy;

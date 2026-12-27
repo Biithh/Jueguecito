@@ -147,10 +147,17 @@ def velas():   # toldos de lona a rayas tensados entre mástiles
     for i in range(16):
         a0, a1 = i*TAU/16+.21-math.pi/16*2, (i+1)*TAU/16+.18-math.pi/16*2; a = (a0+a1)/2; x, y = pol(1720, a); r0, r1 = 1606, 1932
         if min(abs((a-q+math.pi) % TAU-math.pi) for q in [k*math.pi/2 for k in range(4)]) < .3: continue
-        c1, c2 = [('#b8432f', '#f3e4c4'), ('#e0b050', '#f7ecd2'), ('#b8432f', '#f3e4c4'), ('#3f6f9c', '#f3e4c4')][i % 4]; n, m = 34, 14; V, K = [], []
-        for u in range(n+1):
-            for v in range(m+1): s, t = u/n, v/m; q = a0+(a1-a0)*s; r = r0+(r1-r0)*t+20*math.sin(s*math.pi)*(1-t)*1.6; V.append((*pol(r, q), 250+t*80-34*math.sin(s*math.pi)*math.sin(t*math.pi*.8+.3)+4*math.sin(s*34))); K.append(lin(c1 if (u//3) % 2 == 0 else c2))
-        F = [[u*(m+1)+v, u*(m+1)+v+1, (u+1)*(m+1)+v+1, (u+1)*(m+1)+v][::-1] for u in range(n) for v in range(m)]; B(cloth(), True).add((np.array(V), F), np.array(K))
+        c1, c2 = [('#b8432f', '#f3e4c4'), ('#e0b050', '#f7ecd2'), ('#b8432f', '#f3e4c4'), ('#3f6f9c', '#f3e4c4')][i % 4]; N, m = 13, 16; V, K, F = [], [], []; en = lambda s, t, h=0: (*pol(r0+(r1-r0)*t+20*math.sin(s*math.pi)*(1-t)*1.6, a0+(a1-a0)*s), 250+t*80-34*math.sin(s*math.pi)*math.sin(t*math.pi*.8+.3)+3*math.cos(s*N*TAU)+h)
+        for k in range(N):   # paños cosidos de uno en uno: el borde entre colores queda limpio
+            o = len(V); c = lin(c1 if k % 2 == 0 else c2)
+            for u in range(5):
+                for v in range(m+1): V.append(en((k+u/4)/N, v/m)); K.append(np.array(c)*(1-.1*(v == m)-.12*abs(u/2-1)**3))
+            F += [[o+u*(m+1)+v, o+u*(m+1)+v+1, o+(u+1)*(m+1)+v+1, o+(u+1)*(m+1)+v][::-1] for u in range(4) for v in range(m)]
+        B(cloth(), True).add((np.array(V), F), np.array(K)); [B(cloth(), True).add(tube([en(k/N, t, 1.2) for t in np.linspace(0, 1, 12)], .9, 5), mix(c1, '#2a1a10', .35)) for k in range(1, N)]   # costuras
+        for k in range(N):   # faldón de festones con ribete y borla
+            p0, p1, pm = en(k/N, 0, 1), en((k+1)/N, 0, 1), en((k+.5)/N, 0, 1); d = pol(1, a); d = (d[0]-pol(0, a)[0], d[1]-pol(0, a)[1]); arc = [(p0[0]+(p1[0]-p0[0])*t-d[0]*17*math.sin(t*math.pi)**.7, p0[1]+(p1[1]-p0[1])*t-d[1]*17*math.sin(t*math.pi)**.7, pm[2]-9*math.sin(t*math.pi)) for t in np.linspace(0, 1, 13)]
+            o = np.array([pm]+arc); cara = np.cross(o[4]-o[0], o[8]-o[0])[2] > 0; B(cloth(), True).add((o, [[0, q+1, q+2] if cara else [0, q+2, q+1] for q in range(12)]), c2 if k % 2 == 0 else c1); B(gold(), True).add(tube(arc, 1.3, 6), '#e0b050'); B(gold(), True).add(tr(ball(2.6, 10), *arc[6]), '#f2cf6a')
+        B(wood(), True).add(tube([en(t, 0, 3) for t in np.linspace(0, 1, 24)], 1.8, 7), '#efe4cf')
         for q in (a0, a1): p, w = pol(r0-26, q), pol(r1+20, q); B(wood(), True).add(tube([(*p, 60), (*p, 270)], 6, 10), '#7a4d28'); B(gold(), True).add(tr(ball(9, 14), *p, 272), '#e8b84a'); B(cloth(), True).add(tube([(*p, 262), (*pol(r0, q), 250)], 1.5, 5), '#efe4cf'); B(wood(), True).add(tube([(*pol(r0, q), 252), (*w, 334)], 3.4, 8), '#8a5a30')
 def puertas():
     for a in DIAG:
