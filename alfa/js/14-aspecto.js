@@ -2867,10 +2867,7 @@ glVentisca(ctx, P.x - cx, P.y - cy, 360, game.t, Math.min(1, P.blizzard * 2));
     ctx.restore(); }
   }
   if (P.spinCharge) {   // barra de carga de Centella
-    const f = P.spinCharge.t / 6, x = P.x - cx, y = P.y - cy;
-    ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 6; efCirc(ctx, x, y, P.r + 14);
-    ctx.strokeStyle = f >= 1 ? '#fef08a' : '#facc15'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(x, y, P.r + 14, -Math.PI / 2, -Math.PI / 2 + TAU * f); ctx.stroke();
+    const f = clamp(P.spinCharge.t / 6, 0, 1); alRato(ctx, P.x - cx, P.y - cy, P.r + 18, Math.max(0.02, f), f >= 1 ? '#7dd3fc' : '#ffc93c', 1, OPT.fx === 'bajo');   // cuentas que se van encendiendo; azules al estar a tope
   }
 }
 function drawEmoteBubble(x, y, em) {
