@@ -13,6 +13,8 @@ def repollo(x, y, s, cs):   # col vista desde arriba: hojas que se abrazan
     el(x, y, 15, s*.27, s*.25, 4, mix(cs[0], '#ffffff', .25), leaf()); [B(leaf(), True).add(tube([(*pol(x, y, u, s*.25), 14), (*pol(x, y, u, s*.95), 13)], .45, 5), mix(cs[0], '#ffffff', .45)) for u in np.arange(7)*TAU/7]
 def calabaza(x, y, s):
     c = pick(['#e8791e', '#f08e2a', '#d8661a'], .04); [B(gloss(), True).add(tr((ball(1, 14)[0]*np.array([s*.52, s*.3, s*.62]), ball(1, 14)[1]), *pol(x, y, u, s*.5), 9+s*.45, rot=u), jit(c, .05)) for u in np.arange(9)*TAU/9]; B(wood(), True).add(tube(cur([(x, y, 9+s*.8), (x+1, y+1, 13+s*.9), (x+5, y+3, 15+s)]), 1.9, 7), '#5a7a34')
+def girasol(a, b, s, z=0):   # girasol suelto mirando al cielo: dos coronas de pétalos, corazón y pipas en espiral
+    t = RNG.uniform(0, TAU); [B(leaf(), True).add(tr(tr((ball(1, 10)[0]*np.array([s*.42, s*.17, .7]), ball(1, 10)[1]), tilt=('Y', .12)), *pol(a, b, u, s*(.8 if v else .72)), z+24+v, rot=u), jit('#f6bc26' if v else '#e89a1c', .07)) for v, n in ((0, 14), (1, 13)) for u in t+np.arange(n)*TAU/n+v*.24]; el(a, b, z+25, s*.44, s*.44, 3, '#5a3418', soil()); [B(soil(), True).add(tr(ball(.7, 6), *pol(a, b, q*2.4, s*.1*math.sqrt(q)), z+27.8), pick(['#8a5a2a', '#3a2010'])) for q in range(14)]
 def hebras(X, Y, Z, A, L, w, cols):   # tiras sueltas de paja tumbadas
     n = len(X); L = L*NR.uniform(.6, 1.2, n); ca, sa = np.cos(A), np.sin(A); W = w*NR.uniform(.7, 1.3, n); V = np.empty((n, 4, 3))
     for i, (u, v) in enumerate(((-.5, -1), (.5, -1), (.5, 1), (-.5, 1))): V[:, i] = np.c_[X+ca*L*u-sa*W*v, Y+sa*L*u+ca*W*v, Z+NR.uniform(0, 1.2, n)]

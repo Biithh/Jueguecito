@@ -10,8 +10,16 @@ def llano(X, Y):   # el terreno se allana bajo cada rincón
     return k
 AV = {'E': 0, 'S': 90, 'O': 180, 'NE': -45, 'NO': -135}; r_ = math.radians
 def pol(r, a): return C+math.cos(r_(a))*r, C+math.sin(r_(a))*r
+CULT = [(-126, -96, 0), (-84, -54, 1), (-36, -8, 2), (8, 37, 3), (53, 82, 4), (98, 127, 5), (143, 172, 0), (188, 216, 1)]
+ANI = [(884, 988), (1004, 1118), (1134, 1262)]   # tres anillos de bancales, con cuatro caballones cada uno
+def lomo(X, Y):   # caballones: el suelo de los bancales sube y baja en surcos
+    d = np.hypot(X-C, Y-C); a = np.degrees(np.arctan2(Y-C, X-C)); h = d*0.
+    for r0, r1 in ANI: h += np.where((d > r0) & (d < r1), .5-.5*np.cos((d-r0)/(r1-r0)*4*TAU), 0)
+    e = d*0.
+    for a0, a1, k in CULT: q = (a-a0) % 360; e = np.maximum(e, np.clip(np.minimum(q, a1-a0-q)*18/8, 0, 1)*(q < a1-a0))
+    return h*e
 def hf(X, Y):
-    d = np.hypot(X-C, Y-C); h = fnoise(X, Y, .004, 5, 3)*10*sm((d-1290)/200)+fnoise(X, Y, .02, 6, 2)*1.6*(d > 400); h = h*llano(X, Y); a = np.hypot(X-ANO[0], Y-ANO[1]); return h*sm((a-150)/150)-34*(1-sm((a-60)/190))+10*np.exp(-((a-250)/40)**2)
+    d = np.hypot(X-C, Y-C); h = fnoise(X, Y, .004, 5, 3)*10*sm((d-1290)/200)+fnoise(X, Y, .02, 6, 2)*1.6*(d > 400); h = h*llano(X, Y); a = np.hypot(X-ANO[0], Y-ANO[1]); return h*sm((a-150)/150)-34*(1-sm((a-60)/190))+10*np.exp(-((a-250)/40)**2)+7*lomo(X, Y)
 mundo(3200, hf)
 ang = lambda a, b, r0, r1: sector(C, C, r0, r1, r_(a), r_(b))
 SAL = {a: suave(LineString([pol(800, a), pol(1000, a), pol(1290, a+t), pol(1480, a+t*2), pol(R, a+e)])) for a, t, e, R in [(0, 1, 3, 1640), (90, -1, -4, 1640), (180, 1, 2, 1640), (-45, 1, 1, 1400), (-135, -1, 0, 1420), (45, 1, 2, 1330), (135, -1, -1, 1400), (-90, 1, 2, 1640)]}
@@ -129,16 +137,63 @@ def colmena(x, y): z = gz(x, y); [B(straw(), True).add(tr(torus(11-abs(i-1)*2.2-
 def molino(x, y):
     z = gz(x, y); ringstones(x, y, 6, 50, 18, 0, 14, ST_, b=3); B(stone(), True).add(tr(lathe([(44, 8), (34, 96), (37, 100), (37, 106)], 36), x, y, z), '#efe6d4'); coneroof(x, y, 42, z+104, 40, TEJ[0], 11); [B(wood()).add(tr(cbox(8, 14, 3, 1), x+math.cos(a)*40, y+math.sin(a)*40, z+70, rot=a), '#6b3f22') for a in (.5, 2.4, 4)]; sol(x, y, 52)
 # ---------------------------------------------------------------- cultivos en pétalos
-CULT = [(-126, -96, 0), (-84, -54, 1), (-36, -8, 2), (8, 37, 3), (53, 82, 4), (98, 127, 5), (143, 172, 0), (188, 216, 1)]
 FLO = [(['#3b6b34', '#5b8f45'], ['#ff7ab4', '#ffb3d5', '#e0508f']), (['#4a6b5a', '#6d9480'], ['#9b7bf0', '#c9b5ff', '#7450d6']), (['#4a7a3a', '#76a552'], ['#ffe27a', '#fff2b8', '#ffc53d']), (['#357a6a', '#55a28d'], ['#5cc8f5', '#b5e8ff', '#2f9ad6']), (['#4c7a35', '#79ad4c'], ['#ff8a4c', '#ffc38a', '#f0602c']), (['#3b6b44', '#5b8f5d'], ['#ffffff', '#ffe3f0', '#ffc4de']), (['#b98a2e', '#d9b04a', '#f0d070'], None)]
+PLAN = [('rosa', 'azul', 'trigo'), ('fresa', 'naranja', 'lavanda'), ('blanco', 'girasol', 'morado'), ('col', 'rosa', 'naranja'), ('azul', 'calabaza', 'amarillo'), ('lavanda', 'trigo', 'tomate'), ('morado', 'col', 'rosa'), ('girasol', 'blanco', 'azul')]
+TUL = {'rosa': [['#ff7ab4', '#e0508f'], ['#ffb3d5', '#ff8fc0'], ['#ffd6e8', '#ffb3d5'], ['#ff7ab4', '#d83f82']], 'azul': [['#2f9ad6', '#5cc8f5'], ['#5cc8f5', '#8fdcff'], ['#b5e8ff', '#e6f8ff'], ['#3f86dc', '#5cc8f5']], 'naranja': [['#f0602c', '#ff8a4c'], ['#ff8a4c', '#ffa968'], ['#ffc38a', '#ffe0b8'], ['#e8482c', '#ff8a4c']], 'blanco': [['#ffffff', '#fff2f8'], ['#ffe3f0', '#ffffff'], ['#fff6d8', '#ffffff'], ['#ffffff', '#f2e6ff']], 'morado': [['#7450d6', '#9b7bf0'], ['#9b7bf0', '#b79cff'], ['#d9caff', '#c9b5ff'], ['#6238c4', '#8a66ea']], 'amarillo': [['#ffc53d', '#ffe27a'], ['#ffe27a', '#fff2b8'], ['#fff6cf', '#ffe88f'], ['#ffae2e', '#ffd35c']]}
+VER = {'azul': ['#357a6a', '#55a28d'], 'morado': ['#4a6b5a', '#6d9480'], 'naranja': ['#4c7a35', '#79ad4c']}
 def cultivos():
-    LIB = VIAS.buffer(16); shapely.prepare(LIB); L = 0
+    import cultivos as cu; LIB = VIAS.buffer(16); shapely.prepare(LIB); GR = r_(1); ST = mat('barro', .9, noise=.25, nscale=9, bump=.3, bscale=40)
+    def fila(r, a0, a1, paso, jr=1.5, m=14):   # plantas a lo largo de un caballón, con las puntas desiguales
+        a0, a1 = a0+RNG.uniform(.2, 1.1), a1-RNG.uniform(.2, 1.1); n = max(2, int((a1-a0)*GR*r/paso)); t = np.linspace(a0, a1, n)+NR.normal(0, paso*.12/r/GR, n); q = r+NR.normal(0, jr, n); X, Y = C+np.cos(np.radians(t))*q, C+np.sin(np.radians(t))*q; g = libre(LIB, X, Y) & (X > m) & (Y > m) & (X < 3200-m) & (Y < 3200-m); return X[g], Y[g]
+    def cosa(r, a, dx=0):   # un punto del bancal que se pueda pisar
+        x, y = pol(r, a); return (x, y) if LIB.disjoint(Point(x, y).buffer(20)) and 40 < x < 3160 and 40 < y < 3160 else None
+    def cesto(x, y, cols, k=1):   # cesta de mimbre con lo recogido
+        z = gz(x, y); grupo(lambda: ([B(cloth(), True).add(tr(torus(11.5+q*.9, 1.7, 30, 7), 0, 0, 2+q*2.9), ('#d8a05a', '#a8743a')[q % 2]) for q in range(5)], B(soil(), True).add(tr(cyl(12, 1, 24, .2), 0, 0, 9), '#5a3c1e'), [el(math.cos(q*2.4)*9.4*math.sqrt((q+.3)/13), math.sin(q*2.4)*9.4*math.sqrt((q+.3)/13), 14-q*.18, 3.9, 3.9, 3.7, pick(cols, .05)) for q in range(13)]), x, y, z, 0, k); sol(x, y, 14)
+    def gavilla(x, y, a):   # haz de espigas atado, tumbado en el rastrojo
+        z = gz(x, y); n = 150; u = NR.uniform(-1, 1, n); v = NR.uniform(-.5, .5, n); X = x+math.cos(a)*u*9-math.sin(a)*v*17*(.55+.5*abs(u)); Y = y+math.sin(a)*u*9+math.cos(a)*v*17*(.55+.5*abs(u)); cu.hebras(X, Y, z+5+7*(1-(2*v)**2), a+v*.5*u, 34, 1.1, ['#e8c45a', '#f4dc86', '#d1a63f', '#c08e30']); xe, ye = x+math.cos(a)*24, y+math.sin(a)*24; cu.hebras(xe-math.sin(a)*v*26, ye+math.cos(a)*v*26, z+6+6*(1-(2*v)**2), a+v*1.1, 15, 2, ['#f6d978', '#e2b244', '#fbe9a6']); cl([(x-math.sin(a)*q*7.5, y+math.cos(a)*q*7.5, z+13.5-6*q*q) for q in (-1, -.6, 0, .6, 1)], 1.8, '#9a4a2c', cloth())
+    for i, (a0, a1, k_) in enumerate(CULT):
+        for j, (r0, r1) in enumerate(ANI):
+            t = PLAN[i][j]; p = (r1-r0)/4; F = [r0+(q+.5)*p for q in range(4)]; am = a0+(a1-a0)*RNG.uniform(.56, .72); seed(100+i*7+j)
+            if t in TUL:   # flores: cada caballón de un tono, y un tramo ya cortado con brotes nuevos
+                corte = RNG.random() < .5
+                for q, r in enumerate(F):
+                    X, Y = np.concatenate([np.array(fila(r+d, a0, a1, 9.5, 1.8)) for d in (-p*.27, 0, p*.27)], 1); w = np.degrees(np.arctan2(Y-C, X-C)); f = ((w-am) % 360 < 5.5) if corte and q > 1 else np.zeros(len(X), bool)
+                    if (~f).any(): matas(X[~f], Y[~f], 10.5, VER.get(t, ['#3b6b34', '#5b8f45']), TUL[t][q], k=6, kp=8, alto=1.15)
+                    if f.any(): matas(X[f][::3], Y[f][::3], 6, ['#6ab04a', '#93cf62'], k=5, alto=.7)
+                if corte and (c := cosa(F[2], am+2.6)): cesto(*c, TUL[t][0]+TUL[t][1]+['#fff'])
+            elif t == 'lavanda':   # cojines de espigas en hilera apretada
+                for q, r in enumerate(F):
+                    X, Y = fila(r, a0, a1, 21, 1.2)
+                    for x, y in zip(X, Y): m = 46; u = NR.uniform(0, TAU, m); d = np.sqrt(NR.random(m))*p*.4; matas(x+np.cos(u)*d, y+np.sin(u)*d, 7.4-d*.16, ['#56785e', '#7fa07f'], ['#8a5fe0', '#a884f5', '#6d43c4', '#c9b0ff'], k=3, kp=6, alto=1.7)
+            elif t == 'trigo':   # trigal alto, con un claro ya segado: rastrojo y gavillas
+                Q = ang(a0+.4, a1-.4, r0+3, r1-3).difference(LIB).intersection(sbox(6, 6, 3194, 3194)); S_ = ang(am, am+(8 if i else 10), r0+(r1-r0)*.3, r1+6); briznas(Q.difference(S_), .34, ('#c9952f', '#f0cf6a', '#e0b244'), (15, 27), 2.1); X, Y = pts_in(Q.difference(S_), int(Q.area*.055)); cu.hebras(X, Y, np.full(len(X), 24.), NR.normal(.5, .5, len(X)), 11, 1.9, ['#f7dd82', '#e8bc4e', '#fbeeb0', '#d9a63a'])
+                for r in np.arange(r0+(r1-r0)*.34, r1-6, 8): X, Y = fila(r, am, am+(8 if i else 10), 5, .8); briznas(unary_union([Point(x, y).buffer(1.6) for x, y in zip(X, Y)]), .5, ('#b98a2e', '#dcb860', '#a87a2c'), (4, 8), 1.6) if len(X) else None
+                for q, (d, e) in enumerate(((2.2, .5), (4.6, .78), (6.6, .5))): c = cosa(r0+(r1-r0)*e, am+d); c and gavilla(*c, r_(am+90)+RNG.uniform(-.5, .5))
+            elif t == 'col':   # coles y lombardas por tramos
+                for q, r in enumerate(F):
+                    for n, (x, y) in enumerate(zip(*fila(r, a0, a1, 27, 1.5))): cu.repollo(x, y, RNG.uniform(11.5, 14.5), ('#a86ab0', '#5a7a68') if (q+n//9) % 3 == 1 else ('#9cd062', '#5a9a40'))
+                if c := cosa(r1+8, (a0+a1)/2+4): cesto(*c, ['#9cd062', '#7fb84c', '#a86ab0'])
+            elif t == 'girasol':   # girasoles grandes, cada uno mirando un poco distinto
+                for q, r in enumerate(F):
+                    X, Y = fila(r, a0, a1, 25, 2.5); matas(np.repeat(X, 4)+NR.normal(0, 6, len(X)*4), np.repeat(Y, 4)+NR.normal(0, 6, len(X)*4), 11.5, ['#3f8038', '#569a44', '#6fae50'], None, 6)
+                    for x, y in zip(X, Y): b = RNG.uniform(10.5, 13.5); cu.girasol(x+RNG.uniform(-3, 3), y+RNG.uniform(-3, 3), b, gz(x, y))
+            elif t == 'calabaza':   # calabazas entre hojas anchas y zarcillos
+                for q, r in enumerate(F):
+                    X, Y = fila(r, a0, a1, 12, 6); matas(X, Y, 13.5, ['#3f8038', '#569a44', '#74b456'], ['#ffc53d', '#ffe27a'] if q == 1 else None, 5, 2, 1)
+                    for x, y in zip(*fila(r, a0, a1, 52, 5)): cu.calabaza(x, y, RNG.uniform(11, 16.5))
+                if c := cosa(r1+8, (a0+a1)/2-5): cesto(*c, ['#e8791e', '#f08e2a'], 1.05)
+            elif t == 'tomate':   # tomateras con cañas cruzadas
+                for q, r in enumerate(F):
+                    for x, y in zip(*fila(r, a0, a1, 36, 1.5)):
+                        z = gz(x, y); [cl([(x+c_*11, y+d*9, z), (x-c_*2, y-d*2, z+36)], 1.2, '#d8b878', n=6) for c_ in (-1, 1) for d in (-1, 1)]; matas(NR.normal(x, 7, 22), NR.normal(y, 7, 22), 9.5, ['#3a7a34', '#4e9440', '#6aac4c'], None, 6, alto=1.5); [el(x+RNG.uniform(-11, 11), y+RNG.uniform(-11, 11), z+22, 4.4, 4.4, 4, pick(['#e23a24', '#e8502a', '#f0b02a'], .04)) for _ in range(6)]
+                if c := cosa(r1+8, (a0+a1)/2+3): cesto(*c, ['#e23a24', '#e8502a', '#f08a2a'])
+            elif t == 'fresa':   # fresas sobre paja
+                for q, r in enumerate(F):
+                    X, Y = np.concatenate([np.array(fila(r+d, a0, a1, 5, 2)) for d in (-9, 9)], 1); cu.hebras(X, Y, np.full(len(X), 3.), NR.uniform(0, 3, len(X)), 15, 1.1, cu.PAJ); X, Y = fila(r, a0, a1, 14, 2.5); matas(X, Y, 11.5, ['#2f7a3a', '#4a9a44', '#7cc058'], ['#ffffff', '#fff6d8'], 9, 1, .8)
+                    for x, y in zip(*fila(r, a0, a1, 6.5, 7)): el(x, y, gz(x, y)+9, 2.7, 2.7, 3, pick(['#e8243a', '#d81c30', '#ff5a5a'], .04))
+                if c := cosa(r1+8, (a0+a1)/2-4): cesto(*c, ['#e8243a', '#d81c30', '#ff4a50'])
+    seed(77)
     for a0, a1, k in CULT:
-        for j, (r0, r1) in enumerate([(884, 988), (1004, 1118), (1134, 1262)]):
-            v, p = FLO[(k+j*3) % 7]; X, Y = [], []
-            for r in np.arange(r0+8, r1-6, 20):
-                n = int((a1-a0)*math.pi/180*r/(11 if p else 9)); t = np.linspace(a0, a1, n)+NR.normal(0, .05, n); q = r+NR.normal(0, 1.8, n); X += list(C+np.cos(np.radians(t))*q); Y += list(C+np.sin(np.radians(t))*q)
-            X, Y = np.array(X), np.array(Y); g = libre(LIB, X, Y) & (X > 8) & (Y > 8) & (X < 3192) & (Y < 3192); matas(X[g], Y[g], 12.5 if p else 11, v, p, k=7, kp=7 if p else 0, alto=1.2 if p else 1.7)
         for a in (a0+2.5, (a0+a1)/2, a1-2.5):   # mojones con farolillo en las lindes
             x, y = pol(1270, a)
             if LIB.disjoint(Point(x, y)) and 20 < x < 3180 and 20 < y < 3180: B(wood()).add(tr(cbox(7, 7, 40, 1.5), x, y), '#6b4526'); B(glow(5), True).add(tr(ball(4.5, 10), x, y, 43), '#ffd98a'); sol(x, y, 9); luz(x, y, 60, '255,205,130', .2)
@@ -307,7 +362,7 @@ def suelo_():
     CAM = unary_union(M.CAM); shapely.prepare(CAM); CU = unary_union([ang(a0, a1, r0, r1) for a0, a1, k in CULT for r0, r1 in [(884, 988), (1004, 1118), (1134, 1262)]]).difference(VIAS.buffer(12)); shapely.prepare(CU); T = 'tierra'
     def cf(X, Y, Z):
         n1, n2, n3 = fnoise(X, Y, .005, 1), fnoise(X, Y, .02, 2), fnoise(X, Y, .07, 3, 2); d = np.hypot(X-C, Y-C); t = np.clip(.5+.4*n1+.3*n2, 0, 1); c = ramp(t, [(0, '#3f7a3e'), (.6, '#5b9a4a'), (1, '#7ab456')]); b = ramp(np.clip(t+.15*n3, 0, 1), [(0, '#2f5f56'), (.45, '#47806a'), (.8, '#5f7f86'), (1, '#7c6f97')]); k = sm((d-1270+n2*90+n1*60)/170)[..., None]; c = c*(1-k)+b*k
-        s = shapely.distance(CU, shapely.points(X, Y)); k = np.clip(1-s/6, 0, 1)[..., None]; r = .5+.5*np.sin(d/20*TAU); c = c*(1-k)+ramp(np.clip(.25+.55*r+.2*n3, 0, 1), [(0, '#4a3322'), (1, '#7d5a3a')])*k
+        s = shapely.distance(CU, shapely.points(X, Y)); k = np.clip(1-s/6, 0, 1)[..., None]; r = lomo(X, Y); c = c*(1-k)+ramp(np.clip(.12+.62*r+.22*n3, 0, 1), [(0, '#4a3322'), (1, '#7d5a3a')])*k
         k = (1-sm((d-366)/12))[..., None]*.94; c = c*(1-k)+ramp(np.clip(.5+.45*n2+.3*n3, 0, 1), [(0, '#5a5138'), (.6, '#7d7256'), (.86, '#6f7a4a'), (1, '#5f7d42')])*k   # tierra y algo de musgo entre las losas de la plaza
         m = np.clip(1-shapely.distance(CAM, shapely.points(X, Y))/15, 0, 1)[..., None]*.8; c = c*(1-m)+lin('#8f7752')*m
         for q, R, cc, w in [(ANO, 270, '#26332f', 130), (NAVE, 210, '#4a4340', 120), (GAB, 120, '#7d6548', 90)]: k = (1-sm((np.hypot(X-q[0], Y-q[1])+n2*46-R+w/2)/w))[..., None]*.92; c = c*(1-k)+lin(cc)*(1+.25*n3[..., None])*k
