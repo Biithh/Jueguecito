@@ -14,28 +14,44 @@ function fnLock(p, k) {
 }
 function fnHairBuild(key, S) {
   if (FN_P[key]) return FN_P[key];
-  const o = { back: new Path2D(), front: new Path2D(), seamB: new Path2D(), seamF: new Path2D(), in: new Path2D(), hi: new Path2D() };
+  const o = { back: new Path2D(), front: new Path2D(), seamB: new Path2D(), seamF: new Path2D(), in: new Path2D(), hi: new Path2D(), cb: [], cf: [], me: [] };
   const seam = (p, q, f0, f1, off) => { const at = f => { const u = 1 - f; return [u * u * q[0][0] + 2 * u * f * q[1][0] + f * f * q[2][0], u * u * q[0][1] + 2 * u * f * q[1][1] + f * f * q[2][1]]; }, a = at(f0), m = at((f0 + f1) / 2), b = at(f1); p.moveTo(a[0], a[1] + off); p.quadraticCurveTo(m[0] + off, m[1] + off, b[0], b[1]); };
-  for (const k of S.back || []) seam(o.seamB, fnLock(o.back, k), 0.15, 0.8, 0.03);
+  for (const k of S.back || []) o.cb.push(fnCaras(k)), seam(o.seamB, fnLock(o.back, k), 0.15, 0.8, 0.03);
   if (S.cap !== 0) { const c = S.cap || [-0.1, 0.94, 58]; const a = c[2] * Math.PI / 180; o.front.arc(c[0], 0, c[1], a, TAU - a); o.front.closePath(); }
-  for (const k of S.front || []) seam(o.seamF, fnLock(o.front, k), 0.1, 0.75, 0.02);
+  for (const k of S.front || []) o.cf.push(fnCaras(k)), seam(o.seamF, fnLock(o.front, k), 0.1, 0.75, 0.02);
   const wedge = (p, a0, r0, a1, r1, w) => { const a = fnPt(a0, r0), b = fnPt(a1, r1), dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L * w, ny = dx / L * w, m = fnPt((a0 + a1) / 2 - 7, (r0 + r1) / 2); p.moveTo(a[0], a[1]); p.quadraticCurveTo(m[0] + nx, m[1] + ny, b[0], b[1]); p.quadraticCurveTo(m[0] - nx, m[1] - ny, a[0], a[1]); p.closePath(); };
   if (S.back && S.cap !== 0) for (let i = 0; i < S.back.length - 1; i++) { const a = (S.back[i][0] + S.back[i + 1][0]) / 2; wedge(o.in, a - 8 * (i % 2 ? 1 : -1), i % 2 ? 0.34 : 0.48, a, 0.98, 0.055); }   // surcos entre mechones
   for (const [a0, r0, a1, r1] of S.hi || [[200, 0.36, 208, 0.92], [224, 0.3, 230, 0.95], [178, 0.5, 183, 0.88]]) wedge(o.hi, a0, r0, a1, r1, 0.07);
+  if (S.cap !== 0) {   // mechas finas: salen del remolino de la coronilla y se peinan hacia fuera, cada una con su curva
+    let z = 0; for (const h of key) z = (z * 31 + h.charCodeAt(0)) % 997; const c = S.cap || [-0.1, 0.94, 58], ox = c[0] - 0.12 - 0.2 * srnd(z, 823), oy = (srnd(z, 825) - 0.5) * 0.5, N = 19 + z % 7, gi = z % 2 ? 1 : -1;
+    for (let i = 0; i < N; i++) { const a = (i + 0.7 * (srnd(i + z, 811) - 0.5)) / N * TAU, r0 = 0.05 + 0.34 * srnd(i + z, 813), L = (0.42 + 0.3 * srnd(i + z, 815)) * (Math.cos(a) > 0 ? 1.25 : 1), cv = gi * (0.18 + 0.2 * srnd(i + z, 817)), b = [ox + Math.cos(a) * r0, oy + Math.sin(a) * r0], q = a + cv, t = [ox + Math.cos(q) * (r0 + L), oy + Math.sin(q) * (r0 + L)], m = [ox + Math.cos(a + cv * 0.2) * (r0 + L * 0.55), oy + Math.sin(a + cv * 0.2) * (r0 + L * 0.55)], w = 0.045 + 0.05 * srnd(i + z, 819), nx = -Math.sin(a) * w, ny = Math.cos(a) * w, p = new Path2D(); p.moveTo(b[0], b[1]); p.quadraticCurveTo(m[0] + nx, m[1] + ny, t[0], t[1]); p.quadraticCurveTo(m[0] - nx, m[1] - ny, b[0], b[1]); p.closePath(); o.me.push([p, Math.cos(a), Math.sin(a), srnd(i, 821)]); }
+  }
   return FN_P[key] = o;
 }
+// las dos caras de un mechón (a un lado y a otro de su raya) y hacia dónde mira cada una
+function fnCaras(k) {
+  const [a0, r0, a1, r1, w, cv] = k, b = fnPt(a0, r0), t = fnPt(a1, r1), dx = t[0] - b[0], dy = t[1] - b[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, h = w / 2, c = (cv || 0) * L, mx = (b[0] + t[0]) / 2 + nx * c, my = (b[1] + t[1]) / 2 + ny * c, r = [nx, ny];
+  for (const s of [1, -1]) { const p = new Path2D(); p.moveTo(b[0] + nx * h * s, b[1] + ny * h * s); p.quadraticCurveTo(mx + nx * h * 0.85 * s, my + ny * h * 0.85 * s, t[0], t[1]); p.quadraticCurveTo(mx + nx * h * 0.12, my + ny * h * 0.12, b[0] + nx * h * 0.1, b[1] + ny * h * 0.1); p.closePath(); r.push(p); }
+  return r;
+}
+const FN_TONO = new Map();   // seis tonos por peinado, de la sombra al brillo
+function fnTonos(C) { const k = C[0] + C[1] + C[2]; let T = FN_TONO.get(k); if (!T) { if (FN_TONO.size > 200) FN_TONO.clear(); const ok = C.every(c => c.length === 7 && c[0] === '#'); FN_TONO.set(k, T = ok ? [gzMix(C[0], C[1], 0.85), gzMix(C[0], C[1], 0.45), C[0], gzMix(C[0], C[2], 0.2), gzMix(C[0], C[2], 0.42), gzMix(C[0], C[2], 0.7)] : [C[1], C[1], C[0], C[0], C[2], C[2]]); } return T; }
 // C = [color, sombra, brillo, contorno]. Todo el pelo es una sola masa: primero el contorno, luego los rellenos y al final los mechones por dentro
 function fnHair(g, key, S, C) {
-  const r = g.r, V = g.V || VD_0, o = fnHairBuild(key, S), rot = (V.cl || 0) * 0.32 + Math.sin(g.t * 2.1) * 0.018 + Math.sin(V.ph || 0) * 0.03 * (V.m || 0), st = 1 + 0.05 * (V.run || 0);
+  const r = g.r, V = g.V || VD_0, o = fnHairBuild(key, S), rot = (V.cl || 0) * 0.32 + Math.sin(g.t * 2.1) * 0.018 + Math.sin(V.ph || 0) * 0.03 * (V.m || 0), st = 1 + 0.05 * (V.run || 0), [lx, ly] = fqLuz(g), T = fnTonos(C), fino = OPT.fx !== 'bajo';
+  const caras = L => { for (const [nx, ny, A, B] of L) { const d = nx * lx + ny * ly; ctx.fillStyle = T[d > 0 ? 4 : 1]; ctx.fill(A); ctx.fillStyle = T[d > 0 ? 1 : 4]; ctx.fill(B); } };   // cada mechón, con la cara que da a la luz clara y la otra en sombra
   ctx.save(); ctx.scale(r, r); ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = C[3]; ctx.lineWidth = 0.17;
   if (S.back) { ctx.save(); ctx.rotate(rot); ctx.scale(st, st); ctx.stroke(o.back); ctx.restore(); }
   ctx.stroke(o.front);
-  if (S.back) { ctx.save(); ctx.rotate(rot); ctx.scale(st, st); ctx.fillStyle = C[0]; ctx.fill(o.back); ctx.save(); ctx.clip(o.back); ctx.strokeStyle = C[1]; ctx.lineWidth = 0.15; ctx.stroke(o.back); ctx.restore(); ctx.strokeStyle = C[1]; ctx.lineWidth = 0.075; ctx.stroke(o.seamB); ctx.restore(); }
+  if (S.back) { ctx.save(); ctx.rotate(rot); ctx.scale(st, st); ctx.fillStyle = C[0]; ctx.fill(o.back); caras(o.cb); ctx.save(); ctx.clip(o.back); ctx.strokeStyle = C[1]; ctx.lineWidth = 0.09; ctx.stroke(o.back); ctx.restore(); ctx.restore(); }
   ctx.fillStyle = C[0]; ctx.fill(o.front);
-  ctx.save(); ctx.clip(o.front); ctx.globalAlpha *= 0.5; ctx.fillStyle = C[1]; ctx.beginPath(); ctx.ellipse(0.3, 0.8, 1.2, 0.55, -0.45, 0, TAU); ctx.fill(); ctx.restore();   // lado en sombra
-  ctx.fillStyle = C[1]; ctx.fill(o.in);
-  ctx.strokeStyle = C[1]; ctx.lineWidth = 0.06; ctx.stroke(o.seamF);
-  ctx.fillStyle = C[2]; ctx.fill(o.hi); ctx.lineCap = 'butt';
+  ctx.save(); ctx.clip(o.front);
+  { const G = ctx.createRadialGradient(lx * 0.5 - 0.15, ly * 0.5, 0.05, -0.1, 0, 1.15); G.addColorStop(0, T[3]); G.addColorStop(0.45, C[0]); G.addColorStop(1, T[0]); ctx.fillStyle = G; ctx.fillRect(-1.4, -1.4, 2.8, 2.8); }
+  if (fino) for (const [p, c, s, k] of o.me) { const li = c * lx + s * ly + (k - 0.5) * 0.9; ctx.fillStyle = T[li > 0.62 ? 5 : li > 0.15 ? 4 : li > -0.3 ? 3 : li > -0.7 ? 1 : 0]; ctx.fill(p); }
+  else { ctx.fillStyle = C[1]; ctx.fill(o.in); ctx.fillStyle = C[2]; ctx.fill(o.hi); }
+  ctx.restore();
+  if (S.cap === 0) { ctx.fillStyle = C[1]; ctx.fill(o.in); ctx.fillStyle = C[2]; ctx.fill(o.hi); }
+  caras(o.cf); ctx.strokeStyle = C[1]; ctx.lineWidth = 0.035; ctx.stroke(o.front); ctx.lineCap = 'butt';
   ctx.restore();
 }
 // ojos: blanco, iris de color, pupila, brillo y ceja. La cara mira a +x: hacia -x está la frente.
