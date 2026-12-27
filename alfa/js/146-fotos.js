@@ -1167,9 +1167,15 @@ const shIslote = g => { const O = (FT_DATA.barco.orilla || []).find(c => Math.ab
     bg: '#5a5a2c', solo: true,
     bajo(g, cx, cy, t, low) {
       const im = artGet('tren-paisaje'), tn = game.tunnel > 0 ? Math.min(1, game.tunnel * 1.6, (6 - game.tunnel) * 1.6) : 0, of = (t * V) % 1600; g.fillStyle = this.bg; g.fillRect(0, 0, VW, VH);
+  let somb = null, somI = null;
+  const trSombra = g => {   // la sombra del tren sobre el balasto: su propia silueta corrida hacia abajo a la derecha, más floja cuanto más lejos
+    const im = ftArt('tren'); if (!im || !im.naturalWidth) return;
+    if (somI !== im) { somI = im; const S = document.createElement('canvas'), M = document.createElement('canvas'); S.width = M.width = 100; S.height = M.height = 340; const m = M.getContext('2d'), q = S.getContext('2d'); m.drawImage(im, 0, 0, 90, 326); m.globalCompositeOperation = 'source-in'; m.fillStyle = '#100c1e'; m.fillRect(0, 0, 100, 340); q.globalAlpha = 0.13; for (let i = 0; i < 9; i++) q.drawImage(M, i * 0.95, i * 0.42); somb = S; }
+    g.drawImage(somb, 1150, -60, 1000, 3400);
+  };
       if (im) { const K = im.naturalWidth / 3200, h = im.naturalHeight / K, x0 = Math.max(0, cx), x1 = Math.min(3200, cx + VW); for (let y = Math.floor((cy - of) / h) * h + of; y < cy + VH; y += h) { const a = Math.max(y, cy), b = Math.min(y + h, cy + VH); if (b > a && x1 > x0) g.drawImage(im, x0 * K, (a - y) * K, (x1 - x0) * K, (b - a) * K, x0 - cx, a - cy, x1 - x0, b - a); } }
       g.save(); g.translate(-cx, -cy);
-      if (cdSee(2010, cy + VH / 2, 160)) { const gr = g.createLinearGradient(1950, 0, 2070, 0); gr.addColorStop(0, 'rgba(16,12,30,.6)'); gr.addColorStop(1, 'rgba(16,12,30,0)'); g.fillStyle = gr; g.fillRect(1950, Math.max(60, cy), 120, Math.min(3110, cy + VH) - Math.max(60, cy)); }
+      trSombra(g);
       if (!low) { g.lineCap = 'round'; g.strokeStyle = '#fff4d8'; g.lineWidth = 1.6; g.globalAlpha = 0.13; g.beginPath(); for (let i = 0; i < 26; i++) { const y = cy - 160 + ((srnd(i, 2001) * (VH + 320) + t * V * 1.7) % (VH + 320)), x = cx + srnd(i, 2002) * VW; g.moveTo(x, y); g.lineTo(x, y + 90 + srnd(i, 2003) * 90); } g.stroke(); }
       for (let i = 0; i < 3; i++) { const y = cy - 260 + ((i * 760 + t * V * 0.82) % (VH + 1500)), x = [700, 2560, 420][i] + Math.sin(i + Math.floor(t / 7)) * 120; g.globalAlpha = 0.16; g.drawImage(cdSoft('10,12,34'), x - 260, y - 170, 520, 340); }   // sombras de nubes
       g.globalAlpha = 1;
@@ -1189,6 +1195,11 @@ const shIslote = g => { const O = (FT_DATA.barco.orilla || []).find(c => Math.ab
       g.globalAlpha = 0.55; g.strokeStyle = '#2c313a'; g.lineWidth = 1.8; for (const s of [-1, 1]) for (const q of [470, 434]) if (cdSee(1600 + s * q, cam.y + VH / 2, VH)) { g.beginPath(); for (let y = cam.y; y <= cam.y + VH + 20; y += 20) g.lineTo(1600 + s * q + 5 * Math.sin((y - of) * Math.PI / 800), y); g.stroke(); } g.globalAlpha = 1;
       if (cdSee(1600, 300, 700)) for (let k = 0; k < (low ? 10 : 22); k++) {   // penacho de la chimenea, que se abre hacia los lados y se queda atrás
         const c = t * 0.75 + k / (low ? 10 : 22), f = c % 1, n = Math.floor(c) * 31 + k, r = 18 + f * 92, s = srnd(n, 2021) < 0.5 ? -1 : 1, x = 1600 + s * (f * f * 340 + srnd(n, 2022) * 30), y = 122 + f * 620; efBocanada(g, x, y, r * 0.8, 0.12 + f * 0.8, srnd(n, 2023) < 0.5 ? '#f4f0f6' : '#cec8d8', 0.75 * (1 - f) ** 1.2, n % 17); }
+      if (!low && cdSee(1790, 640, 160)) {   // el gramófono del salón, sonando: el disco gira y las notas salen de la bocina
+        g.save(); g.translate(1760, 656); g.rotate(t * 4.2); g.globalAlpha = 0.34; g.fillStyle = '#fff'; for (const s of [0, Math.PI]) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 14, s, s + 0.34); g.fill(); } g.restore();
+        for (let i = 0; i < 4; i++) { const c = t * 0.3 + i / 4, f = c % 1, n = Math.floor(c) * 4 + i, x = 1800 + 58 * f + 12 * Math.sin(f * 7 + n), y = 670 - 74 * f; g.globalAlpha = 0.9 * Math.sin(Math.PI * f); efNota(g, x, y, 11 + 3 * (n % 2), ['#ffd98a', '#ff9ab8', '#9fd8ff'][n % 3], n % 2 === 0, 0.25 * Math.sin(f * 6 + n)); } g.globalAlpha = 1;
+      }
+      if (!low && cdSee(1452, 964, 90)) for (let i = 0; i < 2; i++) { const f = (t * 0.24 + i / 2) % 1; g.save(); g.globalAlpha = 0.75 * Math.sin(Math.PI * f); g.translate(1470 + 18 * f + 4 * Math.sin(f * 8), 952 - 40 * f); g.rotate(0.2 * Math.sin(f * 5)); g.font = `900 ${10 + 7 * f}px system-ui, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(30,20,50,.7)'; g.strokeText('z', 0, 0); g.fillStyle = '#fff4dc'; g.fillText('z', 0, 0); g.restore(); }   // el gato de la cesta duerme
       if (!low) for (let i = 0; i < 16; i++) { const y = cam.y - 60 + ((srnd(i, 2031) * (VH + 120) + t * (V * 1.15 + i * 14)) % (VH + 120)), n = Math.floor((srnd(i, 2031) * (VH + 120) + t * (V * 1.15 + i * 14)) / (VH + 120)) * 20 + i, x = cam.x + srnd(n, 2032) * VW + Math.sin(t * 5 + i) * 22; if (x > 1240 && x < 1960) continue; efHojilla(g, x, y, 17, i, i % 3, ['#f08a30', '#f8c040', '#dc5442'][i % 3], t * 3, 0.95); }   // hojas de otoño
       g.globalAlpha = 1;
     },
