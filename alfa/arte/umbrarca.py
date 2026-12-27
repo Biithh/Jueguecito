@@ -5,10 +5,10 @@ from bichos import *
 def sombra(k=2.6, c='#0c0a14', filo='#b9c2ff'):   # negro opaco con un canto de luz fría muy fino en cada volumen
     n = 'sombra%g%s' % (k, c)
     if n in MATS: return MATS[n]
-    m = mat(n, .5, noise=.1, nscale=4, bump=.25, bscale=9, ao=.3, spec=.25); t = m.node_tree; b = next(q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'); w = t.nodes.new('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = .2
+    m = mat(n, .5, noise=.1, nscale=4, bump=.25, bscale=9, ao=.3, spec=.12); t = m.node_tree; b = next(q for q in t.nodes if q.type == 'BSDF_PRINCIPLED'); w = t.nodes.new('ShaderNodeLayerWeight'); w.inputs['Blend'].default_value = .2
     p = t.nodes.new('ShaderNodeMath'); p.operation = 'POWER'; p.inputs[1].default_value = 2.6; s = t.nodes.new('ShaderNodeMath'); s.operation = 'MULTIPLY'; s.inputs[1].default_value = k; t.links.new(w.outputs['Facing'], p.inputs[0]); t.links.new(p.outputs[0], s.inputs[0])
     b.inputs['Emission Color'].default_value = (*lin(filo), 1); t.links.new(s.outputs[0], b.inputs['Emission Strength']); return m
-N = '#0b0912'; N2 = '#15121f'
+N = '#040308'; N2 = '#08060e'
 def jiron(x, y, z, a, L, r, cur_=.3, sube=0, m=None, n=7):   # lengua de sombra que se afila y se curva
     P = [(x+math.cos(a+cur_*t)*L*t, y+math.sin(a+cur_*t)*L*t, z+sube*t-.05*t*t) for t in np.linspace(0, 1, n)]; T(P, r, pick([N, N2], .02), m or sombra(), r1=.01, n=10)
 def tronco():
@@ -16,13 +16,13 @@ def tronco():
     for d in (-1, 1):
         E(-.02, d*.84, .62, .4, .4, .36, N2, s, rot=d*.2); E(-.3, d*.62, .7, .34, .26, .22, N, s, rot=d*.5)   # hombro y omóplato
         for i in range(3): jiron(-.3-i*.09, d*(.9-i*.12), .5, d*(2.2+i*.24), R(.3, .5), R(.09, .14), d*.7)
-    for i in range(11): a = math.pi+(i-5)*.2; jiron(-.62+abs(i-5)*.05, (5-i)*.12, .42, a, R(.5, .95)*(1 if i % 2 else .7), R(.1, .16), R(-.5, .5), R(-.1, .12))
+    for i in range(7): a = math.pi+(i-3)*.26; jiron(-.62+abs(i-3)*.07, (3-i)*.19, .42, a, R(.45, .8)*(1 if i % 2 else .7), R(.15, .2), R(-.5, .5), R(-.1, .12))
     for i in range(6): d = 1 if i % 2 else -1; T([(-.55+i*.12, d*.1, .84), (-.5+i*.12, d*.35, .88), (-.4+i*.12, d*.62, .82)], .05, N2, s, r1=.02)   # músculos del lomo
 def cabeza():
     s = sombra(); E(0, 0, .8, .56, .52, .42, N, s); E(.3, 0, .74, .36, .4, .32, N2, s); E(.5, 0, .64, .2, .24, .2, N, s)
-    for i in range(13):   # corona de humo sólido: mechones que suben y se van hacia atrás, irregulares
-        u = (i-6)/6; a = math.pi+u*1.5; L = .34+.34*math.cos(u*1.3)+R(-.14, .16); jiron(-.06+math.cos(a)*.3, math.sin(a)*.36, .98, a, L, R(.09, .15), -u*.8+R(-.3, .3), R(.1, .35))
-    for i in range(7): a = math.pi+(i-3)*.42; jiron(-.05, (3-i)*.09, 1.14, a, R(.34, .6), R(.07, .1), R(-.5, .5), .25)
+    for i, (a, L, w, c) in enumerate([(-2.5, .62, .17, 1.1), (-2.0, .4, .14, -1.2), (2.55, .55, .16, -1.3), (2.05, .42, .15, 1.0), (3.05, .74, .19, .9), (-1.5, .3, .11, .9), (1.55, .32, .11, -.8), (-2.85, .5, .14, -1.4)]):   # corona de humo sólido: pocas lenguas gordas, cada una con su rizo
+        jiron(-.08+math.cos(a)*.26, math.sin(a)*.32, .96+.05*(i % 3), a, L, w, c, .16, n=10)
+    for i in range(4): a = math.pi+(i-1.5)*.7; jiron(-.02+math.cos(a)*.08, math.sin(a)*.14, 1.16, a, R(.3, .46), .12, (-1)**i*1.2, .16, n=10)
     for d in (-1, 1): E(.4, d*.21, 1.12, .2, .1, .05, '#ffffff', glow(9), rot=d*.5); T([(.16, d*.34, 1.12), (.36, d*.34, 1.2), (.6, d*.13, 1.12)], .06, N, s, r1=.03)   # ojos y ceño
 def dedos(x, y, z, a, L, ab, n=4, cierre=.5, r=.1, m=None):
     for i in range(n): q = a+(i-(n-1)/2)*ab; k = L*(1-.12*abs(i-(n-1)/2)); o = (i-(n-1)/2)*r*.95; ox, oy = -math.sin(a)*o, math.cos(a)*o; T([(x+ox, y+oy, z), (x+ox+math.cos(q)*k*.45, y+oy+math.sin(q)*k*.45, z+.1), (x+ox+math.cos(q-(i-(n-1)/2)*cierre*.4)*k*.8, y+oy+math.sin(q-(i-(n-1)/2)*cierre*.4)*k*.8, z+.05), (x+ox+math.cos(q-(i-(n-1)/2)*cierre*.7)*k*1.1, y+oy+math.sin(q-(i-(n-1)/2)*cierre*.7)*k*1.1, z-.1)], r, N2, m or sombra(), r1=.008, n=9)

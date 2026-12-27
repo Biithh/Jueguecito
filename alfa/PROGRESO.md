@@ -23,3 +23,15 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 
 ### Repaso independiente del control
 - El agente `movilidad` probó 96 casos en agua y hielo, los 138 personajes con pausa, foco, viaje y caída, 135 toques de móvil y 24 casos en cooperativo con 120 ms y 10 % de pérdidas: no se rompe. Encontró que Tron reaparecía montado en la moto y se iba solo unas 750 unidades; ya no (`P.cycle = 0` al caer).
+
+## Prioridad 3 · Maestro de las Sombras y Rey de las Bestias (27-12-2026)
+- **Qué se nota**: dos personajes nuevos al final de «Ataque y daño» (140 en total), abiertos desde el principio y fuera de tiradas y canjes. El Maestro (`umbrarca`) enciende en el cuerpo una fisura por cada enemigo que derriba y las gasta en espectros; vuelve a sus marcas. El Rey (`reybestias`) alterna el combo de bastón con tigre, gorila, águila, dragón y Quilin.
+- **Cómo elegirlos**: vestuario → «Ataque y daño» → al final. La C (Corte de espectros / Mil pelos) sale entre las mejoras al subir de nivel, como en todos.
+- **Archivos**: reglas y dibujo en `js/164-umbrarca.js` y `js/165-reybestias.js`; piezas de Blender en `arte/umbrarca.py` y `arte/reybestias.py`; 25 sonidos propios en `156-sonido.js`; seis emblemas propios.
+- **Reglas** (`pruebas/nuevos.js`, también con `--movil`): 0-6 cargas, marca caducada o tras pared, baja por otra causa, invulnerables, C con Q (seis espectros como mucho), morir y viajar; tres golpes, interrupción del tercero, cuatro formas y su caducidad, Q en plena forma, rayo sin repetir objetivo. 1040 saltos del Maestro y 360 del Rey en Laberinto, Cristal, Claro y Nave: nunca dentro de nada ni al otro lado de una pared.
+- **Cooperativo** (`pruebas/red-nuevos.js 1|2|3`, 60 ms y 5 % de pérdidas): invitado con cada uno, dos Maestros y dos Reyes en formas distintas; las dos pantallas coinciden y nadie cobra bajas ajenas. Menos de 200 bytes por jugador. De paso, tras cualquier salto del invitado la posición se corrige antes.
+- **Guardado**: un guardado antiguo conserva personaje, monedas, desbloqueos, fragmentos y skins; después de jugar con ellos la beta abre sin errores con lo mismo (en ella, el número guardado cae en otro personaje suyo).
+- **Equilibrio** (`pruebas/equilibrio.js`: jugador automático, 4 min, cinco semillas): daño medio Maestro 42 000, Rey 35 000, Lobezno 44 000, Genji 32 000 (con tres semillas, Joker 44 000 y Ben 10 67 000). Único ajuste: el golpe de los espectros, de 11 a 13, porque contra el jefe se quedaba corto. Ninguna forma del Rey pasa del 30 % de su daño.
+- **Esperar o gastar**: guardar la C del Maestro hasta seis sombras hizo un 5-10 % más de daño que soltarla siempre; con el jefe delante y pocas bajas conviene lo contrario. El Rey sin saltar nunca aguanta el tipo (30 000-45 000), pero tarda más con el jefe.
+- **Rareza propuesta**: Maestro, **Legendario** (hay que leer el campo y guardar cargas); Rey, **Legendario** (cinco formas completas). No se ha tocado la economía.
+- **Sin comprobar**: sensaciones de jugadores reales, móvil físico y dos casas distintas.

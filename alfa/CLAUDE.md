@@ -45,3 +45,7 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 - **Guardado** `asedio_*`, compartido con la beta: ni claves, ni índices de `CHARS`, ni ids, ni `SAVE_VER`.
 - **Voces**: solo entran las que apruebe el dueño. **Créditos** de los iconos: obligatorios.
 - **Vestuario**: fichas vistas desde arriba, nunca retratos de cara.
+- Personajes por piezas modeladas (Maestro y Rey): `HEROES[id].cuerpo(g, V)` dibuja la ficha entera; `alto(Q)` = altura, `bajo(r, a, o, alto)` = lo que
+  va debajo y no cabe en el recuadro que se esculpe (el bastón), `sinVo` = no pasa por `voFicha`. Ayudas en `js/164-umbrarca.js`: `acPieza`, `acCinta`
+  (tira doblada sobre una curva), `acGesto`, y `acPon`/`acMueve`/`acPose`/`acLee` para acompañantes temporales (rumbo y golpe viajan en `z.hp`).
+  Personaje nuevo sin entrada en `PRICES` = abierto y fuera del gachapón. Pruebas: `nuevos.js`, `red-nuevos.js` y `equilibrio.js`.

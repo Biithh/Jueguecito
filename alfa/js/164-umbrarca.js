@@ -96,7 +96,7 @@ function umTick(dt) {
     const D = acMios('umesp').filter(z => z.dom); if (P.umQ > 0) for (let i = D.length; i < 3; i++) { const a = i * TAU / 3 + 0.5; acPon('umesp', P.x + Math.cos(a) * 60, P.y + Math.sin(a) * 60, P.umQ, { sd: 3 + i, dom: 1 }); } else sfx('umsale');
     for (const z of D) z.life = z.t + P.umQ;
   }
-  const L = acMios('umesp'); if (L.length) acMueve(L, dt, { ve: 340, al: 40, cd: 0.62, dmg: 11 * (P.umEsp || 1) * (P.evoUlt ? 1.15 : 1), lejos: 300, n: 1, son: 'umgolpe' });
+  const L = acMios('umesp'); if (L.length) acMueve(L, dt, { ve: 340, al: 40, cd: 0.62, dmg: 13 * (P.umEsp || 1) * (P.evoUlt ? 1.15 : 1), lejos: 300, n: 1, son: 'umgolpe' });
 }
 AIX.umbrarca = { shoot: umGarra, ab: umPaso, sec: umCorte, ult: umEclipse, tick: umTick, corta: umFin,
   bar() { const n = P.umS || 0; return [n / 6, n === 6 ? '#ffffff' : '#a99cff', `Sombras ${n}/6 · C: ${1 + Math.min(2, Math.floor(n / 3))} ${n < 3 ? 'espectro' : 'espectros'}`]; } };
@@ -130,7 +130,7 @@ function umLuces(o) {   // cuánto brilla cada fisura: se enciende con un fogona
   for (let i = 0; i < 6; i++) { const q = i < n ? 1 : 0; if (q && S.v[i] < 0.05) S.f[i] = 1; S.v[i] += (q - S.v[i]) * Math.min(1, dt * (q ? 16 : 6)); S.f[i] = Math.max(0, S.f[i] - dt * 2.6); } return S;
 }
 function umBrazo(i, x, y, r, a, k, s, luz, fl) {   // hombro en (x, y); k alarga el brazo
-  UP(i, x + Math.cos(a) * r * 1.5 * k, y + Math.sin(a) * r * 1.5 * k, r, a, k, s); umFisura(x + Math.cos(a) * r * (i === 3 ? 1.1 : 0.85) * k, y + Math.sin(a) * r * (i === 3 ? 1.1 : 0.85) * k, a, r * 0.62 * k, luz, fl);
+  UP(i, x + Math.cos(a) * r * 1.5 * k, y + Math.sin(a) * r * 1.5 * k, r, a, k, s); umFisura(x + Math.cos(a) * r * (i === 3 ? 1.1 : 0.85) * k, y + Math.sin(a) * r * (i === 3 ? 1.1 : 0.85) * k, a, r * 0.74 * k, luz, fl);
 }
 HEROES.umbrarca = { sinBola: true, sinVo: true, head: '#15121f', suit: '#0c0a14', line: '#05040a', fist: '#15121f',
   cuerpo(g, V) {
@@ -141,7 +141,7 @@ HEROES.umbrarca = { sinBola: true, sinVo: true, head: '#15121f', suit: '#0c0a14'
     const at = Math.atan2(-V.fy, -V.fx), rn = Math.min(1, V.run * 1.5) * V.m; ctx.fillStyle = '#0a0812'; ctx.strokeStyle = `rgba(${UM_LUZ},.42)`; ctx.lineWidth = 0.7;
     for (let i = 0; i < 9; i++) { const f = (i - 4) / 4, b0 = Math.PI + f * 1.1, b = b0 + angDiff(at, b0) * 0.7 * rn + V.cl * 0.6, L = r * (0.5 + 0.28 * srnd(i, 41) + rn * (0.75 + 0.5 * srnd(i, 42)) + (q ? 0.35 : 0)), w = r * (0.11 + 0.05 * srnd(i, 43)); umJiron(Math.cos(b0) * r * 0.55, Math.sin(b0) * r * 0.8, b, L, w, 0.16 * Math.sin(t * (1.1 + rn * 5) + i * 1.9) - V.cl * 0.3); }
     ctx.save(); ctx.rotate(giro); if (!UP(0, 0, 0, r)) { ctx.restore(); hcirc(0, 0, r, '#15121f', '#a99cff', 1.5); hcirc(r * 0.5, -r * 0.25, r * 0.14, '#fff'); hcirc(r * 0.5, r * 0.25, r * 0.14, '#fff'); ctx.globalAlpha = a0; return; }
-    [[-0.02, -0.8, 0.5], [-0.02, 0.8, -0.5], [-0.42, -0.3, 0.25], [-0.42, 0.3, -0.25]].forEach(([x, y, a], i) => umFisura(x * r, y * r, a + Math.PI, r * (0.62 + (q ? 0.14 : 0)), S.v[i], Math.max(S.f[i], q ? 0.28 + 0.18 * Math.sin(t * 5 + i * 2) : lleno ? 0.2 + 0.2 * Math.sin(t * 9 + i) : 0)));
+    [[-0.05, -0.86, 0.7], [-0.05, 0.86, -0.7], [-0.62, -0.42, 0.3], [-0.62, 0.42, -0.3]].forEach(([x, y, a], i) => umFisura(x * r, y * r, a + Math.PI, r * (0.74 + (q ? 0.14 : 0)), S.v[i], Math.max(S.f[i], q ? 0.28 + 0.18 * Math.sin(t * 5 + i * 2) : lleno ? 0.2 + 0.2 * Math.sin(t * 9 + i) : 0)));
     if (!o.tend) for (const s of [-1, 1]) {   // brazos: cuelgan quietos; el que ataca se alarga y se afila; en el eclipse se abren, recogen y tocan el suelo
       const L = S.v[s < 0 ? 4 : 5], F = Math.max(S.f[s < 0 ? 4 : 5], q ? 0.3 : 0), mio = k > 0.02 && As === s, vai = Math.sin(t * 1.3 + s) * 0.02 + (V.m ? -V.m * 0.12 : 0); let a = s * (0.34 + vai * s), e = 0.6, p = 2;
       if (mio) { a = s * (0.45 - 0.62 * k); e = 0.62 + 0.42 * k; p = 3; } else if (k > 0.02) a = s * (0.34 + 0.5 * k);
@@ -149,8 +149,8 @@ HEROES.umbrarca = { sinBola: true, sinVo: true, head: '#15121f', suit: '#0c0a14'
       if (ec >= 0) { const ab = acSuave(ec, 0, 0.24), ju = acSuave(ec, 0.26, 0.42), vu = acSuave(ec, 0.74, 1); a = s * (0.34 + 1.1 * ab - 1.75 * ju + 0.31 * vu); e = 0.6 + 0.16 * ab + 0.02 * ju - 0.18 * vu; }
       umBrazo(p, r * 0.02, s * r * 0.8, r, a, e, s * (0.92 - (mio ? 0.1 * k : 0)), L, F);
     }
-    ctx.restore(); const mira = o.preview ? 0.1 * Math.sin(t * 0.8) : 0; ctx.save(); ctx.translate(r * (0.16 + 0.1 * k + 0.1 * baja), 0); ctx.rotate(mira - giro * 0.4 + V.cl * 0.08); ctx.save(); ctx.globalAlpha = a0 * 0.8; ctx.drawImage(cdSoft('0,0,4'), -r * 1.25, -r * 0.95, r * 2.2, r * 1.9); ctx.restore(); UP(1, 0, 0, r * 0.94);
-    ctx.globalCompositeOperation = 'lighter'; const ab = o.preview ? acSuave(t % 9, 0.5, 0.9) : 1, gl = r * (0.34 + (q ? 0.1 : 0)); ctx.globalAlpha = a0 * 0.55 * ab; for (const s of [-1, 1]) ctx.drawImage(rkGlowSpr('224,220,255'), r * 0.42 - gl, s * r * 0.2 - gl, gl * 2, gl * 2); if (o.hurtFlash > 0) { ctx.globalAlpha = a0 * 0.5; ctx.drawImage(rkGlowSpr('255,255,255'), -r * 1.4, -r * 1.4, r * 2.8, r * 2.8); } ctx.restore(); ctx.globalAlpha = a0;
+    ctx.restore(); const mira = o.preview ? 0.1 * Math.sin(t * 0.8) : 0; ctx.save(); ctx.translate(r * (0.16 + 0.1 * k + 0.1 * baja), 0); ctx.rotate(mira - giro * 0.4 + V.cl * 0.08); ctx.save(); ctx.globalAlpha = a0 * 0.8; ctx.drawImage(cdSoft('0,0,4'), -r * 1.05, -r * 0.8, r * 1.9, r * 1.6); ctx.restore(); UP(1, 0, 0, r * 0.86);
+    ctx.globalCompositeOperation = 'lighter'; const ab = o.preview ? acSuave(t % 9, 0.5, 0.9) : 1, gl = r * (0.34 + (q ? 0.1 : 0)); ctx.globalAlpha = a0 * 0.55 * ab; for (const s of [-1, 1]) ctx.drawImage(rkGlowSpr('224,220,255'), r * 0.37 - gl, s * r * 0.18 - gl, gl * 2, gl * 2); if (o.hurtFlash > 0) { ctx.globalAlpha = a0 * 0.5; ctx.drawImage(rkGlowSpr('255,255,255'), -r * 1.4, -r * 1.4, r * 2.8, r * 2.8); } ctx.restore(); ctx.globalAlpha = a0;
   } };
 VD_DE.umbrarca = 'flota';
 

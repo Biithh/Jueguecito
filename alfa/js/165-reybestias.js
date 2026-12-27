@@ -43,7 +43,7 @@ function rbCono(R, arco, n) {   // rivales del cono a los que se llega sin nada 
   const L = []; for (const e of enemies) { if (!umVale(e)) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d - e.r > R || Math.abs(angDiff(Math.atan2(dy, dx), P.angle)) > arco / 2 + Math.atan2(e.r, d) || losBlocked(P.x, P.y, e.x - dx / d * e.r * 0.8, e.y - dy / d * e.r * 0.8)) continue; L.push([e, dx / d, dy / d, d]); }
   return L.sort((a, b) => a[3] - b[3]).slice(0, n);
 }
-function rkDebrisSafe(x, y) { for (let i = 0; i < (OPT.fx === 'bajo' ? 3 : 8); i++) rkChunk(x, y, Math.random() * TAU, rand(90, 210), '#6b5a44'); }
+function rkDebrisSafe(x, y) { for (let i = 0; i < (OPT.fx === 'bajo' ? 3 : 8); i++) { const a = Math.random() * TAU; rkChunk(x + Math.cos(a) * 46, y + Math.sin(a) * 46, a, rand(90, 210), '#6b5a44'); }; }
 function rbRayo() {
   rbGolpe(8); P.fireCd *= 1.5; const h = rbBoca(P, 34), a = P.angle, L = rbCono(RB_R.quilin * P.reachMult, 1.1, 99); L.sort((p, q) => (p[3] + 160 * Math.abs(angDiff(Math.atan2(p[2], p[1]), a))) - (q[3] + 160 * Math.abs(angDiff(Math.atan2(q[2], q[1]), a))));
   const pts = [h.x, h.y], visto = new Set(); let e = L[0] && L[0][0], x = P.x, y = P.y, d = P.c.dmg * 2.2 * P.wDmg;
@@ -111,7 +111,7 @@ function rbBrazo(i, hx, hy, tx, ty, r, s, g = 0.84) { const d = Math.hypot(tx - 
 function rbBase(g, V) {
   const o = g.o, r = g.r, t = g.t, P0 = rbPose(o, r), u = rbU(o), so = acGesto(o, 'sopla'), s = V.S ? vdOnda(V) : Math.sin(V.ph), gol = P0.k ? Math.sin(Math.PI * clamp(P0.u / 0.3, 0, 1)) : 0, gi = V.sh + (P0.k ? (P0.k === 3 ? 0.12 : clamp(P0.a, -0.9, 0.9) * 0.42) * P0.e : 0) + s * 0.06 * V.m, em = P0.k === 3 ? 0.22 * gol : 0;
   const Q = o.preview ? null : o.pl; if (Q) { const d = clamp(game.t - (Q._rbIt || game.t), 0, 0.1); Q._rbIt = game.t; Q._rbI = V.m > 0.05 || u < 1 || Q.anim || Q.hurtFlash > 0 ? 0 : (Q._rbI || 0) + d; }
-  RC(26, rbCurva(-r * 0.95, 0, Math.PI + V.cl * 0.8 - gi * 0.6, r * 2.3, 0.9 * Math.sin(t * 0.9) - V.cl * 1.4 + (gol ? -gi * 1.5 : 0), 0.5 + V.run * 0.4, t * (2.2 + V.run * 4)), r * 0.62, r * 0.34);   // cola
+  RC(26, rbCurva(-r * 0.95, 0, Math.PI + V.cl * 0.8 - gi * 0.6, r * 2.3, 0.9 * Math.sin(t * 0.9) - V.cl * 1.4 + (gol ? -gi * 1.5 : 0), 0.5 + V.run * 0.4, t * (2.2 + V.run * 4)), r * 0.6, r * 0.13);   // cola
   if (!o.big && !o.tend) rbPintaVara(P0, r);
   const ft = Math.atan2(V.fy, V.fx), bk = Math.abs(ft) > 1.75 ? ft + Math.PI : ft; for (const e of [-1, 1]) RP(4, V.fx * s * e * r * 0.75 * V.m + r * (gol ? e * 0.42 * gol : 0.05), e * r * 0.42 + V.fy * s * e * r * 0.75 * V.m, r * 0.94, bk * V.m, 1, e);
   ctx.save(); ctx.translate(r * em, 0); ctx.rotate(gi * 0.4 + V.cl * 0.18); RP(3, -r * 0.18, 0, r * 0.86, 0, 1 + V.run * 0.1, 1); ctx.restore();
@@ -126,8 +126,8 @@ function rbBase(g, V) {
     if (so >= 0 && e < 0) { const f = acSuave(so, 0, 0.32) * (1 - acSuave(so, 0.72, 1)); tx += (r * 0.98 - tx) * f; ty += (-r * 0.12 - ty) * f; }
     rbBrazo(2, hx, hy, tx, ty, r, e);
   }
-  const cx = r * (0.12 + em * 0.8 + (so >= 0 ? 0.1 * acSuave(so, 0.3, 0.5) * (1 - acSuave(so, 0.6, 0.9)) : 0)), ca = -gi * 0.45 + V.cl * 0.1 + (o.preview ? 0.12 * Math.sin(t * 0.9) : V.m ? 0 : 0.07 * Math.sin(t * 0.8)); ctx.save(); ctx.translate(cx, 0); ctx.rotate(ca); RP(1, 0, 0, r * 0.92);
-  for (const e of [-1, 1]) RC(5, rbCurva(-r * 0.1, e * r * 0.3, Math.PI - e * (0.62 - 0.4 * V.run), r * (2.7 + 0.35 * V.run), e * 0.85 * (1 - 0.8 * V.run) - V.cl * 1.5 + gi * 0.8, 0.18 + 0.12 * V.run, t * (1.8 + V.run * 5) + e, 12), r * 0.2, r * 0.17, 0.1); for (const e of [-1, 1]) hcirc(-r * 0.09, e * r * 0.31, r * 0.075, '#4fe0ae', '#0c5a40', 0.8); ctx.restore();
+  const cx = r * (0.24 + em * 0.8 + (so >= 0 ? 0.1 * acSuave(so, 0.3, 0.5) * (1 - acSuave(so, 0.6, 0.9)) : 0)), ca = -gi * 0.45 + V.cl * 0.1 + (o.preview ? 0.12 * Math.sin(t * 0.9) : V.m ? 0 : 0.07 * Math.sin(t * 0.8)); ctx.save(); ctx.translate(cx, 0); ctx.rotate(ca); RP(1, 0, 0, r * 0.88);
+  for (const e of [-1, 1]) RC(5, rbCurva(-r * 0.2, e * r * 0.32, Math.PI - e * (0.62 - 0.4 * V.run), r * (2.7 + 0.35 * V.run), e * 0.85 * (1 - 0.8 * V.run) - V.cl * 1.5 + gi * 0.8, 0.18 + 0.12 * V.run, t * (1.8 + V.run * 5) + e, 12), r * 0.2, r * 0.17, 0.1); for (const e of [-1, 1]) hcirc(-r * 0.18, e * r * 0.32, r * 0.075, '#4fe0ae', '#0c5a40', 0.8); ctx.restore();
 }
 function rbTigre(g, V) {
   const r = g.r * 1.12, t = g.t, o = g.o, u = rbU(o), Q = o.pl, As = Q && Q.rbAs || 1, k = u < 0.3 && Q.rbAk === 4 ? 1 - acSuave(u, 0.1, 0.3) : 0, b = clamp(u / 0.09, 0, 1), sa = Q && Q.rbJt > 0 ? 1 : 0, ph = V.ph;
@@ -206,7 +206,7 @@ AIB.rbpluma = { draw(b, x, y, a) { const u = b.t === undefined ? 0 : b.t; ctx.sa
   hit(b, e) { rfx({ k: 'rbplum', x: b.x, y: b.y, a: Math.atan2(b.vy, b.vx), life: 0.4, s: Math.floor(Math.random() * 99) }); } };
 aiReg('rb', {
   ground(o, f, x, y, g) {
-    if (o.k === 'rbsismo') { efGrietaDe({ c: { id: 'reybestias' } }, g, x, y, o.r * 0.7, 0.85 * (1 - acSuave(f, 0.5, 1)), o.s, Math.min(1, f * 9)); if (f < 0.5) { const n = OPT.fx === 'bajo' ? 6 : 10, q = 1 - (1 - f * 2) ** 2.6; for (let i = 0; i < n; i++) { const a = i / n * TAU + o.s, d = o.r * (0.28 + 0.72 * q) * (0.9 + 0.14 * srnd(i, o.s)); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 46 + 8 * q, 0.2 + f * 1.5, null, 0.5 * (1 - f * 2), i + o.s); } } }
+    if (o.k === 'rbsismo') { efGrietaDe({ c: { id: 'reybestias' } }, g, x, y, o.r * 0.7, 0.85 * (1 - acSuave(f, 0.5, 1)), o.s, Math.min(1, f * 9)); if (f < 0.5) { const n = OPT.fx === 'bajo' ? 6 : 10, q = 1 - (1 - f * 2) ** 2.6; for (let i = 0; i < n; i++) { const a = i / n * TAU + o.s, d = o.r * (0.28 + 0.72 * q) * (0.9 + 0.14 * srnd(i, o.s)); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 46 + 8 * q, 0.3 + f * 1.4, EF_FIRME[curBiome] && EF_FIRME[curBiome] !== 'tierra' || curBiome === 'bosque' ? '#b9b4a6' : null, 0.3 * (1 - f * 2) * acSuave(q, 0.05, 0.35), i + o.s); } } }
     else if (o.k === 'rbpisa') { const n = o.s === 2 ? 8 : 5, q = 1 - (1 - f) ** 2.4; for (let i = 0; i < n; i++) { const a = i / n * TAU + o.x * 0.1; efBocanada(g, x + Math.cos(a) * o.r * q * 0.9, y + Math.sin(a) * o.r * q * 0.7 + 4, 7 + 9 * q, f * 0.9, null, 0.62 * (1 - f), i); } }
     else if (o.k === 'rbclava') { efGrietaDe({ c: { id: 'reybestias' } }, g, x, y, 78, 1 - acSuave(f, 0.5, 1), 1.3, Math.min(1, f * 8)); }
   },

@@ -1515,6 +1515,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    for(const q of players){
      if(q.dead||!q.c)continue;
      const b=q.breath,wind=q.anim&&(game.t-q.anim.s)/q.anim.d;
+     if(SOLO.has(q.c.id))continue;
      const power=q.kiCharge?sat(q.kiCharge.t/3):q.spinCharge?sat(q.spinCharge.t/4):b&&b.phase!=='fire'?sat(1-b.t/(b.total||1)):q.chargeT>0?q.chargeT:q.anim&&wind>=0&&wind<q.anim.h?wind/q.anim.h:0;
      if(!(power>0))continue;
      const [c,h]=palette(q),t=game.t,rad=12+16*power;

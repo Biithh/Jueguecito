@@ -618,7 +618,7 @@ function showDetail(i) {
   const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)
   document.querySelectorAll('.tile').forEach(t => { const k = +t.dataset.i; t.classList.toggle('sel', k === i);  });
   const names = ['Vida', 'Velocidad', 'Potencia', 'Alcance'], cols = ['#ef4444', '#38bdf8', '#facc15', '#a3e635'], icn = ['heart', 'boot', 'burst', 'reach'], tac = typeof MOBILE !== 'undefined' && MOBILE;
-  const D = $('detail'), rl = ROLES.find(q => q[0] === roleOf(c.id)), R = RARITY[charRarity(c.id)], libre = isUnlocked(c.id);
+  const D = $('detail'), rl = ROLES.find(q => q[0] === roleOf(c.id)), R = PRICES[c.id] || i < 3 ? RARITY[charRarity(c.id)] : { name: 'Nuevo', col: '#fde68a' }, libre = isUnlocked(c.id);   // sin precio = todavía no está en el gachapón
   const ya = c.id === 'espina' || c.id === 'paragon', E = EVO[c.id], sec = c.id === 'paragon' ? ['Soplido helado', 'Soplas y congelas a todos en la zona donde apuntas.'] : E && E.sec ? [E.sec[0], E.sec[2]] : null;   // la C: esos dos la llevan de serie
   const pes = [[0, 'Habilidad', tac ? '' : 'Clic derecho', c.ability.name, c.ability.desc], sec && [1, 'Segunda', (tac ? '' : 'C') + (ya ? '' : (tac ? '' : ' · ') + 'al subir de nivel'), sec[0], sec[1]], [2, 'Ulti', tac ? '' : 'Q', c.ult.name, c.ult.desc], c.passive && [3, 'Pasiva', 'siempre activa', c.passive.name, c.passive.desc], (SKINS[c.id] || c.id === 'kaiju') && [4, 'Aspecto']].filter(Boolean);
   const todas = matchMedia('(min-width:1400px) and (min-height:860px)').matches;   // en una pantalla grande caben todas las técnicas a la vez: sin pestañas
