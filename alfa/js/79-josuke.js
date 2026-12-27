@@ -115,14 +115,19 @@ function jsFistSlash(s, x, y, f, R, fl) {   // estela del puñetazo del stand: l
   if (f > 0.2) { const q = (f - 0.2) / 0.8; g.globalAlpha = 1 - q; g.fillStyle = '#fff'; gmTwinkle(g, L, 2 * fl, 4 + (1 - q) * 6); }
   return true;
 }
-function drawJsGlass(b, x, y, a) {   // trozo de cristal que vuelve a su sitio
-  const g = ctx, s = b.r * 1.2;
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5; g.drawImage(rkGlowSpr(JS_C), x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8);
-  g.globalAlpha = 0.3; g.strokeStyle = `rgb(${JS_C})`; g.lineWidth = s; g.lineCap = 'round'; efPua(g, x, y, x - Math.cos(a) * s * 4, y - Math.sin(a) * s * 4);
-  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.translate(x, y); g.rotate(a + game.t * 12);
-  g.beginPath(); g.moveTo(s * 1.3, 0); g.lineTo(-s * 0.4, s * 0.8); g.lineTo(-s * 0.9, -s * 0.2); g.lineTo(s * 0.1, -s * 0.9); g.closePath(); g.fillStyle = 'rgba(224,242,254,.85)'; g.fill(); g.strokeStyle = '#38bdf8'; g.lineWidth = 1; g.stroke();
-  g.fillStyle = '#fff'; g.beginPath(); g.moveTo(s * 0.9, 0); g.lineTo(0, -s * 0.5); g.lineTo(-s * 0.2, 0); g.closePath(); g.fill();
-  g.restore();
+let jsVid = 0; function jsVidrio(v) {   // tres trozos distintos de vidrio grueso: canto oscuro, facetas y un destello
+  return efEstHoja('jsvidrio' + v, 128, (q, H) => {
+    const F = [[[0.92, 0.02], [0.1, 0.52], [-0.62, 0.34], [-0.78, -0.2], [-0.12, -0.5]], [[0.86, -0.12], [0.34, 0.5], [-0.5, 0.56], [-0.84, 0.04], [-0.2, -0.56]], [[0.94, 0.08], [-0.06, 0.4], [-0.86, 0.22], [-0.44, -0.46], [0.36, -0.42]]][v], P = F.map(([x, y]) => [x * H * 0.86, y * H * 0.86]), n = P.length, C = [-H * 0.06, -H * 0.03];
+    const T = (L, c) => { q.fillStyle = c; q.beginPath(); for (const p of L) q.lineTo(p[0], p[1]); q.closePath(); q.fill(); }; q.lineJoin = 'round'; q.shadowColor = 'rgba(244,114,182,.9)'; q.shadowBlur = H * 0.16; T(P, '#0e4a78'); q.shadowBlur = 0; q.strokeStyle = '#0b2f55'; q.lineWidth = H * 0.11; q.stroke();
+    const K = ['#7fd0ff', '#d9f4ff', '#a8e2ff', '#4fa9ea', '#f7c6e6']; for (let k = 0; k < n; k++) T([P[k], P[(k + 1) % n], C], K[(k + v) % 5]); const I = P.map(p => [C[0] + (p[0] - C[0]) * 0.52, C[1] + (p[1] - C[1]) * 0.52]); q.globalAlpha = 0.85; T(I, '#eafaff'); q.globalAlpha = 1; T([I[0], I[1], C], '#bfeaff'); T([I[3], I[4], C], '#ffffff');
+    q.strokeStyle = 'rgba(255,255,255,.95)'; q.lineWidth = H * 0.035; q.beginPath(); for (let k = 0; k < n; k++) { q.moveTo(P[k][0], P[k][1]); q.lineTo(I[k][0], I[k][1]); } q.stroke(); q.beginPath(); q.moveTo(P[4][0], P[4][1]); q.lineTo(P[0][0], P[0][1]); q.stroke(); });
+}
+function drawJsGlass(b, x, y, a) {   // trozo de cristal que vuelve a su sitio: esquirlas que lo persiguen y encajan en él, unidas por la luz rosa de Crazy Diamond
+  const g = ctx, s = b.r * 1.9, t = game.t, low = OPT.fx === 'bajo', v = b._jv === undefined ? (b._jv = jsVid++ % 3) : b._jv, ca = Math.cos(a), sa = Math.sin(a), ab = Math.min(1, (b.t || 0.2) * 9), L = 62 * ab;
+  g.save(); g.lineCap = 'round'; g.globalAlpha = 0.75; g.fillStyle = `rgb(${JS_P})`; efPuaR(g, x - ca * L, y - sa * L, x, y, s * 0.62); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8; g.fillStyle = `rgb(${JS_L})`; efPuaR(g, x - ca * L * 0.7, y - sa * L * 0.7, x, y, s * 0.28); g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(JS_C), x - s * 2, y - s * 2, s * 4, s * 4); g.globalCompositeOperation = 'source-over';
+  for (let i = 0, n = low ? 2 : 5; i < n; i++) { const u = (t * 2.6 + i / n + v * 0.17) % 1, d = L * (1 - u) + 4, w = (i % 2 ? 1 : -1) * 15 * (1 - u) * (0.6 + 0.4 * srnd(i, 3321 + v)), z = s * (0.26 + 0.16 * srnd(i, 3322 + v)), px = x - ca * d - sa * w, py = y - sa * d + ca * w; g.save(); g.globalAlpha = Math.min(1, u * 4) * ab; g.translate(px, py); g.rotate(t * (5 + i) + i * 2); g.drawImage(jsVidrio((v + i) % 3), -z * 1.25, -z * 1.25, z * 2.5, z * 2.5); g.restore(); }
+  g.globalAlpha = 1; g.translate(x, y); g.rotate(a + Math.sin(t * 9 + v * 2) * 0.35); g.drawImage(jsVidrio(v), -s * 1.16, -s * 1.16, s * 2.32, s * 2.32);
+  const b1 = Math.max(0, Math.sin(t * 8 + v * 2.1)); if (b1 > 0.5) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (b1 - 0.5) * 2; g.fillStyle = '#fff'; gmTwinkle(g, s * 0.5, -s * 0.2, s * 0.7); } g.restore();
 }
 function drawJosukeAir(cx, cy) {
   const g = ctx;
