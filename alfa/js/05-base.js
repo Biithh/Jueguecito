@@ -308,7 +308,8 @@ function drawDummy(e, x, y) {
     if (e.shooter !== undefined) { g.save(); g.translate(x, y); g.rotate(e.shooter); const k = clamp(1 - (e.shootCd || 0) / 0.35, 0, 1); g.fillStyle = '#5b4a3a'; g.strokeStyle = '#21180f'; g.lineWidth = 2; cdRR(g, 16 - k * 4, -6, 22, 12, 3); g.fill(); g.stroke(); g.fillStyle = '#e2a63f'; g.fillRect(31 - k * 4, -7, 5, 14); g.restore(); }   // cañoncito de madera
     g.translate(x + sh, y); g.rotate(sw + tilt + (e.shooter !== undefined ? e.shooter - Math.PI / 2 : 0)); g.drawImage(S, -60, -60, 120, 120); if (e.flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.65; g.drawImage(S, -60, -60, 120, 120); } g.restore(); }
   const f = Math.max(0, e.hp / e.maxHp); efVidaAliado(ctx, x, y - 51, 50, f, '#4ade80', '');
-  if (dps > 0) { ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(0,0,0,.8)'; const tx = `${Math.round(dps)} de daño/s`; ctx.strokeText(tx, x, y - 62); ctx.fillStyle = '#fde68a'; ctx.fillText(tx, x, y - 62); }
+  if (dps > 0) { const g = ctx, a = Math.round(dps).toString(), b = ' daño/s', Y = y + 54; g.save(); g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '900 15px Segoe UI, sans-serif'; const wa = g.measureText(a).width; g.font = '700 11.5px Segoe UI, sans-serif'; const wb = g.measureText(b).width, W = wa + wb + 20, X = x - W / 2;   // placa a los pies: arriba quedan solo la vida y las cifras de cada golpe
+    g.globalAlpha = Math.min(1, dps / 4 + 0.4); g.fillStyle = 'rgba(12,14,22,.8)'; cdRR(g, X, Y - 11, W, 22, 11); g.fill(); g.strokeStyle = 'rgba(253,230,138,.55)'; g.lineWidth = 1.4; g.stroke(); g.fillStyle = '#ffe48a'; g.font = '900 15px Segoe UI, sans-serif'; g.fillText(a, X + 10, Y + 1); g.fillStyle = '#e6e9f2'; g.font = '700 11.5px Segoe UI, sans-serif'; g.fillText(b, X + 10 + wa, Y + 1.5); g.restore(); }
 }
 function drawInspectHud() {
   panel(VW / 2 - 260, 18, 520, 50);

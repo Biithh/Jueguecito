@@ -17,7 +17,7 @@ chef W U FD
 forjadora G S VE
 titan E K KE
 jardinero M F FV
-cazador J I HY
+cazador J I KY
 acechador N X YW
 guerrero U P SUW
 prodigio AK K AKW
@@ -25,7 +25,7 @@ boxeador AX W OY
 explorador I E I
 shinobi N U NU
 tronador A AV AWV
-armadura K U HU
+armadura K U AU
 elastico K W KW
 motosierra I N BI
 cadena X BO B
@@ -33,9 +33,9 @@ escarcha C CH CW
 hechicero OG G TG
 mercenario X E DW
 velocista P A TP
-paladin H K EV
+paladin S K EV
 tahur Z D ZG
-pilota K B HW
+pilota K B KW
 mancha R W RU
 tirano I W OY
 lobo W X D
@@ -70,7 +70,7 @@ remolino F B NE
 espartano C IB BE
 hermano W P SW
 cazaespectros A O AU
-coloso E U HV
+coloso E U EV
 conejo O F EV
 aventurero K D IF
 perrito U E EW
@@ -93,11 +93,11 @@ impostor O Y PA
 isaac D R YE
 thanos W D DSP
 angel L D LV
-medico I X HW
-ingeniero K W HP
+medico I X SW
+ingeniero K W KP
 ritmo M U MW
 escudera S K LW
-bola N K HE
+bola N K KE
 estrella I W DS
 golem E K EV
 mechakaiju A I UA
