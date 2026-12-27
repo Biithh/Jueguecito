@@ -972,6 +972,21 @@ def re_carrito():
 def re_martillo(): P(rota([(-6, -20), (6, -20), (7, 62), (-7, 62)], .72), 6, 20, '#9a5a2a', wood(), 4); q = lambda L: rota(L, .72); P(q([(-40, -46), (30, -46), (44, -34), (44, -20), (30, -10), (-40, -10)]), 0, 34, '#8a96b0', acero(), 7); P(q([(-14, -49), (12, -49), (12, -7), (-14, -7)]), 2, 38, '#ffb81a', gloss(), 4); [P([(x+a, y+b) for a, b in estrella_(r, r*.36)[::-1]], 8, 16, '#c8f4ff', gloss(), 1.6) for x, y, r in ((-48, 30, 13), (-30, 50, 9))]
 def re_destello(): P([(math.cos(a)*r, math.sin(a)*r) for k in range(16) for a, r in [(k*TAU/16-1.571, 60 if k % 4 == 0 else 34 if k % 2 == 0 else 15)]], 0, 20, '#ffd84a', gloss(), 5); E(0, 0, 18, 15, 15, 8, '#fffbe0', glow(2), n=28)
 REINO = [ic_copo, re_caramelo, ic_llama, re_luna, re_cubo, re_corona, re_calavera, re_tridente, re_ojo, re_medallon, re_lupa, re_pagina, re_tulipan, re_candado, re_carrito, re_martillo, re_destello, ic_rayo, ic_recarga, lu_duelo]
+def rejilla_(tapa):   # respiradero: 0 = marco atornillado con el conducto a oscuras; 1 = la tapa de lamas, con la bisagra a la izquierda
+    M = acero()
+    if not tapa:
+        marco = rrect(-62, -44, 62, 44, 9).difference(rrect(-50, -32, 50, 32, 4))
+        slab(marco, 0, 7, '#6d7788', M, 1.6); slab(rrect(-52, -34, 52, 34, 4), -1, .6, '#05070b', mat('hueco', .9), 0)
+        for y in (-22, -8, 8, 22): caja(0, y, .7, 96, 2.4, 1.2, '#1b212c', M, .3)
+        for x, y in ((-56, -38), (56, -38), (-56, 38), (56, 38), (0, -38), (0, 38)): cil(x, y, 7, 3.2, 1.6, '#aab4c4', M)
+        for y in (-20, 20): cil(-55, y, 7, 4, 4, '#3b4454', M)
+    else:
+        slab(rrect(-50, -32, 50, 32, 5).difference(rrect(-42, -25, 42, 25, 3)), 2, 9, '#8b96a8', M, 1.6); slab(rrect(-43, -26, 43, 26, 3), 1, 1.6, '#0d1119', mat('hueco', .9), 0)
+        for k in range(6):
+            y = -20.5+k*8.2; P([(-42, y-3.4), (42, y-3.4), (42, y+.6), (-42, y+.6)], 4, 7.4, '#9aa5b7', M, .7); P([(-42, y+.8), (42, y+.8), (42, y+2.6), (-42, y+2.6)], 2.5, 4.5, '#4b5566', M, .4)
+        P([(38, -9), (45, -9), (45, 9), (38, 9)], 8, 12, '#e23b46', gloss(), 1.4)
+
+
 if __name__ == '__main__':
     esc = float(sys.argv[2]) if len(sys.argv) > 2 else 1; LUZ = dict(sun=3.5, elev=48, az=-128, warm=(1, .93, .82), sky=(.5, .62, .9), skyk=.55, soft=4); start(**LUZ); hoja = sys.argv[3] if len(sys.argv) > 3 else 'enseres'
     if hoja == 'enseres': [(seed(800+i), grupo(f, 65+(i % 8)*130, 65+(i//8)*130)) for i, f in enumerate(TODAS) if i >= int(os.environ.get('DESDE', 0))]; shoot(sys.argv[1], 0, 0, 1040, 520, esc, 24, alpha=True, expo=-.1, look='High Contrast')
@@ -1009,6 +1024,7 @@ if __name__ == '__main__':
     elif hoja == 'tragaperras': grupo(tragaperras, 130, 80); [grupo(lambda k=k: simbolo(k), 40+k*80, 190) for k in range(6)]; grupo(lambda: E(0, 0, 12, 12, 12, 11, '#e2223c', gloss(), n=34), 300, 60); shoot(sys.argv[1], 0, 0, 480, 230, esc, 48, alpha=True, expo=.05, look='Medium High Contrast')   # fx-tragaperras.webp
     elif hoja == 'botin': [grupo(f, 64+i*128, 64) for i, f in enumerate((botiquin, iman, lambda: grupo(bomba, -3, 4, 0, 0, .98), estrellon, escudo_, cofre_, muslo, moneda_))]; shoot(sys.argv[1], 0, 0, 1024, 128, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-botin.webp: lo que se recoge del suelo
     elif hoja == 'merienda': [grupo(f, 64+i*128, 64) for i, f in enumerate((tortitas, pocion, manzana))]; shoot(sys.argv[1], 0, 0, 384, 128, esc, 64, alpha=True, expo=.1, look='Medium High Contrast')   # fx-merienda.webp: lo que lleva Finn en la mochila (lgMerienda)
+    elif hoja == 'rejilla': grupo(lambda: rejilla_(0), 80, 64); grupo(lambda: rejilla_(1), 240, 64); shoot(sys.argv[1], 0, 0, 320, 128, esc, 64, alpha=True, expo=.1, look='Medium High Contrast')   # fx-rejilla.webp: respiradero del Impostor (hueco con marco y tapa de lamas)
     elif hoja == 'lugares': [grupo(f, 64+(i % 4)*128, 64+(i//4)*128) for i, f in enumerate(LUGARES)]; shoot(sys.argv[1], 0, 0, 512, 384, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-lugares.webp: símbolos de los carteles de la base (ST_ICON en js/05-base.js)
     elif hoja == 'reino': [grupo(f, 64+(i % 5)*128, 64+(i//5)*128) for i, f in enumerate(REINO)]; shoot(sys.argv[1], 0, 0, 640, 512, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-reino.webp
     elif hoja == 'iconos': d0 = int(os.environ.get('DESDE', 0)); [grupo(f, 64+(i % 8)*128, 64+(i//8)*128) for i, f in enumerate(ICONOS) if i >= d0]; shoot(sys.argv[1], 0, d0//8*128, 1024, 768, esc, 48, alpha=True, expo=.1, look='Medium High Contrast')   # fx-iconos.webp: símbolos de las mejoras (EF_ICONO en js/05-base.js)

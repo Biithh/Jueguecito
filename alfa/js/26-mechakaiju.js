@@ -53,21 +53,21 @@ function drawHexShield(z, cx, cy) {
   if (endT < 0.3) { g.globalAlpha = 1; return; }
   const build = Math.min(1, t / 0.45), dmgK = z.maxHp ? 1 - z.hp / z.maxHp : 0, warn = endT < 1 ? 0.5 + 0.5 * Math.sin(game.t * 30) : 1;
   // cúpula: relleno suave con brillo del borde
-  g.globalCompositeOperation = 'lighter';
-  const gr = g.createRadialGradient(x, y, R * 0.3, x, y, R); gr.addColorStop(0, `rgba(${MK_CYAN},0)`); gr.addColorStop(0.75, `rgba(${MK_CYAN},${0.08 * build * warn})`); gr.addColorStop(1, `rgba(${MK_ICE},${0.3 * build * warn})`);
-  g.fillStyle = gr; g.beginPath(); g.arc(x, y, R * (0.3 + 0.7 * rkOut(build)), 0, TAU); g.fill();
+  const RD = R * (0.3 + 0.7 * rkOut(build)), gr = g.createRadialGradient(x - R * 0.3, y - R * 0.42, R * 0.1, x, y, RD); gr.addColorStop(0, `rgba(${MK_WHITE},${0.1 * warn})`); gr.addColorStop(0.6, `rgba(${MK_CYAN},${0.05 * build * warn})`); gr.addColorStop(0.9, `rgba(30,110,190,${0.3 * build * warn})`); gr.addColorStop(1, `rgba(14,60,130,${0.5 * build * warn})`);
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, RD, 0, TAU); g.fill();
   // panal: cada hexágono se enciende cuando lo alcanza la onda de montaje; una línea de barrido lo recorre
   const scan = ((game.t * 0.9) % 1) * 2 - 1;
-  for (let row = -7; row <= 7; row++) for (let col = -7; col <= 7; col++) {
-    const hx = col * hs * 1.5, hy = row * hs * 1.73 + (col & 1 ? hs * 0.87 : 0), d = Math.hypot(hx, hy); if (d > R - 4) continue;
-    const on = clamp((build * (R + 30) - d) / 30, 0, 1); if (on <= 0) continue;
-    const sc = Math.max(0, 1 - Math.abs(hy / R - scan) * 6), edge = d / R;
-    let hit = 0; for (const h of st.hits) { const age = game.t - h.t; if (age > 0.35) continue; const da = Math.abs(Math.atan2(Math.sin(Math.atan2(hy, hx) - h.a), Math.cos(Math.atan2(hy, hx) - h.a))); if (da < 0.5 && edge > 0.55) hit = Math.max(hit, (1 - age / 0.35) * (1 - da / 0.5)); }
-    const s = (hs - 1.5) * (0.6 + 0.4 * rkBack(on));
-    mkHexPath(g, x + hx, y + hy, s);
-    if (hit > 0 || sc > 0) { g.globalAlpha = (0.15 * sc + 0.55 * hit) * warn; g.fillStyle = `rgb(${hit > 0 ? MK_WHITE : MK_ICE})`; g.fill(); }
-    g.globalAlpha = (0.18 + 0.4 * edge * edge + 0.3 * sc + 0.6 * hit) * on * warn; g.strokeStyle = `rgb(${MK_CYAN})`; g.lineWidth = 1.4; g.stroke();
+  const cup = (px, py) => { const d = Math.hypot(px, py) || 1, q = R * Math.sin(Math.min(1.5708, d / R * 1.42)) / d; return [x + px * q, y + py * q]; };   // los paneles van sobre una esfera: hacia el borde se estrechan
+  for (let row = -5; row <= 5; row++) for (let col = -6; col <= 6; col++) {
+    const H = 19, hx = col * H * 1.5, hy = row * H * 1.73 + (col & 1 ? H * 0.87 : 0), d = Math.hypot(hx, hy); if (d > R * 1.02) continue;
+    const on = clamp((build * (R + 40) - d) / 40, 0, 1); if (on <= 0) continue;
+    const [qx, qy] = cup(hx, hy), nx = (qx - x) / R, ny = (qy - y) / R, sc = Math.max(0, 1 - Math.abs(ny - scan) * 6), edge = d / R, lu = clamp(-nx * 0.55 - ny * 0.83, -1, 1);
+    let hit = 0; for (const h of st.hits) { const age = game.t - h.t; if (age > 0.35) continue; const da = Math.abs(angDiff(Math.atan2(hy, hx), h.a)); if (da < 0.6 && edge > 0.45) hit = Math.max(hit, (1 - age / 0.35) * (1 - da / 0.6)); }
+    const s = (H - 1.3) * (0.6 + 0.4 * rkBack(on)); g.beginPath(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6, v = cup(hx + Math.cos(a) * s, hy + Math.sin(a) * s); g.lineTo(v[0], v[1]); } g.closePath();
+    g.globalAlpha = (0.07 + 0.3 * Math.abs(lu) * edge + 0.22 * sc + 0.6 * hit) * on * warn; g.fillStyle = `rgb(${hit > 0 || lu > 0 ? MK_WHITE : '20,90,170'})`; g.fill();
+    g.globalAlpha = (0.45 + 0.35 * edge + 0.2 * sc + 0.4 * hit) * on * warn; g.strokeStyle = lu > -0.1 ? `rgb(${MK_ICE})` : '#3aa7e8'; g.lineWidth = 1.3; g.stroke();
   }
+  g.globalAlpha = 0.85 * build * warn; g.strokeStyle = '#1c6fb4'; g.lineWidth = 4.5; efCirc(g, x, y, RD); g.fillStyle = '#ffffff'; g.globalAlpha = 0.55 * build * warn; g.beginPath(); g.ellipse(x - R * 0.4, y - R * 0.56, R * 0.24, R * 0.075, -0.62, 0, TAU); g.fill();
   g.globalAlpha = 0.9 * build * warn; g.strokeStyle = `rgb(${MK_ICE})`; g.lineWidth = 2.5; efCirc(g, x, y, R * (0.3 + 0.7 * rkOut(build)));
   g.globalCompositeOperation = 'source-over';
   if (dmgK > 0.25) {   // grietas cuando le queda poca resistencia

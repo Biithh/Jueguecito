@@ -22,7 +22,7 @@ function dvBunny(x, y, s, col, rot) {
 // ---------------------------------------------------------------- ficha (sustituye al dibujo antiguo de la Pilota)
 function dvDraw(c, x, y, a, o) {
   const t = o.t || 0, recoil = o.recoil || 0, mech = o.mech !== false, Q = o.pl, hurt = o.hurtFlash > 0;
-  if (!mech) { dvDrawPilot(x, y, a, recoil, hurt, o.blink); return; }
+  if (!mech) { drawHero(DVA_PIE, x, y, a, o); return; }   // a pie: ficha propia (133-fichas2.js)
   const cs = Math.cos(a), sn = Math.sin(a), px = -sn, py = cs, step = Math.sin(t * 9) * (o.moving ? 5 : 0);
   // sombra en el suelo
   ctx.save(); ctx.globalAlpha *= 0.6; ctx.drawImage(cdSoft('0,0,0'), x - 34, y - 24, 76, 64); ctx.restore();
@@ -90,24 +90,6 @@ function dvDraw(c, x, y, a, o) {
 function dvBola(x, y, R, lx, ly, C) {   // degradado de volumen: claro donde da la luz (lx, ly) y oscuro por el canto contrario
   const G = ctx.createRadialGradient(x + lx * R * 0.5, y + ly * R * 0.5, R * 0.05, x, y, R * 1.12); G.addColorStop(0, C[0]); G.addColorStop(0.45, C[1]); G.addColorStop(0.82, C[2]); G.addColorStop(1, C[3]); return G;
 }
-function dvDrawPilot(x, y, a, recoil, hurt, blink) {
-  ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 14, 11, 0, 0, TAU); ctx.fill();
-  ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.globalAlpha = blink ? 0.55 : 1;
-  // pistola de luz rosa y blanca en la mano
-  hrect(8 - recoil * 3, 3, 13, 5, '#f8fafc', '#1e293b', 1, 2); hrect(17 - recoil * 3, 3.5, 4, 4, `rgb(${DV_P})`);
-  hcirc(9, 5.5, 2.8, '#f2c9a8', '#7c4a32', 0.8);
-  // hombros con el traje azul y los ribetes rosa
-  hell(-1, 0, 9, 13, 0, hurt ? '#fca5a5' : '#2563eb', '#0f172a', 2);
-  ctx.strokeStyle = `rgb(${DV_PL})`; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.ellipse(-1, 0, 7.5, 11.5, 0, -1.2, 1.2); ctx.stroke();
-  // cabeza: melena castaña larga (cae hacia atrás) con brillo
-  hell(-4, 0, 9, 8, 0, '#4a2f22'); hcirc(0, 0, 8, '#5b3a29', '#2b1a12', 1.4);
-  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(-1, -3, 4, 2, -0.4, 0, TAU); ctx.fill();
-  // auriculares: diadema blanca y orejeras rosas
-  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 7.6, -1.75, 1.75, true); ctx.stroke();
-  hell(0, -8.3, 2.6, 2, 0, `rgb(${DV_P})`, '#831843', 0.8); hell(0, 8.3, 2.6, 2, 0, `rgb(${DV_P})`, '#831843', 0.8);
-  ctx.restore(); ctx.globalAlpha = 1;
-}
-
 // ---------------------------------------------------------------- Matriz de defensa (C)
 function dvMatrix() {
   P.shield = Math.max(P.shield || 0, DV_MX_T);   // igual que antes: 2 s sin recibir daño

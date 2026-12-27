@@ -1859,6 +1859,11 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
     ctx.fillStyle = '#991b1b'; ctx.beginPath(); ctx.moveTo(-48, -40); ctx.lineTo(-30, -40); ctx.lineTo(-40, 6); ctx.lineTo(-48, 6); ctx.closePath(); ctx.fill(); ctx.stroke();   // tacón
     ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(40, -34, 30, 6, 0.2, 0, TAU); ctx.fill();
   } else if (z.type === 'vent') {   // rejilla del impostor
+    const rj = artGet('fx-rejilla');
+    if (rj) {   // marco y tapa modelados (enseres.py rejilla): la tapa se abre de golpe sobre su bisagra y se cierra de un portazo
+      const u = z.t, ab = u < 0.12 ? u / 0.12 : u < 0.55 ? 1 : Math.max(0, 1 - ((u - 0.55) / 0.13) ** 2), bot = u > 0.68 && u < 0.86 ? 0.1 * Math.sin((u - 0.68) / 0.18 * Math.PI) : 0, k = 0.44, an = Math.cos((ab + bot) * 2.5); ctx.save(); ctx.globalAlpha = Math.min(1, (z.life - z.t) * 3, u * 20); ctx.translate(x, y); ctx.drawImage(cdSoft('0,0,0'), -42, -30, 88, 68); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(rj, 0, 0, 320, 256, -80 * k, -64 * k, 160 * k, 128 * k);
+      ctx.translate(-50 * k, 0); ctx.scale(an, 1 + 0.16 * Math.sin((ab + bot) * 2.5)); ctx.drawImage(rj, 320, 0, 320, 256, -30 * k, -64 * k, 160 * k, 128 * k); if (an < 0) { ctx.globalAlpha *= 0.55; hrect(0, -31 * k, 100 * k, 62 * k, '#1a202c'); } ctx.restore(); ctx.globalAlpha = 1; return;
+    }
     ctx.globalAlpha = Math.min(1, (z.life - z.t) * 2); ctx.fillStyle = '#374151'; ctx.fillRect(x - 22, y - 16, 44, 32); ctx.strokeStyle = '#111827'; ctx.lineWidth = 2; ctx.strokeRect(x - 22, y - 16, 44, 32);
     ctx.fillStyle = '#111827'; for (let k = 0; k < 5; k++) ctx.fillRect(x - 18, y - 12 + k * 6, 36, 3);
   } else if (z.type === 'mallow') {   // el hombre de malvavisco cae del cielo, aplasta y deja el suelo cubierto de nube pegajosa
