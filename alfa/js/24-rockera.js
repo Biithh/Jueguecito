@@ -83,7 +83,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
     if (layer === 0) {
       if (o.k === 'ring') {
         const r = o.r0 + (o.r1 - o.r0) * rkOut(f); g.globalCompositeOperation = 'lighter';
-        if (r > 14 && typeof efOnda === 'function' && efOnda(g, x, y, r, 0.12 + f * 0.88, rkTono(o.rgb), Math.min(1, (1 - f) * (0.45 + o.w * 0.09)) * (o.al || 1), true)) { g.globalCompositeOperation = 'source-over'; continue; }   // frente de energía con flecos, no un aro liso
+        if (r > 14 && typeof efOnda === 'function' && efOnda(g, x, y, r, 0.12 + f * 0.88, rkTono(o.rgb), Math.min(1, (1 - f) * (0.45 + o.w * 0.09)) * (o.al || 1), true, efDe(o))) { g.globalCompositeOperation = 'source-over'; continue; }   // frente de energía con flecos, no un aro liso
         for (let pass = 0; pass < 2; pass++) {
           g.globalAlpha = (1 - f) * (pass ? 0.95 : 0.35); g.strokeStyle = pass ? `rgba(255,255,255,.9)` : `rgb(${o.rgb})`; g.lineWidth = (pass ? 0.35 : 1) * o.w * (1 - f * 0.6);
           g.beginPath();

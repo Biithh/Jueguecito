@@ -128,6 +128,7 @@ function dustRing(x, y, R, a, col) {   // corro de polvo del suelo que sale roda
   if (a <= 0) return; ctx.save(); const n = OPT.fx === 'bajo' ? 7 : 13; for (let k = 0; k < n; k++) { const aa = k * TAU / n + srnd(k, 4101) * 0.35, rr = R * (0.8 + 0.35 * srnd(k, 4102)); efBocanada(ctx, x + Math.cos(aa) * rr, y + Math.sin(aa) * rr, 11 + R * 0.13 * (0.7 + 0.6 * srnd(k, 4103)), clamp(1 - a, 0.05, 0.98), col || null, Math.min(1, a * 1.1), k); } ctx.restore();
 }
 function glowDot(x, y, R, col, a) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= a == null ? 1 : a; const g = ctx.createRadialGradient(x, y, 0, x, y, R); g.addColorStop(0, '#ffffff'); g.addColorStop(0.3, col); g.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = g; circle(x, y, R); ctx.fill(); ctx.restore(); }
+const AN_MAGO = new Set('mago hechicero doom frieren reyhielo lich segador demonio thanos subaru duo isaac'.split(' '));   // solo ellos conjuran con círculos de runas
 function runeCircle(x, y, R, col, rot, a) {   // sello que se graba en el suelo mientras conjura
   if (a <= 0 || R < 4) return; const c = efRGB(col); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 * a; ctx.drawImage(cdSoft(c), x - R * 1.35, y - R * 1.35, R * 2.7, R * 2.7); ctx.restore(); ctx.save(); efMandala(ctx, x, y, R * 1.12, rot * 0.35, Math.min(1, a * 1.25), c, 'estrella', 1); ctx.restore();
 }
@@ -149,8 +150,8 @@ function drawAnimFx(Q, x, y, layer) {
   ctx.save();
   if (layer === 'under') {
     switch (A.k) {
-      case 'cast': case 'summon': if (Q.c.id !== 'psiquico' && Q.c.id !== 'shinobi') runeCircle(x, y + 4, r * (A.k === 'summon' ? 2.6 : 1.9) * easeOut(Math.min(1, p * 3)), col, t * 2, Math.sin(p * Math.PI)); break;
-      case 'power': if (hit) { dustRing(x, y, r * (1.2 + post * 2.4), (1 - post) * 0.8); efOnda(ctx, x, y, r * (1.2 + easeOut(post) * 4), post * 0.95, col, (1 - post) * 0.95, true); ctx.globalAlpha = 1; } break;
+      case 'cast': case 'summon': if (AN_MAGO.has(c.id)) runeCircle(x, y + 4, r * (A.k === 'summon' ? 2.6 : 1.9) * easeOut(Math.min(1, p * 3)), col, t * 2, Math.sin(p * Math.PI)); else if (c.id !== 'shinobi') { const k = Math.sin(p * Math.PI), R = r * (4.4 - 2.6 * easeOut(p)); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 * k; ctx.drawImage(cdSoft(efRGB(col)), x - r * 3, y - r * 3, r * 6, r * 6); ctx.globalCompositeOperation = 'source-over'; efOnda(ctx, x, y + 4, R, 0.2 + p * 0.45, col, k * 0.75, true, c.id); ctx.globalAlpha = 1; } break;   // quien no es mago no dibuja runas: su poder se recoge hacia él
+      case 'power': if (hit) { dustRing(x, y, r * (1.2 + post * 2.4), (1 - post) * 0.8); efOnda(ctx, x, y, r * (1.2 + easeOut(post) * 4), post * 0.95, col, (1 - post) * 0.95, true, c.id); ctx.globalAlpha = 1; } break;
       case 'stomp': case 'slam': if (hit) { const fx = A.k === 'slam' ? x + Math.cos(a) * r * 2.6 : x, fy = A.k === 'slam' ? y + Math.sin(a) * r * 2.6 : y + 6;
           efGrietaDe(P, ctx, fx, fy, r * 2.7, Math.min(1, (1 - post) * 2.6), a, Math.min(1, post * 5)); dustRing(fx, fy, r * (1 + post * 2.6), (1 - post) * 0.9); }
         else if (A.k === 'stomp') { const up = Math.sin(pre * Math.PI * 0.85); ctx.globalAlpha = 0.5 - up * 0.12; const s = r * (1.25 + up * 0.35); ctx.drawImage(cdSoft('0,0,0'), x + up * 10 - s, y + 4 + up * 16 - s, s * 2, s * 2); ctx.globalAlpha = 1; }
@@ -187,7 +188,7 @@ function drawAnimFx(Q, x, y, layer) {
       ctx.restore();
       if (hit) impactBurst(L + r * 0.4, hy, r * (1 + post * 1.8), 1 - post * 1.2, '#fde68a', 14);
       break; }
-    case 'stomp': if (hit) { ctx.rotate(-a); efOnda(ctx, 0, 0, r * (1.2 + easeOut(post) * 4), post * 0.95, '#d8c7a6', (1 - post) * 0.8, true); ctx.globalAlpha = 1;
+    case 'stomp': if (hit) { ctx.rotate(-a); efOnda(ctx, 0, 0, r * (1.2 + easeOut(post) * 4), post * 0.95, '#d8c7a6', (1 - post) * 0.8, true, 'topo'); ctx.globalAlpha = 1;
       for (let j = 0; j < 9; j++) { const aa = j * TAU / 9 + srnd(j, 4111), d = r * (1 + post * (1.8 + 1.4 * srnd(j, 4112))), z = Math.sin(post * Math.PI) * r * 0.8; efPiedra(ctx, Math.cos(aa) * d, Math.sin(aa) * d - z, (3 + 3 * srnd(j, 4113)) * (1 + z * 0.02) * Math.min(1, (1 - post) * 3), j, aa + post * 6, Math.min(1, (1 - post) * 3)); } } break;
     case 'cast': {   // manos delante; brillan al máximo justo en el golpe
       const k = hit ? 1 - post : pre;

@@ -171,11 +171,12 @@ function omAlienXAura(Q, x, y, layer) {
 function omCosmicAir(m, cx, cy) {   // al llegar Alien X: una onda de espacio estrellado que lo cruza todo
   const g = ctx, f = m.t / m.life, x = m.x - cx, y = m.y - cy, p = Math.pow(f, 1.25), r = 30 + (m.r - 30) * p, al = 1 - f * f;
   g.save();
-  g.globalAlpha = 0.5 * al; g.strokeStyle = '#0b0820'; g.lineWidth = 90 * (1 - p) + 20; efCirc(g, x, y, Math.max(1, r - 30));
+  { const a = Math.max(0, r - 150), G = g.createRadialGradient(x, y, a, x, y, r + 6); G.addColorStop(0, 'rgba(16,10,48,0)'); G.addColorStop(0.55, 'rgba(30,20,84,.5)'); G.addColorStop(0.9, 'rgba(12,8,38,.82)'); G.addColorStop(1, 'rgba(40,30,110,0)'); g.globalAlpha = al; g.fillStyle = G; g.beginPath(); g.arc(x, y, r + 6, 0, TAU); g.arc(x, y, a, 0, TAU, true); g.fill(); }   // el cielo de noche que arrastra la onda
+  efOnda(g, x, y, r, Math.min(0.72, f * 0.8), '#9aa6ff', al, r > 640); g.globalAlpha = 1;
+  { const N = f < 0.55 && efNovaTen('#7c6cf0'); if (N) efNova(g, N, x, y, 270, 0.05 + f / 0.58, m.seed, 1); }
   g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = al * 0.5; g.strokeStyle = '#818cf8'; g.lineWidth = 14; efCirc(g, x, y, r); g.globalAlpha = al; g.strokeStyle = '#e0e7ff'; g.lineWidth = 3; efCirc(g, x, y, r); g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2; efCirc(g, x, y, r * 0.93);
   for (let i = 0; i < 70; i++) { const a = omH(i, m.seed) * TAU, d = r - 6 - 80 * omH(i, m.seed + 1); g.globalAlpha = al * (0.5 + 0.5 * omH(i, m.seed + 2)); omStar(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 2 + 3 * omH(i, m.seed + 3), i % 4 ? OM_W : OM_G); }
-  if (f < 0.3) { const q = f / 0.3; omSymbol(g, x, y, 40 + q * 60, OM_W, 1 - q, 0); g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(OM_W), x - 120, y - 120, 240, 240); }
+  if (f < 0.3) { const q = f / 0.3; g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(OM_W), x - 120, y - 120, 240, 240); }
   g.restore(); g.globalAlpha = 1;
 }
 function omBangAir(m, cx, cy) {   // supernova: núcleo blanco, anillos de estrellas, rayos y constelación que se rompe
@@ -184,8 +185,7 @@ function omBangAir(m, cx, cy) {   // supernova: núcleo blanco, anillos de estre
   g.globalCompositeOperation = 'source-over'; lgVacio(g, x, y, R * (0.35 + 0.65 * p), 0.8 * (1 - f), m.t * 0.3); g.globalCompositeOperation = 'lighter';   // un trozo de espacio se abre
   for (let i = 0; i < 18; i++) { const a = omH(i, m.seed + 5) * TAU, d = R * (0.3 + 0.55 * p) * omH(i, m.seed + 6); g.globalAlpha = (1 - f) * (0.5 + 0.5 * Math.sin(m.t * 9 + i)); omStar(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 1.5 + 2 * omH(i, m.seed + 7), i % 4 ? OM_W : OM_G); }
   if (f < 0.5) { const q = f / 0.5; g.globalAlpha = 1 - q; g.drawImage(rkGlowSpr(OM_W), x - R * 0.6 * (1 - q * 0.5), y - R * 0.6 * (1 - q * 0.5), R * 1.2 * (1 - q * 0.5), R * 1.2 * (1 - q * 0.5)); g.globalAlpha = (1 - q) * 0.8; g.drawImage(rkGlowSpr('129,140,248'), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4); }
-  g.globalAlpha = (1 - f) * 0.9; g.strokeStyle = '#e0e7ff'; g.lineWidth = 3 * (1 - f) + 1; efCirc(g, x, y, R * p);
-  g.strokeStyle = `rgb(${OM_G})`; g.lineWidth = 2; efCirc(g, x, y, R * p * 0.7);
+  { const N = efNovaTen('#7c6cf0'); if (N) efNova(g, N, x, y, R * 1.05, 0.04 + 0.95 * f, m.seed, 1); g.globalCompositeOperation = 'lighter'; }
   for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + omH(i, m.seed) * 0.4, d0 = R * 0.15 * p, d1 = R * (0.5 + 0.5 * omH(i, m.seed + 1)) * p; g.globalAlpha = (1 - f) * 0.8; g.strokeStyle = i % 3 ? '#fff' : `rgb(${OM_G})`; g.lineWidth = 2; efPua(g, x + Math.cos(a) * d0, y + Math.sin(a) * d0, x + Math.cos(a) * d1, y + Math.sin(a) * d1); omStar(g, x + Math.cos(a) * d1, y + Math.sin(a) * d1, 4 * (1 - f) + 1.5, OM_W); }
   g.restore(); g.globalAlpha = 1;
 }

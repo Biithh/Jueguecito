@@ -55,7 +55,7 @@ function luWallFx(Q) {
 function luPared(g, o, x, y, f) {   // tres murallas seguidas: la primera es la más alta; cada una se deshace por abajo según llega
   const low = OPT.fx === 'bajo'; for (let k = low ? 1 : 2; k >= 0; k--) { const u = clamp((f - k * 0.13) / 0.72, 0, 1); if (u <= 0 || u >= 1) continue; const e = rkOut(u), R = 26 + 196 * e, N = low ? 30 : 48, al = Math.min(1, (1 - u) * 2.2);
     luBarras(g, x, y, R, N, k * 0.06, i => (2.4 + 2.8 * Math.abs(Math.sin(i * 2.17 + k + o.t * 20))) * (1 - k * 0.25) * (1 - u * 0.45), R * TAU / N * 0.56, 7.5 - k, al * (1 - k * 0.18), (o.s + k) % 2); }
-  const v = clamp(f / 0.55, 0, 1); if (v < 1) { g.globalAlpha = 1; efOnda(g, x, y, 40 + 230 * rkOut(v), v, o.s ? '#ffe27a' : '#c9ff7a', 0.8 * (1 - v), low); }
+  const v = clamp(f / 0.55, 0, 1); if (v < 1) { g.globalAlpha = 1; efOnda(g, x, y, 40 + 230 * rkOut(v), v, o.s ? '#ffe27a' : '#c9ff7a', 0.8 * (1 - v), low, 'ritmo'); }
 }
 function luDisco(g, o, cx, cy, f) {   // el vinilo cae al suelo, el DJ lo rasca adelante y atrás y arranca a girar
   const Q = o.q && !o.q.dead ? o.q : o, x = Q.x - cx, y = Q.y - cy, t = o.t, R = (o.golpe ? 78 : 64) * rkBack(Math.min(1, f * 5)), al = f > 0.6 ? 1 - (f - 0.6) / 0.4 : 1, giro = t < 0.42 ? Math.sin(t / 0.42 * TAU * 1.5) * 0.9 : (t - 0.42) * (4 + 16 * (t - 0.42)), im = luVinilo(o.s);

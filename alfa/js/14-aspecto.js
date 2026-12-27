@@ -2577,7 +2577,7 @@ function render() {
     const nk = Math.min(1, P.ultBuff.t / 0.6, (6 - P.ultBuff.t) / 0.5);   // entra y sale con suavidad
     const g = ctx.createRadialGradient(P.x - cx, P.y - cy, 50, P.x - cx, P.y - cy, Math.max(VW, VH) * 0.42);
     g.addColorStop(0, `rgba(5,7,20,${0.25 * nk})`); g.addColorStop(1, `rgba(5,7,20,${0.85 * nk})`);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH);
+    ctx.fillStyle = g; ctx.fillRect(0, 0, VW, VH); if (nk > 0.3) efResalta(cx, cy, 0, 0, 0, '130,150,255');
   }
   tdStormOverlay(cx, cy);   // Tormenta divina (82-thor.js)
   if (players.some(q => q.sande > 0 && !q.dead && q.c.id !== 'cibernetico')) { ctx.globalAlpha = 0.08; ctx.fillStyle = '#22c55e'; ctx.fillRect(0, 0, VW, VH); ctx.globalAlpha = 1; }   // implante de otros personajes (fusión, etc.)

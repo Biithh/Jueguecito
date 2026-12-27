@@ -88,12 +88,11 @@ function vgBoomGround(m, cx, cy) {   // cráter: suelo quemado con grietas brill
 function vgBoomAir(m, cx, cy) {   // cúpula de luz que crece y se deshace en humo, con onda de choque
   const g = ctx, f = m.t / m.life, x = m.x - cx, y = m.y - cy, R = m.r, grow = rkOut(Math.min(1, f * 5)), rgb = m.blue ? '56,189,248' : VG_BLUE;
   g.save(); g.globalCompositeOperation = 'lighter';
-  if (f < 0.12) { g.globalAlpha = 1 - f / 0.12; g.drawImage(rkGlowSpr(VG_WHITE), x - R * 0.9, y - R * 0.9, R * 1.8, R * 1.8); }   // destello inicial
+  if (f < 0.12) { g.globalAlpha = 0.7 * (1 - f / 0.12); g.drawImage(rkGlowSpr(VG_WHITE), x - R * 0.6, y - R * 0.6, R * 1.2, R * 1.2); }   // destello inicial
   const dome = Math.max(0, 1 - f / 0.55), Rd = R * (0.35 + 0.75 * grow);
   if (dome > 0) {
-    g.globalAlpha = 0.9 * dome; g.drawImage(rkGlowSpr(rgb), x - Rd * 1.35, y - Rd * 1.35, Rd * 2.7, Rd * 2.7);
-    g.globalAlpha = 0.75 * dome * dome; g.drawImage(rkGlowSpr(VG_WHITE), x - Rd * 0.7, y - Rd * 0.7, Rd * 1.4, Rd * 1.4);
-    efBola(g, x, y, Rd * 0.62, m.blue ? '#38bdf8' : '#5aa2ff', dome, m.t * 2, m.seed); g.globalCompositeOperation = 'lighter';   // núcleo de energía que hierve
+    g.globalAlpha = 0.5 * dome; g.drawImage(rkGlowSpr(rgb), x - Rd * 1.35, y - Rd * 1.35, Rd * 2.7, Rd * 2.7);
+    { const N = efNovaTen(m.blue ? '#2fa4f5' : '#4f8dff'); if (N) efNova(g, N, x, y, R * 1.15, Math.min(0.99, f / 0.55), m.seed, 1); else efBola(g, x, y, Rd * 0.62, m.blue ? '#38bdf8' : '#5aa2ff', dome, m.t * 2, m.seed); g.globalCompositeOperation = 'lighter'; }   // la energía revienta en hebras y se vacía por dentro: se ve a quién le ha dado
     g.strokeStyle = `rgb(${rgb})`; g.lineWidth = 2; g.globalAlpha = 0.7 * dome; g.beginPath();   // chispazos sobre la cúpula
     const sd = Math.floor(m.t * 20) + m.seed; for (let k = 0; k < 4; k++) { const a0 = vgH(k, sd) * TAU; for (let i = 0; i <= 5; i++) { const aa = a0 + i * 0.16, rr = Rd * (0.55 + 0.45 * vgH(k * 9 + i, sd)); i ? g.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr) : g.moveTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } } g.stroke();
   }

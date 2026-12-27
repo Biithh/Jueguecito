@@ -10,7 +10,7 @@ function zoNiebla(g, x, y, R, t, al, tonos, n, dentro) {   // banco de niebla qu
 const ZO = {
   shamak(g, z, x, y, fin) {   // niebla negra: sale de él a borbotones, llena el círculo y gira; el borde es lo más espeso
     const u = zoEntra(z.t, 0.55), R = z.r * (0.25 + 0.75 * u), low = OPT.fx === 'bajo', al = fin * Math.min(1, z.t * 4);
-    const im = efEstHoja('shamak', 512, (q, H) => { const G = q.createRadialGradient(0, 0, 0, 0, 0, H); for (const [s, a] of [[0, 0.34], [0.35, 0.5], [0.7, 0.74], [0.88, 0.6], [1, 0]]) G.addColorStop(s, `rgba(14,6,28,${a})`); q.fillStyle = G; q.beginPath(); for (let i = 0; i <= 120; i++) { const a = i / 120 * TAU, d = H * (0.93 + 0.035 * Math.sin(a * 5 + 1) + 0.03 * Math.sin(a * 11)); q.lineTo(Math.cos(a) * d, Math.sin(a) * d); } q.fill(); });
+    const im = efEstHoja('shamak', 512, (q, H) => { const G = q.createRadialGradient(0, 0, 0, 0, 0, H); for (const [s, a] of [[0, 0.34], [0.35, 0.5], [0.7, 0.74], [0.88, 0.6], [1, 0]]) G.addColorStop(s, `rgba(14,6,28,${a})`); efBordeRoto(q, H, G, 11, '14,6,28'); });
     g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(z.t * 0.12); g.drawImage(im, -R * 1.07, -R * 1.07, R * 2.14, R * 2.14); g.restore();
     zoNiebla(g, x, y, R, z.t, al * 0.8, ['#1d1030', '#2c1a47', '#120a20'], low ? 9 : 20, 0.34);
   },

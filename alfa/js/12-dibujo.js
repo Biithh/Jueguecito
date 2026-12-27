@@ -880,7 +880,7 @@ function drawMapSky(cx, cy) {
   drawTurrets(cx, cy);
   if (me && me.sabotage > 0) {   // apagón del sabotaje: solo ves cerca, con la luz roja de emergencia
     const a = Math.min(1, me.sabotage) * 0.88;
-    ctx.save(); drawDarkness(a, [[me.x - cx, me.y - cy]], 260); ctx.fillStyle = `rgba(220,38,38,${0.08 + 0.08 * Math.sin(game.t * 6)})`; ctx.fillRect(0, 0, VW, VH); ctx.restore();
+    ctx.save(); drawDarkness(a, [[me.x - cx, me.y - cy]], 260); ctx.fillStyle = `rgba(220,38,38,${0.08 + 0.08 * Math.sin(game.t * 6)})`; ctx.fillRect(0, 0, VW, VH); ctx.restore(); efResalta(cx, cy, 0, 0, 0, '255,90,80', a);
   }
   if (curBiome === 'tren') {
     ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,.22)'; ctx.lineWidth = 1.5;

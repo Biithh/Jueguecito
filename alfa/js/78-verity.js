@@ -79,10 +79,10 @@ function drawVerityGround(cx, cy) {
       const x = o.x - cx, y = o.y - cy, up = f < 0.2 ? rkOut(f / 0.2) : 1 - (f - 0.2) / 0.8;
       g.save(); g.globalAlpha = up * 0.8; g.drawImage(lvSmileSpr(), x - 22, y - 22, 44, 44); g.globalCompositeOperation = 'lighter'; g.globalAlpha = up * 0.6; g.drawImage(rkGlowSpr(LV_W), x - 46, y - 46, 92, 92); g.restore();
     } else if (o.k === 'lvoro') { lvOro(g, o.x - cx, o.y - cy, f);
-    } else if (o.k === 'lvwave') {   // onda de miedo: aro oscuro con borde rojo
+    } else if (o.k === 'lvwave') {   // onda de miedo
       const x = o.x - cx, y = o.y - cy, R = o.R * rkOut(f), al = 1 - f;
-      g.save(); g.globalAlpha = al * 0.55; g.strokeStyle = '#1c0505'; g.lineWidth = 26 * (1 - f) + 4; efCirc(g, x, y, R);
-      g.globalCompositeOperation = 'lighter'; g.globalAlpha = al * 0.8; g.strokeStyle = `rgb(${LV_R})`; g.lineWidth = 3; g.beginPath(); for (let i = 0; i <= 48; i++) { const t = i / 48 * TAU, rr = R + Math.sin(t * 9 + f * 20) * 5; i ? g.lineTo(x + Math.cos(t) * rr, y + Math.sin(t) * rr) : g.moveTo(x + Math.cos(t) * rr, y + Math.sin(t) * rr); } g.stroke(); g.restore();
+      const G = g.createRadialGradient(x, y, Math.max(0, R * 0.4), x, y, R * 1.05); G.addColorStop(0, 'rgba(20,3,10,0)'); G.addColorStop(0.75, 'rgba(26,4,12,.55)'); G.addColorStop(1, 'rgba(20,3,10,0)'); g.save(); g.globalAlpha = al; g.fillStyle = G; g.beginPath(); g.arc(x, y, R * 1.05, 0, TAU); g.fill();
+      efOnda(g, x, y, R, Math.min(0.8, f * 0.9), '#6a1220', Math.min(1, al * 1.5), true, 'sonrisa'); g.restore(); g.globalAlpha = 1;   // sombra líquida que salpica (antes era una banda lisa)
     }
   }
 }

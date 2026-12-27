@@ -98,7 +98,7 @@ function tnSuperFx(Q, cx, cy, lay) {
     }
   } else {   // película antigua por encima: sepia suave, viñeta, grano y rayas (entra y sale)
     const fd = S.k === 0 ? dur : 2.5; if (dt > fd) return; const k = Math.min(1, dt / 0.3, (fd - dt) / 0.6) * 0.9;   // en el fantasma y la invencibilidad, solo al principio (para no apagar a los mobs 10 s)
-    g.globalCompositeOperation = 'color'; g.globalAlpha = 0.75 * k; g.fillStyle = '#8a6a3c'; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.3 * k; g.fillStyle = '#f2d8a7'; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over';
+    g.globalCompositeOperation = 'color'; g.globalAlpha = 0.75 * k; g.fillStyle = '#8a6a3c'; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'multiply'; g.globalAlpha = 0.3 * k; g.fillStyle = '#f2d8a7'; g.fillRect(0, 0, VW, VH); g.globalCompositeOperation = 'source-over'; if (k > 0.3) efResalta(cx, cy, 0, 0, 0, '255,238,200', 0.7);   // película en sepia, pero los enemigos conservan su color
     const vg = g.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.35, VW / 2, VH / 2, Math.max(VW, VH) * 0.7); vg.addColorStop(0, 'rgba(30,20,10,0)'); vg.addColorStop(1, `rgba(30,20,10,${0.55 * k})`); g.fillStyle = vg; g.fillRect(0, 0, VW, VH);
     const fr = Math.floor(game.t * 24); g.fillStyle = `rgba(20,14,8,${0.35 * k})`; for (let i = 0; i < 90; i++) { const px = srnd(fr, i) * VW, py = srnd(fr, i + 50) * VH, s2 = 1 + srnd(fr, i + 99) * 2; g.fillRect(px, py, s2, s2); }
     g.globalAlpha = 0.35 * k; g.fillStyle = '#1a120a'; for (let i = 0; i < 3; i++) { const lx = srnd(fr >> 2, i) * VW; g.fillRect(lx, 0, 1.6, VH); } g.globalAlpha = 1;

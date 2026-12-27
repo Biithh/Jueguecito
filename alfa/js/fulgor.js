@@ -43,7 +43,7 @@ demonio GB B B
 topo E E EW
 paragon U C KL
 aracnido J JW JN
-psiquico N G AVN
+psiquico N O AVN
 embaucador M K SV
 cibernetico P H PA
 visor X U UX
@@ -74,7 +74,7 @@ coloso E U HV
 conejo O F EV
 aventurero K D IF
 perrito U E EW
-gema G F RW
+gema F F RW
 arrendajo K U MW
 mapache AX K MA
 omni H C SO
@@ -85,7 +85,7 @@ verde E K WE
 furia L U LK
 sonrisa Y D O
 aura V U VU
-tusk O N GN
+tusk O N QN
 gyro N H UN
 blaster K A KP
 proyector P Z ZT
@@ -104,7 +104,7 @@ mechakaiju H I UA
 glacial C I CN
 subaru T O OY
 enten R U RX
-claude D G SG
+claude D S SI
 chatgpt N P MU
 grok P X PH
 gemini D F SD
@@ -133,7 +133,7 @@ doraemon O P OD
 aang U N RUN
 frieren H U FS
 gambito I Z ZX
-shangchi O G GU
+shangchi O Y YU
 genji I X IU
 joker Y X XI
 doom G K AV
@@ -299,6 +299,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    }
    if(id==='aventurero'){if(s===2||q.grass>0&&s!==0)return ['#22b84a','#c6ff9e'];if(q.demonSword&&s!==0)return ['#e01c24','#ffab6e']}
    if(id==='respiro'&&s===1)return ['#ff5a14','#ffd04a'];   // danza de fuego: ni rastro del azul del agua
+   if(id==='tusk'&&s===2)return ['#f2ac18','#ffe58a'];   // la rotación infinita es de oro
    if(id==='subaru'&&s>0)return ['#6a2bb8','#c79bff'];   // Shamak y la mano invisible son sombra, no fuego
    if(id==='caos'&&s===2)return ['#f0241c','#ffb04a'];   // el Estallido del caos es rojo
    if(id==='madeline'&&s===2)return ['#7a2ff0','#c79aff'];   // la ulti es de Badeline: violeta
@@ -555,6 +556,15 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      }break;
    case 'G': // sello geométrico de doble giro
      if(v>1){efMandala(ctx,0,0,v*1.02,theta,o,efRGB(c),'corona');efMandala(ctx,0,0,v*.8,-theta*1.4,o,efRGB(c),r%2<1?'estrella':'cuadros')}break;
+   case 'Q': // giro áureo: la espiral se traza cuarto a cuarto dentro de sus cuadrados y gira
+     {const F=(1+Math.sqrt(5))/2,L=v*1.5,u=sat(f*1.7),A=sat(o*1.2),n=few?6:9;ctx.save();ctx.rotate(-theta*.9);ctx.lineCap='round';
+     for(const s of few?[1]:[1,-1]){ctx.save();ctx.scale(s,s);let q=L,x0=-L*.7236,y0=-L*.4472;
+       for(let i=0;i<n;i++){const k=sat(u*n-i);if(k<=0)break;   // cada cuadrado quita el suyo al rectángulo que queda
+         const w=q/F,d=i&3,X=d===2?x0+q-w:x0,Y=d===3?y0+q-w:y0,cxx=d===0||d===3?X+w:X,cyy=d===0||d===1?Y+w:Y,a0=PI+d*PI/2;
+         ctx.globalAlpha=A*.32*k;ctx.lineWidth=1.4;ctx.strokeStyle=h;ctx.strokeRect(X,Y,w,w);
+         for(const [lw,co,al] of [[w*.13+3,c,.3],[w*.05+2.4,c,.95],[w*.02+1.1,'#fffbe6',1]]){ctx.globalAlpha=A*al*(s>0?1:.5);ctx.lineWidth=lw;ctx.strokeStyle=co;ctx.beginPath();ctx.arc(cxx,cyy,w,a0,a0+PI/2*k);ctx.stroke()}
+         if(d===0)x0+=w;else if(d===1)y0+=w;q=w}
+       ctx.restore()}ctx.restore()}break;
    case 'T': // esfera de reloj: el aro y los números quedan quietos, las manecillas corren hacia atrás
      if(v>1){const q=efRGB(c),w=efRGB(h);efMandala(ctx,0,0,v,theta*.25,o,q,'esfera');efAguja(ctx,0,0,v*.46,v*.05,-d*4-PI/2,q,o);efAguja(ctx,0,0,v*.7,v*.036,-d*13-PI/2,w,o)}break;
    case 'H':
@@ -654,7 +664,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      {const R=v*(ult?.95:.82),A=sat(o*1.25),C1=efRGB(c),C2=efRGB(h),q=(im,s,g,al)=>{ctx.save();ctx.rotate(g);ctx.globalAlpha=al;ctx.drawImage(im,-s,-s,s*2,s*2);ctx.restore()};   // vórtice: fondo hondo, brazos de energía que se enroscan a dos velocidades y un frente que lo cierra
      ctx.save();ctx.globalCompositeOperation='source-over';q(cdSoft('7,5,36'),R*1.05,0,A*.8);q(efEspiral(C1,5),R,-theta*2.6,A*.85);
      ctx.globalCompositeOperation='lighter';q(efEspiral(C2,5),R*.74,-theta*4.1,A*.8);if(!few)q(efEspiral(C1,5),R*1.16,-theta*1.6+2,A*.35);
-     efOnda(ctx,0,0,R*1.04,f*.8,c,A*.55,true);ctx.restore();star(0,0,R*.3*(1-f),h,o)}break;
+     efOnda(ctx,0,0,R*1.04,f*.8,c,A*.55,true,id);ctx.restore();star(0,0,R*.3*(1-f),h,o)}break;
    case 'P':case 'Z':
      for(let i=0;i<(kind==='P'?22:8);i++){
        b=i*2.4+theta;l=v*(.46+.68*seed(k+i));

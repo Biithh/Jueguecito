@@ -43,6 +43,13 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## 25-12-2026: la beta pasa a ser el juego principal y se actualiza sola
 - La raíz carga el juego de `beta/`. Programa de Windows con actualización desde el menú (probado con Electron en Linux y un servidor que falla a propósito; en Windows, sin probar). Release única preparada en `herramientas/exe/release.yml`; falta que el usuario la active desde la web.
 
+## Alfa · Ronda 36 del evaluador: nota 9,79 y su lista en marcha (27-12-2026)
+- **Explosiones de energía nuevas**: hebras de luz que se abren y se vacían por dentro, en vez de humo teñido que parecía un arbusto. Se ve a quién le das.
+- **Ocho ondas de choque distintas** según el poder del personaje (luz, hielo, polvareda, cuerda que vibra, casillas digitales, tinta, pinceladas de aire, arcos eléctricos); antes casi todos compartían la misma.
+- **A oscuras se ven los enemigos**: noche de Batman, apagón del Impostor y película de Cuphead los vuelven a pintar por encima; la niebla de Subaru ya no tiene lados rectos.
+- **Definitivas más legibles**: rayo de Cíclope sin anillos que lo tapen, calavera del Lich que clarea antes, Big Bang de Vegeta sin destello blanco, llegada de Alien X con cielo estrellado, onda de miedo de Lord Sonrisa.
+- **Runas solo para magos**: Johnny traza una espiral áurea; Steven, Mob, Shang-Chi y Claude tienen motivo propio.
+
 ## Alfa · Estación y Coliseo: los dos mapas más vacíos, amueblados (26-12-2026)
 - **Fallo corregido en la Estación**: las torretas que se encienden con monedas habían desaparecido al rehacer el mapa. Vuelven, con 24 repartidas por el borde y los pasos entre sectores. Cuestan y pegan lo mismo que antes. En línea el invitado ve cuáles están encendidas.
 - **Estación**: taller con un caza abierto y su motor, depósito de combustible, sala de ordenadores, muelle de carga con cinta y rayos X, canales de refrigerante, segundo jardín con huertos y colmenas, munición del cañón, recreativas, sofás y ping-pong, y sala de cartas con constelaciones, telescopio y planetario. Bancos y catalejo en cada mirador.
