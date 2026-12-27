@@ -1,7 +1,7 @@
-# PROGRESO — Llevar todo el juego al nivel de la ulti del Rey Hielo
+# PROGRESO — Asedio, historial de la beta y de la alfa
 
-Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
-`referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
+Historial de trabajo. El progreso del encargo actual de la alfa se lleva en `alfa/PROGRESO.md`. Herramienta de grabación:
+`herramientas/LEEME.md`.
 
 ## Lista de cosas por hacer (beta) — no empezar hasta que el usuario lo pida
 

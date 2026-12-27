@@ -1,7 +1,10 @@
 # Notas del Rey Hielo: ulti «Tormenta de Rabia Helada» y pasiva «Frío acumulado»
 
-Este documento explica cómo está hecho el personaje que sirve de **referencia de calidad** del juego. Si hay que
-rehacer la ulti de otro personaje para que «deje con la boca abierta», empieza leyendo esto.
+> **Aviso (27-12-2026).** Este documento solo sirve como nota técnica del código del Rey Hielo. **Ya no es el nivel de
+> calidad del juego**: sus animaciones son anteriores al trabajo en Blender. El listón vigente de la alfa está en
+> `alfa/CLAUDE.md`.
+
+Explica cómo está hecho el personaje y su motor de efectos de hielo.
 
 - Código: `js/22-reyhielo.js` (todo lo del Rey Hielo y el motor de efectos de hielo).
 - Resultado final en movimiento: [`referencia/ulti_rey_hielo.gif`](referencia/ulti_rey_hielo.gif)

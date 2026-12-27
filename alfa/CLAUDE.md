@@ -1,0 +1,44 @@
+# Normas permanentes de la alfa
+
+Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCARGO.md`), manda el encargo.
+
+## Listón visual
+- **Meta**: calidad de juego comercial actual **sin dejar de parecer Asedio**: volumen, siluetas claras, animación con peso y
+  anticipación, impactos que se notan y lectura inmediata en pantalla pequeña.
+- **Identidad**: vista desde arriba, proporciones, paleta, ambiente de cada mapa y tono actuales. No imitar personajes, contornos,
+  colores, interfaz ni efectos de otro juego. Si una mejora hace que parezca otro juego, se descarta.
+- **Suelo mínimo**: lo mejor que ya tenga la alfa del mismo tipo (personaje con personajes, ulti con ultis, menú con menús),
+  elegido mirando el juego y no por su nota. Lo nuevo lo iguala o lo supera.
+- **Comparar** siempre antes, después y esa pieza, a tamaño real de partida.
+- **Notas**: 9-10 = un jugador lo creería de un juego comercial actual, y aguanta a velocidad real, a cámara lenta y sin destellos.
+  7-8 = bien hecho pero corriente. 6 o menos = rígido, plano o confuso. Cada nota lleva al menos dos puntos débiles.
+
+## Forma de trabajar
+- Independiente: no pedir permiso entre tareas. Ante la duda, la opción más coherente y más fácil de deshacer; se anota y se sigue.
+- Como máximo **dos agentes a la vez**; investigan y prueban, no editan el juego.
+- Comprobar siempre **en el juego real**, con capturas o grabaciones; no juzgar por el código. Mirar hojas pequeñas y recortes.
+- Decir qué está verificado, qué falla y qué queda pendiente. Lo no probado no está superado.
+- **Un commit por apartado**, en español, con el juego funcionando. El progreso va en `alfa/PROGRESO.md`.
+- No tocar `beta/` ni lo que haga la otra persona en ella.
+
+## Calidad de lo que se entrega
+- Bajar hasta la última parte: cada habilidad tiene inicio, efecto, impacto, reacción del enemigo y final. Si una parte está floja,
+  el conjunto no está terminado.
+- Cada personaje tiene identidad propia. Nada de reciclar efectos de otro cambiándoles el color.
+- El arma que se ve en la mano es la que golpea; el efecto sale de la mano o de la punta, en el momento del golpe.
+- Lo que se ve coincide con la zona real donde hace daño. Enemigos, jugador, compañero e interfaz se ven siempre.
+- Nada aparece ni desaparece de golpe. Usar las ayudas de efectos que ya existen (`150-efectos.js` y siguientes).
+- Fluido en el peor caso (varios jugadores, muchos enemigos), en móvil y con efectos en «bajo». Medir antes y después.
+- Probar también en tamaño de móvil, vertical y apaisado, y como invitado en línea.
+
+## Mapas y movimiento
+- Lo que parece un hueco se puede cruzar con radio 16 y 26. Un adorno pequeño no frena.
+- Antes de quitar un objeto: ajustar su colisión, moverlo o hacerlo apartable. Quitar es el último recurso.
+- Los datos de colisión salen de `alfa/arte/`: se corrige el guion, no el archivo generado.
+
+## Lo que no se toca sin motivo
+- **Equilibrio**: cambios de daño, recarga, vida o reglas solo con pruebas que demuestren que hacen falta, en commit aparte y
+  apuntando valor anterior, nuevo, motivo y prueba.
+- **Guardado** `asedio_*`, compartido con la beta: ni claves, ni índices de `CHARS`, ni ids, ni `SAVE_VER`.
+- **Voces**: solo entran las que apruebe el dueño. **Créditos** de los iconos: obligatorios.
+- **Vestuario**: fichas vistas desde arriba, nunca retratos de cara.

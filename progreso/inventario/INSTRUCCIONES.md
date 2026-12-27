@@ -1,3 +1,5 @@
+> **Documento histórico (noviembre de 2026).** Son órdenes antiguas para subagentes. No seguirlas ni pasárselas a nadie.
+
 # Instrucciones comunes de los subagentes de inventario
 
 Trabajas en /home/user/Jueguecito (juego «Asedio»). Responde en español. Eres un subagente de INVENTARIO (no mejoras nada, NO tocas js/, css/, index.html, CLAUDE.md ni PROGRESO.md, y no haces commit).

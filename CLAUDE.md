@@ -1,5 +1,17 @@
 # CLAUDE.md — Asedio (repositorio Biithh/Jueguecito)
 
+## ENCARGO ACTIVO EN LA ALFA (leer primero)
+- Si trabajas en `alfa/`, manda `alfa/ENCARGO.md`. El estado está en `alfa/RELEVO.md`. Léelos al empezar y tras cada compactación de la conversación, al menos el orden de trabajo, las secciones 1B, 1C, 9 y 9B y la de la fase en curso.
+- Si algo de este archivo lo contradice, manda el encargo.
+- Otra persona lleva la beta en esta rama: no tocar lo suyo. El progreso de la alfa va en `alfa/PROGRESO.md`.
+- Las normas permanentes de la alfa están en `alfa/CLAUDE.md`. Las de `beta/CLAUDE.md` no se aplican aquí.
+- Trabajo independiente: no preguntar ni parar entre tareas o fases. Decidir, anotar y seguir en el orden del encargo.
+- Agentes: máximo dos a la vez, solo los de la sección 9 y sin editar el juego.
+- Solo los ocho personajes del encargo. No tocar la beta. No quitar objetos de los mapas salvo como último recurso.
+- Listón visual: el de la sección 1B.
+- Dos cuentas por turnos: comprobar `RELEVO.md` antes de editar y antes de subir.
+- Este bloque se retira al terminar el encargo.
+
 ## Contexto del proyecto
 
 ### Qué es el juego
@@ -78,12 +90,15 @@ Planeta Namek, Mundo de cubos, Laberinto amarillo, Estación de combate…
 - Los personajes son **fichas redondas pequeñas**: cabeza con pelo, casco o cara, hombros y el arma en las manos,
   mirando hacia donde apuntan.
 - Estilo común (`HEROES` en `js/14-aspecto.js`):
-  - colores planos con **volumen** (brillo arriba a la izquierda y sombra abajo a la derecha);
+  - color con **volumen** (luz arriba a la izquierda y sombra abajo a la derecha; en la alfa la ficha pasa además por el
+    iluminado de `151-volumen.js`);
   - contorno oscuro y sombra en el suelo;
   - un halo oscuro que separa al personaje del suelo.
 - Los suelos son oscuros, con baldosas, carreteras, hierba o arena según el mapa, y decoración vista desde arriba.
 - Efectos con muchas capas: destellos aditivos, ondas, partículas, temblor de pantalla.
-- La referencia de calidad es el Rey Hielo: ver `NOTAS-REY-HIELO.md`.
+- En la alfa, mapas, enemigos, jefes, armas y objetos están **modelados en 3D (Blender) o calculados con volumen** y se
+  ven desde arriba; el listón visual y las normas de la alfa están en `alfa/CLAUDE.md`. Las normas antiguas de calidad, en
+  `beta/CLAUDE.md`.
 
 ---
 
@@ -230,7 +245,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 | `js/129-rotulos.js` | **Rótulos de ulti y habilidad** («cut-ins»): `cutin(texto, sub)` (se llama con `P` = quien lo lanza) en vez de `banner()`. **Solo para los personajes de `RO_STYLE`**; los demás **no sacan ningún texto** al lanzar la ulti o una habilidad (12-12-2026: el usuario quitó el aviso plano de todos los personajes; solo se pone rótulo si hay algo chulo de su serie, y Joker conserva el suyo de `123-joker.js`). Estilos en uso: `dominio` (tarjeta de expansión de dominio con el kanji de `RO_DOM`: Gojo, Naoya, Hakari y Sukuna; `RO_ONLY` hace que Itadori solo lo use en el dominio), `jojo` («ゴゴゴゴ» y letras de manga, kana de `RO_KANA`: Dio, Johnny, Jotaro, Josuke, Gyro), `logro` (aviso de logro de Minecraft: Steve), `balatro` (fichas × multi con las cuentas reales de la Escalera real: Jimbo), `hk` (título de jefe con adorno: Hollow Knight, Hornet), `manga` (GIGA DRILL BREAK con líneas de concentración: Gurren Lagann), `toho` (título de película ゴジラ / メカゴジラ: Godzilla, Mechagodzilla) y `comic` (viñeta de cómic: Hulk, Thanos, Capitán América, Doom). Quedan escritos sin usar `anime`, `tech`, `retro`, `toon`, `arcane`, `cine` y `persona`. `ultCutName()` (07-ultis) elige la parte que toca de un nombre de ulti con « / » (Johnny). Duración por estilo en `RO_LENS`. `banner()` queda para los avisos del juego y deja `game.bannerWho` vacío. `game.bannerWho`/`bannerPi` viajan en la instantánea (`bn`). Prefijo `ro` |
 | `js/130-deshielo.js` | **Modo incremental «Derretir el Reino Helado»** (12-12-2026; rehecho el 13-12 para jugarse **dentro del motor** con el kit entero del personaje). `dhOpen` → `dhRun` monta una partida con `game.mode = 'hielo'`, `game.phase = 'hielo'` y `curBiome = 'helado'` (`BIOMES.helado`, 2400×1720; no está en `BIOME_KEYS`), sin tocar tu personaje de la base; `dhLeave` guarda y vuelve con `goMenu`. El hielo son **trozos de Voronoi** (`DH_C`, rejilla de 40 px con sitios desplazados) con vida `25·K·10^(E·rango^1,1)` (más gordos lejos de `DH_START` y alrededor del castillo). Los trozos cerca de la cámara son **enemigos invisibles y quietos** (`e.dhc` = número del trozo; el jefe, `e.dhBoss`): ganchos en `damageEnemy`/`killEnemy` (→ `dhIceDamage`/`dhIceKill`), el bucle de enemigos y `separate` de `11-bucle.js` (no se mueven), `drawEnemy` (no se dibujan), `render` (`dhFloor` en vez del suelo del mapa, `dhWorld` tras los enemigos, `dhAir` arriba), `drawHud` (`dhHudTop` en vez de la vida y `dhHud` en el centro), `resize` (`dhPanelW`: la tienda ocupa la derecha), `mobileTick` (solo ataca mientras mantienes ⚔, `DHX.atk`), `invulnerable` y `achUnlock` (sin logros). Daño al hielo = daño del motor × `dhK` (iguala a los personajes) × `dhStr` (Fuerza ×1,5 por nivel, gemas ×1,25, fuego ×2), y pasa por `dhBudget` (reserva de 20 s de daño «normal» que se rellena a 2/s; sin reserva cada golpe hace el 10 %: así los kits que golpean cientos de trozos a la vez no se pasan el modo en 5 min). Los ayudantes y el bot eligen trozo con `dhBestIce` (camino + golpes) y, si se atascan contra hielo, rompen el que les corta el paso. Al romperse: triángulos que saltan y rebotan (`DHX.shards`), destello, brillos, gotas que vuelan al marcador, combo con notas que suben y rótulos (`DH_CMB`), grieta que salta a los vecinos (18 % de su vida) y sonido de avalancha con muchos a la vez. El hielo es sólido (`dhPrePlayer`/`dhPostPlayer`; los que vuelan o van bajo tierra pasan). Baldosas de 320 px pre-dibujadas (`DH_TILES`, se rehacen solo las que cambian). Secretos `DH_SEC` (siempre en el mismo sitio, se intuyen bajo el hielo con un destello). Ayudantes `DH_HELP` (cada nivel se paga en ~300 s, ×2 a los niveles 10, 25, 50…) con su efecto (`dhHelperTick`). Jefe: el Rey Hielo (vida ≈ 25 s de tu daño + ayudantes) lanza carámbanos y púas que te congelan (pulsa para romper el cubo) y congela ayudantes (acércate para soltarlos); al ganar, ola de deshielo y el castillo se derrumba. La ulti se carga rompiendo hielo. Pausa con Esc o al perder el foco (`pauseGame` llama a `dhPause`; `state = 'dhpause'`). Guardado en `asedio_hielo` (`v: 3`, vida de cada trozo en 16 niveles por tramos).  **Reinos (13-12-2026)**: `DH_WORLDS` (5 reinos: colores de los trozos `ice`, suelo `floor` pintado por `dhFloorBake` con `DH_FLOOR`, castillo `cas`, jefe `boss` con textos y colores, héroes, mobs, diario, trofeo, los que rompen el doble `weak`, dureza `E` y escala `K = 10^(1,5·reino)` que multiplica vida, gotas, precios y poder), `DHV` = reino actual, `dhSetWorld` (mueve `DH_START`/`DH_CASTLE` y obliga a rehacer texturas), `dhTravel`/`dhGoWorld` (reino nuevo desde cero, guarda `world`, `tplay`, `best`), trofeos `dhTro()` = reinos liberados → `dhTroStr()` (Fuerza ×1,25 cada uno, solo al personaje: si se dan a los ayudantes, los reinos siguientes se pasan en 3 min). Bloques especiales `c.sp` (`DH_SPC`, siempre los mismos): 1 = núcleo explosivo (`dhBoomGo`: revienta un radio de 105 con 3,2× su vida, encadena, deja quemadura), 2 = veta de oro (`dhGold`, 12× sus gotas). El jefe sale del castillo hacia el inicio (`dhBossDir`) y se dibuja con `dhBossDraw` (ORGALORG con `drawOrgalorg`). Pausa con la tira de reinos (`dhWorldStrip`). Ayudantes a 300 s por nivel y tope de daño sostenido 2× (`dhBudget`). Bot de prueba `DHX.bot = 1` (`dhBotTick`). Ganchos `__asedio.dh`. Prefijo `dh` |
 | `sonidos/` | Voces mp3 + `lista.js` (`VOICE_FILES`: solo suenan los archivos listados aquí) + `LEEME.txt` |
-| `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (nivel de calidad buscado) |
+| `referencia/` | GIF y momentos clave de la ulti del Rey Hielo (material histórico) |
 
 **Sistemas compartidos**
 - **Jugador actual.** `P` es «el jugador que actúa ahora». `withPlayer(Q, fn)` y `asP(Q, fn)` cambian `P`
@@ -286,8 +301,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
 - **Campos «_…» del jugador**: no se envían a los invitados (`playerDelta` en `15-online.js`). Son el estado local con el que
   cada cliente detecta cambios y lanza los efectos (`Q._gk`, `Q._bl`…). Lo que deba llegar al invitado no puede empezar por `_`.
 - **Rutas de los mobs** (`102-rutas.js`): la rejilla se rehace sola si cambian paredes, sólidos o bloques. Si añades un tipo de obstáculo nuevo que los mobs no puedan cruzar, márcalo en `pfBuildBlocked`.
-- **Rendimiento**: evita crear degradados por partícula y por fotograma; usa sprites pre-dibujados (ver
-  `NOTAS-REY-HIELO.md`, punto 4).
+- **Rendimiento**: evita crear degradados por partícula y por fotograma; usa sprites pre-dibujados.
 
 ---
 
@@ -957,7 +971,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 | Cole | `cole` | Cole | Tanque | Raro | Terremoto | Spinjitzu de tierra | — |  |
 | Jay | `jay` | Jay | Daño | Raro | Nunchakus del rayo | Spinjitzu del rayo | — |  |
 | Zane | `zane` | Zane | Daño | Raro | Lluvia de shurikens | Spinjitzu de hielo | — |  |
-| Rey Hielo | `reyhielo` | Rey Hielo | Daño | Épico | Prisión de hielo | Tormenta de Rabia Helada | — | **Referencia de calidad** (ver NOTAS-REY-HIELO.md): pasiva «Frío acumulado» y ulti rehecha |
+| Rey Hielo | `reyhielo` | Rey Hielo | Daño | Épico | Prisión de hielo | Tormenta de Rabia Helada | — | Pasiva «Frío acumulado»; notas técnicas en NOTAS-REY-HIELO.md |
 | Gunter | `gunter` | Gunter | Daño | Raro | Huevo | ORGALORG | — | Ulti ORGALORG redibujado (volumen, cuernos, aura cósmica) |
 | El Lich | `lich` | El Lich | Daño | Legendario | Pozo de poder | La Bomba del Champiñón | — | Pozo = suelo en llamas verdes; C = «Caed» (los de alrededor caen de rodillas); ulti = la bomba de la que salió, con hongo de caras |
 | Tron | `tron` | Tron | Daño | Épico | Desresolución | Moto de luz | — | Ulti: moto que va sola hacia el ratón, sin ataque básico, pared de luz continua |
@@ -984,8 +998,7 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
   ideas abiertas («¿qué añadirías?»), dar opinión y, si sirve, una **imagen de cómo quedaría** antes de hacerlo.
 - **Si no sabes qué poner, pregunta y no pongas nada.** No inventar contenido que no se ha pedido.
 - **Ser muy autocrítico.** El usuario no quiere «que funcione», quiere calidad de juego comercial. Para efectos
-  importantes, trabajar **por rondas** con capturas, GIFs y notas del 1 al 10 (método en `NOTAS-REY-HIELO.md`,
-  punto 6). Decir claramente lo que no se ha podido mejorar.
+  importantes, trabajar **por rondas** con capturas, GIFs y notas del 1 al 10. Decir claramente lo que no se ha podido mejorar.
 - Probar todo en el juego real con capturas antes de entregarlo, y enseñar capturas o GIFs al terminar.
 - Subir los cambios al terminar cada bloque.
 
@@ -1062,7 +1075,6 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
 - Lich: el pozo es suelo en llamas verdes; aspecto como en la serie (capucha verde, cuernos de carnero), C «Caed» y
   ulti la Bomba del Champiñón.
 - Gunter: ORGALORG con mejor dibujo.
-- Rey Hielo: ver `NOTAS-REY-HIELO.md`.
 
 ---
 
@@ -1084,161 +1096,3 @@ evoluciones (incluida una 2.ª habilidad C) más una mejora legendaria.
   - tabla de récords.
 - Más voces: el usuario rechazó los candidatos de Dio, Hulk, Thanos, Naruto, Kratos y algunos de Gojo y Mario
   (música de fondo, lentos o con frases de más). Se podría buscar más adelante con las mismas reglas.
-
----
-
-## Reglas de calidad visual del juego
-
-> Pedido por el usuario el 17-11-2026. La ulti del Rey Hielo («Tormenta de Rabia Helada») es el **LISTÓN DE
-> REFERENCIA**: el nivel mínimo de calidad para TODO el juego (personajes, mobs, base, interfaz, menús, sonidos…).
-> Referencia: `NOTAS-REY-HIELO.md` y `referencia/ulti_rey_hielo.gif` (78 fotogramas a 150 ms) y
-> `referencia/ulti_rey_hielo_momentos.png`. El avance se lleva en `PROGRESO.md`.
-
-### Cómo vamos a trabajar (modo ahorro, cambiado por el usuario el 18-11-2026)
-El modo con muchos subagentes en paralelo y revisor automático **gastaba el límite de 5 horas del plan Pro en una
-hora**. Se sustituye por este modo, con la **misma exigencia de calidad**:
-
-1. **Sin subagentes.** Se trabaja en la sesión principal, **una cosa cada vez** (un personaje o un sistema), con
-   **Opus**.
-2. **El usuario elige** qué toca. Antes de empezar, se le dice qué se va a mejorar y un coste aproximado (un personaje
-   completo ≈ 20-30 % de la ventana de 5 h).
-3. **El usuario es el revisor.** Al terminar se le enseñan los GIFs y las hojas de momentos clave, y él aprueba o
-   pide cambios. Ya no hay subagente revisor.
-4. Para gastar poco: leer solo el código del personaje o sistema en cuestión; juzgar con **hojas de contacto
-   pequeñas y recortes con zoom** (las imágenes grandes son lo más caro); no rehacer el inventario completo
-   (`progreso/inventario/` queda como referencia parcial).
-5. Al terminar cada cosa: actualizar `PROGRESO.md`, **un commit solo de eso**, subirlo y avisar al usuario para que
-   haga **/clear** antes de la siguiente (una conversación larga encarece cada mensaje).
-6. Todo tiene que poder retomarse leyendo `CLAUDE.md`, `NOTAS-REY-HIELO.md` y `PROGRESO.md`.
-
-### Principio básico: desglose completo
-Cada apartado tiene subapartados, y cada subapartado puede tener los suyos. Bajar siempre hasta el último nivel y
-hacer que **cada** subapartado llegue al nivel, no solo el apartado en general. Ejemplos:
-- Un personaje → ataque normal, habilidad principal, habilidad secundaria, ulti, pasiva y estados que aplica.
-  - Cada habilidad → inicio (cómo se lanza), el proyectil o efecto en sí, el impacto, la reacción del enemigo y el
-    final (cómo desaparece).
-- Los mobs → cada tipo de mob → aparecer, moverse, atacar, recibir daño, morir y cada estado (congelado,
-  quemado…).
-- La base → cada zona → en reposo, al acercarte, al usarla y la transición al salir.
-- La interfaz → cada menú, ventana, botón, barra y texto → aparecer, reaccionar al ratón o al toque, pulsarlo y
-  desaparecer.
-
-Son solo ejemplos: se aplica a cualquier cosa del juego que tenga partes. Si un apartado está muy bien pero uno de
-sus subapartados está flojo, el apartado **no** está terminado.
-
-### Orden de trabajo (138 personajes)
-1. Primero, los **sistemas compartidos** que usan muchos personajes: impactos, estados (congelar, quemar,
-   ralentizar…), reacción de los mobs al recibir daño, partículas, proyectiles y temblor de pantalla. Cada sistema
-   compartido cuenta como un apartado.
-2. Después, los **personajes uno a uno**: los de rareza más alta primero y, dentro de cada rareza, los que tengan
-   peor nota en el inventario.
-3. Al final, **el resto del juego** (base, mobs, interfaz, menús…). Las cosas pequeñas y parecidas entre sí (por
-   ejemplo, todos los botones de un mismo menú) pueden ir juntas en un apartado, pero tienen que llegar igualmente
-   al nivel.
-
-Cada personaje es un apartado completo, con todas sus habilidades al nivel. **No juntar varios personajes en un
-mismo apartado** para ir más rápido.
-
-### La regla de calidad
-No se puede dar un apartado por terminado hasta que todos sus subapartados lleguen al nivel:
-1. **Mínimo 3 rondas de mejora.** En cada ronda: ejecutar el juego, usar todo lo que se esté mejorando y grabar
-   GIFs o secuencias de fotogramas seguidos (una captura suelta no enseña el movimiento). No juzgar mirando el
-   código: mirar cómo se ve de verdad.
-2. Poner el GIF de lo que se mejora **al lado del GIF de referencia del Rey Hielo** y compararlos con sinceridad.
-3. Puntuar cada subapartado del 1 al 10. Para cada nota, escribir:
-   - por qué se le da esa nota;
-   - **como mínimo 2 puntos débiles** que todavía tenga, AUNQUE la nota sea un 9 o un 10. Si no se encuentra
-     ninguno, es que no se ha mirado bien.
-4. Qué significa cada nota:
-   - **9-10**: al nivel de la ulti del Rey Hielo o por encima. Varias capas de efectos, movimiento fluido, se siente
-     potente y un jugador lo grabaría para enseñarlo.
-   - **7-8**: bien hecho, pero un jugador lo vería «normal». **NO vale.**
-   - **6 o menos**: plano, cutre, de prototipo, o tapa la acción.
-5. Mejorar todo lo que esté por debajo de 9. Si después de 3 rondas algo sigue por debajo, seguir haciendo rondas.
-   Hacer las 3 rondas no da permiso para terminar: lo que da permiso es que **todo** tenga un 9 o más.
-6. El revisor es el usuario: se le enseñan los GIFs al terminar.
-7. Ser muy crítico con uno mismo. Ponerse notas altas para acabar antes es lo peor que se puede hacer: el usuario
-   prefiere que se tarde más a que se entregue algo mediocre.
-
-### Comprobación final de cada apartado (escribirla siempre)
-- ¿Se ha desglosado el apartado en TODOS sus subapartados, hasta el último nivel? (sí/no)
-- ¿Se han hecho como mínimo 3 rondas con GIFs reales en todas? (sí/no)
-- ¿Todos los subapartados tienen un 9 o más, y el usuario lo ha aprobado? (sí/no)
-- ¿Se ha comparado cada cosa al lado del GIF de referencia del Rey Hielo? (sí/no)
-- ¿Los efectos dejan ver bien a los mobs, al jugador y la interfaz? (sí/no)
-- ¿Lo que se ve coincide con la zona real donde hace daño? (sí/no)
-- ¿Va fluido en el caso más exigente (varios jugadores y muchos mobs a la vez) y en pantalla de móvil? (sí/no)
-- ¿Sigue funcionando todo lo demás, incluida la ulti del Rey Hielo tal como estaba? (sí/no)
-
-Si alguna respuesta es «no», el apartado **no** está terminado: hay que volver a hacer rondas.
-
-### Paso 1 — Inventario en forma de árbol
-El inventario (en `PROGRESO.md`) es un árbol: cada apartado con todos sus subapartados, hasta el último nivel.
-Incluye como mínimo:
-- Los sistemas compartidos (impactos, estados, reacción de mobs, partículas, proyectiles, temblor de pantalla…).
-- Cada personaje jugable con todo lo que tiene (ataque normal, habilidad principal, habilidad secundaria, ulti,
-  pasiva, estados y cualquier otra mecánica con efecto visual), cada cosa desglosada en sus partes.
-- Todo lo demás: movimiento del personaje, recibir daño, morir, reaparecer, subir de nivel, recoger cosas, cada
-  tipo de mob, la base y cada una de sus zonas, menús, ventanas, botones, barras de vida, textos en pantalla,
-  transiciones entre pantallas y los sonidos de cada cosa.
-- Al lado de cada subapartado, una nota del 1 al 10 de cómo está ahora, comparada con la ulti del Rey Hielo.
-
-Los apartados se ordenan según el orden de trabajo de arriba.
-
-### Personajes
-- Cada personaje tiene su propia identidad. Usar la columna «Inspirado en» de la tabla de personajes: investigar los
-  poderes y la personalidad de ese personaje y hacer que todo sea lo más fiel posible, igual que se hizo con el Rey
-  Hielo y el episodio «Princess Potluck».
-- **Prohibido reciclar los efectos del Rey Hielo cambiándoles el color.** Cada personaje se ve y se siente distinto.
-- Las habilidades de un mismo personaje son distintas entre sí, pero con un estilo común que deje claro que son del
-  mismo personaje.
-- **No cambiar daños, tiempos de recarga ni el equilibrio del juego.** Si algo debería cambiar, se apunta en
-  `PROGRESO.md` como propuesta y no se toca.
-- El Rey Hielo también entra: revisar todos sus subapartados (ataque normal, habilidad principal, habilidad
-  secundaria, pasiva…) para que estén al nivel de su ulti. **Su ulti NO se toca: es la referencia.**
-
-**Lista de calidad de personajes** (puntuar cada subapartado por separado):
-- **Ataque normal**: tiene fuerza, se nota cuándo golpea y es agradable de usar mil veces sin cansar ni saturar la
-  pantalla.
-- **Habilidad principal**: espectacular, con varias capas de efectos (luz, partículas, ondas, trozos, temblor de
-  pantalla si toca), con inicio, desarrollo y final.
-- **Habilidad secundaria**: igual de cuidada que la principal, con su propia personalidad.
-- **Ulti**: el momento «wow» del personaje, igual de impresionante que la tormenta del Rey Hielo pero a su manera.
-- **Pasiva**: se entiende a simple vista y tiene su efecto visual propio.
-- **Impactos**: cada golpe se siente, con destello, partículas y reacción del enemigo.
-- **Estados**: se ven claros, con animación de entrada, mientras duran y de salida (como el cubo que se agrieta y
-  estalla).
-- **Legibilidad**: por espectacular que sea, en todo momento se ve dónde están los mobs, el jugador y la interfaz,
-  y se entiende dónde hace daño.
-- **Personalidad**: se reconoce al personaje y tiene gracia.
-- **Efecto «wow»**: ¿un jugador se quedaría impresionado viéndolo por primera vez?
-- **Rendimiento**: fluido en el caso más exigente.
-
-**Lista de calidad de sistemas compartidos y resto del juego:**
-- **Fluidez**: nada aparece ni desaparece de golpe; todo entra y sale con su animación.
-- **Respuesta**: cada acción del jugador tiene una reacción visual clara y satisfactoria.
-- **Vida**: la base, los portales, los mobs y los menús se sienten vivos, con detalles en movimiento, pero sin
-  molestar ni distraer.
-- **Coherencia**: todo el juego parece hecho por el mismo equipo, con un estilo unificado.
-- **Legibilidad, efecto «wow» y rendimiento**, igual que en los personajes.
-
-### Revisión final de todo el juego
-Cuando todo esté hecho, se juega una partida completa con cada personaje y repasar
-el árbol entero otra vez, subapartado por subapartado. Se arregla cualquier cosa que se haya quedado por debajo del
-nivel, que desentone con el resto o que se haya roto por el camino, con el mismo método.
-
-### Reglas generales
-- **Un commit separado por apartado**, para poder deshacer uno sin perder los demás.
-- **Rendimiento**: como el entorno no tiene tarjeta gráfica, medir cuánto sube el tiempo por fotograma con los
-  efectos respecto al juego sin ellos (método de `NOTAS-REY-HIELO.md`, punto 4). Nada puede subirlo más que la ulti
-  del Rey Hielo. Probar también el peor caso: varios jugadores usando ultis a la vez con muchos mobs. Todo tiene que
-  respetar el ajuste de efectos en «bajo».
-- Probar cada apartado también con una ventana del tamaño de un móvil.
-- `PROGRESO.md` se actualiza al terminar cada apartado: el árbol, qué está hecho, las notas finales (propias y del
-  revisor), las rutas de los GIFs, las propuestas de equilibrio y qué falta.
-- No bajar el nivel conforme se avanza. Si en algún momento no se puede mantener, parar y avisar al usuario en vez
-  de hacerlo peor.
-
-### Al terminar todo el juego
-Enseñar al usuario el árbol completo con la nota inicial y la nota final de cada subapartado, las propuestas de
-equilibrio apuntadas y lo que no se haya podido dejar en 9, explicado con sinceridad.
