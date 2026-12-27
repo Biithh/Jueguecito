@@ -189,7 +189,7 @@ function chDiveFx(Q, cx, cy) {
   rfx({ k: 'chshock', x: Q.x, y: Q.y, life: 0.42, R: 160 });   // onda blanca que llega justo al borde del golpe
   rfx({ k: 'chvoidring', x: Q.x, y: Q.y, life: 0.6, R: 150 });
   for (let i = 0; i < 10; i++) rfx({ k: 'chspike', x: Q.x, y: Q.y, a: i / 10 * TAU + rand(-0.15, 0.15), L: rand(55, 95), life: rand(0.22, 0.3) });   // púas de alma por el suelo
-  for (let i = 0; i < 8; i++) chTendril(Q.x, Q.y, i / 8 * TAU + rand(-0.2, 0.2), rand(60, 110), 0.55, 6);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + rand(-0.2, 0.2); chTendril(Q.x + Math.cos(a) * 30, Q.y + Math.sin(a) * 30, a, rand(50, 95), 0.55, 6); }
   kjCracks(Q.x, Q.y, 16, 140, 10, 1.5);
   kfx({ k: 'chcrater', x: Q.x, y: Q.y, life: 1.6, R: 60 });
   for (let i = 0; i < 12; i++) { const a = i / 12 * TAU; kjDust(Q.x + Math.cos(a) * 30, Q.y + Math.sin(a) * 30, 20, 0.7, Math.cos(a) * 190, Math.sin(a) * 190); }
@@ -271,8 +271,9 @@ function drawCabAir(cx, cy) {
     else if (k === 'chwisp' && o.Q) { const p = rkOut(f), wx = o.sx + (o.Q.x - o.sx) * p - cx + Math.sin(o.t * 12 + o.ph) * 6, wy = o.sy + (o.Q.y - o.sy) * p - cy - Math.sin(Math.PI * p) * 20; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * f); g.drawImage(rkGlowSpr(CH_SOUL), wx - 9, wy - 9, 18, 18); g.globalCompositeOperation = 'source-over'; }
     else if (k === 'chmote') { const s = o.s * (1 - f * 0.6); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.9 * (1 - f); g.drawImage(rkGlowSpr(CH_SOUL), x - s * 2.4, y - s * 2.4, s * 4.8, s * 4.8); g.globalCompositeOperation = 'source-over'; }
     else if (k === 'chtend') {   // zarcillo de vacío que se retuerce y se encoge
-      const L = o.L * (f < 0.3 ? rkOut(f / 0.3) : 1 - (f - 0.3) / 0.7 * 0.6); g.globalAlpha = 0.85 * (1 - f); g.strokeStyle = '#05050a'; g.lineCap = 'round';
-      g.beginPath(); for (let i = 0; i <= 8; i++) { const s = i / 8, w = Math.sin(s * 6 + o.t * 14 + o.ph) * 6 * s; g.lineTo(x + Math.cos(o.a) * L * s - Math.sin(o.a) * w, y + Math.sin(o.a) * L * s + Math.cos(o.a) * w); } g.lineWidth = o.w * (1 - f * 0.5); g.stroke();
+      const L = o.L * (f < 0.3 ? rkOut(f / 0.3) : 1 - (f - 0.3) / 0.7 * 0.6); const N = 12, W = o.w * (1 - f * 0.5), ca = Math.cos(o.a), sa = Math.sin(o.a), at = s => { const w = Math.sin(s * 6 + o.t * 14 + o.ph) * 7 * s; return [x + ca * L * s - sa * w, y + sa * L * s + ca * w]; };   // se afila hasta la punta y lleva un filo de alma
+      const cinta = (k, d) => { const A = [], B = []; for (let i = 0; i <= N; i++) { const u = i / N, p = at(u), q = at(Math.min(1, u + 0.04)), r = at(Math.max(0, u - 0.04)), h = Math.hypot(q[0] - r[0], q[1] - r[1]) || 1, nx = -(q[1] - r[1]) / h, ny = (q[0] - r[0]) / h, m = W * k * (1 - u) ** 0.8 * Math.min(1, 0.1 + u * 5) * (1 + 0.25 * Math.sin(u * 14 + o.ph)); A.push([p[0] + nx * m, p[1] + ny * m + d]); B.push([p[0] - nx * m, p[1] - ny * m + d]); } g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (const p of B.reverse()) g.lineTo(p[0], p[1]); g.closePath(); g.fill(); }, al = Math.min(1, (1 - f) * 1.6);
+      g.globalAlpha = 0.3 * al; g.fillStyle = '#05050a'; cinta(1, 4); g.globalAlpha = 0.9 * al; g.fillStyle = `rgb(${CH_BLUE})`; cinta(1.06, 0); g.globalAlpha = al; g.fillStyle = '#07070e'; cinta(0.72, 0);
     } else if (k === 'chvoidring') { g.save(); efOnda(g, x, y, o.R * 0.96, Math.min(0.99, f), '#1c1730', 0.75, true); g.restore(); }   // el vacío se abre como un frente de sombra, no como un aro
     else if (k === 'chshock') {   // onda blanca gruesa con borde azul
       const r = o.R * rkOut(f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f;

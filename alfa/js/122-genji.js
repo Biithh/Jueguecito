@@ -60,8 +60,9 @@ HEROES.genji = { head: '#cbd5e1', suit: '#cbd5e1', line: '#0f172a', fist: '#4755
   },
   top(g) {   // casco: cresta, visera negra delante y luces verdes a los lados
     const r = g.r;
-    hcirc(-r * 0.05, 0, r * 0.9, '#e2e8f0');
-    ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-r * 0.9, 0); ctx.lineTo(r * 0.55, 0); ctx.stroke();   // cresta
+    const [lx, ly] = fqLuz(g); hcirc(-r * 0.05, 0, r * 0.93, dvBola(-r * 0.05, 0, r * 0.93, lx, ly, ['#ffffff', '#e8eef7', '#aab8cd', '#64738f']), '#1c2638', 1.3);
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(-r * 0.86, s * r * 0.3); ctx.quadraticCurveTo(-r * 0.3, s * r * 0.46, r * 0.18, s * r * 0.4); ctx.moveTo(-r * 0.52, s * r * 0.42); ctx.lineTo(-r * 0.36, s * r * 0.84); ctx.strokeStyle = 'rgba(60,76,104,.75)'; ctx.lineWidth = 1; ctx.stroke(); hpoly([[-r * 0.3, s * r * 0.52], [r * 0.06, s * r * 0.5], [r * 0.0, s * r * 0.7], [-r * 0.24, s * r * 0.76]], '#2a3448', '#0c1220', 0.8); }   // placas y toma de aire
+    hpoly([[-r * 0.98, -r * 0.05], [-r * 0.2, -r * 0.13], [r * 0.5, 0], [-r * 0.2, r * 0.13], [-r * 0.98, r * 0.05]], '#c9d3e2', '#1c2638', 1); hpoly([[-r * 0.98, 0], [-r * 0.2, ly < 0 ? r * 0.13 : -r * 0.13], [r * 0.5, 0]], '#7f8fa9');   // cresta con dos caras
     ctx.beginPath(); ctx.arc(0, 0, r * 0.96, -1.25, 1.25); ctx.quadraticCurveTo(r * 0.15, 0, Math.cos(-1.25) * r * 0.96, Math.sin(-1.25) * r * 0.96); ctx.closePath(); ctx.fillStyle = '#0b0f19'; ctx.fill(); ctx.strokeStyle = '#475569'; ctx.lineWidth = 1; ctx.stroke();   // visera negra delante
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
     ctx.strokeStyle = `rgba(${GE_G},.9)`; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(0, 0, r * 0.78, -0.6, 0.6); ctx.stroke();   // brillo de la visera

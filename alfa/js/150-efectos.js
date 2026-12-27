@@ -1599,7 +1599,7 @@ function efSeda(g, x0, y0, x, y, ys, s, v, t) {   // cartucho de seda en vuelo: 
 }
 function efTelarana(g, x, y, z, al) {   // telaraña gigante tejida de una vez y guardada: radios de dos cabos, espiral que cuelga entre radio y radio, anclajes desiguales y gotas de rocío
   if (z.t < 0.3) al = 1;   // cae ya tejida: sin fundido de entrada
-  const gr = z.r > 200, c = efEstHoja(gr ? 'telarana' : 'telaranita', gr ? 1280 : 640, (q, H) => {   // la pequeña lleva menos vueltas y la hebra más gorda, para que se lea en cualquier suelo
+  const gr = z.r > 200 || !!z.fina, c = efEstHoja(gr ? 'telarana' : 'telaranita', gr ? 1280 : 640, (q, H) => {   // la pequeña lleva menos vueltas y la hebra más gorda, para que se lea en cualquier suelo
     const n = gr ? 19 : 13, K = gr ? 17 : 8, A = [], D = []; for (let i = 0; i < n; i++) { A.push((i + 0.55 * (srnd(i, 3501) - 0.5)) * TAU / n); D.push(H * (0.86 + 0.11 * srnd(i, 3502))); }
     const T = new Path2D(), V = new Path2D(), F = new Path2D(), gotas = [];
     for (let i = 0; i < n; i++) {

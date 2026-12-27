@@ -182,35 +182,33 @@ function drawVerdeAir(cx, cy) {
 }
 
 // ---------------------------------------------------------------- ficha nueva: espalda y hombros enormes, cabeza pequeña delante
+function hkPelo(g) {   // melena corta y revuelta: tres vueltas de mechones que salen de la coronilla, cada uno con su cara a la luz
+  const r = g.r, [lx, ly] = fqLuz(g), ox = -r * 0.22, run = g.V ? g.V.run || 0 : 0;
+  ctx.save(); ctx.lineJoin = 'round'; hell(-r * 0.24, 0, r * 0.66, r * 0.82, 0, '#0d0e13');
+  for (const [n, R0, L, W, sal] of [[17, 0.5, 0.64, 0.3, 0], [12, 0.24, 0.6, 0.3, 40], [7, 0.02, 0.46, 0.27, 80]]) for (let i = 0; i < n; i++) {
+    const a = (i + 0.5 * (sal ? 1 : 0)) / n * TAU + (srnd(i, sal + 3) - 0.5) * 0.3, de = Math.cos(a) > 0.2, l = r * L * (0.82 + 0.36 * srnd(i, sal + 5)) * (de ? 0.72 : 1 + run * 0.08), c = Math.cos(a), q = Math.sin(a), cv = (srnd(i, sal + 7) > 0.5 ? 1 : -1) * 0.3, X = ox + c * r * R0, Y = q * r * R0 * 1.16, TX = X + Math.cos(a + cv * 0.5) * l, TY = Y + Math.sin(a + cv * 0.5) * l, w = r * W * 0.62, nx = -q * w, ny = c * w, mx = (X + TX) / 2 - q * cv * l * -0.35, my = (Y + TY) / 2 + c * cv * l * -0.35, li = clamp(0.42 + 0.5 * (c * lx + q * ly) + (srnd(i, sal + 9) - 0.5) * 0.24, 0, 1);
+    ctx.beginPath(); ctx.moveTo(X + nx, Y + ny); ctx.quadraticCurveTo(mx + nx, my + ny, TX, TY); ctx.quadraticCurveTo(mx - nx, my - ny, X - nx, Y - ny); ctx.closePath(); ctx.fillStyle = gzMix('#14161d', '#454b5e', li); ctx.fill(); ctx.strokeStyle = '#040507'; ctx.lineWidth = sal ? 0.9 : 1.5; ctx.stroke();
+    const e = -q * lx + c * ly > 0 ? 0.42 : -0.42; ctx.strokeStyle = `rgba(150,162,196,${0.12 + 0.5 * li})`; ctx.lineWidth = r * 0.045; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X + nx * e + c * l * 0.15, Y + ny * e + q * l * 0.15); ctx.quadraticCurveTo(mx + nx * e, my + ny * e, X + (TX - X) * 0.78, Y + (TY - Y) * 0.78); ctx.stroke();
+  }
+  ctx.restore();
+}
 HEROES.verde = { head: '#22c55e', suit: '#16a34a', line: '#052e16', fist: '#22c55e',
   back(g) {   // espalda ancha que asoma por detrás de los hombros
-    const r = g.r; hell(-r * 0.55, 0, r * 0.75, r * 1.3, 0, '#15803d', '#052e16', 2);
+    const r = g.r, [lx, ly] = fqLuz(g); hell(-r * 0.55, 0, r * 0.75, r * 1.3, 0, dvBola(-r * 0.5, 0, r * 1.3, lx, ly, ['#52cf7a', '#1c9147', '#0f6530', '#063a1a']), '#052e16', 2); ctx.strokeStyle = 'rgba(4,46,22,.55)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(-r * 1.25, 0); ctx.lineTo(-r * 0.7, 0); for (const s of [-1, 1]) { ctx.moveTo(-r * 1.16, s * r * 0.42); ctx.quadraticCurveTo(-r * 0.9, s * r * 0.62, -r * 0.62, s * r * 0.56); } ctx.stroke();   // surco y omóplatos
   },
   weapon(g) {   // antebrazos gruesos y puños enormes a los lados; el del golpe sale disparado hacia delante
-    const r = g.r, pun = Math.min(1, g.rc) * r * 1.1, sw = g.swing || 1;
+    const r = g.r, pun = Math.min(1, g.rc) * r * 1.1, sw = g.swing || 1, [lx, ly] = fqLuz(g);
     for (const s of [-1, 1]) { if (HAND_BUSY === 2 || HAND_BUSY === s) continue; const ext = s === sw ? pun : 0, fx = r * 0.7 + ext, fy = s * r * (1.08 - ext / r * 0.55);
       ctx.lineCap = 'round'; ctx.strokeStyle = '#052e16'; ctx.lineWidth = r * 0.66; ctx.beginPath(); ctx.moveTo(-r * 0.05, s * r * 0.95); ctx.lineTo(fx - r * 0.15, fy); ctx.stroke();
       ctx.strokeStyle = '#16a34a'; ctx.lineWidth = r * 0.52; ctx.stroke();
-      hell(fx, fy, r * 0.5, r * 0.44, 0, '#22c55e', '#052e16', 2);
+      hell(fx, fy, r * 0.5, r * 0.44, 0, dvBola(fx, fy, r * 0.5, lx, ly, ['#8ff0ac', '#2fcf68', '#17964a', '#0a5a2a']), '#052e16', 2);
       for (let k = 0; k < 4; k++) hcirc(fx + r * 0.34, fy + (k - 1.5) * r * 0.2, r * 0.11, '#4ade80', '#052e16', 1);   // nudillos
       ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.ellipse(fx - r * 0.12, fy - r * 0.16, r * 0.2, r * 0.1, -0.5, 0, TAU); ctx.fill(); }
   },
-  top(g) {   // melena negra revuelta que cubre la parte de atrás de la cabeza; flequillo de mechones hacia delante
-    const r = g.r;
-    ctx.fillStyle = '#111113'; ctx.strokeStyle = '#000'; ctx.lineWidth = 1.5; ctx.beginPath();
-    for (let k = 0; k <= 18; k++) { const b = Math.PI * 0.42 + k / 18 * Math.PI * 1.16, rr = r * (1.0 + (k % 2 ? -0.04 : 0.07)); ctx.lineTo(Math.cos(b) * rr - r * 0.05, Math.sin(b) * rr); }
-    for (let k = 0; k <= 6; k++) { const yy = r * 0.9 - k / 6 * r * 1.8; ctx.lineTo(r * (k % 2 ? 0.08 : 0.34) - Math.abs(yy) * 0.25, yy); }   // flequillo en punta
-    ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.strokeStyle = 'rgba(82,82,91,.7)'; ctx.lineWidth = 1; ctx.lineCap = 'round'; for (let k = 0; k < 6; k++) { const yy = (k - 2.5) * r * 0.28; ctx.beginPath(); ctx.moveTo(-r * 0.75 + Math.abs(yy) * 0.3, yy * 1.05); ctx.quadraticCurveTo(-r * 0.25, yy * 0.8, r * 0.1, yy * 0.75); ctx.stroke(); }   // mechones con brillo
-    ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, -r * 0.4, r * 0.3, r * 0.13, -0.4, 0, TAU); ctx.fill();
-  },
+  top(g) { hkPelo(g); },   // melena negra revuelta, a mechones
   face(g) {
     const r = g.r, ira = (g.o.pl ? g.o.pl.ira : g.o.ira) || 0, mad = ira > 50;
-    ctx.strokeStyle = '#052e16'; ctx.lineWidth = 3.2; ctx.lineCap = 'round';
-    for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.5, s * r * 0.06); ctx.lineTo(r * 0.64, s * r * 0.44); ctx.stroke(); }   // cejas en V
-    for (const s of [-1, 1]) {
-      if (mad) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45 + ira / 300; ctx.drawImage(rkGlowSpr(HK_G), r * 0.7 - 7, s * r * 0.26 - 7, 14, 14); ctx.restore(); }
-      hcirc(r * 0.71, s * r * 0.26, 2.3, mad ? '#ecfccb' : '#052e16');
-    }
+    if (mad) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.45 + ira / 300; for (const s of [-1, 1]) ctx.drawImage(rkGlowSpr(HK_G), r * 0.68 - 8, s * r * 0.3 - 8, 16, 16); ctx.restore(); }
+    fnEyes(g, { col: mad ? '#d9f99d' : '#5b8f1c', fwd: 0.7, size: 0.86, angry: mad ? 0.62 : 0.4, bw: 3, brow: '#0d0e13' }); ctx.strokeStyle = 'rgba(5,46,22,.8)'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(r * 0.56, -r * 0.07); ctx.lineTo(r * 0.7, -r * 0.05); ctx.moveTo(r * 0.56, r * 0.07); ctx.lineTo(r * 0.7, r * 0.05); ctx.stroke();   // ceño
     if (ira > 70) hrect(r * 0.84, -r * 0.22, 2.6, r * 0.44, '#f8fafc', '#052e16', 0.8, 1);   // dientes apretados
   } };

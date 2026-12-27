@@ -18,11 +18,19 @@ function blAura(g, x, y, R, k, t, big) {   // aura de llama: lenguas verdes que 
 // Sin las joyas doradas del Broly de Z: hombros enormes con volumen, collar de control con luces verdes, brazales oscuros, melena negra larga hacia atrás
 // (verde amarillenta y erizada en el súper saiyan legendario) y ojos blancos sin pupila al transformarse.
 function blLs(g) { return !!(g.o.pl && g.o.pl.lssj > 0); }
-function blHair(r, col, line, len, t, wild, strand) {   // melena: puntas cortas delante, larguísimas detrás
+function blHair(r, col, line, len, t, wild, strand, V) {   // melena: puntas cortas delante, larguísimas detrás
   ctx.beginPath(); const n = 13, open = 0.75;
   for (let i = 0; i <= n * 2; i++) { const a = open + (TAU - 2 * open) * i / (n * 2), back = (1 - Math.cos(a)) / 2, w = wild ? Math.sin(t * 22 + i * 1.9) * r * 0.06 : 0;
     const rr = i % 2 ? r * (0.8 + back * 0.15) : r * (0.9 + len * (0.1 + back * back * 1.3)) + w; ctx.lineTo(-r * 0.08 + Math.cos(a) * rr, Math.sin(a) * rr); }
-  ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 1.3; ctx.stroke();
+  ctx.closePath(); ctx.fillStyle = col; ctx.lineJoin = 'round'; ctx.fill(); ctx.strokeStyle = line; ctx.lineWidth = 1.7; ctx.stroke();
+  if (V) {   // cada mechón con dos caras (V = [luz x, luz y, claro, oscuro]) y otra corona de puntas más cortas encima
+    const pt = (i, k, q) => { const a = open + (TAU - 2 * open) * i / (n * 2), back = (1 - Math.cos(a)) / 2, w = wild ? Math.sin(t * 22 + i * 1.9) * r * 0.06 : 0, rr = (Math.abs(i % 2) === 1 ? r * (0.8 + back * 0.15) : r * (0.9 + len * (0.1 + back * back * 1.3)) + w) * k; return [-r * 0.08 + Math.cos(a) * rr, Math.sin(a) * rr]; };
+    for (const [k, o] of [[0.97, 0], [0.66, 1]]) for (let i = 2 - o; i <= n * 2 - 2; i += 2) {
+      const T = o ? [pt(i - 1, k), pt(i + 1, k)].reduce((A, B) => [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]) : pt(i, k), a = open + (TAU - 2 * open) * i / (n * 2), L = pt(i - 1, k * (o ? 0.62 : 0.98)), R = pt(i + 1, k * (o ? 0.62 : 0.98)), B = [-r * 0.08 + Math.cos(a) * r * (o ? 0.12 : 0.42), Math.sin(a) * r * (o ? 0.12 : 0.42)], li = Math.sin(a) * V[0] - Math.cos(a) * V[1];
+      if (o) { T[0] *= 1.12; T[1] *= 1.12; } hpoly([B, L, T], li > 0 ? V[2] : V[3]); hpoly([B, R, T], li > 0 ? V[3] : V[2]);
+    }
+    return;
+  }
   if (strand) { ctx.strokeStyle = strand; ctx.lineWidth = 1.7; ctx.lineCap = 'round';   // mechones: líneas claras hacia las puntas de atrás
     for (let i = 0; i < 7; i++) { const a = Math.PI + (i - 3) * 0.32, L = r * (0.5 + len * (0.5 + 0.4 * Math.cos((i - 3) * 0.5))); ctx.beginPath(); ctx.moveTo(-r * 0.1 + Math.cos(a) * r * 0.15, Math.sin(a) * r * 0.15); ctx.quadraticCurveTo(-r * 0.1 + Math.cos(a + 0.2) * L * 0.6, Math.sin(a + 0.2) * L * 0.6, -r * 0.1 + Math.cos(a) * L, Math.sin(a) * L); ctx.stroke(); } }
 }
@@ -47,11 +55,9 @@ function blHeroTop(g) {
   const r = g.r, ls = blLs(g), rg = g.o.pl ? blRage(g.o.pl) : 0;
   if (ls) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(rkGlowSpr(BL_G), -r * 2.2, -r * 1.7, r * 3.6, r * 3.4); ctx.restore();
-    blHair(r, '#bef264', '#4d7c0f', 0.85, g.t, true, 'rgba(77,124,15,.6)');
-    ctx.save(); ctx.scale(0.72, 0.72); blHair(r, '#ecfccb', 'rgba(0,0,0,0)', 0.6, g.t + 1, true); ctx.restore();   // brillo interior del pelo
+    const LZ = fqLuz(g); blHair(r, '#bef264', '#3b6109', 0.85, g.t, true, null, [LZ[0], LZ[1], '#ecfccb', '#94cf2a']);
   } else {
-    blHair(r, '#111827', '#000', 0.55 + rg * 0.2, g.t, rg > 0.7, '#4b5563');
-    ctx.save(); ctx.scale(0.75, 0.75); blHair(r, '#1f2937', 'rgba(0,0,0,0)', 0.35, g.t, false); ctx.restore();
+    const LZ = fqLuz(g); blHair(r, '#1a2030', '#020306', 0.55 + rg * 0.2, g.t, rg > 0.7, null, [LZ[0], LZ[1], '#3f4a63', '#141926']);
   }
 }
 function blHeroFace(g) {
