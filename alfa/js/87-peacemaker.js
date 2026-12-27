@@ -112,9 +112,9 @@ function pmEaglyState(z) {   // se llama una vez por fotograma (capa de suelo): 
   const dvT = t - st.dv; st.diving = dvT < 0.32; st.dvT = dvT;
   if (!st.hit && (dvT > 0.2 || d2(z.x, z.y, z.tx, z.ty) < 18 * 18)) {   // garras: arañazo, plumas, destello y a veces un chillido
     st.hit = true; const ha = Math.atan2(z.ty - st.sy, z.tx - st.sx);
-    rfx({ k: 'pmclaw', x: z.tx, y: z.ty, life: 0.5, a: ha }); rkGlow(z.tx, z.ty, 44, 0.16, '255,255,255');
+    rfx({ k: 'pmclaw', x: z.tx, y: z.ty, life: 0.6, a: ha }); rfx({ k: 'pmgolpe', x: z.tx, y: z.ty, life: 0.45, a: ha }); if (OPT.fx !== 'bajo') for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + rand(-0.3, 0.3); kjDust(z.tx + Math.cos(a) * 16, z.ty + Math.sin(a) * 16, rand(9, 15), rand(0.4, 0.65), Math.cos(a) * 90, Math.sin(a) * 90); } rkGlow(z.tx, z.ty, 44, 0.16, '255,255,255');
     rfx({ k: 'pmimp', x: z.tx, y: z.ty, life: 0.3, a: ha });
-    const nf = OPT.fx === 'bajo' ? 3 : 7; for (let i = 0; i < nf; i++) rfx({ k: 'pmfeather', x: z.tx, y: z.ty, z: 10, vz: rand(20, 60), g: 60, vx: rand(-110, 110), vy: rand(-110, 110), drag: 0.15, life: rand(0.8, 1.3), rot: Math.random() * TAU, vr: rand(-6, 6), w: Math.random() < 0.4 });
+    const nf = OPT.fx === 'bajo' ? 3 : 9; for (let i = 0; i < nf; i++) rfx({ k: 'pmfeather', x: z.tx, y: z.ty, z: 10, vz: rand(20, 60), g: 60, vx: rand(-110, 110), vy: rand(-110, 110), drag: 0.15, life: rand(0.8, 1.3), rot: Math.random() * TAU, vr: rand(-6, 6), w: Math.random() < 0.4 });
     if (Math.random() < 0.3) rfx({ k: 'pmword', x: z.tx, y: z.ty - 74, life: 0.7, w: ['¡CRAAA!', '¡SKRIII!', '¡KIII!'][(Math.random() * 3) | 0] });
     game.shake = Math.max(game.shake, 2);
   }
@@ -128,6 +128,7 @@ function pmEaglyState(z) {   // se llama una vez por fotograma (capa de suelo): 
   if (outro > 0) { x += Math.cos(st.a) * outro * outro * 380; y += Math.sin(st.a) * outro * outro * 380; alt += outro * 180; }   // y se va volando
   const vx = x - st.px, vy = y - st.py;
   if (vx * vx + vy * vy > 0.3) { let da = Math.atan2(vy, vx) - st.a; da = Math.atan2(Math.sin(da), Math.cos(da)); st.a += da * (st.diving ? 0.6 : 0.25); }
+  { const q = (st.env = (st.env === undefined ? 1 : st.env) + ((st.diving ? 0.3 : 1) - (st.env === undefined ? 1 : st.env)) * 0.3) * (1.3 + alt / 170) * 15, c = Math.cos(st.a), s = Math.sin(st.a), yy = y - alt * 0.3, T = st.tr || (st.tr = []); T.push([t, x + s * q - c * 26, yy - c * q - s * 26, x - s * q - c * 26, yy + c * q - s * 26, x - c * 32, yy - s * 32]); while (T.length && (t - T[0][0] > 0.62 || T[0][0] > t || T.length > 60)) T.shift(); }
   st.px = x; st.py = y; st.x = x; st.y = y; st.alt = alt; st.al = Math.min(1, el / 0.1) * (1 - outro * outro);
   return st;
 }
@@ -137,8 +138,19 @@ function pmEaglyShadow(z, cx, cy) {
   g.save(); g.globalAlpha = 0.32 * st.al * (0.4 + 0.6 * k); g.translate(sx + st.alt * 0.25, sy + st.alt * 0.45); g.rotate(st.a); g.scale(1.1 + st.alt / 200, 1.1 + st.alt / 200); g.fillStyle = '#000';
   g.beginPath(); g.ellipse(-1, 0, 13, 5.5, 0, 0, TAU); g.fill(); g.beginPath(); g.moveTo(5, 0); g.lineTo(-4, -(12 + 30 * flap)); g.lineTo(-12, -(8 + 26 * flap)); g.lineTo(-6, 0); g.lineTo(-12, 8 + 26 * flap); g.lineTo(-4, 12 + 30 * flap); g.closePath(); g.fill(); g.restore(); g.globalAlpha = 1;
 }
+// humo de exhibición: roja una punta, azul la otra y blanco en medio; se ensancha y se deshace detrás del águila
+const PM_HUMO = [[1, '#ef4444', 7], [3, '#3b82f6', 7], [5, '#ffffff', 6]];
+function pmHumo(g, st, cx, cy) {
+  const S = st.tr, n = S ? S.length : 0; if (n < 3) return; const t = game.t, T = S.map((p, i) => { const o = [p[0]], m = Math.min(4, i, n - 1 - i); for (let c = 1; c < 7; c++) { let v = 0; for (let d = -m; d <= m; d++) v += S[i + d][c]; o.push(v / (2 * m + 1)); } return o; }); g.save();   // la curva se suaviza con sus vecinos
+  for (const [j, col, w] of PM_HUMO) for (const [k, al] of OPT.fx === 'bajo' ? [[1.1, 0.42]] : [[2, 0.2], [1.25, 0.3], [0.55, 0.5]]) {
+    const A = [], B = []; for (let i = 0; i < n; i++) { const p = T[i], a = T[Math.max(0, i - 1)], b = T[Math.min(n - 1, i + 1)], dx = b[j] - a[j], dy = b[j + 1] - a[j + 1], L = Math.hypot(dx, dy) || 1, v = 1 - (t - p[0]) / 0.62, h = w * k * Math.sin(Math.PI * Math.min(1, v * 0.86 + 0.02)) ** 0.7 * Math.min(1, L / 5) * (1 + 0.22 * Math.sin(p[0] * 40 + j)); A.push([p[j] - cx - dy / L * h, p[j + 1] - cy + dx / L * h]); B.push([p[j] - cx + dy / L * h, p[j + 1] - cy - dx / L * h]); }
+    g.globalAlpha = al * st.al; g.fillStyle = col; g.beginPath(); for (const q of A) g.lineTo(q[0], q[1]); for (let i = n - 1; i >= 0; i--) g.lineTo(B[i][0], B[i][1]); g.fill();
+  }
+  g.restore();
+}
 function pmEaglyDraw(z, cx, cy) {
   const g = ctx, st = pmEaglyState(z), t = game.t, sx = st.x - cx, sy = st.y - cy - st.alt * 0.3, sc = 1.3 + st.alt / 170;
+  pmHumo(g, st, cx, cy);
   if (st.diving) {   // estela del picado: tres líneas de aire y plumillas
     g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#fff'; g.lineCap = 'round'; const fd = 1 - st.dvT / 0.32;
     for (let k = -1; k <= 1; k++) { g.globalAlpha = 0.55 * fd * (k ? 0.6 : 1); g.lineWidth = k ? 1.5 : 2.5; const ox = -Math.sin(st.a) * k * 10, oy = Math.cos(st.a) * k * 10, L = 70 - Math.abs(k) * 20; efPua(g, sx + ox - Math.cos(st.a) * 8, sy + oy - Math.sin(st.a) * 8, sx + ox - Math.cos(st.a) * L, sy + oy - Math.sin(st.a) * L); }
@@ -169,10 +181,11 @@ function drawPmAir(cx, cy) {
       if (o.t < o.d) continue; const ff = (o.t - o.d) / (o.life - o.d), p = rkOut(ff), r = 20 + (o.range - 20) * p, al = Math.min(1, ff * 12) * Math.min(1, (1 - ff) * 1.9) * (o.i ? 0.7 : 1), S = r * 2 * 512 / 480;
       g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = al * 0.5; g.drawImage(pmOndaSpr(o.arc, 1), -S / 2 + 3, -S / 2 + 5, S, S); g.globalAlpha = al; g.drawImage(pmOndaSpr(o.arc, 0), -S / 2, -S / 2, S, S); g.restore();
     } else if (o.k === 'pmclaw') {   // tres arañazos de garra
-      const p = Math.min(1, f * 6), al = 1 - Math.max(0, (f - 0.3) / 0.7) ** 1.5; g.save(); g.translate(x, y); g.rotate(o.a);
+      const p = Math.min(1, f * 6), al = 1 - Math.max(0, (f - 0.3) / 0.7) ** 1.5; g.save(); g.translate(x, y); g.rotate(o.a); g.scale(1.55, 1.55);
       for (let i = -1; i <= 1; i++) { const L = (i ? 21 : 27) * p, w = (i ? 3 : 4) * (1 - f * 0.5), y0 = i * 9; for (const [k, c, a] of [[1.7, '#3b0a0f', 0.85], [1, '#fff4e6', 1]]) { g.globalAlpha = al * a; g.fillStyle = c; g.beginPath(); g.moveTo(-27 - k, y0 + i * 2); g.quadraticCurveTo(L * 0.25, y0 + i * 6 - w * k, L + k * 2, y0 + i * 1.5); g.quadraticCurveTo(L * 0.25, y0 + i * 6 + w * k, -27 - k, y0 + i * 2); g.fill(); } }
       g.restore();
     } else if (o.k === 'pmfeather') { g.save(); g.translate(x, y - o.z); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = o.w ? '#f8fafc' : '#5b3a1e'; g.beginPath(); g.ellipse(0, 0, 6, 2, 0, 0, TAU); g.fill(); g.strokeStyle = o.w ? '#94a3b8' : '#1c1008'; g.lineWidth = 0.7; g.beginPath(); g.moveTo(-6, 0); g.lineTo(6, 0); g.stroke(); g.restore(); }
+    else if (o.k === 'pmgolpe') { g.save(); efImpacto(g, x, y, o.a, '#ffd9a8', f, 62, (o.x * 7 + o.y) & 63, true); g.restore(); }
     else if (o.k === 'pmimp') { const p = rkOut(f); g.save(); g.translate(x, y); g.rotate(o.a); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = '#fff'; for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + 0.3, r = 10 + 22 * p; g.beginPath(); g.moveTo(Math.cos(a - 0.12) * 6, Math.sin(a - 0.12) * 6); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); g.lineTo(Math.cos(a + 0.12) * 6, Math.sin(a + 0.12) * 6); g.fill(); } g.restore(); }
     else if (o.k === 'pmstar') { g.save(); g.translate(x, y); g.rotate(f * 6); const s = 6 * (1 - f * 0.5); g.globalAlpha = 1 - f * f; g.fillStyle = `rgb(${o.col})`; g.strokeStyle = 'rgba(15,23,42,.8)'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? s * 0.42 : s, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.closePath(); g.fill(); g.stroke(); g.restore(); }
     else if (o.k === 'pmword') { const s = rkBack(Math.min(1, f * 4)) * (o.big ? 1.6 : 1); g.save(); g.translate(x, y - f * 14); g.scale(s, s); g.globalAlpha = 1 - Math.max(0, (f - 0.6) / 0.4); g.font = '900 15px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#1e3a8a'; g.strokeText(o.w, 0, 0); g.fillStyle = '#fff'; g.fillText(o.w, 0, 0); g.restore(); }
