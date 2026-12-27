@@ -303,12 +303,14 @@ function drawPortal(cx, cy) {
   lgPortal(ctx, x, y, po.to, game.t, fade, 50, Math.min(po.t * 2.2, (po.life - po.t) * 2));   // 160-llegadas.js
   lgLetrero(x, y + 88, B.name, `${Math.ceil(po.life - po.t)} s`, lgColor(po.to), fade);
 }
+// punto del borde de la pantalla en esa dirección, por dentro de los paneles del marcador para no taparlos
+function bordeHud(a) { const c = Math.cos(a), s = Math.sin(a), ar = VH / 2 - Math.min(148, VH * 0.34), ab = VH / 2 - Math.min(160, VH * 0.36), l = VW / 2 - 58, k = Math.min(l / Math.max(1e-6, Math.abs(c)), (s < 0 ? ar : ab) / Math.max(1e-6, Math.abs(s))); return [VW / 2 + c * k, VH / 2 + s * k]; }
 // flecha en el borde de la pantalla que señala el portal
 function drawPortalArrow() {
   const po = game.portal; if (!po || !P) return;
   const x = po.x - cam.x, y = po.y - cam.y;
   if (x > 0 && y > 0 && x < VW && y < VH) return;
-  const a = Math.atan2(y - VH / 2, x - VW / 2), ex = clamp(VW / 2 + Math.cos(a) * VW, 62, VW - 62), ey = clamp(VH / 2 + Math.sin(a) * VH, 110, VH - 110);
+  const a = Math.atan2(y - VH / 2, x - VW / 2), [ex, ey] = bordeHud(a);
   lgFlecha(ex, ey, a, po);   // 160-llegadas.js
 }
 // un jugador cae: en el modo online reaparece a los 10 s junto a su compañero; si caen todos, se acaba la partida

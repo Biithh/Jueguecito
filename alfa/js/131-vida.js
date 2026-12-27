@@ -43,8 +43,8 @@ function vdTick(Q) {   // una vez por fotograma y jugador
   V.cl = clamp(V.cl, -0.7, 0.7); V.sh = clamp(V.sh, -0.4, 0.4);
   const rc = Q.recoil || 0;
   const melee = Q.c.kind === 'melee', swung = melee && Q.swing !== V.sw; V.sw = Q.swing;   // cada golpe cambia de lado (P.swing)
-  if (swung || rc > V.rc + 0.25) { if (melee) { V.atk = 0; V.tw = Q.swing || 1; } else V.kick = Math.max(V.kick, Math.min(1, rc)); }
-  V.rc = rc; V.kick = Math.max(0, V.kick - left * 8); V.atk += left;
+  if (swung || rc > V.rc + 0.25) { if (melee) { V.atk = 0; V.tw = Q.swing || 1; } else { V.kick = Math.max(V.kick, Math.min(1, rc)); if (VD_MANO.has(Q.c.id)) { V.at2 = 0; V.tm = -(V.tm || 1); } } }
+  V.rc = rc; V.kick = Math.max(0, V.kick - left * 8); V.atk += left; V.at2 = (V.at2 === undefined ? 9 : V.at2) + left;
   if (Q.hp < V.hp - 0.5 && Q.hurtCd > 0) V.hit = 1; V.hp = Q.hp; V.hit = Math.max(0, V.hit - left * 5.5);
   return V;
 }
@@ -55,7 +55,7 @@ function vdOnda(V) { const s = Math.sin(V.ph); return V.S && V.S.seco ? clamp(s 
 function vdAlto(V, t) { const S = V.S; if (!S) return 0; const q = 1 - 0.75 * V.oc; return (S.hop ? S.hop * Math.abs(Math.sin(V.ph)) * V.m * q : 0) + (V.h > 0.02 ? V.h * (14 + 2 * Math.sin(t * 2.3) * q) : 0); }
 function vdGiro(V) { return V.S && V.S.gi ? V.S.gi * vdOnda(V) * V.m * (1 - 0.7 * V.oc) : 0; }
 function vdBody(Q, V) {
-  const busy = Q.anim || Q.breath || Q.windup || Q.kiCharge ? 0 : 1, a = Q.angle, k = vdAtk(V) * busy, push = k * 5.5 - V.kick * 2.4 * busy, R = VD_B;
+  const busy = Q.anim || Q.breath || Q.windup || Q.kiCharge ? 0 : 1, a = Q.angle, k = vdAtk(V) * busy, push = k * 5.5 - V.kick * 3.2 * busy, R = VD_B;
   R.dx = Math.cos(a) * push + V.vx * 0.0055 * busy; R.dy = Math.sin(a) * push + V.vy * 0.0055 * busy;
   if (V.S && V.S.la && V.m > 0.02) { const l = V.S.la * vdOnda(V) * V.m * (1 - 0.7 * V.oc), v = V.sp || 1; R.dx -= V.vy / v * l; R.dy += V.vx / v * l; }   // balanceo hacia los lados del rumbo
   const run = clamp((V.sp - 430) / 700, 0, 1);   // embestidas y vuelos: se estira en la dirección en la que va
@@ -63,12 +63,20 @@ function vdBody(Q, V) {
   if (V.hit > 0) { const q = V.hit * V.hit; R.sx *= 1 - q * 0.1; R.sy *= 1 - q * 0.1; R.dx += Math.sin(V.t * 95) * q * 2.4; R.dy += Math.cos(V.t * 83) * q * 1.6; }
   return R;
 }
+// Quien ataca con las manos desnudas adelanta la palma en cada tiro, una y luego la otra; y los tiros nacen de la mano, del cañón o de la punta del bastón (solo dibujo)
+const VD_MANO = new Set('armadura claude chatgpt grok gemini copilot perplexity metaai psiquico embaucador hechicero infinito glacial reyhielo zane bakugo piccolo saltarin gambito mrbeast balatro escarcha aang guerrero vegeta prodigio shinobi mono conejo caos huesos jardinero aracnido madeline gunter sombra tahur lich mago'.split(' '));
+const VD_CANON = { angel: -0.85, doraemon: 0.9 };   // arma en una sola mano: a qué lado sale el tiro
+function vdLado(Q) { const c = Q && Q.c; if (!c || !(VD_CANON[c.id] || VD_MANO.has(c.id))) return 0; const V = Q._vd ? vdTick(Q) : null; const k = VD_CANON[c.id] !== undefined ? VD_CANON[c.id] : V && VD_MANO.has(c.id) ? 0.5 * (V.tm || 1) : 0; return k * (c.r || 16) * VIS_SCALE; }
+function balaLado(b) {   // la bala sale de la mano y enseguida se mete en su línea
+  if (b._ld === undefined) { const Q = b.o || P; b._ld = Q && !Q.breath && Math.abs(b.x - Q.x) + Math.abs(b.y - Q.y) < 90 ? vdLado(Q) : 0; b._lt = game.t; }
+  return b._ld ? b._ld * Math.max(0, 1 - (game.t - b._lt) / 0.16) : 0;
+}
 const VD_B = { dx: 0, dy: 0, sx: 1, sy: 1, sa: 0 };
 // postura para drawHero: los retratos y clones sin jugador usan un ciclo sencillo
 const VD_0 = { pie: 1, br: 1, h: 0, oc: 0, m: 0, ph: 0, fx: 1, fy: 0, cl: 0, sh: 0, tw: 1, k: 0, run: 0, pl: false };
 function vdPose(o) {
   const V = o.pl && !o.preview ? o.pl._vd : null, t = o.t || 0;
   if (!V) { VD_0.m = o.moving ? 1 : 0; VD_0.ph = t * 13; VD_0.fx = 1; VD_0.fy = 0; VD_0.cl = Math.sin(t * 1.7) * 0.05; VD_0.sh = 0; VD_0.k = 0; VD_0.run = o.moving ? 0.5 : 0; VD_0.pl = false; return VD_0; }
-  V.k = o.pl.anim ? 0 : vdAtk(V); V.run = Math.min(1, V.sp / 300); V.pl = true; return V;
+  V.k = o.pl.anim ? 0 : vdAtk(V); V.mk = o.pl.anim || !(V.at2 < 0.26) ? 0 : V.at2 < 0.04 ? 0.55 + V.at2 * 11 : (1 - (V.at2 - 0.04) / 0.22) ** 1.6; V.run = Math.min(1, V.sp / 300); V.pl = true; return V;
 }
 function vdBlink(o) { const t = (o.t || 0) + ((o.pl && o.pl.pi) || 0) * 1.3, u = (t % 3.4) / 0.13; return u < 1 ? 1 - Math.sin(u * Math.PI) * 0.9 : 1; }   // 1 = ojo abierto

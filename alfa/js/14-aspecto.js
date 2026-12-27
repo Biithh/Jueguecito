@@ -26,7 +26,8 @@ function heyes(r, o, col, size, fwd, gap) {
   }
 }
 let HAND_BUSY = 0;   // manos que ya dibuja el gesto o el rayo (0 ninguna, 1 la derecha, -1 la izquierda, 2 las dos): lo pone drawHero con fnBusy (132-fichas.js)
-function hhand(x, y, col, line, sz) { if (HAND_BUSY === 2 || (HAND_BUSY && HAND_BUSY * y > 0)) return; hcirc(x, y, sz || 4, col, line || 'rgba(0,0,0,.55)', 1.2); }
+let HH_V = null, HH_R = 16;   // gesto de disparo a mano limpia (131-vida.js)
+function hhand(x, y, col, line, sz) { if (HAND_BUSY === 2 || (HAND_BUSY && HAND_BUSY * y > 0)) return; if (HH_V && HH_V.tm * y > 0) { x += HH_R * 0.72 * HH_V.mk; y *= 1 - 0.32 * HH_V.mk; sz = (sz || 4) * (1 + 0.16 * HH_V.mk); } hcirc(x, y, sz || 4, col, line || 'rgba(0,0,0,.55)', 1.2); }
 
 const HEROES = {
   recluta: { head: SKIN.medio, suit: '#4d7c0f', line: '#1a2e05',
@@ -529,7 +530,8 @@ Object.assign(HEROES, {
       for (const s2 of [-1, 1]) { ctx.save(); ctx.rotate(Math.PI + s2 * (0.95 + fl) * Math.min(1.25, open)); for (let k = 0; k < 4; k++) { const L = (r * 1.7 + k * 6) * open; hpoly([[0, s2 * 2], [L, s2 * (3 + k * 4)], [L * 0.8, s2 * (10 + k * 4)]], k % 2 ? '#fde68a' : '#fef9c3', '#ca8a04', 0.8); } ctx.restore(); }
       if (vk) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; hcirc(0, 0, r * 2.2, 'rgba(253,224,71,.12)'); ctx.restore(); } },
     weapon(g) { const b = g.rc * 3; ctx.save(); ctx.translate(4, g.r * 0.8); if (!hArma('baculo', 15, 0, 44)) { hrect(0, -1.5, 28, 3, '#f8fafc', '#a16207', 0.8, 1); hcirc(29, 0, 4.5, '#fde047', '#a16207', 1); hpoly([[25, -2], [31, -7], [30, -1]], '#fef9c3'); hpoly([[25, 2], [31, 7], [30, 1]], '#fef9c3'); } ctx.restore();
-      if (!hArma('pistola', 15 - b, -g.r * 0.85, 19)) { hrect(8 - b, -g.r * 0.85 - 2, 11, 4, '#e5e7eb', '#a16207', 0.8, 1); } hhand(7, -g.r * 0.8, '#f8fafc', '#a16207'); hhand(4, g.r * 0.8, '#f8fafc', '#a16207'); },
+      ctx.save(); ctx.translate(9 - b * 1.8, -g.r * 0.85); ctx.rotate(-0.42 * g.rc); if (!hArma('pistola', 8, 0, 21)) hrect(1, -2, 11, 4, '#e5e7eb', '#a16207', 0.8, 1); ctx.restore(); hhand(7 - b * 1.8, -g.r * 0.8, '#f8fafc', '#a16207');   // la pistola da un tirón hacia atrás
+      hhand(4, g.r * 0.8, '#f8fafc', '#a16207'); },
     top(g) { const r = g.r; hell(-r * 0.3, 0, r * 0.6, r * 0.82, 0, '#fde047', '#ca8a04', 1); hell(-r * 1.0, 0, r * 0.42, r * 0.2, 0, '#facc15', '#ca8a04', 1); hpoly([[r * 0.0, -r * 0.85], [r * 0.45, -r * 0.45], [r * 0.05, -r * 0.35]], '#facc15'); hpoly([[r * 0.0, r * 0.85], [r * 0.45, r * 0.45], [r * 0.05, r * 0.35]], '#facc15');
       ctx.save(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(-r * 0.1, 0, r * 0.95, Math.PI * 0.6, Math.PI * 1.4); ctx.stroke(); ctx.restore(); },
     face(g) { heyes(g.r, g.o, '#2563eb', 2.2, 0.45, 0.3); } },
@@ -592,9 +594,10 @@ Object.assign(HEROES, {
     face(g) { heyes(g.r, g.o, '#0b0d10', 1.6, 0.6, 0.28); } },
   doraemon: { head: '#1e9bd7', suit: '#1e9bd7', line: '#0b3954', fist: '#f8fafc',   // vista desde arriba: frente detrás, barbilla delante; ojos grandes juntos, nariz roja, bigotes y collar con cascabel
     back(g) { const r = g.r; hell(-r * 0.35, 0, r * 0.75, r * 0.9, 0, '#1e9bd7', '#0b3954', 1.5); hell(-r * 0.15, 0, r * 0.45, r * 0.62, 0, '#f8fafc'); },   // el cuerpo y la barriga blanca asoman por detrás
-    weapon(g) { const r = g.r, b = g.rc * 3;
-      hrect(4 - b, r * 0.62, 20, 10, '#9ca3af', '#374151', 1.4, 4); hrect(20 - b, r * 0.62 - 1, 5, 12, '#6b7280', '#374151', 1.2, 2); hcirc(24 - b, r * 0.62 + 5, 2.6, '#111827');   // cañón de aire
-      hcirc(5 - b, r * 0.62 + 5, 5.2, '#f8fafc', '#64748b', 1.2); hcirc(9, -r * 0.8, 5.2, '#f8fafc', '#64748b', 1.2); },   // manos redondas blancas
+    weapon(g) { const r = g.r, b = g.rc * 7, q = 1 + g.rc * 0.22;   // el cañón recula y se hincha al soltar el aire
+      ctx.save(); ctx.translate(0, r * 0.62 + 5); ctx.rotate(g.rc * 0.16); ctx.scale(1, q); ctx.translate(0, -r * 0.62 - 5);
+      hrect(4 - b, r * 0.62, 20, 10, '#9ca3af', '#374151', 1.4, 4); hrect(20 - b, r * 0.62 - 1, 5, 12, '#6b7280', '#374151', 1.2, 2); hcirc(24 - b, r * 0.62 + 5, 2.6, '#111827'); ctx.restore();   // cañón de aire
+      hcirc(5 - b, r * 0.62 + 5, 5.2, '#f8fafc', '#64748b', 1.2); hcirc(9 - g.rc * 4, -r * (0.8 + 0.1 * g.rc), 5.2, '#f8fafc', '#64748b', 1.2); },   // manos redondas blancas
     top(g) { const r = g.r; hcirc(0, 0, r * 0.98, '#1e9bd7', '#0b3954', 1.6); hcirc(r * 0.2, 0, r * 0.8, '#ffffff', '#94a3b8', 0.8); },   // cabeza azul y la cara blanca
     face(g) { const r = g.r;
       ctx.strokeStyle = '#111827'; ctx.lineWidth = 0.9; for (const s2 of [-1, 1]) for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(r * 0.6 + i * r * 0.08, s2 * r * 0.34); ctx.lineTo(r * 0.62 + i * r * 0.17, s2 * r * 0.72); ctx.stroke(); }   // bigotes en las mejillas, sin tocar los ojos
@@ -881,14 +884,14 @@ function drawHero(c, x, y, a, o) {
   for (const s of [-1, 1]) { const q = 1 + breath * 0.035; hell(-3 - stp * s * r * 0.17 * V.m * V.br, s * r * (0.9 + breath * 0.018), r * 0.48 * q, r * 0.4 * q, 0, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.suit, H.line, 2); if (H.pad && !hurt) H.pad(g, s); }
   ctx.restore();
   ctx.save(); ctx.translate(-Math.abs(stp) * 0.7 * V.m + breath * 0.5, stp * 1.1 * V.m);   // las manos acompañan el paso
-  HAND_BUSY = fnBusy(o.pl);
+  HAND_BUSY = fnBusy(o.pl); HH_V = V.mk > 0.01 && V.pl ? V : null; HH_R = r;
   if (o.tend) { }   // tendido: las manos y el arma van aparte
   else if (c.kind === 'strum') { ctx.restore(); ctx.restore(); drawGuitar(x, y, a, g.rc); ctx.save(); ctx.save(); ctx.translate(x, y); ctx.rotate(a); hhand(8, -r * 0.6, SKIN.claro); hhand(18, 7, SKIN.claro); }
   else if (H.weapon && !(o.pl && o.pl.anim && o.pl.anim.k === 'slash' && c.id === 'kai' && artGet('fx-filos')) && !(o.pl && o.pl.anim && o.pl.anim.k === 'slam' && SLAM_W[c.id] && SLAM_W[c.id] !== 'fist')) {   // durante el martillazo el arma está en la mano levantada
     const hs = o.big && o.pl ? heldSwingRot(o.pl) : null;   // el arma de la mano barre con el golpe
     if (hs && hs.no) { } else if (hs) { ctx.save(); ctx.rotate(hs.rot); if (hs.av) ctx.translate(hs.av, 0); ctx.scale(hs.sc, hs.sc); FN_HS = hs; H.weapon(g); FN_HS = null; ctx.restore(); } else H.weapon(g);
   }
-  HAND_BUSY = 0; ctx.restore(); ctx.restore();
+  HAND_BUSY = 0; HH_V = null; ctx.restore(); ctx.restore();
   // cabeza con volumen (la luz viene siempre de arriba a la izquierda)
   const hs = H.hs || 1, rh = r * hs;   // H.hs < 1: cabeza algo más pequeña para que se vean el traje y los hombros
   if (!H.sinBola) { hcirc(x, y, rh, hurt ? '#fca5a5' : gold && !H.gold ? '#facc15' : H.head);
@@ -2414,7 +2417,7 @@ function render() {
   jdCuerpo(cx, cy);   // el jefe que acaba de caer
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));
-  for (const b of bullets) asP(b.o || P, () => drawBullet(b, cx, cy + balaAlto(b)));
+  for (const b of bullets) asP(b.o || P, () => { const l = balaLado(b), v = l ? Math.hypot(b.vx, b.vy) || 1 : 1; drawBullet(b, cx + b.vy / v * l, cy + balaAlto(b) - b.vx / v * l); });
   for (const b of ebullets) {
     const x = b.x - cx, y = b.y - cy;
     if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue;
@@ -3139,16 +3142,17 @@ function drawHud() {
   ctx.textAlign = 'center';
   if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else {
   const est = hudEst(), tw = est ? 230 : 260, tx = est ? VW - 14 - tw / 2 : VW / 2;
-  panel(tx - tw / 2, 18, tw, 60);
+  const vj = !est && game.boss && !game.boss.dead ? HUD_FASE.a : 1; ctx.save(); ctx.globalAlpha = vj < 0.98 ? vj * 0.7 : 1; panel(tx - tw / 2, 18, tw, 60); ctx.restore();   // el jefe asoma por detrás: también el reloj deja ver
+  const con = (tx2, y2, m) => { if (vj < 0.98) { ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(12,8,24,.9)'; ctx.strokeText(tx2, tx, y2, m); ctx.restore(); } ctx.fillText(tx2, tx, y2, m); };
   ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
-  ctx.fillText(fmtTime(game.t), tx, 44);
+  con(fmtTime(game.t), 44);
   ctx.font = est ? '600 15.5px Segoe UI, sans-serif' : '13px Segoe UI, sans-serif';
   let sub;
   if (game.phase === 'fight') { ctx.fillStyle = '#8e98a6'; sub = `Oleada ${game.wave} · descanso en ${Math.ceil(game.phaseT)} s`; }
   else if (game.phase === 'rest') { ctx.fillStyle = '#4ade80'; sub = `Descanso · oleada ${game.wave + 1} en ${Math.ceil(game.phaseT)} s`; }
   else if (game.phase === 'lab') { ctx.fillStyle = '#38bdf8'; sub = `Laboratorio · ${enemies.filter(e => !e.dead).length} enemigos`; }
   else { ctx.fillStyle = '#c084fc'; sub = `Oleada ${game.wave} · ¡derrota al jefe!`; }
-  ctx.fillText(sub, tx, 61, tw - 14);
+  con(sub, 61, tw - 14);
   if (game.phase === 'fight' || game.phase === 'rest') { const f = clamp(game.phaseT / (HUD_FASE.k === game.phase + game.wave ? HUD_FASE.m : (HUD_FASE.k = game.phase + game.wave, HUD_FASE.m = Math.max(1, game.phaseT))), 0, 1), rest = game.phase === 'rest'; ctx.fillStyle = 'rgba(255,255,255,.1)'; rrect(tx - tw / 2 + 14, 70, tw - 28, 3, 1.5); ctx.fill(); ctx.fillStyle = rest ? '#4ade80' : '#ffc84a'; rrect(tx - (tw / 2 - 14) * f, 70, (tw - 28) * f, 3, 1.5); ctx.fill(); }   // lo que queda de oleada: se cierra hacia el centro
   if (game.boss && !game.boss.dead) {
     const w = est ? VW - 114 : VW < 900 ? Math.min(520, VW - 40) : Math.min(520, VW - 580), x = est ? 96 : VW / 2 - w / 2, y = est ? (by > 100 ? by + 6 : 118) : 86, xm = x + w / 2;   // sin pisar las barras del personaje

@@ -35,14 +35,14 @@ function frHeroBack(g) {
   ctx.strokeStyle = '#d4a017'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(r * 0.15, -r * 0.98); ctx.quadraticCurveTo(-r * 1.05, -r * 1.12, -r * 1.12, 0); ctx.quadraticCurveTo(-r * 1.05, r * 1.12, r * 0.15, r * 0.98); ctx.stroke();   // ribete dorado
 }
 function frHeroWeapon(g) {   // bastón claro con la media luna dorada y la gema roja
-  const r = g.r, b = g.rc * 3;
+  const r = g.r, k = g.rc * (2 - g.rc), b = k * 8; ctx.save(); ctx.rotate(-0.2 * k);   // estocada corta del bastón: la gema se enciende
   ctx.lineCap = 'round'; ctx.strokeStyle = '#4b3a2a'; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(-r * 0.4, r * 0.85); ctx.lineTo(r * 1.95 + b, r * 0.6); ctx.stroke();
   ctx.strokeStyle = '#e7dcc6'; ctx.lineWidth = 2.8; ctx.stroke();
   const hx = r * 2.15 + b, hy = r * 0.58;
   ctx.strokeStyle = '#b8860b'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.arc(hx, hy, r * 0.42, -2.3, 2.3); ctx.stroke(); ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6; ctx.drawImage(rkGlowSpr('239,68,68'), hx - 9, hy - 9, 18, 18); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.4 * k; { const z = 9 + 9 * k; ctx.drawImage(rkGlowSpr(k > 0.05 ? '255,190,170' : '239,68,68'), hx - z, hy - z, z * 2, z * 2); } ctx.restore();
   hcirc(hx, hy, r * 0.2, '#dc2626', '#450a0a', 1); hcirc(hx - 1, hy - 1, r * 0.07, '#fecaca');
-  hhand(8 + b, r * 0.66, '#f6dcc8', '#a07a64', 3.8); hhand(2, -r * 0.78, '#f6dcc8', '#a07a64', 3.8);
+  hhand(8 + b, r * 0.66, '#f6dcc8', '#a07a64', 3.8); ctx.restore(); hhand(2, -r * 0.78, '#f6dcc8', '#a07a64', 3.8);
 }
 function frHeroTop(g) {   // pelo blanco con raya, orejas de elfa y pendientes rojos
   const r = g.r;
@@ -75,13 +75,13 @@ function frShoot() {
 }
 AIB.frzolt = {
   draw(b, x, y, a) {
-    const g = ctx, ux = Math.cos(a), uy = Math.sin(a), L = 34;
-    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-    g.globalAlpha = 0.18; g.strokeStyle = `rgb(${FR_C})`; g.lineWidth = 3; g.beginPath(); g.moveTo(x - ux * L * 2, y - uy * L * 2); g.lineTo(x, y); g.stroke();
-    g.globalAlpha = 0.45; g.strokeStyle = `rgb(${FR_C})`; g.lineWidth = 9; g.beginPath(); g.moveTo(x - ux * L, y - uy * L); g.lineTo(x + ux * 4, y + uy * 4); g.stroke();
-    g.globalAlpha = 1; g.strokeStyle = '#ffffff'; g.lineWidth = 3.2; g.stroke();
-    g.drawImage(rkGlowSpr(FR_W), x - 9, y - 9, 18, 18);
-    g.restore();
+    const g = ctx, t = game.t, S = efEstHoja('frzolt', 256, (q, H) => {   // lanza de maná: punta afilada, cuerpo blanco y filo violeta que se deshilacha en la cola
+      q.scale(H / 60, H / 60); const F = (w, x0, x1) => { q.beginPath(); q.moveTo(x1, 0); q.bezierCurveTo(x1 - 16, -w, x1 - 34, -w * 0.95, x0, -w * 0.12); q.lineTo(x0, w * 0.12); q.bezierCurveTo(x1 - 34, w * 0.95, x1 - 16, w, x1, 0); q.closePath(); q.fill(); };
+      q.fillStyle = 'rgba(92,72,190,.55)'; F(9.5, -52, 27); q.fillStyle = '#b9b2ff'; F(7, -46, 25); q.fillStyle = '#ffffff'; F(4.4, -34, 23);
+    });
+    g.save(); g.translate(x, y); g.rotate(a); g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.55; g.drawImage(rkGlowSpr(FR_C), -46, -13, 70, 26); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.drawImage(S, -40, -24 - 1.5 * Math.sin(t * 40), 72, 48 + 3 * Math.sin(t * 40));
+    g.lineCap = 'round'; g.strokeStyle = '#efeaff'; g.lineWidth = 1.3; g.globalAlpha = 0.8; for (const s of [-1, 1]) { g.beginPath(); for (let k = 0; k <= 10; k++) { const X = 8 - k * 5; g.lineTo(X, s * Math.sin(X * 0.13 + t * 26) * (3 + k * 0.45)); } g.stroke(); }   // dos hilos de maná que la trenzan
+    g.restore(); g.globalAlpha = 1;
   },
   hit(b, e) { const a = Math.atan2(b.vy, b.vx); rkSparks(e.x, e.y, 3, 240, FR_W, a, 0.6); rkRing(e.x, e.y, 3, e.r + 10, 0.18, 2, FR_C, 0); rfx({ k: 'frstar', x: e.x, y: e.y, life: 0.2, s: 10 }); },
 };

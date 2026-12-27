@@ -950,7 +950,7 @@ function drawStones(cx, cy) {   // gemas en el mapa con su rayo de luz, y flecha
       ctx.restore();
       ctx.save(); ctx.translate(x, y + bob); ctx.rotate(game.t); ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.beginPath(); for (let k = 0; k < 6; k++) { const a = k * TAU / 6; ctx.lineTo(Math.cos(a) * 9, Math.sin(a) * 11); } ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
     } else if (me && me.c.id === 'thanos') {
-      const a = Math.atan2(st.y - me.y, st.x - me.x), ex = clamp(VW / 2 + Math.cos(a) * VW, 30, VW - 30), ey = clamp(VH / 2 + Math.sin(a) * VH, 90, VH - 150);
+      const a = Math.atan2(st.y - me.y, st.x - me.x), [ex, ey] = bordeHud(a);
       ctx.save(); ctx.translate(ex, ey); ctx.rotate(a); ctx.fillStyle = col; ctx.globalAlpha = 0.6 + 0.3 * Math.sin(game.t * 5); ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(-8, -9); ctx.lineTo(-8, 9); ctx.closePath(); ctx.fill(); ctx.restore();
     }
   }

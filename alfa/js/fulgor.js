@@ -1476,7 +1476,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      const [c,h]=e.p,o=sat((1-f)*1.75),r=e.r;
      at(e.x,e.y,0);
      if(e.s===3){
-       ctx.save();ctx.rotate(e.a);ctx.translate(24,0);
+       ctx.save();ctx.rotate(e.a);if(e._l===undefined)e._l=vdLado(e.q);ctx.translate(24,e._l);
        const tiro=boca.has(e.id)?boca.get(e.id):(boca.set(e.id,(CHARS.find(q=>q.id===e.id)||{}).kind!=='melee'),boca.get(e.id)),hoja=artGet('fx-boca');
        if(!hoja)star(0,0,r*(1-f)*.56,c,.58*o,e.salt);else if(tiro)efBoca(ctx,-3,0,0,c,Math.min(1,f*1.25),60);   // fogonazo con cuerpo; los de cuerpo a cuerpo ya llevan su tajo
        sparks(44,f,c,h,.6*o,few?2:4,e.salt,1.9);ctx.restore()

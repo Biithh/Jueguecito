@@ -9,10 +9,14 @@ const DR_B = '14,165,233', DR_W = '240,249,255', DR_R = '239,68,68', DR_Y = '250
 // ---------------------------------------------------------------- cañón de aire (básico): un anillo de aire que avanza
 function drawDrAir(b, x, y, a) {
   const g = ctx, ph = (game.t * 14 + (b._dr || (b._dr = Math.random() * 6))) % 1;
-  if (!b._mz) { b._mz = 1; rkRing(b.x, b.y, 2, 18, 0.15, 2.5, DR_W, 0); }   // fogonazo de aire al salir del cañón
+  const R = b.r, S = efEstHoja('draire', 128, (q, H) => {   // rosco de aire: anillo grueso visto de canto, blanco por delante y azul por detrás
+    q.scale(H / 20, H / 20); q.lineCap = 'round'; for (const [w, col] of [[7.4, 'rgba(38,120,190,.55)'], [5.4, '#8fd3f7'], [3, '#e6f7ff'], [1.2, '#ffffff']]) { q.strokeStyle = col; q.lineWidth = w; q.beginPath(); q.ellipse(0, 0, 6.2, 14, 0, 0, TAU); q.stroke(); }
+    q.strokeStyle = 'rgba(38,120,190,.5)'; q.lineWidth = 1; for (let i = 0; i < 9; i++) { const b2 = i * TAU / 9; q.beginPath(); q.moveTo(Math.cos(b2) * 4, Math.sin(b2) * 11.6); q.quadraticCurveTo(Math.cos(b2 + 0.2) * 7, Math.sin(b2 + 0.2) * 14, Math.cos(b2 + 0.32) * 8.2, Math.sin(b2 + 0.32) * 16); q.stroke(); }
+  }), cr = b._dn === undefined ? (b._dn = game.t, 0) : Math.min(1, (game.t - b._dn) / 0.12), z = R * (0.9 + 1.0 * cr);
   g.save(); g.translate(x, y); g.rotate(a);
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; g.drawImage(rkGlowSpr(DR_W), -b.r * 3.5, -b.r * 1.6, b.r * 4, b.r * 3.2); g.globalCompositeOperation = 'source-over';
-  for (let i = 0; i < 3; i++) { const q = (ph + i / 3) % 1, rx = b.r * (0.35 + q * 0.5), ry = b.r * (0.9 + q * 0.7); g.globalAlpha = 0.85 * (1 - q); g.strokeStyle = i % 2 ? '#e0f2fe' : '#7dd3fc'; g.lineWidth = 2.5 * (1 - q) + 0.8; g.beginPath(); g.ellipse(-q * b.r * 2.2, 0, rx, ry, 0, -Math.PI / 2, Math.PI / 2); g.stroke(); }
+  g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.4; g.drawImage(rkGlowSpr(DR_W), -R * 3.5, -R * 1.6, R * 4, R * 3.2); g.globalCompositeOperation = 'source-over';
+  for (let i = 0; i < 3; i++) { const q = (ph + i / 3) % 1, y2 = (i - 1) * R * 0.75; g.globalAlpha = 0.7 * (1 - q); g.strokeStyle = i % 2 ? '#ffffff' : '#9ddcfb'; g.lineWidth = 2.2 * (1 - q) + 0.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(-R * (0.8 + q * 1.4), y2); g.quadraticCurveTo(-R * (1.5 + q * 1.6), y2 + R * 0.35 * Math.sin(q * 6 + i), -R * (2.3 + q * 1.8), y2 * 0.5); g.stroke(); }   // vetas de aire que arrastra
+  g.globalAlpha = 0.95; const pu = 1 + 0.08 * Math.sin(ph * TAU); g.drawImage(S, -z, -z * pu, z * 2, z * 2 * pu);
   g.restore(); g.globalAlpha = 1;
 }
 function drAirHit(b, e) {   // ¡pum! onda de aire, polvo y rayitas de viento

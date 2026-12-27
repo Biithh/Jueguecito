@@ -21,7 +21,7 @@ const IR_TRACK = [];
 function irShotsTick() {
   for (const b of bullets) if ((b.style === 'plasma' || b.style === 'missile') && !b._ir && irOwn(b)) {
     b._ir = 1; IR_TRACK.push(b); const a = Math.atan2(b.vy, b.vx);
-    if (b.style === 'plasma') { const y0 = b.y - balaAlto(b); rfx({ k: 'irpalm', x: b.x, y: y0, a, life: 0.14 }); rkGlow(b.x, y0, 22, 0.1, IR_C); }
+    if (b.style === 'plasma') { const l = balaLado(b), y0 = b.y - balaAlto(b) + Math.cos(a) * l, x0 = b.x - Math.sin(a) * l; rfx({ k: 'irpalm', x: x0, y: y0, a, life: 0.14 }); rkGlow(x0, y0, 22, 0.1, IR_C); }
     else rkGlow(b.x, b.y, 18, 0.12, IR_O);
   }
   for (let i = IR_TRACK.length - 1; i >= 0; i--) {
@@ -72,7 +72,7 @@ function drawIronAir(cx, cy) {
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 105 || o.k.charCodeAt(1) !== 114) continue;   // solo las 'ir…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
-    if (o.k === 'irpalm') { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineWidth = 2; g.beginPath(); g.ellipse(4, 0, 3 + f * 6, 7 + f * 10, 0, 0, TAU); g.stroke(); g.restore(); }   // anillo de choque del repulsor
+    if (o.k === 'irpalm') { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(o.a); g.globalAlpha = 1 - f; g.fillStyle = '#c9f2ff'; for (let k = -2; k <= 2; k++) { const q = k * 0.5, L = (15 - Math.abs(k) * 3) * (0.5 + f), d = 3 + f * 10; g.save(); g.rotate(q); g.beginPath(); g.moveTo(d, -1.7 * (1 - f)); g.lineTo(d + L, 0); g.lineTo(d, 1.7 * (1 - f)); g.fill(); g.restore(); } g.restore(); }   // abanico de chispa del repulsor
     else if (o.k === 'irsmoke') { g.save(); g.globalAlpha = (1 - f) * (o.dark ? 0.55 : 0.4); const s = o.s * (1 + f * 1.5); efVol(g, o.dark ? '#4a4352' : null, x - s, y - s, s * 2, s * 2); g.restore(); }
   }
   g.globalAlpha = 1;
@@ -80,7 +80,7 @@ function drawIronAir(cx, cy) {
 Object.assign(HEROES.armadura, {
   weapon(g) {   // guanteletes rojos con la palma encendida (más al disparar) y reactor del pecho
     const r = g.r, b = g.rc * 4;
-    for (const s of [-1, 1]) { hhand(12 - b, s * r * 0.65, '#b91c1c', '#facc15', 4.5); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + g.rc * 0.4; ctx.drawImage(rkGlowSpr(IR_C), 16 - b - 6 - g.rc * 4, s * r * 0.65 - 6 - g.rc * 4, 12 + g.rc * 8, 12 + g.rc * 8); ctx.restore(); }
+    for (const s of [-1, 1]) { const k = HH_V && HH_V.tm === s ? HH_V.mk : 0, X = 12 - (k ? 0 : b * 0.5), Y = s * r * 0.65, X1 = X + r * 0.72 * k, Y1 = Y * (1 - 0.32 * k), z = 6 + k * 6; if (HAND_BUSY !== 2 && HAND_BUSY !== s) { ctx.lineCap = 'round'; for (const [w, c] of [[r * 0.5, '#4a0808'], [r * 0.36, '#c5202a']]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(-r * 0.05, s * r * 0.85); ctx.lineTo(X1 - 2, Y1); ctx.stroke(); } ctx.lineCap = 'butt'; } hhand(X, Y, '#eab308', '#5c3b06', 4.8); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + k * 0.4; ctx.drawImage(rkGlowSpr(IR_C), X1 + 4 - z, Y1 - z, z * 2, z * 2); ctx.restore(); }
     for (const s of [-1, 1]) hell(-3, s * r * 0.9, r * 0.42, r * 0.3, 0, '#facc15', '#a16207', 1);   // hombreras doradas
     ctx.save(); ctx.globalCompositeOperation = 'lighter'; const fire = g.o.pl && g.o.pl.breath && g.o.pl.c.id === 'armadura'; ctx.globalAlpha = fire ? 1 : 0.75 + 0.2 * Math.sin(g.t * 4); ctx.drawImage(rkGlowSpr(IR_C), r * 1.05 - 7, -7, 14, 14); ctx.restore(); hcirc(r * 1.05, 0, 2.6, '#e0f2fe', '#0e7490', 0.8);   // reactor
   } });
