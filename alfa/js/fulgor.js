@@ -2,7 +2,7 @@
 // ASEDIO · Fulgor. Sólo lectura sobre la simulación. Todo el estado vive aquí.
 // La dirección artística se expresa por personaje, con tres partituras (derecho, C, Q).
 const Fulgor=(()=>{
- const art=new Map(`recluta K E OP
+ const art=new Map(`recluta K K OP
 escopetera K B BK
 mago GS B VE
 kaiju UA IE BEW
@@ -22,7 +22,7 @@ acechador N X YW
 guerrero U P SUW
 prodigio AK K AKW
 boxeador AX W OY
-explorador I E I
+explorador I K I
 shinobi N U NU
 tronador A AV AWV
 armadura K U AU
@@ -31,7 +31,7 @@ motosierra I N BI
 cadena X BO B
 escarcha C CH CW
 hechicero OG G TG
-mercenario X E DW
+mercenario X K DW
 velocista P A TP
 paladin S K EV
 tahur Z D ZG
@@ -50,7 +50,7 @@ visor X U UX
 triplet W K DW
 cientifico ON K NP
 voltio I K AU
-giro N E UN
+giro N K UN
 saltarin E F DS
 gloton N I DF
 cazadora W BK KV
