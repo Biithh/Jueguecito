@@ -120,6 +120,12 @@ def poza_(e, z, c, sd, q0=.35):   # agua de una poza: pálida en la orilla, viva
         t = 1-k/14
         for i, (a, b) in enumerate(P_): X, Y = C0.x+(a-C0.x)*t, C0.y+(b-C0.y)*t; V.append((X, Y, z)); q = min(3.999, max(0, (1-t)*6.2+q0+.9*fnoise(np.array([X]), np.array([Y]), .05, 40+sd, 2)[0])); j = int(q); g = 1+.28*math.sin((X+Y)*.16+4*fnoise(np.array([X]), np.array([Y]), .03, 60+sd, 2)[0])**6; C_.append((pal[j]*(1-(q-j))+pal[j+1]*(q-j))*g)
     B(m, True).add((np.array(V), [[k*64+i, k*64+(i+1) % 64, (k+1)*64+(i+1) % 64, (k+1)*64+i] for k in range(14) for i in range(64)]), np.array(C_))
+def nenufar(x, y, z, r, a0, c):   # hoja de nenúfar de verdad: nervios claros que salen del corte, borde ondulado y vuelto hacia arriba, algo más tostado
+    n, m = 54, 7; V, C_ = [], []; b = np.array(lin(c) if isinstance(c, str) else c); G = random.Random(int(x*5+y)); f = G.uniform(0, 6)
+    for i in range(n+1):
+        a = a0+.34+(TAU-.68)*i/n; ne = max(0, math.cos((i/n)*TAU*7.5))**6; o = 1+.035*math.sin(a*5+f)+.02*math.sin(a*11+f)
+        for j in range(m+1): t = j/m; R = r*t*o; V.append((x+math.cos(a)*R, y+math.sin(a)*R, z+(.9 if t < .1 else 0)+1.7*max(0, t-.8)/.2+.5*ne*t)); k = 1-.16*t+.1*math.sin(a*3+f); q = b*k; q = q*(1-.5*ne*(1-.4*t))+lin('#c6e59a')*.5*ne*(1-.4*t); w = max(0, t-.84)/.16; C_.append(q*(1-.5*w)+lin('#8a6a3a')*.5*w)
+    B(leaf(), True).add((np.array(V), [[i*(m+1)+j, i*(m+1)+j+1, (i+1)*(m+1)+j+1, (i+1)*(m+1)+j] for i in range(n) for j in range(m)]), np.array(C_))
 def malla(f, nu, nv, col, m=None, dos=True):   # paño: f(u, v) → punto; con dos caras para que no salga negro del revés
     V = [f(i/nu, j/nv) for i in range(nu+1) for j in range(nv+1)]; F = [[a, a+1, a+nv+2, a+nv+1] for i in range(nu) for j in range(nv) for a in [i*(nv+1)+j]]; p, q, r = (np.array(V[k]) for k in F[len(F)//2][:3]); F = F if np.cross(q-p, r-q)[2] > 0 else [f_[::-1] for f_ in F]; B(m or cloth(), True).add((np.array(V, float), F), col)
 def t_lisa(w, d, h, c1, c2):   # a dos aguas, de lona lisa: faldón de refuerzo, remiendos y la boca abierta con las hojas recogidas
@@ -206,14 +212,24 @@ def poste(x, y, h=58, col='#ffd08a', rgb='255,205,130', r=90, metalc='#3a3d45'):
 def guirnalda(x0, y0, x1, y1, z=52, cols=('#ffd98a', '#ff9ad0', '#8fe8ff'), n=9, caida=14):   # ristra de bombillas entre dos postes
     pts = [(x0+(x1-x0)*t, y0+(y1-y0)*t, z-caida*math.sin(t*math.pi)) for t in np.linspace(0, 1, n+2)]; B(cloth(), True).add(tube(pts, .8, 4), '#3a3340')
     for i, p in enumerate(pts[1:-1]): B(glow(7), True).add(tr(ball(3.4, 8), p[0], p[1], p[2]-3), cols[i % len(cols)])
-def puesto(x, y, w=84, d=46, rot=0, cols=('#c9483b', '#f5ead2'), genero=('#ff8a3a', '#ffd23f', '#7cc354', '#c3547c')):   # puesto de mercado: toldo a rayas y cajas de fruta
+def puesto(x, y, w=84, d=46, rot=0, cols=('#c9483b', '#f5ead2'), genero=('#ff8a3a', '#ffd23f', '#7cc354', '#c3547c'), que='fruta'):   # puesto de mercado: toldo a rayas y cajas de fruta
     def en():
         B(wood()).add(tr(cbox(w, 20, 22, 2), 0, d*.42), '#a9753f'); n = 10
         for i in range(n):
             a, b = -w/2+w*i/n, -w/2+w*(i+1)/n; V = [(a, -d*.5, 58), (b, -d*.5, 58), (b, d*.16, 46), (a, d*.16, 46), ((a+b)/2, d*.24, 40)]; B(cloth()).add((np.array(V), [[3, 2, 1, 0], [3, 4, 2]]), cols[i % 2])
         for i in range(4):
             cx = -w/2+w*(i+.5)/4; B(wood()).add(tr(cbox(w/4-3, 16, 5, 1), cx, d*.43, 22), '#8a5a2b')
-            for _ in range(9): B(gloss(), True).add(tr(ball(3.4, 8), cx+RNG.uniform(-w/10, w/10), d*.43+RNG.uniform(-5, 5), 29+RNG.uniform(0, 2)), pick([genero[i % len(genero)]], .12))
+            for q in range(9):   # mismo sorteo sea cual sea el género, para no mover el resto del mapa
+                gx, gy, gz_ = cx+RNG.uniform(-w/10, w/10), d*.43+RNG.uniform(-5, 5), 29+RNG.uniform(0, 2); c = pick([genero[i % len(genero)]], .12); G_ = random.Random(int(x*3+y+i*41+q*7))
+                if que == 'fruta': B(gloss(), True).add(tr(ball(3.4, 8), gx, gy, gz_), c)
+                elif que == 'pez':   # pescado sobre hielo picado
+                    B(gloss()).add(tr(ball(1.7, 5), gx, gy, 27.6), '#e6f4fa')
+                    if q < 3: X = cx-w/12+q*w/14; a = 1.45+G_.uniform(-.15, .15); B(gloss(), True).add(tr(lathe([(.2, -7.5), (2, -4), (2.6, 0), (1.7, 5), (.6, 7.6)], 12), X, d*.43, 30, rot=a-math.pi/2, tilt=('X', 1.57)), c); B(gloss()).add(prism([(X-2.4, d*.43+7), (X+2.4, d*.43+7), (X, d*.43+3.4)], 29.4, 30.6, .2), mix(c, '#20303c', .3))
+                elif que == 'flor':   # ramos en cubos
+                    if q < 7: flower(cx+math.cos(q*TAU/6)*(4.6 if q < 6 else 0), d*.43+math.sin(q*TAU/6)*(4.6 if q < 6 else 0), 31+(q == 6)*2, 3.4, c, '#fff2b0')
+                    elif q == 7: [B(leaf()).add(tr(prism([(0, -1.6), (7.5, 0), (0, 1.6)], 0, .8, .2), cx+math.cos(t)*4, d*.43+math.sin(t)*4, 30, rot=t), '#4f9a4a') for t in np.arange(0, TAU, .7)]
+                elif que == 'loza':   # cuencos y teteras
+                    if q < 3: X, Y = cx+(-4.6, 4.6, 0)[q], d*.43+(-3, -3, 4)[q]; B(gloss(), True).add(tr(lathe([(1.6, 0), (4.2, 2.6), (4.4, 3.4), (3.6, 3), (1, 1.4), (.1, 1.2)], 18), X, Y, 27), c); q == 2 and B(gloss(), True).add(tr(ball(2.9, 12), X, Y, 30), mix(c, '#ffffff', .4))
     grupo(en, x, y, gz(x, y), rot); solcaja(x-math.sin(rot)*0, y, w, d, rot)
 def caja(x, y, s=30, r=0): crate(x, y, s, r, gz(x, y)); sol(x, y, s*.56)
 def barril(x, y, r=14): barrel(x, y, r, 32, gz(x, y)); sol(x, y, r)

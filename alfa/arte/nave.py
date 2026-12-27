@@ -102,7 +102,7 @@ def puente_():
     slab(circle(X, 450, 116, 80), 0, 12, '#5a6678', acero(), 4); slab(circle(X, 450, 100, 80), 11, 14, '#7a2a24', cloth(), 1); neonr(circle(X, 450, 108, 80), NAR, 3, 4, 12)
     def trono(): B(pint()).add(tr(cbox(56, 58, 20, 8), 0, 0, 8), '#2a313c'); B(cloth()).add(tr(cbox(44, 44, 8, 5), 4, 0, 27), '#a8542a'); B(pint()).add(tr(cbox(16, 60, 52, 7), -26, 0, 10), '#39424f'); B(cloth()).add(tr(cbox(10, 40, 14, 4), -20, 0, 48), '#c06a34'); [(B(pint()).add(tr(cbox(50, 13, 18, 4), 4, s*30, 24), '#39424f'), B(glow(4)).add(tr(cbox(16, 7, 1, .2), 16, s*30, 42), [CIAN, NAR][s > 0])) for s in (-1, 1)]
     grupo(trono, X, 450, 12, -math.pi/2); sol(X, 450, 36); DATA['holo'] = [[X, 340, 38]]; B(acero(), True).add(tr(lathe([(40, 0), (40, 16), (30, 26), (30, 32)], 30), X, 340), '#4a5464'); B(glow(5), True).add(tr(torus(30, 2.4, 40, 8), X, 340, 32), CIAN); sol(X, 340, 38); luz(X, 340, 200, '90,220,255', .16)
-    for s in (-1, 1): pantalla(X+s*330, 640, 170, math.pi, [CIAN, NAR][s > 0]); solcaja(X+s*330, 640, 170, 30); consola(X+s*330, 590, -math.pi/2, 120, [NAR, CIAN][s > 0]); silla(X+s*330, 540, math.pi/2, '#8a4a2a'); [rejilla(X+s*250, y, 60, 60, '#5ad0ff') for y in (380,)]
+    for s in (-1, 1): pantalla(X+s*296, 654, 170, math.pi, [CIAN, NAR][s > 0]); solcaja(X+s*296, 654, 170, 30); consola(X+s*296, 580, -math.pi/2, 120, [NAR, CIAN][s > 0]); silla(X+s*296, 524, math.pi/2, '#8a4a2a'); [rejilla(X+s*250, y, 60, 60, '#5ad0ff') for y in (380,)]
     for s in (-1, 1): bidon(X+s*380, 176, '#5a6678', 17); lamp(X+s*260, 440, 160, '#cfe6ff', 14, 14); luz(X+s*260, 440, 300, '180,215,255', .04)
     slab(sbox(1470, 590, 1730, 720), 0, 1.2, '#39424f', cloth(), .3); words('ALBATROS', X, 655, 38, 1.2, 1, '#d8dee6', NEG); lamp(X, 620, 170, '#ffe2b8', 13, 14)
 def criogenia():
@@ -122,13 +122,17 @@ def criogenia():
     for k in range(120):   # (se conserva el sorteo para que el resto del mapa no se mueva)
         x, y = RNG.choice([pol(RNG.choice([430, 830]), 405, RNG.uniform(0, TAU), RNG.uniform(60, 170)), (RNG.uniform(110, 1130), RNG.choice([RNG.uniform(262, 300), RNG.uniform(520, 560)]))]); q = irreg(circle(x, y, RNG.uniform(5, 26), 14), -9, 9, k, 9).intersection(IN['crio']); RNG.uniform(0, .6) if q.geom_type == 'Polygon' else None
     F_ = random.Random(77); es = mat('escarcha', .5, noise=.2, bump=.6, bscale=30, coat=.4)   # escarcha: miles de agujitas de hielo, espesas junto a los tanques y ralas al alejarse
+    hie = mat('placa_hielo', .16, noise=.12, nscale=5, bump=.5, bscale=16, coat=1)   # la helada de verdad: una placa que se ha ido corriendo por el suelo desde los tanques y las cápsulas, blanca en el filo y azulada dentro
+    for i, (x, y, r, e) in enumerate([(430, 405, 104, 1), (830, 405, 112, 1), (180, 268, 46, .8), (440, 262, 52, .7), (930, 266, 50, .8), (310, 548, 48, .7), (800, 546, 54, .8), (1060, 262, 40, .8)]):
+        g = irreg(shapely.affinity.scale(circle(x, y, r, 60), 1.15, e), -r*.34, r*.2, 60+i, 26).intersection(IN['crio']); 
+        for q in polys(g): slab(q, .1, .9, '#dcecf4', es, .4); [slab(w, .3, 1.5, '#9cc6dc', hie, .5) for w in polys(q.buffer(-6))]; [slab(w, .5, 1.9, '#86b6d2', hie, .4) for w in polys(irreg(q.buffer(-r*.3), -6, 6, i, 14)) if w.area > 200]
     for k in range(5200):
         if k % 5 < 3: a, d = F_.uniform(0, TAU), 52+abs(F_.gauss(0, 46)); cx = F_.choice([430, 830]); d *= 1+.28*math.sin(a*3+cx)+.16*math.sin(a*7); x, y = cx+math.cos(a)*d, 405+math.sin(a)*d
         else: x = y = 0
         if k % 5 > 2:   # la otra mitad nace al pie de cada cápsula y se va deshaciendo
             X, s = F_.choice([(q, s) for s in (-1, 1) for q in ((180, 310, 440, 800, 930, 1060) if s < 0 else (180, 310, 440, 800, 930))]); a, d = F_.gauss(s*-math.pi/2, .75), 74+abs(F_.gauss(0, 34)); x, y = X+math.cos(a)*d*.8, (178 if s < 0 else 630)-s*0+math.sin(a)*d
         if not IN['crio'].contains(Point(x, y)) or float(gnoise(np.array([x]), np.array([y]), .014, 41, 4)[0]) < F_.uniform(-.34, .06): continue
-        r = F_.uniform(1.1, 3.6); a = F_.uniform(0, TAU); B(es).add(prism([(x+math.cos(a)*r*1.7, y+math.sin(a)*r*1.7), (x+math.cos(a+2)*r*.8, y+math.sin(a+2)*r*.8), (x-math.cos(a)*r*1.3, y-math.sin(a)*r*1.3), (x+math.cos(a-2)*r*.8, y+math.sin(a-2)*r*.8)], .2, .7+.0002*k, .05), mix('#f4fafd', '#b9d4e2', F_.uniform(0, .7)))
+        r = F_.uniform(.7, 2.1); a = F_.uniform(0, TAU); B(es).add(prism([(x+math.cos(a)*r*1.7, y+math.sin(a)*r*1.7), (x+math.cos(a+2)*r*.8, y+math.sin(a+2)*r*.8), (x-math.cos(a)*r*1.3, y-math.sin(a)*r*1.3), (x+math.cos(a-2)*r*.8, y+math.sin(a-2)*r*.8)], .2, .7+.0002*k, .05), mix('#f4fafd', '#b9d4e2', F_.uniform(0, .7)))
     mancha(980, 560, 40, '#3aa080', 9); [lamp(x, 400, 170, '#bfe8ff', 18, 16) for x in (230, 630, 1030)]; [luz(x, 400, 320, '170,226,255', .04) for x in (230, 630, 1030)]
 def enfermeria():
     for i, x in enumerate((2160, 2330, 2500)):   # camas con biombo

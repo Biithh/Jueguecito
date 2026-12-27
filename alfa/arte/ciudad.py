@@ -181,10 +181,12 @@ def cena(k):   # lo que hay en cada mesa: un cuenco con palillos y algo más (do
     else: B(gloss(), True).add(tr(lathe([(1.8, 0), (2.6, 5), (2.2, 5), (0, 4.4)], 14), 9, -7), '#e8efe8'); B(gloss(), True).add(tr(cbox(9, 5, 1, .3), 2, -11, rot=.5), '#f0ece4'); [B(cloth(), True).add(tr(ball(1.3, 8), 0+q*2.2, -12+q*1.2, 1.4), '#e8743a') for q in range(3)]
 def mercado(i=0, j=1):
     x0, y0 = i*G+R+S, j*G+R+S; L = G-2*(R+S); patio(x0, y0, x0+L, y0+L, ['#6b5560', '#7a6068', '#5e4a56', '#866a70'], 'adoquin', 40); C2 = [('#c9483b', '#f5ead2'), ('#2f7a8a', '#f5ead2'), ('#c98a2e', '#f5ead2'), ('#7a4fa8', '#f5ead2'), ('#4a8a5a', '#f5ead2')]
-    for k in range(4): puesto(x0+78+k*112, y0+66, 88, 48, 0, C2[k]); puesto(x0+78+k*112, y0+L-66, 88, 48, math.pi, C2[(k+2) % 5])
-    [puesto(x0+60, y0+L/2+q, 84, 46, -math.pi/2, C2[(k+1) % 5]) for k, q in enumerate((-60, 60))]
+    GE = [('pez', ('#7f9fb4', '#e0785a', '#5f86a0', '#c9d3da')), ('fruta', ('#e2473a', '#ffb52e', '#8bc34a', '#8e4bb0')), ('flor', ('#ff7ab0', '#ffd23f', '#b98cff', '#ffffff')), ('loza', ('#3f7fae', '#e9e2d2', '#c25a3c', '#5a9a7a')), ('fruta', ('#ff8a3a', '#7a3f8a', '#ffd23f', '#5fae4c'))]
+    for k in range(4): puesto(x0+78+k*112, y0+66, 88, 48, 0, C2[k], GE[k][1], GE[k][0]); puesto(x0+78+k*112, y0+L-66, 88, 48, math.pi, C2[(k+2) % 5], GE[(k+3) % 5][1], GE[(k+3) % 5][0])
+    [puesto(x0+60, y0+L/2+q, 84, 46, -math.pi/2, C2[(k+1) % 5], GE[(k*2+2) % 5][1], GE[(k*2+2) % 5][0]) for k, q in enumerate((-60, 60))]
     for (a, b), (c_, d), com, n in (((22, 116), (478, 132), 26, 7), ((22, 392), (478, 376), -26, 7)):   # dos cables que cuelgan en curva, con farolillos de papel de tres tamaños
         F_ = lambda t: (x0+a+(c_-a)*t, y0+b+(d-b)*t+com*4*t*(1-t), 78-20*4*t*(1-t)); B(metal(), True).add(tube([F_(t) for t in np.linspace(0, 1, 30)], .7, 5), '#20242e')
+        for t in (0, 1): P0 = F_(t); B(wood(), True).add(tr(cyl(3.4, 80, 12, 1), P0[0], P0[1]), '#5a3a2a'); B(stone(), True).add(tr(cyl(8, 6, 16, 2), P0[0], P0[1]), '#4a4450'); B(gloss(), True).add(tr(ball(4.6, 12), P0[0], P0[1], 82), '#c8482a'); sol(P0[0], P0[1], 8)   # los postes que los sujetan
         for k in range(n):
             px, py, pz = F_((k+.5)/n); e = (1, .74, .88)[(k+n+int(a)) % 3]; col = ['#ff5a3c', '#ffb43c', '#f2e2b8'][(k*2+int(b)) % 3]; B(glow(1.7), True).add(tr(lathe([(3*e, 0), (7.6*e, 4), (9.4*e, 9), (7.6*e, 14), (3*e, 18)], 20), px, py, pz-20), col)
             [B(cloth(), True).add(tr(torus(R_*e, .42, 22, 5), px, py, pz-20+h), mix(col, '#7a2c14', .32)) for R_, h in ((5.6, 16), (7.9, 13.4), (9.2, 10.6))]; [B(cloth(), True).add(tube([(px+math.cos(t)*3*e, py+math.sin(t)*3*e, pz-1.6), (px+math.cos(t)*7.8*e, py+math.sin(t)*7.8*e, pz-5.6), (px+math.cos(t)*9.6*e, py+math.sin(t)*9.6*e, pz-10.4)], .32, 4), mix(col, '#7a2c14', .28)) for t in np.arange(8)*TAU/8]; B(soil(), True).add(tr(cyl(3.2*e, 2.4, 12, .5), px, py, pz-2), '#3a2018')
