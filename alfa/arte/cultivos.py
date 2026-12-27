@@ -19,6 +19,15 @@ def hebras(X, Y, Z, A, L, w, cols):   # tiras sueltas de paja tumbadas
     n = len(X); L = L*NR.uniform(.6, 1.2, n); ca, sa = np.cos(A), np.sin(A); W = w*NR.uniform(.7, 1.3, n); V = np.empty((n, 4, 3))
     for i, (u, v) in enumerate(((-.5, -1), (.5, -1), (.5, 1), (-.5, 1))): V[:, i] = np.c_[X+ca*L*u-sa*W*v, Y+sa*L*u+ca*W*v, Z+NR.uniform(0, 1.2, n)]
     pal = np.array([lin(c) for c in cols]); K = np.repeat(pal[NR.integers(0, len(pal), n)]*NR.uniform(.75, 1.2, n)[:, None], 4, 0); T = NR.normal(0, .35, (n, 2)); N = np.repeat(np.c_[T, np.ones(n)], 4, 0); N /= np.linalg.norm(N, axis=1, keepdims=True); B(cloth(), True).add((V.reshape(-1, 3), np.arange(4*n), np.full(n, 4)), K, normals=N)
+def espigas(X, Y, Z, A, L, cols=('#e2b24a', '#f3d47c', '#cf9836', '#f9e6a4')):   # espigas maduras que se doblan: granos en dos filas y barbas finas en la punta
+    n = len(X); L = L*NR.uniform(.8, 1.2, n); ca, sa = np.cos(A), np.sin(A); m = 6; tono = NR.integers(0, len(cols), n)
+    for c in range(len(cols)):
+        e = tono == c; k = int(e.sum())
+        if not k: continue
+        for q in range(m):
+            u = (q/(m-1)-.5)*L[e]; g = 1-.35*abs(q/(m-1)-.45)*2
+            for s in (-1, 1): hebras(X[e]+ca[e]*u-sa[e]*s*1.25*g, Y[e]+sa[e]*u+ca[e]*s*1.25*g, Z[e]+.3*q, A[e]+s*.42, np.full(k, 4.6*g), 1.15*g, [cols[c], cols[(c+1) % len(cols)]])
+        for s in (-.3, -.1, .12, .32): hebras(X[e]+ca[e]*L[e]*.62+np.cos(A[e]+s)*3, Y[e]+sa[e]*L[e]*.62+np.sin(A[e]+s)*3, Z[e]+1, A[e]+s, np.full(k, 10.), .32, ['#fbeec0', '#e8c870'])
 def surco(i, cx, y0, L):   # un surco de largo L: 0 coles, 1 zanahorias, 2 tomateras, 3 calabazas, 4 lombardas, 5 girasoles
     h0 = M.hf; M.hf = lambda a, b: np.full(np.shape(a), 9.)
     if i in (0, 4):   # coles y lombardas
