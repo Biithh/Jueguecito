@@ -1262,11 +1262,27 @@ def de_coche(x, y, r, c, vuelco=0):
     def en():
         P_ = rrect(-62, -27, 62, 27, 9); B(lac()).add(prism(P_, 9, 27, 5), mix(c, '#2a2420', .55)); B(soil()).add(prism(rrect(-30, -22, 24, 22, 7), 26, 40, 5), '#241e1c'); B(mat('oxido', .9, noise=.5, nscale=9)).add(prism(rrect(-26, -18, 20, 18, 6), 39, 42, 2), '#7a4a2e'); [B(soil(), True).add(tr(tr(cyl(13, 9, 18, 2), tilt=('X', math.pi/2)), q, s*24+4, 12), '#17130f') for q in (-38, 38) for s in (-1, 1)]; [B(soil(), True).add(tr((ball(1, 12)[0]*np.array([RNG.uniform(6, 15), RNG.uniform(5, 10), 1]), ball(1, 12)[1]), RNG.uniform(-52, 52), RNG.uniform(-20, 20), 27.4), '#1c1714') for _ in range(5)]; B(metal()).add(tr(cbox(34, 44, 3, 1), 46, 0, 28, rot=.12), '#5a5450')
     grupo(en, x, y, gz(x, y)+2, r); solcaja(x, y, 124, 54, r, 0)
+def meteorito(x, y, R=47):   # hierro del cielo a medio hundir: picado de cráteres, con el canto al rojo y vetas que aún arden (azar propio)
+    G = random.Random(12); hoy = [(G.uniform(-.62, .62), G.uniform(-.62, .62), G.uniform(.1, .27)) for _ in range(13)]; na, nr = 150, 60
+    def H(u, v):   # altura en coordenadas de la piedra
+        q = np.hypot(u, v); a = np.arctan2(v, u); b = 1+.09*np.sin(a*2+.8)+.06*np.sin(a*3+2.1)+.035*np.sin(a*7); t = np.clip(1-(q/b)**2.6, 0, 1); h = 44*t**.55+4.5*gnoise(u*R, v*R, .05, 31, 3)*t
+        for cx, cy, r in hoy: d = np.hypot(u-cx, v-cy)/r; h = h-13*r/.2*np.clip(1-d*d, 0, 1)**1.2*.55+3.4*np.exp(-((d-1.08)/.2)**2)
+        return h
+    A_, Q_ = np.meshgrid(np.linspace(0, TAU, na, endpoint=False), np.linspace(0, 1, nr)**.8); b = 1+.09*np.sin(A_*2+.8)+.06*np.sin(A_*3+2.1)+.035*np.sin(A_*7); U, W_ = np.cos(A_)*Q_*b, np.sin(A_)*Q_*b; Z = H(U, W_); V = np.c_[(x+U*R).ravel(), (y+W_*R).ravel(), (Z-3).ravel()]
+    F = [[i*na+k, i*na+(k+1) % na, (i+1)*na+(k+1) % na, (i+1)*na+k][::-1] for i in range(nr-1) for k in range(na)]; g_ = np.clip(.5+gnoise(U*R, W_*R, .06, 32, 3)*1.6, 0, 1)[..., None]; C = lin('#3b302b')*g_+lin('#1c1614')*(1-g_); e = np.clip((Q_-.8)/.2, 0, 1)[..., None]**1.6; C = C*(1-e)+lin('#c2411a')*e
+    B(stone(), True).add((V, F), C.reshape(-1, 3))
+    def veta(a, q0, q1, w, n=9):   # grieta encendida que serpentea a trompicones y a veces se parte en dos
+        P = []; a0 = a
+        for k in range(n): q = q0+(q1-q0)*k/(n-1); a0 += G.uniform(-.24, .24)*(1.1-q); u, v = math.cos(a0)*q, math.sin(a0)*q; P.append((x+u*R, y+v*R, float(H(np.array(u), np.array(v)))-3+.3))
+        for k in range(n-1): B(glow(6), True).add(tube([P[k], P[k+1]], w*(1-.75*k/n), 6, w*(1-.75*(k+1)/n)), '#ff9a2e' if k < n*.6 else '#ff5a1a')
+        return a0
+    for a, w, q1 in ((.4, 1.9, .16), (1.5, 1.2, .42), (2.5, 2.1, .1), (3.9, 1.6, .3), (5.2, 1.8, .2)): b_ = veta(a, .97, q1, w); veta(a+.05, .7, .45, w*.6, 5) if w > 1.5 else None
+    for _ in range(22): a = G.uniform(0, TAU); d = G.uniform(62, 150); B(glow(3) if G.random() < .45 else stone(), True).add(tr(rock(1, .8), x+math.cos(a)*d, y+math.sin(a)*d, 0, s=G.uniform(1.6, 4)), '#ff7a26' if G.random() < .5 else '#2c2320')
 def de_crater(x, y, r, meteor=False):
     ringn = 26
     for i in range(int(r*.7)): a = RNG.uniform(0, TAU); q = r*RNG.uniform(.86, 1.3); s = RNG.uniform(4, 15)*(1.25-abs(q/r-1)); B(stone()).add(tr(rock(s, .75), x+math.cos(a)*q, y+math.sin(a)*q, gz(x+math.cos(a)*q, y+math.sin(a)*q)+s*.2), pick(['#4a423e', '#5c5048', '#342e2b'])); s > 11 and sol(x+math.cos(a)*q, y+math.sin(a)*q, s)
     K = irreg(circle(x, y, r*.36), -7, 9, int(x+y)); hoyo(K); pool(K.buffer(4), -26, lava('lavacr', 3.4, 1.9), 10); poza(K, 'lava'); luz(x, y, r*1.8, '255,120,50', .22); DATA['agua'] += [[round(x), round(y), round(r*.34)]]; lamp(x, y, 40, '#ff6a2a', 20, 26)
-    if meteor: B(stone()).add(tr(rock(46, .95, .3), x+6, y-4, 2), '#2a2220'); [B(glow(5), True).add(tube(cur([(x+6+math.cos(a)*44, y-4+math.sin(a)*44, 6), (x+6+math.cos(a+.3)*32, y-4+math.sin(a+.3)*32, 30), (x+6+math.cos(a+.1)*12, y-4+math.sin(a+.1)*12, 44)]), 2.4, 6, 1), '#ff8a2a') for a in np.linspace(0, TAU, 8)[:-1]]; sol(x+6, y-4, 48)
+    if meteor: rock(46, .95, .3); e = RNG.getstate(), NR.bit_generator.state; meteorito(x+6, y-4); RNG.setstate(e[0]); NR.bit_generator.state = e[1]; sol(x+6, y-4, 48)
 def hf_fin(X, Y):
     h = 9*fnoise(X, Y, .006, 95, 3)*llano(X, Y)
     for x, y, r in CRA: d = np.hypot(X-x, Y-y)/r; h = h-34*np.exp(-(d*1.5)**2)*1+20*np.exp(-((d-1.02)/.2)**2)

@@ -5,7 +5,7 @@
 
 const MP_OR = '251,146,60', MP_RED = '239,68,68';
 const MP_WORDS = ['¡PUM!', '¡ZAS!', '¡PAF!', '¡TOMA!', '¡CATAPLÁN!'];
-function mpWord(x, y) { rfx({ k: 'mpword', x, y, life: 0.6, w: MP_WORDS[Math.floor(Math.random() * MP_WORDS.length)], rot: rand(-0.3, 0.3) }); }
+function mpWord(x, y) { if (RFX.some(o => o.k === 'mpword' && o.t < 0.45 && d2(o.x, o.y, x, y) < 95 * 95)) return; rfx({ k: 'mpword', x, y, life: 0.6, w: MP_WORDS[Math.floor(Math.random() * MP_WORDS.length)], rot: rand(-0.3, 0.3) }); }
 
 // ---------------------------------------------------------------- 1) GOLPES
 function mpPunchFx(s) {

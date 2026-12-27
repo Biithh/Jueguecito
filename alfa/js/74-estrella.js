@@ -57,10 +57,13 @@ function cqShout(Q, R, big) {
 function drawEstrellaGround(cx, cy) {
   const g = ctx;
   for (const o of KFX) if (o.k === 'cqemblem') {   // gran estrella de luz estampada en el suelo
-    const f = o.t / o.life, x = o.x - cx, y = o.y - cy, grow = rkBack(Math.min(1, o.t / 0.4)), al = Math.min(1, (o.life - o.t) / 1) * (o.t < 0.5 ? 1 : 0.55 + 0.1 * Math.sin(o.t * 4)), R = o.R * grow;
-    g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.25 * al; g.drawImage(rkGlowSpr(EST_BLUE), x - R * 1.2, y - R * 1.2, R * 2.4, R * 2.4);
-    g.globalCompositeOperation = 'source-over'; { const S = cqSueloSpr(), ab = Math.min(1, (o.life - o.t) / 1) * (0.92 - 0.42 * clamp((o.t - 0.5) / 0.9, 0, 1)); g.save(); g.translate(x, y); g.rotate(o.t * 0.1); g.globalAlpha = ab; g.drawImage(S, -R, -R, R * 2, R * 2); g.restore(); } g.globalCompositeOperation = 'lighter';
-    efAura(g, x, y, R, `rgb(${EST_BLUE})`, 0.8 * al, o.t); efEstrella(g, x, y, R * 0.8, o.t * 0.1, EST_W, al * 0.45); efEstrella(g, x, y, R * 0.72, o.t * 0.1, EST_BLUE, al);
+    const x = o.x - cx, y = o.y - cy, fin = Math.min(1, (o.life - o.t) / 1), R = o.R, im = artGet('fx-escudo'), cae = Math.min(1, o.t / 0.22), k = cae < 1 ? 1.5 - 0.5 * cae * cae : 1 + 0.03 * Math.exp(-(o.t - 0.22) * 9) * Math.sin((o.t - 0.22) * 40), queda = clamp((o.t - 0.75) / 0.8, 0, 1), rot = 0.05 + (1 - cae) * 0.5;   // el escudo cae sobre el campo, se clava y se deshace hasta dejar su huella: el canto y la estrella
+    g.save(); g.translate(x, y); g.globalAlpha = 0.5 * cae * fin * (1 - queda * 0.7); g.drawImage(cdSoft('4,12,40'), -R * 1.3 + (1 - cae) * 40, -R * 1.25 + (1 - cae) * 40, R * 2.6, R * 2.6);
+    g.rotate(rot); if (im) { if (queda < 1) { g.globalAlpha = Math.min(1, o.t * 8) * fin * (1 - queda); g.drawImage(im, -R * k, -R * k, R * 2 * k, R * 2 * k); }
+      if (queda > 0) { const S = efEstHoja('cqhuella', 768, (q, H) => { q.drawImage(im, -H, -H, H * 2, H * 2); q.globalCompositeOperation = 'destination-in'; const G = q.createRadialGradient(0, 0, 0, 0, 0, H); G.addColorStop(0, 'rgba(0,0,0,.62)'); G.addColorStop(0.44, 'rgba(0,0,0,.2)'); G.addColorStop(0.5, 'rgba(0,0,0,.05)'); G.addColorStop(0.72, 'rgba(0,0,0,.08)'); G.addColorStop(0.9, 'rgba(0,0,0,.55)'); G.addColorStop(1, 'rgba(0,0,0,.95)'); q.fillStyle = G; q.fillRect(-H, -H, H * 2, H * 2); }); g.globalAlpha = queda * fin * (0.72 + 0.1 * Math.sin(o.t * 4)); g.drawImage(S, -R, -R, R * 2, R * 2); } }
+    else { g.globalAlpha = fin * 0.7; g.drawImage(cqSueloSpr(), -R * k, -R * k, R * 2 * k, R * 2 * k); }
+    if (cae >= 1) { const u = clamp((o.t - 0.22) / 0.5, 0, 1); if (u < 1) { g.rotate(-rot); g.globalAlpha = (1 - u) ** 2 * 0.9; g.globalCompositeOperation = 'lighter'; g.drawImage(cdSoft('190,215,255'), -R * 1.2, -R * 1.2, R * 2.4, R * 2.4); g.globalCompositeOperation = 'source-over'; const n = OPT.fx === 'bajo' ? 8 : 20; for (let i = 0; i < n; i++) { const a = (i + 0.7 * srnd(i, 5521)) * TAU / n, d = R * (0.98 + 0.35 * rkOut(u) * (0.5 + 0.5 * srnd(i, 5522))), z = R * (0.09 + 0.12 * u) * (0.7 + 0.6 * srnd(i, 5523)); efBocanada(g, Math.cos(a) * d, Math.sin(a) * d, z, u, null, 0.6 * (1 - u), i); } } }
+    g.globalAlpha = 1;
     g.restore();
   }
   for (const Q of players) if (!Q.dead && (Q.bDmg || 0) > 0 && players.some(C => C.c.id === 'estrella' && C.capUlt > 0)) {   // aura de los aliados mientras dura el grito

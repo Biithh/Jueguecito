@@ -260,7 +260,9 @@ function pcGround(Q, cx, cy) {
   if (!(Q.pcUlt > 0)) return;
   const el = PC_ULT - Q.pcUlt; if (el < 0.5 || el > 1.7) return;
   const g = ctx, x = Q.pcUX - cx, y = Q.pcUY - cy, R = PC_UR * (Q.pcEvoUlt ? 1.2 : 1) + 50, p = Math.min(1, (el - 0.5) / 0.4);
-  g.save(); efAura(g, x, y, R, '#ffc21f', p * 0.62, game.t);
+  g.save(); g.globalAlpha = 0.4 * p; g.drawImage(cdSoft('46,24,0'), x - R * 1.1, y - R * 1.1, R * 2.2, R * 2.2);   // el suelo se queda en penumbra y cada esfera le echa su charco de luz; nada de cúpula
+  for (let i = 0; i < PC_N; i++) { const [px, py, vis] = pcOrbPos(Q, i, el); if (!vis) continue; const X = px - cx, Y = py - cy + 14, z = 44 + 5 * Math.sin(game.t * 9 + i); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.5 * p; g.drawImage(cdSoft('255,176,30'), X - z, Y - z * 0.8, z * 2, z * 1.6); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * p; g.drawImage(cdSoft('255,220,110'), X - z * 0.6, Y - z * 0.5, z * 1.2, z); }
+  g.globalCompositeOperation = 'source-over'; const n = OPT.fx === 'bajo' ? 8 : 22; for (let i = 0; i < n; i++) { const a = i * 2.39996, d = R * Math.sqrt((i + 0.5) / n) * 0.92, h = Math.abs(Math.sin(game.t * (9 + 5 * srnd(i, 5511)) + i)) * 9 * p + 5 * p; g.globalAlpha = 0.25 * p; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + Math.cos(a) * d + 2, y + Math.sin(a) * d + 3, 4, 2.4, 0, 0, TAU); g.fill(); g.globalAlpha = p; efPiedra(g, x + Math.cos(a) * d, y + Math.sin(a) * d - h, 3 + 3.5 * srnd(i, 5512), i, game.t * 3 + i, 1); }   // guijarros que saltan con la presión del ki
   g.restore();
 }
 

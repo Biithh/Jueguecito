@@ -129,7 +129,7 @@ function pzPersona() {
   const Q = P; P.pzArs = 1.5; P.pzArsA = P.angle;
   for (let i = 0; i < 14; i++) rfx({ k: 'pzflame', x: P.x + rand(-16, 16), y: P.y + rand(-14, 14), vx: rand(-30, 30), vy: rand(-90, -40), life: rand(0.4, 0.8), s: rand(8, 16) });
   rkRing(P.x, P.y, 8, 70, 0.3, 4, PZ_B, 3); rkGlow(P.x, P.y, 80, 0.25, PZ_B);
-  rfx({ k: 'pzword', x: P.x + Math.cos(P.angle) * 104, y: P.y + Math.sin(P.angle) * 104 - 46, w: '¡PERSONA!', life: 0.9, seed: 3 });
+  rfx({ k: 'pzword', x: P.x, y: P.y - 92, w: '¡PERSONA!', life: 0.9, seed: 3 });
   sfx('magic');
   later(0.45, () => withPlayer(Q, () => {   // Eiha: maldición en el enemigo apuntado
     const R = 85 * (P.pzEvo ? 1.35 : 1), dmg = 70 * P.wDmg * (P.pzEvo ? 1.3 : 1);
@@ -142,7 +142,7 @@ function pzPersona() {
       rfx({ k: 'pzeiha', x: tx, y: ty, R, life: 0.75, seed: Math.random() * 100 });
       rkGlow(tx, ty, R * 1.3, 0.25, '127,29,29'); rkRing(tx, ty, 10, R * 1.1, 0.4, 6, PZ_R, 6);
       for (let i = 0; i < 8; i++) rkChunk(tx, ty, Math.random() * TAU, rand(100, 220), '#1f0a0a');
-      rfx({ k: 'pzword', x: tx, y: ty - 44, w: 'EIHA', life: 0.8, seed: 9 });
+      rfx({ k: 'pzword', x: tx, y: ty + 62, w: 'EIHA', life: 0.8, seed: 9 });
       game.shake = Math.max(game.shake, 8); sfx('boom');
     }));
   }));
@@ -232,9 +232,9 @@ function pzAoaScreen(g, el) {
   // 1) barrido rojo con el rótulo
   if (el < 0.55) {
     const f = el / 0.55, k = f < 0.2 ? f / 0.2 : f > 0.8 ? (1 - f) / 0.2 : 1;
-    g.save(); g.globalAlpha = 0.55 * k; g.fillStyle = `rgb(${PZ_R})`; g.beginPath(); g.moveTo(0, VH * 0.3); g.lineTo(VW, VH * 0.18); g.lineTo(VW, VH * 0.62); g.lineTo(0, VH * 0.74); g.closePath(); g.fill();
-    g.globalAlpha = 0.9 * k; g.fillStyle = '#000'; g.beginPath(); g.moveTo(0, VH * 0.37); g.lineTo(VW, VH * 0.27); g.lineTo(VW, VH * 0.52); g.lineTo(0, VH * 0.64); g.closePath(); g.fill();
-    g.globalAlpha = k; pzRansom(g, '¡ATAQUE TOTAL!', VW / 2 + (1 - rkOut(f * 3)) * 300, VH * 0.46, Math.min(56, VW / 12), 4);
+    g.save(); g.globalAlpha = 0.55 * k; g.fillStyle = `rgb(${PZ_R})`; g.beginPath(); g.moveTo(0, VH * 0.19); g.lineTo(VW, VH * 0.09); g.lineTo(VW, VH * 0.35); g.lineTo(0, VH * 0.45); g.closePath(); g.fill();
+    g.globalAlpha = 0.9 * k; g.fillStyle = '#000'; g.beginPath(); g.moveTo(0, VH * 0.23); g.lineTo(VW, VH * 0.13); g.lineTo(VW, VH * 0.29); g.lineTo(0, VH * 0.39); g.closePath(); g.fill();
+    g.globalAlpha = k; pzRansom(g, '¡ATAQUE TOTAL!', VW / 2 + (1 - rkOut(f * 3)) * 300, VH * 0.26, Math.min(50, VW / 13, VH / 9), 4);
     g.restore();
   }
   // 2) tarjeta final: abanico rojo y negro con la silueta y la frase
