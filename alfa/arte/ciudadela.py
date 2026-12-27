@@ -276,10 +276,18 @@ def console(x, y):   # mesa de mando con pantalla inclinada y teclas de luz
         for j in range(2): B(glow(4)).add(tr(cbox(6, 9, 3, 1), x-23+j*9, y-28+i*14, 28), ['#b77dff', '#7dd3fc', '#f9a8d4'][(i+j) % 3])
     for s in (-1, 1): B(gold(), True).add(tr(cyl(4, 5, 12, 1.5), x+28, y+s*36, 28), '#e8b84a')
 def sandy(ar):
-    x0, y0, x1, y1 = ar.bounds; n = 6; nx, ny = int((x1-x0)/n), int((y1-y0)/n); X, Y = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(y0, y1, ny)); r = np.hypot(X-x0-20, (Y-(y0+y1)/2)); Z = np.sin(r*.42+wob(X, Y, .02)*1.2)*1.1+wob(X, Y, .017, 3)*2.2; t = np.clip(.5+.5*wob(X, Y, .011, 6), 0, 1)[..., None]; C = lin('#e2bb74')*t+lin('#d3a65c')*(1-t); C = arena_usada(X, Y, C); F = [[j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i] for j in range(ny-1) for i in range(nx-1)]; B(soil(), True, 'arena').add((np.c_[X.ravel(), Y.ravel(), Z.ravel()-3], F), C.reshape(-1, 3))
+    x0, y0, x1, y1 = ar.bounds; n = 6; nx, ny = int((x1-x0)/n), int((y1-y0)/n); X, Y = np.meshgrid(np.linspace(x0, x1, nx), np.linspace(y0, y1, ny)); r = np.hypot(X-x0-20, (Y-(y0+y1)/2)); Z = np.sin(r*.42+wob(X, Y, .02)*1.2)*1.1+wob(X, Y, .017, 3)*2.2; t = np.clip(.5+.5*wob(X, Y, .011, 6), 0, 1)[..., None]; C = lin('#e2bb74')*t+lin('#d3a65c')*(1-t); C = arena_usada(X, Y, C); C = escarcha(X, Y, C) if os.environ.get('ARENA_NEVADA') else C; F = [[j*nx+i, j*nx+i+1, (j+1)*nx+i+1, (j+1)*nx+i] for j in range(ny-1) for i in range(nx-1)]; B(soil(), True, 'arena').add((np.c_[X.ravel(), Y.ravel(), Z.ravel()-3], F), C.reshape(-1, 3))
     dx, dy = x0-990, y0-290
-    for t_, xx, yy, c in [('MUÑECOS', 1285, 452, '#8a5420'), ('LÍNEA DE TIRO', 1285, 585, '#a02f20'), ('CURAS', 1300, 823, '#1f5590')]: words(t_, xx+dx, yy+dy, 25, -1.2, 1.4, c, FONT, sp=1.25)
+    for t_, xx, yy, c, w in [('MUÑECOS', 1285, 452, '#7a4a24', 152), ('LÍNEA DE TIRO', 1285, 585, '#a83a28', 214), ('CURAS', 1300, 823, '#2a62a4', 112)]:   # tablón pintado con letras claras: se lee aunque le caiga encima una sombra
+        R = random.Random(len(t_)); X_, Y_ = xx+dx, yy+dy
+        for k in (-1, 1): u0, u1 = X_-w/2-R.uniform(0, 5), X_+w/2+R.uniform(0, 5); B(wood()).add(prism(sbox(u0, Y_+k*7.6-7.1, u1, Y_+k*7.6+7.1), -3, .6, 1), jit(c, .05)); [B(metal(), True).add(tr(cyl(1.5, 1, 8, .3), u, Y_+k*7.6, .7), '#d8cfae') for u in (u0+5, u1-5)]
+        words(t_, X_, Y_, 21, .4, 1.7, '#fff1d0', FONT, sp=1.25)
     for i in range(60): B(stone()).add(tr(rock(RNG.uniform(2, 4.5)), RNG.uniform(x0+30, x1-30), RNG.uniform(y0+30, y1-30), -2), pick(['#b98a4a', '#a47a45']))
+def escarcha(X, Y, C):   # en Navidad la arena está helada: se apaga y se blanquea, salvo donde se pisa y se dispara
+    C = C*.5+lin('#8f8a8c')*.5; g_ = np.clip(.62+gnoise(X, Y, .017, 71, 3)*2.4, 0, 1); pis = np.zeros_like(X)
+    for px, py in ((2060, 670), (2190, 650), (2320, 650), (2450, 670)): pis = np.maximum(pis, np.clip(1.5-np.hypot(X-px, Y-py-22)/52, 0, 1))
+    for yy in (762, 855, 940): pis = np.maximum(pis, np.clip(1-abs(Y-yy-9*np.sin(X*.021+yy))/17, 0, 1)*.8)
+    m = (g_*(1-pis*.75)*.92)[..., None]; return C*(1-m)+lin('#dfe7f4')*m
 def arena_usada(X, Y, C):   # quemaduras, surcos de pisadas y arena removida
     R = random.Random(8); C = C.copy()
     for px, py, q, k in [(2110, 720, 26, .8), (2392, 700, 32, .85), (2250, 760, 20, .7), (2470, 830, 24, .7), (2040, 860, 18, .6), (2330, 905, 16, .6), (2180, 690, 15, .7)]:
@@ -290,7 +298,7 @@ def arena_usada(X, Y, C):   # quemaduras, surcos de pisadas y arena removida
     return C
 def atrezo():   # flechas clavadas, escudos, barriles de armas, huellas y tablones
     def flecha(x, y, a, c): q = lambda t: (x-math.cos(a)*t, y-math.sin(a)*t, t*.75); B(wood(), True).add(tube([q(-1), q(24)], 1.1, 6), '#c99b60'); [B(cloth()).add((np.array([q(18), q(26), (q(26)[0]-math.sin(a)*s_*4, q(26)[1]+math.cos(a)*s_*4, q(26)[2]+1), (q(20)[0]-math.sin(a)*s_*3.4, q(20)[1]+math.cos(a)*s_*3.4, q(20)[2]+1)]), [[0, 1, 2, 3]] if s_ > 0 else [[3, 2, 1, 0]]), c) for s_ in (-1, 1)]
-    for i, (x, y) in enumerate([(2052, 682), (2076, 664), (2196, 668), (2212, 640), (2182, 648), (2322, 664), (2346, 640), (2338, 682), (2462, 690), (2440, 668), (2478, 704), (2262, 700), (2400, 742), (2130, 752)]): flecha(x, y, -math.pi/2+RNG.uniform(-.35, .35), ['#e23b4a', '#f4ead0', '#3f7fd0'][i % 3])
+    for i, (x, y) in enumerate([(2052, 682), (2076, 664), (2196, 668), (2212, 640), (2182, 648), (2322, 664), (2346, 640), (2338, 682), (2462, 690), (2440, 668), (2478, 704), (2372, 708), (2400, 742), (2130, 752)]): flecha(x, y, -math.pi/2+RNG.uniform(-.35, .35), ['#e23b4a', '#f4ead0', '#3f7fd0'][i % 3])
     for i, (x, c, d_) in enumerate([(2170, '#a8282c', '#e8b84a'), (2214, '#2f5fae', '#e6eef8'), (2380, '#3f7a4e', '#e8b84a'), (2424, '#6d4fb8', '#e6eef8')]): grupo(lambda: (B(gloss(), True).add(tr(lathe([(18, 0), (17, 3), (9, 6), (0.4, 7)], 28), 0, 0, 0, tilt=('X', -.75)), c), B(metal(), True).add(tr(torus(17.4, 2, 28, 8), 0, 0, 0, tilt=('X', -.75)), d_), B(gold(), True).add(tr(ball(4.6, 12), 0, 4.6, 5), '#e8b84a')), x, 1118, 18)
     barrel(1992, 1112, 15, 30); [B(metal(), True).add(tube([(1992+a, 1112+b, 26), (1992+a*2.6, 1112+b*2.6-6, 58)], 1.7, 6, .6), '#dfe7f0') for a, b in ((-5, 2), (4, 4), (0, -6), (7, -3))]; barrel(2524, 1118, 15, 30); [B(wood(), True).add(tube([(2524+a, 1118+b, 26), (2524+a*2.4, 1118+b*2.4-6, 56)], 1.4, 6), '#c99b60') for a, b in ((-5, 2), (4, 4), (0, -6), (7, -3), (-3, 5))]
     for x, y, a, n in [(1985, 700, .2, 9), (2010, 940, -.35, 8), (2420, 990, 2.6, 8), (2300, 1000, .4, 7), (2130, 830, -.1, 10)]:

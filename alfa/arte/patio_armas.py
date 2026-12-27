@@ -62,7 +62,7 @@ def nevado(A):   # la misma arena en Navidad: ventisqueros contra los troncos, g
     n = mat('nieve_a', .6, noise=.03, nscale=9, bump=.35, bscale=34); x0, y0, x1, y1 = A; R = random.Random(9)
     def cant(X, Y):
         b = np.minimum(np.minimum(Y-y0-6, y1-6-Y), x1-8-X); w = 26+30*(.5+.5*np.clip(gnoise(X, Y, .016, 21, 2)*2.2, -1, 1)); esq = np.exp(-(np.hypot(X-x0-40, Y-y0-46)/95)**2)*.9+np.exp(-(np.hypot(X-x1+40, Y-y1+60)/80)**2)*.6
-        q = 1-b/w+esq*.6; c = (gnoise(X, Y, .02, 33, 3)-.30)*3.4; lib = np.ones_like(X)
+        q = 1-b/w+esq*.6; c = (gnoise(X, Y, .02, 33, 3)-.13)*3.2; lib = np.ones_like(X)
         for px, py in D4+[(2060, 1072), (2460, 1074)]: lib = np.minimum(lib, np.clip((np.hypot(X-px, Y-py)-46)/16, 0, 1))
         for a0, b0, a1, b1 in ((2030, 784, 2545, 836), (1968, 874, 2478, 926), (2110, 938, 2432, 1100), (2110, 690, 2400, 745), (2015, 1020, 2140, 1100), (2150, 848, 2360, 870)): dd = np.hypot(np.maximum(np.maximum(a0-X, X-a1), 0), np.maximum(np.maximum(b0-Y, Y-b1), 0)); lib = np.minimum(lib, np.clip(dd/18, 0, 1))
         return np.maximum(q, np.minimum(c, .5))-(1-lib)*1.6

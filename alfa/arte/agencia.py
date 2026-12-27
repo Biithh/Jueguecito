@@ -1175,13 +1175,13 @@ def raja(P, w0, w1_, R, mas=0):   # grieta mellada de ancho cambiante, de w0 a w
 def esfera_rota():   # grietas de verdad: unas pocas fallas anchas y melladas que se afilan, y el resto pelos; cada trozo se hunde por su cuenta
     R = random.Random(4); cir = circle(C, C, 236, 160)
     F = []; pt = lambda a, r: (C+math.cos(a)*r, C+math.sin(a)*r)
-    NUC = pt(.7, 34); A_ = [.25, 1.35, 2.2, 3.35, 4.2, 5.35]   # seis fallas que nacen cerca del eje y llegan al borde, y otra que las cruza en arco
+    NUC = pt(.7, 34); A_ = [.25, 1.5, 2.65, 3.9, 5.2]   # cinco fallas que nacen cerca del eje y llegan al borde; lo demás son pelos por los que apenas asoma la lava: la esfera se sigue leyendo
     for i, a in enumerate(A_):
         m = [NUC]+[pt(a+.16*math.sin(i*2.3+q*1.9), 34+q*41) for q in range(1, 6)]; F.append(raja(m, R.uniform(2.5, 5), R.uniform(5, 8.5), R))
-        for q in (2, 3, 4):   # ramas
-            s = 1 if (i+q) % 2 else -1; r0 = 34+q*41; b0 = m[q]; F.append(raja([b0, pt(a+s*.26, r0+22), pt(a+s*.46, r0+R.uniform(10, 34))], R.uniform(2.4, 4), .4, R)); R.random() < .7 and F.append(raja([pt(a+s*.26, r0+22), pt(a+s*.33, r0+58)], 1.8, .35, R))
+        for q in ((3,) if i % 2 else (2, 4)):   # alguna rama
+            s = 1 if (i+q) % 2 else -1; r0 = 34+q*41; b0 = m[q]; F.append(raja([b0, pt(a+s*.26, r0+22), pt(a+s*.46, r0+R.uniform(10, 34))], R.uniform(1.3, 2.4), .35, R)); R.random() < .4 and F.append(raja([pt(a+s*.26, r0+22), pt(a+s*.33, r0+58)], 1.8, .35, R))
     arco = lambda a0, a1, r, w: F.append(raja([pt(a0+(a1-a0)*q/6, r+10*math.sin(q*1.7+a0*3)) for q in range(7)], w, w*.7, R))
-    for i in range(6): a0, a1 = A_[i], (A_+[A_[0]+TAU])[i+1]; arco(a0+.0, a1, [118, 74, 132, 96, 80, 124][i], [4.4, 2, 1.4, 4, 1.6, 2.8][i]); arco(a0, a1, [196, 168, 206, 176, 150, 188][i], [1.4, 3.6, 2.2, 1.2, 3.2, 1.6][i])
+    for i in range(5): a0, a1 = A_[i], (A_+[A_[0]+TAU])[i+1]; arco(a0, a1, [128, 84, 150, 104, 172][i], [.4, 2.1, .4, .5, 1.5][i])
     G = unary_union(F).buffer(.01); resto = cir.difference(G); viva = []
     for p in polys(resto):
         if p.area < 40: continue
