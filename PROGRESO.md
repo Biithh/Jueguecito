@@ -3076,3 +3076,5 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Alfa, Nave**: consolas del puente con sus butacas, cocina, futbolín, estantería y mantas en los camarotes, generadores, bobinas, carritos de herramientas, sacos del huerto, escarcha en criogenia y suelo con registros, rejas y escotillas. Los muebles nuevos chocan.
 - **Alfa, Fin del mundo**: el reloj central se ha partido de verdad: fallas de lava melladas, de ancho distinto y con el canto carbonizado, que se ramifican por la calzada (`esfera_rota` y `raja` en `arte/agencia.py`, `arte/apaga_lava.py`).
 - **Alfa, Opciones**: tres grupos con icono (Sonido, Imagen y Partida) en dos columnas. En el móvil apaisado «Volver» y «Cerrar» ya no se van al desplazar (también en Logros, Sinergias y Mejoras).
+- **Alfa, Gachapón**: el canje es un álbum de cromos con el color de la rareza, el precio en una chapa y una barra de lo que falta; los nombres largos encogen en vez de aplastarse.
+- **Alfa, D.Va** (solo se ve): el MEKA tiembla, traga luz y suelta chispazos antes de estallar, y sus pedazos se quedan unos segundos por el suelo (`dvResto`).
