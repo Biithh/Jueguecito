@@ -146,7 +146,7 @@ function znStar(g, x, y, R, rot, glow) {   // shuriken de 4 puntas de hielo con 
   g.fillStyle = '#0c4a6e'; g.beginPath(); g.arc(0, 0, R * 0.14, 0, TAU); g.fill(); g.restore();
 }
 function drawZnShuriken(b, x, y) {
-  const R = Math.max(7, b.r * 1.5); znStar(ctx, x, y, R, game.t * 22 + (b._zn || (b._zn = Math.random() * 6)), true);
+  const gran = b.r >= 20, R = Math.max(7, b.r * (gran ? 2 : 1.5)); if (gran) zhEscarcha(b); znStar(ctx, x, y, R, game.t * 22 + (b._zn || (b._zn = Math.random() * 6)), true);
   if (Math.random() < (b.r > 12 ? 0.8 : 0.35)) rfx({ k: 'znsnow', x: b.x + rand(-4, 4), y: b.y + rand(-4, 4), vx: rand(-15, 15), vy: rand(-15, 15), life: rand(0.4, 0.8), s: rand(1.2, 2.4) });
 }
 function znHit(b, e) {   // el shuriken se clava, cruje y suelta cristalitos y un copo

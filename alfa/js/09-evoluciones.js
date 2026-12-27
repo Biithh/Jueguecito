@@ -208,7 +208,7 @@ const EVO = {
   rayo: { sec: ['Derrape', 5, 'Un derrape que golpea a todos alrededor.', () => { H.nova(140, 60, '#efe6da', 0.4); rfx({ k: 'derrape', x: P.x, y: P.y, q: P, a: P.angle, life: 1.5 }); }],
     ab: ['¡Kachow!', 'El turbo empieza con un ¡Kachow! que deja quietos a los cercanos.', () => { H.stun(200, 1, '#fde047'); H.say('¡KACHOW!', '#fde047'); }],
     ult: ['Pista de fuego', 'Con la velocidad de campeón dejas fuego a tu alrededor 6 s.', () => H.zone(P, 150, 60, 6, '#f97316', 0, true)] },
-  esponja: { sec: ['Pompa gigante', 6, 'Una pompa enorme que va despacio y aplasta todo.', () => H.volley(1, 120, '#bae6fd', 'bubble', 0, 400, { r: 24, hitsLeft: 99 })],
+  esponja: { sec: ['Pompa gigante', 6, 'Una pompa enorme que va despacio y aplasta todo.', () => H.volley(1, 120, '#bae6fd', 'bubble', 0, 400, { r: 24, hitsLeft: 99, remate: 'zhpompa' })],
     ab: ['Cangreburger', 'El kárate te deja con hambre: curas un 15 %.', () => H.heal(0.15)],
     ult: ['Cazar medusas', 'Las pompas gigantes sueltan un enjambre de medusas que electrocutan a 8 enemigos.', () => { H.bolts(8, 70); H.say('¡A cazar medusas!', '#f9a8d4'); }] },
   verde: { sec: ['Lanzar roca', 6, 'Arrancas un trozo de suelo y lo lanzas: al chocar se rompe en pedazos.', () => hkRip() || H.volley(1, 160, '#78716c', 'rock', 0, 600, { r: 20, hitsLeft: 3, boom: { r: 90, k: 1 }, shatter: 8 })],
@@ -323,7 +323,7 @@ Object.assign(EVO, {
   tron: { sec: ['Disco triple', 6, 'Tres discos de luz en abanico que atraviesan.', () => H.volley(3, 40, '#22d3ee', 'tdisc', 0.5, 850, { hitsLeft: 5, r: 11 })], ab: ['Estela corta', 'El salto de luz deja una pared de luz 3 s.', () => H.zone(P, 60, 60, 3, '#22d3ee')] },
   josuke: { sec: ['Bala restaurada', 6, 'Lanzas 5 trozos de cristal que «vuelven a su sitio» buscando a los enemigos y los atraviesan.', () => jsShards()], ab: ['Remate demoledor', 'El último golpe de la ráfaga aturde 1 s.', () => { P.doraStun = true; }] },
   dio: { sec: ['¡WRYYY!', 7, 'Un grito que aturde y empuja a todos alrededor.', () => { coneHit(200, TAU, 40 * P.wDmg, 120, true).forEach(e => stun(e, 1)); diWryFx(P); }], ab: ['Cuchillos en círculo', 'También lanzas 8 cuchillos en todas direcciones.', () => H.ring(8, 20, '#e5e7eb', 'knife')] },
-  zane: { sec: ['Shuriken gigante', 6, 'Un shuriken de hielo enorme que lo atraviesa todo.', () => H.volley(1, 80, '#bae6fd', 'ice', 0, 600, { r: 20, hitsLeft: 99 })], ab: ['Niebla helada', 'La lluvia de shurikens deja niebla helada que frena.', () => H.zone(P, 150, 10, 4, '#e0f2fe', 0.8)] },
+  zane: { sec: ['Shuriken gigante', 6, 'Un shuriken de hielo enorme que lo atraviesa todo.', () => H.volley(1, 80, '#bae6fd', 'ice', 0, 600, { r: 20, hitsLeft: 99, remate: 'zhestrella' })], ab: ['Niebla helada', 'La lluvia de shurikens deja niebla helada que frena.', () => H.zone(P, 150, 10, 4, '#e0f2fe', 0.8)] },
 });
 delete EVO.paragon.sec;   // Paragón ya tiene el aliento helado en la C
 // mejoras de la ulti propias (se suman a la ulti normal)
