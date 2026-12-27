@@ -198,10 +198,10 @@ aiReg('dd', {
       const ox = o.x - x, oy = o.y - y, [px, py] = bz(e), [qx, qy] = bz(Math.max(0, e - 0.06));
       g.save();
       for (let k = 1; k <= 5; k++) { const [sx, sy] = bz(Math.max(0, e - k * 0.05)); const q = 9 + k * 3; g.globalAlpha = 0.75 * (1 - k / 6); g.drawImage(cdSoft('229,231,235'), sx - ox - q, sy - oy - q, q * 2, q * 2); }
-      const a = Math.atan2(py - qy, px - qx); g.translate(px - ox, py - oy); g.rotate(a); g.scale(1.6, 1.6);
-      g.globalAlpha = 1; g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr('253,186,116'), -16, -6, 12, 12); g.globalCompositeOperation = 'source-over';
-      g.fillStyle = '#9ca3af'; g.strokeStyle = '#1f2937'; g.lineWidth = 1; g.beginPath(); g.moveTo(7, 0); g.lineTo(2, -2.4); g.lineTo(-6, -2.4); g.lineTo(-6, 2.4); g.lineTo(2, 2.4); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = `rgb(${DD_G})`; g.fillRect(-1, -2.4, 2, 4.8);
+      const a = Math.atan2(py - qy, px - qx); g.globalAlpha = 1; const co = Math.cos(a), si = Math.sin(a), mx = px - ox, my = py - oy, hl = 15 + 4 * Math.sin(o.t * 90 + (o.sd || 0) * 9);
+      g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr('90,240,140'), mx - co * 13 - 11, my - si * 13 - 11, 22, 22); g.globalCompositeOperation = 'source-over'; if (OPT.fx !== 'bajo') efLengua(g, 'verde', mx - co * 13, my - si * 13, hl, a + Math.PI, o.t + (o.sd || 0), 0.95, 0);   // llama verde de la armadura
+      const im = artGet('fx-armas'); if (im) { g.save(); g.translate(mx + 7, my + 12); g.rotate(a); g.globalAlpha = 0.34; g.scale(1, 0.45); g.drawImage(cdSoft('0,0,0'), -16, -16, 32, 32); g.restore(); g.translate(mx, my); g.rotate(a); g.imageSmoothingQuality = 'high'; g.drawImage(efEstHoja('ddmisil', 128, (q, H) => { q.filter = 'hue-rotate(140deg) saturate(.9)'; const n = im.naturalWidth / 8; q.drawImage(im, 5 * n, 0, n, n, -H, -H, H * 2, H * 2); }), -21, -21, 42, 42); }   // el misil modelado, con las franjas en el verde de Doom
+      else { g.translate(mx, my); g.rotate(a); g.scale(1.6, 1.6); g.fillStyle = '#9ca3af'; g.strokeStyle = '#1f2937'; g.lineWidth = 1; g.beginPath(); g.moveTo(7, 0); g.lineTo(2, -2.4); g.lineTo(-6, -2.4); g.lineTo(-6, 2.4); g.lineTo(2, 2.4); g.closePath(); g.fill(); g.stroke(); }
       g.restore();
     } else if (o.k === 'ddzap') {   // rayo místico que cae del cielo
       g.save(); g.globalCompositeOperation = 'lighter'; const al = f < 0.15 ? 1 : 1 - (f - 0.15) / 0.85;

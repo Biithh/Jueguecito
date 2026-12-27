@@ -3,7 +3,7 @@
 // Estética de dibujo animado: amarillo Jake, estrellas de cómic con pinchos, líneas de velocidad, nubes de
 // transformación y efecto goma (estirar y encoger con rebote). Solo visual (motor RFX y marcas KFX).
 
-const JK_Y = '#f59e0b', JK_D = '#b45309', JK_RGB = '251,191,36';
+const JK_Y = '#fbb83c', JK_D = '#a35c10', JK_RGB = '251,191,36';
 
 function jkBurst(g, x, y, r, n, rot) { g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = rot + i * Math.PI / n, rr = i % 2 ? r * 0.5 : r * (0.85 + 0.15 * Math.sin(i * 7.3)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } g.closePath(); }
 function jkPow(x, y, r, life, a) { rfx({ k: 'jkpow', x, y, r, life, a, rot: Math.random() * TAU }); }   // estrella de cómic amarilla con borde
