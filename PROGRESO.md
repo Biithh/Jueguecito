@@ -3,6 +3,13 @@
 Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Referencia: `NOTAS-REY-HIELO.md` y
 `referencia/ulti_rey_hielo.gif`. Herramienta de grabación: `herramientas/LEEME.md`.
 
+## Lista de cosas por hacer (beta) — no empezar hasta que el usuario lo pida
+
+- [ ] **Quitar 72 personajes** (elegidos por el usuario el 27-12-2026; se quedan 255). Las variantes de los que se van se van con ellos; del resto no se quita ninguna.
+  - Ids: `escarcha lobo topo giro mecamaru medusa anubis orfeo atlas_0 atlas_1 atlas_2 atlas_3 atlas_4 atlas_5 atlas_6 atlas_7 madara sanji zenitsu rengoku inosuke levi genos gon jinwoo yor lucario tails ratchet lara geralt dante sefirot ezio yorha jett leon zagreus patricio stitch zuko toph gumball harry gandalf neo ghostface deepseek gatobotas duende octopus vegetto meruem hisoka pain alucard edward escanor akaza rimuru zero bayonetta snake sekiro charizard gengar metaknight yasuo maul skellington walle eva`
+  - Ojo: `asedio_pj` guarda la posición en `CHARS`, no el id; el script en línea de `index.html` cuenta con `deepseek` para mover a Siri, Alexa y Gato; la fusión Vegito usa la ficha `vegetto` (tiene que seguir); repasar sinergias, parejas, charlas, logros y minijuegos que los nombren.
+  - Propuesto, sin respuesta: devolver en fragmentos los personajes retirados que alguien ya tuviera.
+
 ## Rendimiento, segunda tanda (26-12-2026, beta)
 - Órdenes a la gráfica por fotograma: Ciudad de 276 a 107, Volcán de 327 a 133 y Bosque de unas 150 a 64-75.
 - Oleada 6 en el Bosque, tamaño de móvil, solo procesador: fotograma normal de 7,9 a 5,0 ms; fotogramas de más de 12 ms, de 109 a 17; el peor, de 52 a 23 ms. Volcán con Thor: de 4,1 a 3,3 ms y de 18 a 8 lentos. Ciudad en 1920×1080: dos pasadas: de 8,3 a 6,9 y de 9,0 a 7,5 ms; lentos, de 122 a 95 y de 194 a 102. **El peor pico no mejora con claridad** (de 36 a 49 ms en una, de 37 a 34 en la otra). En el descanso cada fotograma cuesta ~3 ms más, porque ahí se prepara la oleada.
