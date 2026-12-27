@@ -6,6 +6,14 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
 {
   const HOJA = 'epocas', ERA = ['oficina', 'prehistoria', 'vikinga', 'medieval', 'futuro', 'oeste', 'egipto', 'hielo', 'destruccion'], CE = (i, j) => [65 + i * 130, 65 + j * 130];
   const Q = { agente: CE(0, 0), archivera: CE(1, 0), cavernicola: CE(2, 0), mamut: CE(3, 0), vikinga: CE(4, 0), oveja: CE(5, 0), caballero: CE(6, 0), gallina: CE(7, 0), dron: CE(0, 1), androide: CE(1, 1), vaquera: CE(2, 1), rodadora: CE(3, 1), momia: CE(4, 1), escarabajo: CE(5, 1), pinguino: CE(6, 1), zorro: CE(7, 1), foca: CE(0, 2), chatarrin: CE(1, 2), buitre: CE(2, 2), cuervo: CE(3, 2), carpincho: CE(6, 2) };
+  const caballos = (g, t, L) => {   // caballos ensillados y quietos (arte/monturas.py): barren con la cabeza y, si tienen poste, llevan las riendas atadas
+    const im = artGet('monturas'); if (im) L.forEach(([x, y, r, c, px, py], i) => {
+      if (!cdSee(x, y, 110)) return; const T = 2.8 + srnd(i, 731) * 1.6, u = t / T + srnd(i, 732) * 7, n = Math.floor(u), f = clamp((u - n) / 0.34, 0, 1), e = f * f * (3 - 2 * f), p = v => srnd(v, 733 + i) * 7, k = clamp(Math.round(p(n - 1) + (p(n) - p(n - 1)) * e), 0, 7), W = im.naturalWidth / 8, H = im.naturalHeight / 3, z = 0.8 + 0.006 * Math.sin(t * 2.1 + i * 2);
+      g.save(); g.translate(x + 9, y + 12); g.rotate(r); g.globalAlpha = 0.5; g.drawImage(cdSoft('40,20,10'), -80, -27, 156, 54); g.restore();
+      g.save(); g.translate(x, y); g.rotate(r); g.scale(z, z); g.drawImage(im, k * W, c * H, W, H, -92, -52, 192, 104); g.restore();
+      if (px) { const a = -0.42 + k * 0.12, u = (30 + 26 * Math.cos(a) + 21 * Math.cos(a * 1.35)) * z, v = (26 * Math.sin(a) + 21 * Math.sin(a * 1.35)) * z, hx = x + Math.cos(r) * u - Math.sin(r) * v, hy = y + Math.sin(r) * u + Math.cos(r) * v; g.lineCap = 'round'; for (const [w, q, d] of [[3.6, 'rgba(40,20,8,.35)', 4], [2.8, '#4a2a14', 0], [1.3, '#a8743f', -0.4]]) { g.lineWidth = w; g.strokeStyle = q; g.beginPath(); g.moveTo(hx + d, hy + d); g.quadraticCurveTo((hx + px) / 2 + d, (hy + py) / 2 + 9 + d, px + d, py + d); g.stroke(); } }   // riendas al poste
+    });
+  };
   const anda = (g, t, q, P, sp, k = 0.62, bob = 1, off = 0) => ftWalker(g, HOJA, ...Q[q], 130, ftWalk(P, t + off, sp), t, k, bob, off);
   const quieto = (g, t, q, x, y, k, a, m = 0.04) => { if (!cdSee(x, y, 70)) return; g.globalAlpha = 0.45; g.drawImage(cdSoft('8,10,24'), x - 24 * k / 0.6, y - 20 * k / 0.6, 58 * k / 0.6, 52 * k / 0.6); g.globalAlpha = 1; ftPiece(g, HOJA, ...Q[q], 130, 130, x, y, k * (1 + m * 0.4 * Math.sin(t * 1.7 + x)), a + Math.sin(t * 0.9 + y) * m); };
   const picotea = (g, t, q, x0, y0, R, k, n, sd) => {   // bichos que van a saltitos de un punto a otro y se paran a comer
@@ -78,8 +86,10 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
     // ---------------------------------------------------------------- 3 · medieval: ronda de caballeros y tiro con arco
     medieval: {
       charcos: [[420, 1010, 50, 26], [196, 1348, 37, 19], [1141, 262, 42, 21], [1284, 676, 38, 17], [596, 1474, 44, 20], [1019, 600, 36, 18]],   // los de arte/charcos.py
+      cab: [[128, 1352, -Math.PI / 2 - 0.05, 1], [318, 1356, -Math.PI / 2 + 0.08, 0]],   // comen en la paja del establo
       bg: '#7a7468', wA: [[770, 180], [770, 500], [560, 620], [520, 800], [600, 1040], [722, 1130], [722, 1420]], wB: [[1500, 830], [1130, 800], [1060, 620], [830, 500], [830, 180]], wC: [[1040, 380], [900, 370], [720, 380], [560, 390]], wD: [[420, 900], [450, 1080], [470, 1300], [360, 1370], [470, 1300], [450, 1080]],
       ground(g, t, low) {
+        caballos(g, t, this.cab);
         for (const [i, [x, y, a, b]] of this.charcos.entries()) if (cdSee(x, y, 70)) {   // gotas sueltas y ondas de quien los pisa
           g.save(); g.beginPath(); g.ellipse(x, y, a * 0.92, b * 0.92, 0, 0, TAU); g.clip(); g.lineWidth = 1; const onda = (X, Y, f, R, al) => { for (let k = 0; k < 2; k++) { const r = R * f - k * 4; if (r <= 1) continue; g.globalAlpha = al * (1 - f) * (k ? 0.5 : 1); g.strokeStyle = '#eef8ff'; g.beginPath(); g.ellipse(X, Y, r, r * 0.86, 0, 0, TAU); g.stroke(); g.globalAlpha *= 0.5; g.strokeStyle = '#16303f'; g.beginPath(); g.ellipse(X, Y + 1.2, r, r * 0.86, 0, 0, TAU); g.stroke(); } };
           for (let k = 0; k < 2; k++) { const c = t * 0.55 + i * 0.37 + k * 0.5, f = c % 1, n = Math.floor(c) * 7 + k + i * 31; onda(x + (srnd(n, 661) - 0.5) * a * 1.2, y + (srnd(n, 662) - 0.5) * b * 1.2, f, 15, 0.5); }
@@ -112,12 +122,7 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
       cab: [[504, 283, Math.PI + 0.05, 0, 421, 279], [1094, 306, -0.04, 2, 1177, 312], [1096, 1186, 0.06, 1, 1179, 1190], [1008, 482, 1.4, 2], [1043, 475, 1.4, 0]],
       bg: '#b8824e', wA: [[540, 560], [560, 300], [900, 200], [1050, 160]], wB: [[1060, 1020], [1000, 1130], [1070, 1330], [900, 1440]], wC: [[520, 1010], [700, 1080], [760, 1330]],
       ground(g, t, low) {
-        const im = artGet('monturas'); if (im) this.cab.forEach(([x, y, r, c, px, py], i) => {
-          if (!cdSee(x, y, 110)) return; const T = 2.8 + srnd(i, 731) * 1.6, u = t / T + srnd(i, 732) * 7, n = Math.floor(u), f = clamp((u - n) / 0.34, 0, 1), e = f * f * (3 - 2 * f), p = v => srnd(v, 733 + i) * 7, k = clamp(Math.round(p(n - 1) + (p(n) - p(n - 1)) * e), 0, 7), W = im.naturalWidth / 8, H = im.naturalHeight / 3, z = 0.8 + 0.006 * Math.sin(t * 2.1 + i * 2);
-          g.save(); g.translate(x + 9, y + 12); g.rotate(r); g.globalAlpha = 0.5; g.drawImage(cdSoft('40,20,10'), -80, -27, 156, 54); g.restore();
-          g.save(); g.translate(x, y); g.rotate(r); g.scale(z, z); g.drawImage(im, k * W, c * H, W, H, -92, -52, 192, 104); g.restore();
-          if (px) { const a = -0.42 + k * 0.12, u = (30 + 26 * Math.cos(a) + 21 * Math.cos(a * 1.35)) * z, v = (26 * Math.sin(a) + 21 * Math.sin(a * 1.35)) * z, hx = x + Math.cos(r) * u - Math.sin(r) * v, hy = y + Math.sin(r) * u + Math.cos(r) * v; g.lineCap = 'round'; for (const [w, q, d] of [[3.6, 'rgba(40,20,8,.35)', 4], [2.8, '#4a2a14', 0], [1.3, '#a8743f', -0.4]]) { g.lineWidth = w; g.strokeStyle = q; g.beginPath(); g.moveTo(hx + d, hy + d); g.quadraticCurveTo((hx + px) / 2 + d, (hy + py) / 2 + 9 + d, px + d, py + d); g.stroke(); } }   // riendas al poste
-        });
+        caballos(g, t, this.cab);
         anda(g, t, 'vaquera', this.wA, 40); anda(g, t, 'vaquera', this.wB, 36, 0.62, 1, 9); anda(g, t, 'vaquera', this.wC, 44, 0.62, 1, 21); picotea(g, t, 'gallina', 1410, 800, [70, 70], 0.44, 3, 731);
         for (let i = 0; i < 4; i++) { const T = 15 + i * 4, u = t / T + srnd(i, 741), n = Math.floor(u), f = u - n, x = -80 + f * 1760, y0 = 200 + srnd(n * 3 + i, 742) * 1200, y = y0 + Math.sin(x * 0.006 + i) * 60, b = Math.abs(Math.sin(x * 0.021 + i)) * 26, k = 0.34 + srnd(i, 743) * 0.22; if (!cdSee(x, y, 90)) continue; g.globalAlpha = 0.4 * (1 - b / 60); g.drawImage(cdSoft('50,26,10'), x - 30 + b * 0.5, y - 14 + b * 0.5, 64, 44); g.globalAlpha = 1; ftPiece(g, HOJA, ...Q.rodadora, 130, 130, x, y - b, k * (1 + b * 0.004), x * 0.03); if (b < 5) { g.globalAlpha = 0.3; g.drawImage(cdSoft('225,185,135'), x - 40, y - 12, 60, 32); } }   // plantas rodadoras que botan calle abajo
         g.globalAlpha = 1;
@@ -197,7 +202,8 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
     for (const [x, y, w, h] of [[-cx - 46, -cy, 92, 1600], [1600 - cx - 46, -cy, 92, 1600], [-cx, -cy - 46, 1600, 92], [-cx, 1600 - cy - 46, 1600, 92]]) { g.globalAlpha = 0.4 + 0.08 * Math.sin(t * 2); g.drawImage(cdSoft('255,170,80'), x, y - (h > w ? 200 : 0), w, h + (h > w ? 400 : 0)); } g.globalCompositeOperation = 'source-over'; pedazos(g, cx, cy, t, low); g.restore(); g.globalAlpha = 1;
   };
   const LUZ = { oficina: 0.14, prehistoria: 0.1, vikinga: 0.14, medieval: 0.12, futuro: 0.2, oeste: 0.08, egipto: 0.06, hielo: 0.03, destruccion: 0.2 }; Object.defineProperty(BIOMES.agencia, 'dark', { get: () => LUZ[curEra] });   // la penumbra de cada época
-  for (const k of ERA) { const E = EP[k], f = E.ground; E.bajo = tunel; E.ground = function (g, t, low) { const cx = cam.x, cy = cam.y; if (cx < 0 || cy < 0 || cx + VW > 1600 || cy + VH > 1600) { g.save(); g.translate(cx, cy); pedazos(g, cx, cy, t, low, true); g.restore(); g.globalAlpha = 1; if (!low && PED && PED.O && cx + VW > 1600) for (const W of FT_DATA.agencia.poza || []) if (W.box && W.box[0] + W.box[2] > 1610) { g.save(); g.beginPath(); g.rect(1600, -60, 70, 1720); g.clip(); g.clip(PED.O); ftPoza(g, W, t, low); g.restore(); } }   // el agua viva sigue hasta el filo roto
-    manecillas(g, t); f.call(E, g, t, low); }; }
+  const enPoza = (x, y) => (FT_DATA.agencia.poza || []).some(W => W[0] === 'agua' && W.path && x > W.box[0] && y > W.box[1] && x < W.box[0] + W.box[2] && y < W.box[1] + W.box[3] && ftTest.isPointInPath(W.path, x, y));   // manantial, oasis y charco: quien los pisa hace ondas
+  for (const k of ERA) { const E = EP[k], f = E.ground; E.bajo = tunel; E.wet = enPoza; E.ground = function (g, t, low) { const cx = cam.x, cy = cam.y; if (cx < 0 || cy < 0 || cx + VW > 1600 || cy + VH > 1600) { g.save(); g.translate(cx, cy); pedazos(g, cx, cy, t, low, true); g.restore(); g.globalAlpha = 1; if (!low && PED && PED.O && cx + VW > 1600) for (const W of FT_DATA.agencia.poza || []) if (W.box && W.box[0] + W.box[2] > 1610) { g.save(); g.beginPath(); g.rect(1600, -60, 70, 1720); g.clip(); g.clip(PED.O); ftPoza(g, W, t, low); g.restore(); } }   // el agua viva sigue hasta el filo roto
+    manecillas(g, t); f.call(E, g, t, low); if (!low) { let n = 0; for (const e of enemies) if (cdSee(e.x, e.y, 40) && enPoza(e.x, e.y)) { if (++n > 24) break; cdRipple(g, e.x, e.y, t + e.x * 0.01); } } }; }
   Object.defineProperty(FT, 'agencia', { get: () => EP[curEra] }); Object.defineProperty(FT_DATA, 'agencia', { get: () => FT_DATA['era_' + curEra] });
 }

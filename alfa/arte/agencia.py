@@ -390,6 +390,7 @@ def me_suelo():   # patio empedrado con años encima: paños de otra piedra, jun
 def me_vida():   # lo que hace vivido el patio: charcos, paja, huellas de herradura, alfombras de mercader, pertrechos de asedio y un gran escudo en mosaico
     st = stone(); wd = wood(); mt = metal(); cl = cloth(); gl = gloss(); W = ['#a9753f', '#94642f', '#b98448']
     # (los charcos se componen después sobre la foto: charcos.py)
+    [sol(x, 1354+d, 17) for x in (128, 318) for d in (-14, 22)]   # los dos caballos del establo los pinta el juego (monturas.webp)
     def paja(reg, n, z=2.8): X, Y = pts_in(reg, n); [B(leaf()).add(tr(cbox(RNG.uniform(8, 17), 1.4, 1.2, .2), a, b, z+RNG.uniform(0, 1.6), rot=RNG.uniform(0, 3)), pick(['#e8c45a', '#d0a63e', '#f4dc86'])) for a, b in zip(X, Y)]
     paja(irreg(affinity.scale(circle(255, 800, 1, 30), 140, 96), -12, 14, 61, 26, 6), 420); paja(sbox(96, 1262, 400, 1300), 260); paja(circle(560, 1196, 56), 90)
     for L in ([(96, 650), (180, 760), (300, 860), (420, 930), (520, 990)], [(120, 1290), (260, 1330), (400, 1330), (560, 1300), (700, 1290)]):   # huellas de caballo
