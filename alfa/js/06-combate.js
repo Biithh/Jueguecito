@@ -603,7 +603,7 @@ function abilityBody() {
     for (let k = 0; k < n; k++) {
       const a = k * TAU / n, x = clamp(P.x + Math.cos(a) * 60, 20, WORLD.w - 20), y = clamp(P.y + Math.sin(a) * 60, 20, WORLD.h - 20);
       allies.push({ c: P.c, x, y, r: P.c.r, hp: 40, maxHp: 40, t: P.cloneLong ? 14 : 8, angle: P.angle, fireCd: 0.2, hurtCd: 0, swing: 1, recoil: 0, clone: true });
-      burst(x, y, '#c4b5fd', 10, 160, 3);
+      zcPuf(x, y);
     }
     sfx('smoke');
   } else if (id === 'tronador') {

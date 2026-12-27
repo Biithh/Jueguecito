@@ -51,6 +51,7 @@ function update(dt) {
   for (const z of zones) if (z.type === 'block' && z.hp <= 0 && z.t < z.life && z.world) { z.life = z.t; burst(z.x, z.y, z.mat ? '#9ca3af' : '#8b5a2b', 10, 180, 5); sfx('dig'); }
   blockList = zones.filter(z => z.type === 'block' && z.hp > 0);
   mapUpdate(dt);
+  for (const a of allies) if (a.dead && a.clone && a.c && a.c.id === 'shinobi') zcPuf(a.x, a.y);   // el clon de sombra se deshace en humo
   allies = allies.filter(a => !a.dead);
   for (const a of allies) if (a.dummyAlly) { a.hp = Math.max(a.maxHp * 0.4, a.hp - 4 * dt); }
   minions = minions.filter(mn => !mn.dead);

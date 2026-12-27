@@ -51,7 +51,7 @@ const H = {
   heal(f) { const v = Math.round(P.maxHp * f); P.hp = Math.min(P.maxHp, P.hp + v); addText(P.x, P.y - 40, '+' + v, '#4ade80', 15, true, 0.8); },
   buff(k, t, txt) { P['b' + k] = Math.max(P['b' + k] || 0, t); if (txt) addText(P.x, P.y - 52, txt, '#fde68a', 15, true, 0.9); },
   shield(t) { P.shield = Math.max(P.shield || 0, t); },
-  clones(n, t) { for (let k = 0; k < n; k++) { const a = Math.random() * TAU; allies.push({ c: P.c, x: P.x + Math.cos(a) * 50, y: P.y + Math.sin(a) * 50, r: P.c.r, hp: 60 + P.level * 5, maxHp: 60 + P.level * 5, t, angle: P.angle, fireCd: 0.2, hurtCd: 0, swing: 1, recoil: 0, clone: true }); } burst(P.x, P.y, P.c.color, 14, 200, 4); },
+  clones(n, t) { for (let k = 0; k < n; k++) { const a = Math.random() * TAU; allies.push({ c: P.c, x: P.x + Math.cos(a) * 50, y: P.y + Math.sin(a) * 50, r: P.c.r, hp: 60 + P.level * 5, maxHp: 60 + P.level * 5, t, angle: P.angle, fireCd: 0.2, hurtCd: 0, swing: 1, recoil: 0, clone: true }); if (P.c.id === 'shinobi') zcPuf(P.x + Math.cos(a) * 50, P.y + Math.sin(a) * 50); } burst(P.x, P.y, P.c.color, 14, 200, 4); },
   zone(p, R, dps, life, col, slow, follow) { zones.push({ type: 'evoz', x: p.x, y: p.y, r: R, t: 0, life, tick: 0, dps: dps * P.wDmg, col, slow: slow || 0, follow: !!follow }); },
   stun(R, t, col) { for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) stun(e, t); rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.5, color: col || '#fde68a' }); },
   say(s, col) { addText(P.x, P.y - 58, s, col || '#fff', 18, true, 1); },

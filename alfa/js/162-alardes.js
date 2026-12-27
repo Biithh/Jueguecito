@@ -605,3 +605,20 @@ aiReg('zr', {
     g.restore();
   }
 });
+
+// ---------------------------------------------------------------- Naruto: ¡PUF!, la nube de los clones de sombra al aparecer y al deshacerse
+function zcPuf(x, y) { rfx({ k: 'zcpuf', x, y, life: 0.85, s: Math.floor(Math.abs(x * 7 + y * 3)) % 97 }); }
+aiReg('zc', {
+  air(o, f, x, y, g) {
+    const low = OPT.fx === 'bajo', n = low ? 6 : 10, e = 1 - (1 - f) ** 3, al = f < 0.35 ? 1 : 1 - ((f - 0.35) / 0.65) ** 1.4;
+    g.save();
+    if (f < 0.3) { g.globalAlpha = 0.75 * (1 - f / 0.3); g.drawImage(cdSoft('255,255,255'), x - 62, y - 62, 124, 124); }
+    for (let p = low ? 1 : 0; p < 2; p++) for (let i = 0; i < n; i++) {   // primero las volutas de atrás, en sombra; encima, las blancas
+      const a = i * TAU / n + srnd(o.s + i, 811) * 0.7, d = (10 + 40 * e) * (0.62 + 0.5 * srnd(o.s + i, 812)), r = (17 + 15 * srnd(o.s + i, 813)) * (0.62 + 0.5 * e);
+      efBocanada(g, x + Math.cos(a) * d + (p ? 0 : 5), y + Math.sin(a) * d + (p ? 0 : 7), r * (p ? 1 : 1.12), Math.min(0.98, f * (0.8 + 0.3 * srnd(o.s + i, 814))), p ? '#ffffff' : '#9fa6c4', al * (p ? 0.95 : 0.6), o.s + i * 3.1);
+    }
+    efBocanada(g, x, y, 30 * (0.7 + 0.5 * e), Math.min(0.98, f * 1.1), '#ffffff', Math.max(0, al - f * 0.6), o.s);
+    if (!low) for (let i = 0; i < 7; i++) { const a = i * TAU / 7 + srnd(o.s + i, 815), d = 26 + 62 * e; g.globalAlpha = Math.max(0, 0.9 - f * 1.5); g.fillStyle = '#fff'; efPuaR(g, x + Math.cos(a) * d, y + Math.sin(a) * d, x + Math.cos(a) * (d + 15 * (1 - f)), y + Math.sin(a) * (d + 15 * (1 - f)), 3); }
+    g.restore();
+  }
+});
