@@ -1,6 +1,6 @@
 """La base: una ciudadela flotante. python ciudadela.py <salida.png> [escala] [muestras] [x0,y0,x1,y1]
 Todo en píxeles del juego. Las posiciones de estaciones, árboles, setos y farolas están también en js/134-ciudadela.js."""
-import sys, os; from kit import *; import kit
+import sys, os; from kit import *; import kit; from extramuros import extramuros, OCUP
 W, H, M = 2600, 1700, 300; CX, CY = 1040, 860
 RUNA = '/usr/share/fonts/truetype/freefont/FreeMono.ttf'; FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf'
 ST = {'start': (1040, 232), 'chars': (240, 250), 'maps': (228, 860), 'syn': (262, 1478), 'opts': (660, 1478), 'ach': (1040, 1470), 'gacha': (1470, 1494), 'net': (1500, 264), 'chamber': (1700, 264), 'hielo': (2170, 1430), 'ult': (2460, 1075), 'perks': (2070, 1065)}
@@ -42,7 +42,7 @@ def main():
         t = i/420; e = blobrim if False else None; p = rr.buffer(68+RNG.uniform(5, 52)).exterior.interpolate(t, normalized=True); d = rr.distance(p); B(stone()).add(tr(rock(RNG.uniform(16, 38), .9), p.x, p.y, -20-(d-68)*7), mix(lin('#94836f'), lin('#7c8bb0'), min(1, max(0, (d-72)/48)))*RNG.uniform(.85, 1.1))
     lawn(isl.difference(rr.buffer(-30)).difference(canal.buffer(7)), -12, dens=.08, cols=('#69ac45', '#93cc5c', '#559a3f'), base='#4a7c34'); slab(isl.difference(canal.buffer(4)), -90, -18, '#6e5a44', soil(), b=8); cascada(canal, isl)
     for i in range(150):
-        p = rr.buffer(RNG.uniform(30, 60)).exterior.interpolate(RNG.random(), normalized=True); bush(p.x, p.y, RNG.uniform(8, 17), -14, leafs=5, dens=.09, flowers=((['#ffd35c', '#fff'], .1) if i % 4 == 0 else None))
+        p = rr.buffer(RNG.uniform(30, 60)).exterior.interpolate(RNG.random(), normalized=True); bush(p.x+(9e4 if OCUP.contains(p) else 0), p.y, RNG.uniform(8, 17), -14, leafs=5, dens=.09, flowers=((['#ffd35c', '#fff'], .1) if i % 4 == 0 else None))
     # ---------------- murallas y torres
     rc = [(20, 20), (W-20, 20), (W-20, H-20), (20, H-20), (20, 20)]; rampart(rc, 74, 92)
     for i, (x, y) in enumerate(rc[:4]): tower(x, y, 78, 150, (BLUE, BLUE, BLUE, BLUE)[i], rh=105)
@@ -193,7 +193,7 @@ def main():
     for px, py in [(1360, 770), (1500, 770), (1360, 950), (1500, 950), (580, 770), (440, 770), (580, 950), (440, 950)]: bench(px+70, py+(12 if py < 860 else -12), math.pi/2)
     banners(); None if os.environ.get('SIN_JUEGOS') else jardines(unary_union(JAR))
     prados()
-    boca_canal()
+    boca_canal(); extramuros(rr, isl)
     import json; json.dump(HEDGES, open(out+'.setos.json', 'w')); shoot(out, *crop, k, smp, alpha=True, expo=.0)
 
 # ---------------------------------------------------------------- mobiliario

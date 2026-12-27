@@ -166,7 +166,7 @@ function cdGround() {
     g.strokeStyle = '#dcf9ff'; for (let i = 0; i < 7; i++) { const f = (t * 0.22 + srnd(i, 5)) % 1, px = 2230 + (srnd(i, 6) - 0.5) * 240, py = 300 + (srnd(i, 7) - 0.5) * 120; if (Math.abs(px - 2237) < 60) continue; g.globalAlpha = 0.4 * Math.sin(Math.PI * f); g.lineWidth = 1.6; g.beginPath(); g.arc(px, py, 4 + f * 24, 0, TAU); g.stroke(); } g.globalAlpha = 1;
   }
   for (const [i, [x, y]] of CD_BRASEROS.entries()) if (cdSee(x, y, 70)) cdFire(g, x, y + 4, t + i * 1.3 + 5);   // braseros de las torres
-  nvSuelo(g); g.globalAlpha = 1; cdVentanas(g, low ? 0 : cdHora(t)[0]); cdVecinos(g, t, low); cdAbejas(g, t, low); ftPalomas(g, t, low, CD_PALOMAS, CD_PAL); cdVisitas(g, t);
+  nvSuelo(g); g.globalAlpha = 1; cdVentanas(g, low ? 0 : cdHora(t)[0]); cdExtramuros(g, t, low); cdVecinos(g, t, low); cdAbejas(g, t, low); ftPalomas(g, t, low, CD_PALOMAS, CD_PAL); cdVisitas(g, t);
   { const n = lbNear('start');   // la alfombra guía hacia el portal: los rombos se encienden uno tras otro
     if (cdSee(1040, 500, 140)) { g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 5; i++) { const f = Math.max(0, Math.sin(t * 2.6 + i * 0.75)); g.globalAlpha = 0.8 * f * f; g.drawImage(cdSoft('255,214,110'), 1040 - 30, 440 + i * 36 - 24, 60, 48); } g.restore(); }
     cdPortal(1040, 232, n); }
@@ -389,6 +389,45 @@ function cdVecinos(g, t, low) {
   if (cdTurno('h', 764, 1455)) cdQuieto(g, 8, 10, 781, 1446, 2.4, 0.3, t); else if (cdSee(764, 1455, 80)) {   // el herrero: levanta el martillo, golpea el yunque y saltan chispas
     const u = (t * 0.85) % 1, h = u < 0.7 ? Math.sin(u / 0.7 * Math.PI / 2) : 1 - (u - 0.7) / 0.12, z = clamp(h, 0, 1); cdVecino(g, 1, 764 + 17, 1442 - z * 3, Math.PI / 2 - 0.35 * z + 0.12, 0.38 * (1 + 0.05 * z), t);
     if (u > 0.82 && !low) { const f = (u - 0.82) / 0.18, n = Math.floor(t * 0.85); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.drawImage(cdSoft('255,190,90'), 764 - 26, 1482 - 26, 52, 52); for (let i = 0; i < 12; i++) { const a = srnd(i + n * 3, 711) * TAU, d = f * (16 + srnd(i, 712) * 26); g.fillStyle = i % 2 ? '#ffd98a' : '#fff6da'; g.beginPath(); g.arc(764 + Math.cos(a) * d, 1482 + Math.sin(a) * d, 1.8 * (1 - f * 0.6), 0, TAU); g.fill(); } g.restore(); } }
+}
+// ---------------------------------------------------------------- extramuros (arte/extramuros.py): la vida de la franja de fuera de la muralla
+const CD_FAROLES = [[-34, 1190], [-34, 1302], [612, 1734], [786, 1734], [1156, 1730]], CD_AIRES = [[-52, 1442, 2], [-38, 1476, 3], [-58, 1508, 2], [-40, 1542, 3], [-54, 1576, 2]];
+function cdPasta(g, t, u, v, x0, y0, rx, ry, k, n, sd, T) {   // ovejas y gallinas: cada una en su parcela, va a un sitio, para a comer y sigue a otro
+  for (let i = 0; i < n; i++) {
+    const q = t / (T * (0.8 + 0.5 * srnd(i, sd))) + srnd(i, sd + 1) * 9, c = Math.floor(q), f = q - c, p = m => [x0 + ((i + 0.5 + (srnd(m * 7 + i, sd + 2) - 0.5) * 0.7) / n * 2 - 1) * rx, y0 + (srnd(m * 7 + i, sd + 3) * 2 - 1) * ry], o = p(c - 1), a = p(c), b = p(c + 1), m = clamp((f - 0.55) / 0.45, 0, 1), e = m * m * (3 - 2 * m), x = a[0] + (b[0] - a[0]) * e, y = a[1] + (b[1] - a[1]) * e; if (!cdSee(x, y, 60)) continue;
+    const a0 = Math.atan2(a[1] - o[1], a[0] - o[0]), a1 = Math.atan2(b[1] - a[1], b[0] - a[0]), h = a0 + Math.atan2(Math.sin(a1 - a0), Math.cos(a1 - a0)) * clamp((f - 0.42) / 0.13, 0, 1), an = m > 0 && m < 1, com = !an && f < 0.4 ? Math.max(0, Math.sin(t * (T < 5 ? 7 : 2.6) + i * 2)) : 0, s = an ? Math.sin(t * 9 + i) : 0, z = 34 * k;
+    g.globalAlpha = 0.45; g.drawImage(cdSoft('8,12,24'), x + 3 - z, y + 4 - z * 0.85, z * 2, z * 1.8); g.globalAlpha = 1; ftPiece(g, 'epocas', u, v, 130, 130, x + Math.cos(h) * com * 2.4, y + Math.sin(h) * com * 2.4 - Math.abs(s) * 1.4, k, h + s * 0.09 + com * 0.05 * Math.sin(t * 5));
+  }
+}
+function cdCesta(g, t) {   // la grúa del muelle: sube carga desde las nubes, la dejan y la cesta baja vacía
+  const x = 682, y = 1853, u = (t / 24) % 1, e = v => { const q = clamp(v, 0, 1); return q * q * (3 - 2 * q); }, z = e(u / 0.34) - e((u - 0.6) / 0.32); if (!cdSee(x, y, 90)) return;
+  const im = artGet('extramuros-piezas'), k = 0.1 + 0.17 * z, X = x + Math.sin(t * 1.3) * (1 - z) * 7 + Math.sin(t * 1.9) * 1.2, Y = y + (1 - z) * 16, lleno = 1 - e((u - 0.44) / 0.07);
+  if (z > 0.02 && im) {
+    const al = clamp(z * 2.6, 0, 1); for (const [c, a] of [[1, 1], [0, lleno]]) if (a > 0.01) { g.globalAlpha = al * a; ftPiece(g, 'extramuros-piezas', 130 + c * 260, 130, 260, 260, X, Y, k, 0.3 + Math.sin(t * 0.7) * 0.12 + (1 - z) * 0.8); }
+    if (z < 0.9) for (let i = 0; i < 4; i++) { const r = 20 + i * 5; g.globalAlpha = 0.5 * (1 - z) * al; g.drawImage(cdSoft('240,247,255'), X + Math.cos(i * 1.7 + t * 0.4) * 14 - r, Y + Math.sin(i * 1.7 + t * 0.4) * 9 - r * 0.7, r * 2, r * 1.4); }   // jirones de nube que arrastra
+    g.globalAlpha = 1; g.strokeStyle = '#3a2a1a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(x, y); g.lineTo(X, Y); g.stroke(); g.strokeStyle = '#efe0b8'; g.lineWidth = 1.2; g.stroke();
+  }
+  g.globalAlpha = 1; for (const [r, c] of [[6.6, '#2c3240'], [5, '#6d7689'], [2.4, '#e8b84a']]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, r * 0.62, r, 0, 0, TAU); g.fill(); }
+}
+function cdPesca(g, t, low) {   // el pescador de nubes: espera, el corcho se hunde y un pez de niebla salta al cubo
+  const bx = 1204, by = 1876; if (!cdSee(bx, by - 40, 110)) return; const n = Math.floor(t / 13), u = (t / 13) % 1, hun = u > 0.7 && u < 0.78 ? Math.sin((u - 0.7) / 0.08 * Math.PI * 3) : 0, tir = clamp((u - 0.78) / 0.05, 0, 1) * (1 - clamp((u - 0.9) / 0.08, 0, 1));
+  const px = 1194 + Math.sin(t * 0.8) * 1.5, py = 1846 - tir * 12, cx = bx + Math.sin(t * 0.9) * 4, cy = by + Math.sin(t * 1.4) * 2.5 - tir * 26;
+  cdQuieto(g, 5, 20, 1187, 1808 - tir * 3, Math.PI / 2, 0.37, t); g.lineCap = 'round'; g.strokeStyle = '#4a2c14'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(1181, 1819); g.quadraticCurveTo(1187, 1834, px, py); g.stroke(); g.strokeStyle = '#c98b4a'; g.lineWidth = 1.6; g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo((px + cx) / 2 + 6, (py + cy) / 2 + 5 * (1 - tir), cx, cy); g.stroke();
+  const r = 15; g.globalAlpha = 0.55; g.drawImage(cdSoft('240,247,255'), cx - r * 1.6, cy - r * 0.7 + 3, r * 3.2, r * 1.6); g.globalAlpha = hun > 0.2 ? 0.35 : 1; for (const [d, c, a0] of [[4.2, '#7a1c1c', 0], [3.4, '#f04a3c', 0], [3.4, '#fff6e6', 1]]) { g.fillStyle = c; g.beginPath(); g.arc(cx, cy + hun * 2, d, a0 ? Math.PI : 0, TAU); g.fill(); } g.globalAlpha = 1;
+  if (u > 0.78 && u < 0.92) { const f = (u - 0.78) / 0.14, X = bx + (1175 - bx) * f, Y = by + (1796 - by) * f, al = Math.sin(Math.PI * f) * 46, s = 0.85 + al * 0.009; cdFish(g, X, Y - al, Math.atan2(1796 - by - Math.cos(Math.PI * f) * 140, 1175 - bx), s, n % 3 ? '#e4f3ff' : '#ffd98a', n % 3 ? '#8fc4ee' : '#f59a3c', Math.sin(t * 26)); if (!low) for (let i = 0; i < 7; i++) { const q = clamp(f - i * 0.05, 0, 1), z = 5 + i * 1.6; g.globalAlpha = 0.5 * (1 - i / 7) * (q > 0 ? 1 : 0); g.drawImage(cdSoft('244,250,255'), bx + (1175 - bx) * q - z, by + (1796 - by) * q - Math.sin(Math.PI * q) * 46 - z, z * 2, z * 2); } }
+  g.globalAlpha = 1; g.lineCap = 'butt';
+}
+function cdExtramuros(g, t, low) {
+  if (cam.x > 90 && cam.y > 60 && cam.x + VW < 2540 && cam.y + VH < 1660) return; const n = cdHora(t)[0];
+  if (cdSee(660, -46, 260)) cdPasta(g, t, 715, 65, 660, -48, 72, 9, 0.52, 4, 611, 9);
+  if (cdSee(425, -46, 180)) cdPasta(g, t, 975, 65, 432, -46, 66, 12, 0.34, 5, 621, 3.6);
+  for (const [x, y, c] of CD_AIRES) if (cdSee(x, y, 40)) { g.globalAlpha = 0.4; g.drawImage(cdSoft('8,12,24'), x - 12, y - 10, 38, 36); g.globalAlpha = 1; ftPiece(g, 'extramuros-piezas', 130 + c * 260, 130, 260, 260, x, y, 0.19, (c % 2 ? 1 : -1) * (t * 1.7 + 1.1 * Math.sin(t * 0.6 + y * 0.02)) + y); }
+  cdCesta(g, t); cdPesca(g, t, low); cdQuieto(g, 10, 21, -96, 1226, Math.PI - 0.1, 0.36, t);
+  if (cdSee(1950, 1752, 90)) { g.save(); g.translate(1950, 1750); g.scale(0.62, 0.62); cdFire(g, 0, 0, t + 9); g.restore(); if (!low) ftSmoke(g, 1950, 1738, t, '214,220,232', 0.42, 0.3); CD.luces.push([1950, 1750, 210, '255,196,120', 0.95 + 0.05 * Math.sin(t * 12)]); }
+  if (!low && n < 0.4 && !NV.on && cdSee(-50, 870, 190)) for (let i = 0; i < 3; i++) { const a = t * 0.5 + i * 2.1, x = -50 + Math.sin(a * 1.3) * 24, y = 868 + Math.sin(a * 0.6 + i) * 115; ftMari(g, x, y, Math.atan2(Math.cos(a * 0.6 + i) * 69, Math.cos(a * 1.3) * 31), 6.5, t, i, ['#ffb3d1', '#9fd4ff', '#fff0a8'][i], ['#ff7fae', '#5aa8f0', '#ffc83a'][i]); }
+  if (n > 0.02) { for (const [x, y] of CD_FAROLES) if (cdSee(x, y, 170)) CD.luces.push([x, y, 165, '255,206,140', n]); for (const [x, y] of [[260, 1750], [2180, 1752]]) if (cdSee(x, y, 90)) CD.luces.push([x, y, 74, '255,170,190', n * (0.75 + 0.1 * Math.sin(t * 1.4))]); }
+  g.globalAlpha = 1;
 }
 // ---------------------------------------------------------------- los personajes que tienes viven aquí: pasean, charlan y te saludan si te acercas (solo dibujo; cambian cuando no miras)
 const CD_VISITAS = [{ P: [[282, 350], [282, 660], [300, 860], [282, 1080], [282, 1290]], sp: 46 }, { P: [[1800, 400], [1812, 700], [1800, 860], [1812, 1100], [1800, 1290]], sp: 40 }, { x: 806, y: 214, a: 0.15 }, { x: 858, y: 222, a: Math.PI + 0.15 }, { x: 2262, y: 296, a: Math.PI * 0.8 }, { x: 742, y: 786, a: Math.PI / 2 + 0.2 }], CD_VIS = [];

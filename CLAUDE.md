@@ -639,6 +639,7 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Tinta y vuelo**: `arte/chorro.py` → hoja del chorro que pinta `efTintero` (con `edad`); `furiaAlto(Q)` y `furiaSombra(c)`, altura y sombra de Desdentao.
   - **Desagüe de la base**: `boca_canal()` en `arte/ciudadela.py`.
   - **Prados de la base**: `prados()` en `arte/ciudadela.py` (colmenas, tocón, hamaca, mesita), sus parches de nieve en `nevada.py`, choques en `cdSolids` y abejas en `cdAbejas` (`134-ciudadela.js`).
+  - **Fuera de la muralla**: `arte/extramuros.py` (`objetos()` = lo modelado; `python extramuros.py x.png piezas` → `extramuros-piezas.webp`; `… mascara` → silueta que `nevada.py` lee en `SILUETA=` para no enterrarlo) y `cdExtramuros` en `134-ciudadela.js` (rebaño, cesta de la grúa, pescador, hoguera, molinillos, luces). El muelle, el embarcadero y el mirador sobresalen de la isla: al pegar un trozo ahí hay que unir también el alfa.
   - **Transparencia**: al volver a guardar `ciudadela*.webp`, objetos u hojas `fx-…`, conservar el canal alfa (`Image.open(...).mode == 'RGBA'`); sin él la base se queda sin cielo.
   - **Móvil en vertical**: `hudEst()` (`14-aspecto.js`) recoloca el HUD, también en el Deshielo; los menús, en las reglas `(max-width:760px) and (orientation:portrait)` del final de `estilo.css`. Al tocar un panel, probarlo a 390×844 además de a 844×390.
   - **Final en vertical**: clase y modo `alto` en `161-final.js`; `fePortal` dibuja la salida voluntaria.

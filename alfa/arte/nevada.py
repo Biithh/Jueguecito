@@ -109,6 +109,9 @@ def ciudadela():
     for x, y, u, v, g, q in ((92, 474, 23, 23, 0, 2), (88, 524, 23, 20, -.08, 9), (137, 505, 23, 20, .16, 9), (186, 527, 16, 16, 0, 2), (116, 1244, 50, 20, 1.02, 2), (176, 1277, 18, 18, 0, 2)):
         A_, B_ = X / .46875 - 300 - x, Y / .46875 - 300 - y; a_, b_ = (A_ * np.cos(g) + B_ * np.sin(g)) / u, (B_ * np.cos(g) - A_ * np.sin(g)) / v; r_ = (np.abs(a_) ** q + np.abs(b_) ** q) ** (1 / q); m_ = esc(1.06, .97, r_)
         al = al * (1 - m_) + m_ * esc(-.16, .16, .62 * n1 + .42 * n2 - .55 * (a_ + b_) + .5 * det - .12) * .96
+    if os.environ.get('SILUETA'):   # lo de fuera de la muralla (extramuros.py … mascara): parches nítidos que dejan ver qué es cada cosa
+        m_ = np.asarray(Image.open(os.environ['SILUETA']).convert('RGBA').getchannel('A').resize((w, h), 1), np.float32) / 255; m_ = esc(.3, .75, m_); tab = caja(80, 720, 141, 780, 0) + caja(410, 948, 545, 1000, 0) + caja(684, 948, 713, 1000, 0)   # en las tarimas, barridas, menos
+        al = al * (1 - m_) + m_ * esc(-.1, .1, .5 * n2 + .55 * n1 + .5 * det - .42 - .35 * tab) * .97
     al = G(al, .8); sv = np.clip(.55 + (Lm - .235) * 2.6, .36, 1.0) * .6 + np.clip(.55 + (G(L, 4 * k) - .235) * 2.6, .36, .99) * .4; sp = np.clip(G(L, 2.2 * k) / .72 * .6 + G(L, 7 * k) / .7 * .4, .34, .98); pq = G(parque, 2); som = (sv * pq + sp * (1 - pq)) * (1 - .34 * hu) + .05 * lev
     alt = G(al, 2.4) * .8 + .35 * G(al, 7) + 1.5 * G(mont, 3.2 * k) * (1 + .25 * G(n2, 2)) + .9 * G(dn, 3) * al + .05 * G(n2, 1.5) * al - .55 * hu + .34 * lev; gy, gx = np.gradient(alt); rel = np.clip((gx + gy) * 2.0, -.17, .12)
     sombra = np.clip(np.roll(np.roll(G(al, 1.6), 4, 0), 4, 1) - al, 0, 1)   # el grosor de la nieve da sombra hacia abajo a la derecha
