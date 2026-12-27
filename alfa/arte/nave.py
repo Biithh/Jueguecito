@@ -77,7 +77,7 @@ def pasillos():
     for (y, L) in ((860, ['crio', 'puente', 'enfer', 'bodega', 'camar']), (2240, ['bodega', 'nido', 'huerto', 'muelle', 'motor'])):
         for i, k in enumerate(L): v = y-24+i*12; slab(sbox(120, v-2.6, 3080, v+2.6).difference(sbox(1330, 0, 1870, 3200)), 0, 1.2, mix(COL[k], '#8a8a8a', .25), pint(), .1)
     for x in (1500, 1700): slab(sbox(x-3, 1010, x+3, 2090), 0, 1.2, AMA, pint(), .1)
-    for k, x, y, r in (('crio', 620, 806, 0), ('puente', 1600, 806, 0), ('enfer', 2580, 806, 0), ('bodega', 740, 918, 0), ('camar', 2760, 918, 0), ('bodega', 740, 2186, 0), ('nido', 2460, 2186, 0), ('huerto', 570, 2300, 0), ('muelle', 1600, 2296, 0), ('motor', 2640, 2300, 0)): words(NOM[k], x, y, 36, .4, 1, mix(COL[k], '#ffffff', .4), NEG)
+    for k, x, y, r in (('crio', 620, 806, 0), ('puente', 1600, 806, 0), ('enfer', 2580, 806, 0), ('bodega', 740, 918, 0), ('camar', 2760, 918, 0), ('bodega', 740, 2186, 0), ('nido', 2460, 2186, 0), ('huerto', 570, 2300, 0), ('muelle', 1600, 2296, 0), ('motor', 2640, 2300, 0)): words(NOM[k], x, y, 36, .4, 1, mix(COL[k], '#ffffff', .68 if k in ('puente', 'nido') else .4), NEG)
     # gran sello de la nave, en el cruce
     grupo(sello, 1600, 1600, 3.4)
     for y in range(1010, 2100, 118): (abs(y-1600) > 190) and [rejilla(1600, y, 130, 74, '#5ad0ff')]

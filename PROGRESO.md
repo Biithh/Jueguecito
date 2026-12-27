@@ -3106,7 +3106,8 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Alfa, Camping**: nenúfares con nervios y borde ondulado en el lago y, junto a la playa, un plano del campamento (lago, pinos, senderos, tiendas y «estás aquí») donde había un tablero que parecía un arenero.
 - **Alfa, Sanctum**: huertos nuevos (trigal con siega y gavillas, girasoles, coles, calabazas y flores en franjas), abejas y brisa; diez cestos y obstáculos pequeños nuevos que chocan.
 - **Alfa, Empuje de la Fuerza**: la onda dobla de verdad lo que hay debajo (`efLente(g, x, y, R, ancho, fuerza)` en `150-efectos.js`: copia el fondo una vez y lo pinta por anillos) y lanza las piedras que flotaban. Kratos ya no suelta llamas rosas.
-- **Alfa, ondas de presión**: `rfx({ k: 'emlente', x, y, R, life, w, a, arc })` dobla el aire sin pintar nada (Hulk, Peacemaker, Broly). Reservarlo para rugidos, palmadas y estampidos.
+- **Alfa, ondas de presión**: `rfx({ k: 'emlente', x, y, R, life, w, a, arc })` dobla el aire sin pintar nada (Hulk, Peacemaker, Broly). Reservarlo para rugidos, palmadas y estampidos. No ponerlo donde salgan balas a la vez: las deforma (probado con las notas de Miku).
+- **Alfa, Nave**: los rótulos «PUENTE» y «BODEGA 2» del suelo, aclarados (no se leían).
 - **Alfa, grietas**: las del Topo, Deku, Reinhardt, Hulk y demás se recortan contra casas, puestos y rocas (`efSinMuros` vale también con el lienzo trasladado).
 - **Alfa, Supermercado**: entrada nueva (medallón, filas en las cajas, máquinas de bolas, cohete, fotomatón, taquillas, reciclaje, cestas; `entrada_()` en `arte/super.py`). Obstáculos nuevos: esas máquinas y muebles.
 - **Alfa, Tren**: huellas de los viajeros en los nueve coches (`rastros()` en `arte/tren.py`), gramófono que gira con notas, gato que duerme y sombra del tren con su silueta (`trSombra`). La foto va recortada a `caja` (1080×3912, RGBA).
