@@ -57,7 +57,15 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
     // ---------------------------------------------------------------- 2 · vikinga
     vikinga: {
       bg: '#4a5f3a', copa: { n: ['nieve-piezas', v => [130 + (v % 2) * 260, 130]] }, wA: [[800, 470], [800, 540], [1010, 620], [1080, 740], [1190, 774], [1410, 774]], wB: [[600, 420], [660, 520], [540, 620], [430, 700]], wC: [[560, 1330], [690, 1250], [790, 1130], [800, 1050]],
+      costa: [[[1247, -51], [1224, 23], [1195, 100], [1188, 144], [1191, 223], [1211, 302], [1241, 392], [1263, 428], [1294, 462], [1319, 500], [1338, 559], [1341, 591], [1337, 625], [1322, 690], [1309, 738]], [[1306, 810], [1313, 850], [1330, 902], [1346, 953], [1356, 1006], [1359, 1056], [1336, 1141], [1308, 1203], [1298, 1246], [1301, 1286], [1310, 1323], [1325, 1360], [1338, 1442], [1331, 1487], [1318, 1534], [1289, 1599], [1272, 1652]]],
+      naves: [[1440, 499, -15], [1469, 1160, 18]],   // centro y cuánto se ladea la popa
       ground(g, t, low) {
+        if (cdSee(1360, cam.y + VH / 2, 200)) for (const [j, L] of this.costa.entries()) {   // rompiente del fiordo: la espuma pegada a las piedras y dos olas que llegan y se deshacen
+          const ola = (d, k) => L.map(([x, y], i) => [x + d + Math.sin(y * 0.02 + t * 0.9) * 3, y, clamp(k * (0.75 + 0.25 * Math.sin(y * 0.031 + t * 1.3 + j)) * Math.min(1, 0.35 + i * 0.6, 0.35 + (L.length - 1 - i) * 0.6), 0, 1)]);
+          efFranja(g, ola(-4, 0.9), 46, t * 11 + j * 300, 0.75, -1); if (!low) for (const q of [0, 0.5]) { const u = (t * 0.16 + q) % 1; efFranja(g, ola(40 * (1 - u) ** 1.3, 0.9 * Math.sin(Math.PI * u) ** 0.8), 30, t * -7 + q * 700 + j * 210, 0.55, -1); }
+        }
+        if (!low) for (const [x, y, w] of this.naves) if (cdSee(x, y, 220)) for (const s of [-1, 1]) { const P = []; for (let i = 0; i <= 20; i++) { const u = i / 10 - 1; P.push([x + w * u + s * (7 + 46 * (1 - Math.abs(u) ** 2.2)), y + u * 194, Math.abs(u - 0.03) < 0.14 ? 0 : (0.5 + 0.25 * Math.sin(t * 1.5 + i * 0.5 + s)) * (1 - u * u * 0.6)]); } efFranja(g, P, 26, t * 12 + s * 90, 0.55, -s); }   // agua que lame los drakkars
+        g.globalAlpha = 1;
         anda(g, t, 'vikinga', this.wA, 44); anda(g, t, 'vikinga', this.wB, 34, 0.6, 1, 9); anda(g, t, 'vikinga', this.wC, 36, 0.62, 1, 23); quieto(g, t, 'vikinga', 1040, 575, 0.6, -Math.PI / 2, 0.12); picotea(g, t, 'oveja', 930, 1180, [90, 90], 0.62, 4, 641); quieto(g, t, 'cuervo', 480, 1220, 0.5, 0.8);
         if (cdSee(1040, 536, 60) && t % 1.1 < 0.25) { const f = (t % 1.1) / 0.25; g.save(); g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const a = srnd(i, Math.floor(t / 1.1)) * TAU; g.globalAlpha = 1 - f; g.fillStyle = '#ffd27a'; g.beginPath(); g.arc(1040 + Math.cos(a) * f * 34, 530 + Math.sin(a) * f * 26, 1.8, 0, TAU); g.fill(); } g.restore(); }   // chispas del yunque
       },
@@ -159,7 +167,7 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
   let PED = null; const pedir = () => {
     const im = artGet('era_' + curEra); if (!im) return null; if (PED && PED.e === curEra) return PED; const q = im.width / 1600, L = []; PED = { e: curEra, L };
     // la orilla: un solo contorno roto alrededor de todo el mapa, a un paso de donde se frena, con su canto de tierra, grietas y el filo encendido; cuatro tiras ya pintadas
-    const C = [], sale = n => srnd(n, 921) < 0.16 ? 5 : 13 + 25 * srnd(n, 922) ** 1.3; for (let l = 0, n = 0; l < 4; l++) for (let u = 0; u < 1600 - 14; u += 13 + 38 * srnd(n, 923), n++) { const e = sale(n), a = u < 20 ? -e * 0.7 : u; C.push([[a, -e], [1600 + e, a], [1600 - a, 1600 + e], [-e, 1600 - a]][l]); } const O = new Path2D(); C.forEach((p, k) => k ? O.lineTo(p[0], p[1]) : O.moveTo(p[0], p[1])); O.closePath(); const Z = 1.5;
+    const C = [], sale = n => srnd(n, 921) < 0.16 ? 5 : 13 + 25 * srnd(n, 922) ** 1.3; for (let l = 0, n = 0; l < 4; l++) for (let u = 0; u < 1600 - 14; u += 13 + 38 * srnd(n, 923), n++) { const e = sale(n), a = u < 20 ? -e * 0.7 : u; C.push([[a, -e], [1600 + e, a], [1600 - a, 1600 + e], [-e, 1600 - a]][l]); } const O = new Path2D(); C.forEach((p, k) => k ? O.lineTo(p[0], p[1]) : O.moveTo(p[0], p[1])); O.closePath(); PED.O = O; const Z = 1.5;
     PED.T = [[-60, -60, 1720, 60], [-60, 1600, 1720, 70], [-60, 0, 60, 1600], [1600, 0, 70, 1600]].map(([x, y, w, h]) => {
       const c = document.createElement('canvas'); c.width = w * Z; c.height = h * Z; const g = c.getContext('2d'); g.setTransform(Z, 0, 0, Z, -x * Z, -y * Z);
       for (let z = 15; z > 0; z--) { g.save(); g.translate(z * 0.45, z * 0.9); g.fillStyle = z > 11 ? '#150d1a' : z > 5 ? (z % 3 ? '#33222c' : '#241722') : '#4a3540'; g.fill(O); g.restore(); }
@@ -189,6 +197,7 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
     for (const [x, y, w, h] of [[-cx - 46, -cy, 92, 1600], [1600 - cx - 46, -cy, 92, 1600], [-cx, -cy - 46, 1600, 92], [-cx, 1600 - cy - 46, 1600, 92]]) { g.globalAlpha = 0.4 + 0.08 * Math.sin(t * 2); g.drawImage(cdSoft('255,170,80'), x, y - (h > w ? 200 : 0), w, h + (h > w ? 400 : 0)); } g.globalCompositeOperation = 'source-over'; pedazos(g, cx, cy, t, low); g.restore(); g.globalAlpha = 1;
   };
   const LUZ = { oficina: 0.14, prehistoria: 0.1, vikinga: 0.14, medieval: 0.12, futuro: 0.2, oeste: 0.08, egipto: 0.06, hielo: 0.03, destruccion: 0.2 }; Object.defineProperty(BIOMES.agencia, 'dark', { get: () => LUZ[curEra] });   // la penumbra de cada época
-  for (const k of ERA) { const E = EP[k], f = E.ground; E.bajo = tunel; E.ground = function (g, t, low) { const cx = cam.x, cy = cam.y; if (cx < 0 || cy < 0 || cx + VW > 1600 || cy + VH > 1600) { g.save(); g.translate(cx, cy); pedazos(g, cx, cy, t, low, true); g.restore(); g.globalAlpha = 1; } manecillas(g, t); f.call(E, g, t, low); }; }
+  for (const k of ERA) { const E = EP[k], f = E.ground; E.bajo = tunel; E.ground = function (g, t, low) { const cx = cam.x, cy = cam.y; if (cx < 0 || cy < 0 || cx + VW > 1600 || cy + VH > 1600) { g.save(); g.translate(cx, cy); pedazos(g, cx, cy, t, low, true); g.restore(); g.globalAlpha = 1; if (!low && PED && PED.O && cx + VW > 1600) for (const W of FT_DATA.agencia.poza || []) if (W.box && W.box[0] + W.box[2] > 1610) { g.save(); g.beginPath(); g.rect(1600, -60, 70, 1720); g.clip(); g.clip(PED.O); ftPoza(g, W, t, low); g.restore(); } }   // el agua viva sigue hasta el filo roto
+    manecillas(g, t); f.call(E, g, t, low); }; }
   Object.defineProperty(FT, 'agencia', { get: () => EP[curEra] }); Object.defineProperty(FT_DATA, 'agencia', { get: () => FT_DATA['era_' + curEra] });
 }
