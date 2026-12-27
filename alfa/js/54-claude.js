@@ -53,11 +53,17 @@ const CL_THOUGHTS = ['Hmm…', 'Pensando…', 'Paso 1', 'Considerando', 'Quizá�
 let clRamaS = null;
 function clRamas() {   // el dibujo entero de las ramas (una sola vez) y dónde cae cada flor, en unidades del mundo
   if (clRamaS) return clRamaS; const S = 1100, u = S / 735, cv = document.createElement('canvas'), flor = [], L = []; cv.width = cv.height = S; const q = cv.getContext('2d'); q.translate(S / 2, S / 2); q.scale(u, u); q.lineCap = q.lineJoin = 'round'; let n = 0;
-  const rama = (x, y, a, w, largo, niv) => {   // un tramo que serpentea, adelgaza y se parte en dos
-    const P = [[x, y, w]], m = Math.max(4, Math.round(largo / 9)), id = n++, c = (srnd(id, 7001) - 0.5) * 0.09; for (let i = 1; i <= m; i++) { a += c + (srnd(id * 31 + i, 7002) - 0.5) * 0.2; const h = Math.atan2(y, x); a += Math.atan2(Math.sin(h - a), Math.cos(h - a)) * 0.17; x += Math.cos(a) * largo / m; y += Math.sin(a) * largo / m; if (Math.hypot(x, y) > 334) break; P.push([x, y, w * (1 - 0.42 * i / m)]); }
-    L.push(P); const d = Math.hypot(x, y), w1 = P[P.length - 1][2];
-    if (niv > 1 && srnd(id, 7012) < 0.4 && !flor.some(f => Math.hypot(f[0] - x, f[1] - y) < 34)) flor.push([x, y, d, 8 + 4 * srnd(id, 7013), srnd(id, 7014) * TAU]);
-    if (niv < 4 && d < 300 && w1 > 0.8) { const s0 = 0.34 + 0.3 * srnd(id, 7003); rama(x, y, a + s0, w1 * 0.86, largo * (0.72 + 0.3 * srnd(id, 7004)), niv + 1); rama(x, y, a - s0 * (0.7 + 0.5 * srnd(id, 7005)), w1 * 0.8, largo * (0.72 + 0.3 * srnd(id, 7006)), niv + 1); } else if (!flor.some(f => Math.hypot(f[0] - x, f[1] - y) < 27)) flor.push([x, y, d, 13 + 12 * srnd(id, 7008) ** 1.5, srnd(id, 7009) * TAU]);
+  const cerca = (x, y, R, pa) => { for (const P of L) if (P !== pa) for (const p of P) if (Math.abs(p[0] - x) < R && Math.hypot(p[0] - x, p[1] - y) < R) return true; return false; };
+  const libre = (x, y, R) => !flor.some(f => Math.hypot(f[0] - x, f[1] - y) < R);
+  const traza = (x0, y0, a, w, largo, id) => { let x = x0, y = y0; const P = [[x, y, w]], m = Math.max(4, Math.round(largo / 9)), c = (srnd(id, 7001) - 0.5) * 0.09; for (let i = 1; i <= m; i++) { a += c + (srnd(id * 31 + i, 7002) - 0.5) * 0.2; const h = Math.atan2(y, x); a += Math.atan2(Math.sin(h - a), Math.cos(h - a)) * 0.1; x += Math.cos(a) * largo / m; y += Math.sin(a) * largo / m; if (Math.hypot(x, y) > 318) break; P.push([x, y, w * (1 - 0.42 * i / m)]); } P.a = a; return P; };
+  const rama = (x, y, a, w, largo, niv, pa) => {   // un tramo que serpentea, adelgaza y se parte en dos; si va a chocar con otro se abre hacia el hueco y, si no lo hay, no sale
+    let P = null; const id0 = n; n += 9;
+    for (let k = 0; k < 9 && !P; k++) { const T = traza(x, y, a + (k & 1 ? 1 : -1) * ((k + 1) >> 1) * 0.16, w, largo, id0 + k); if (T.length > 2 && !T.some((p, i) => i > T.length * 0.4 && cerca(p[0], p[1], 9 + 5 * i / T.length, pa))) P = T; }
+    if (!P) return false; const id = id0; L.push(P); const e = P[P.length - 1], d = Math.hypot(e[0], e[1]), w1 = e[2]; let hijas = 0;
+    if (niv > 1 && srnd(id, 7012) < 0.4 && libre(e[0], e[1], 34)) flor.push([e[0], e[1], d, 8 + 4 * srnd(id, 7013), srnd(id, 7014) * TAU]);
+    if (niv < 4 && d < 292 && w1 > 0.8) { const s0 = 0.34 + 0.3 * srnd(id, 7003); hijas += rama(e[0], e[1], P.a + s0, w1 * 0.86, largo * (0.72 + 0.3 * srnd(id, 7004)), niv + 1, P) | 0; hijas += rama(e[0], e[1], P.a - s0 * (0.7 + 0.5 * srnd(id, 7005)), w1 * 0.8, largo * (0.72 + 0.3 * srnd(id, 7006)), niv + 1, P) | 0; }
+    if (!hijas) { const m = P.length - 1; for (let i = 1; i <= m; i++) P[i][2] *= 1 - 0.75 * (i / m) ** 2; const r = libre(e[0], e[1], 30) ? 13 + 12 * srnd(id, 7008) ** 1.5 : libre(e[0], e[1], 17) ? 6.5 : 0; if (r) flor.push([e[0], e[1], d, r, srnd(id, 7009) * TAU]); }   // la que no sigue acaba en punta, con su flor o su capullo
+    return true;
   };
   for (let i = 0; i < 12; i += 1) { const a = i * TAU / 12 + (srnd(i, 7011) - 0.5) * 0.12; rama(Math.cos(a) * 20, Math.sin(a) * 20, a, 7.4 * (0.62 + 0.38 * CL_RAYS[i]), 82 * (0.75 + 0.4 * CL_RAYS[i]), i % 2 ? 2 : 1); }
   const pasa = (dx, dy, mas, por, col, al) => { q.strokeStyle = col; q.globalAlpha = al; for (const P of L) for (let i = 1; i < P.length; i++) { q.lineWidth = Math.max(0.5, P[i][2] * por + mas); q.beginPath(); q.moveTo(P[i - 1][0] + dx, P[i - 1][1] + dy); q.lineTo(P[i][0] + dx, P[i][1] + dy); q.stroke(); } };

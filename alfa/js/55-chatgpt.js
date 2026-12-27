@@ -54,7 +54,7 @@ function gtEspectro(g, x, y, R, k, kick, t) {   // la voz se ve: dos espectros d
   for (let j = 0; j < 2; j++) {
     const [b, n0, c1, c2, w] = GT_ARO[j], n = OPT.fx === 'bajo' ? n0 >> 1 : n0, e = Math.max(0, Math.min(1, kick * 1.25 - j * 0.2)), dir = j ? -1 : 1, r0 = R * b * (0.5 + 0.5 * rkOut(k)), H = [];
     for (let i = 0; i < n; i++) { const a = i / n * TAU, m = 0.5 + 0.5 * Math.sin(a * 4 - t * 2.1 * dir + j), q = 0.5 + 0.5 * Math.sin(a * 11 + t * 5.3 * dir), z = 0.55 + 0.45 * Math.sin(i * 2.4 + t * 11); H.push((1 + (13 + 13 * e) * m * m * (0.35 + 0.65 * q) * z + 3 * e) * k); }
-    for (const [col, gr, al, f] of [[c1, w, 0.8, 1], [c2, w * 0.42, 0.95, 0.82]]) { g.strokeStyle = col; g.lineWidth = gr; g.globalAlpha = al * k; g.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * TAU + t * 0.12 * dir, c = Math.cos(a), s = Math.sin(a), h = H[i] * f; g.moveTo(c * (r0 - h * 0.7), s * (r0 - h * 0.7)); g.lineTo(c * (r0 + h), s * (r0 + h)); } g.stroke(); }
+    for (const [col, gr, al, f] of efClaro() ? [[j ? '#1747cf' : '#0d2f9e', w, 0.92, 1], [j ? '#4a9bff' : '#2f74ee', w * 0.36, 1, 0.8]] : [[c1, w, 0.8, 1], [c2, w * 0.42, 0.95, 0.82]]) { g.strokeStyle = col; g.lineWidth = gr; g.globalAlpha = al * k; g.beginPath(); for (let i = 0; i < n; i++) { const a = i / n * TAU + t * 0.12 * dir, c = Math.cos(a), s = Math.sin(a), h = H[i] * f; g.moveTo(c * (r0 - h * 0.7), s * (r0 - h * 0.7)); g.lineTo(c * (r0 + h), s * (r0 + h)); } g.stroke(); }
   }
   g.restore();
 }
@@ -76,8 +76,8 @@ const gtNube = (V, n, j) => efEstHoja('gtnube' + j, 160, (q, H) => {   // voluta
   q.drawImage(V, (1 + j) * n, 0, n, n, -H, -H, H * 2, H * 2); q.globalCompositeOperation = 'source-atop'; const G = q.createLinearGradient(0, -H, 0, H); G.addColorStop(0, '#ffffff'); G.addColorStop(0.55, '#f2f8ff'); G.addColorStop(1, '#9cc4f7'); q.globalAlpha = 0.82; q.fillStyle = G; q.fillRect(-H, -H, H * 2, H * 2); q.globalAlpha = 1; q.globalCompositeOperation = 'source-over';
 });
 function gtVoiceAir(Q, cx, cy) {   // la esfera: nubes azules y blancas que giran por dentro y respiran
-  if (!(Q.voice > 0)) return; const st = Q._gt || {}, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy, k = Math.min(1, (t - (st.on || t)) / 0.4 + 0.01) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3);
-  const R = (Q.r + 13) * (1 + 0.08 * Math.sin(t * 5) + kick * 0.18);
+  if (!(Q.voice > 0)) return; const st = Q._gt || {}, g = ctx, t = game.t, x = Q.x - cx, y = Q.y - cy - 6, k = Math.min(1, (t - (st.on || t)) / 0.4 + 0.01) * Math.min(1, Q.voice / 0.5), kick = Math.max(0, 1 - (t - (st.kick || 0)) / 0.3);
+  const R = (Q.r + 17) * (1 + 0.08 * Math.sin(t * 5) + kick * 0.18);
   const ef = rkSpr('gtesfera', 200, (q, Z) => {   // cristal: cielo por dentro, canto que se oscurece, luz que se cuela por abajo y reflejo curvo de una ventana
     const H = Z / 2, r = H - 3; let G = q.createRadialGradient(H, H, 0, H, H, r); G.addColorStop(0, 'rgba(226,240,255,.10)'); G.addColorStop(0.62, 'rgba(120,175,255,.16)'); G.addColorStop(0.86, 'rgba(40,92,220,.62)'); G.addColorStop(0.97, 'rgba(18,48,150,.9)'); G.addColorStop(1, 'rgba(18,48,150,0)'); q.fillStyle = G; q.fillRect(0, 0, Z, Z);
     q.beginPath(); q.arc(H, H, r * 0.97, 0, TAU); q.clip(); G = q.createRadialGradient(H * 1.22, H * 1.5, 0, H * 1.22, H * 1.5, r * 0.75); G.addColorStop(0, 'rgba(190,226,255,.75)'); G.addColorStop(1, 'rgba(150,205,255,0)'); q.fillStyle = G; q.fillRect(0, 0, Z, Z);

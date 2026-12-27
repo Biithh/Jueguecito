@@ -115,7 +115,7 @@ function useUlt() {
     explosionAt(P.x, P.y, 380 * P.wDmg, 420, '#ff3a2c'); game.shake = 22; game.flash = 0.3;
     P.chaosOn = 8; sfx('nuke');
   } else if (id === 'come') {
-    const T = 8 * (P.pillLong || 1); P.pill = T; P.eatChain = 0; kfx({ k: 'zppastilla', x: P.x, y: P.y, life: 2.6, q: P });
+    const T = 8 * (P.pillLong || 1); P.pill = T; P.eatChain = 0; kfx({ k: 'zppastilla', x: P.x, y: P.y, life: T, q: P });
     for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < 1400 * 1400) e.scared = T;
     sfx('jackpot');
   } else if (id === 'remolino') {

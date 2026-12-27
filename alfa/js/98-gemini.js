@@ -133,8 +133,8 @@ function gnStarsDraw(c, cx, cy, g, t) {   // estrellas y líneas de la constelac
 }
 function gnGround(Q, cx, cy) {   // cielo nocturno sobre la zona: velo oscuro con estrellas de fondo que titilan
   const c = Q.gnConst; if (!c || c.t > c.L) return;
-  const g = ctx, t = game.t, T = c.t, fin = T > c.L - 0.6 ? Math.max(0, (c.L - T) / 0.6) : 1, al = Math.min(1, T / 0.2) * fin, low = OPT.fx === 'bajo', X = c.cx - cx, Y = c.cy - cy;
-  let R = 0; for (let i = 0; i < c.n; i++) R = Math.max(R, Math.hypot(c['x' + i] - c.cx, c['y' + i] - c.cy)); R = clamp(R + 150, 330, 640) * (0.2 + 0.8 * rkOut(Math.min(1, T / 0.55))) * (0.86 + 0.14 * fin);
+  const g = ctx, t = game.t, T = c.t, fin = T > c.L - 0.6 ? Math.max(0, (c.L - T) / 0.6) : 1, al = Math.min(1, T / 0.2) * Math.min(1, fin * 3.2), low = OPT.fx === 'bajo', X = c.cx - cx, Y = c.cy - cy;
+  let R = 0; for (let i = 0; i < c.n; i++) R = Math.max(R, Math.hypot(c['x' + i] - c.cx, c['y' + i] - c.cy)); R = clamp(R + 150, 330, 640) * (0.2 + 0.8 * rkOut(Math.min(1, T / 0.55))) * (1 - (1 - fin) ** 2.2);   // al irse, la noche se recoge sobre sí misma: si solo se apaga, en la nieve queda un disco gris
   g.save(); g.translate(X, Y); g.save(); g.rotate(c.id + t * 0.035); g.globalAlpha = 0.93 * al; g.drawImage(gnCielo(), -R, -R, R * 2, R * 2); g.restore();
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < (low ? 10 : 26); i++) {   // las que titilan, con su cruz de luz

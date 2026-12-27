@@ -572,7 +572,10 @@ const zpLaberinto = () => rkSpr('zplaberinto', 720, (k, S) => {
 });
 aiReg('zp', {
   ground(o, f, x, y, g) {
-    const u = clamp(o.t / 0.55, 0, 1), e = 1 - (1 - u) ** 2.4, v = clamp((o.life - o.t) / 0.7, 0, 1), R = 372, r = R * e; g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, Math.max(1, r), 0, TAU); g.clip(); g.globalAlpha = v * (o.t > 1 ? 0.86 + 0.14 * Math.sin(o.t * 9) : 1); g.drawImage(zpLaberinto(), -R, -R, R * 2, R * 2); g.restore();
+    const u = clamp(o.t / 0.55, 0, 1), e = 1 - (1 - u) ** 2.4, v = clamp((2.6 - o.t) / 0.7, 0, 1), R = 372, r = R * e;
+    { const Q = o.q, X = Q && Q.x !== undefined ? Q.x - cam.x : x, Y = Q && Q.x !== undefined ? Q.y - cam.y : y, n = 16, k = (o.life - o.t) / o.life * n, fin = o.life - o.t < 2, R1 = 44, a1 = clamp((o.t - 0.5) / 0.5, 0, 1);   // lo que le queda: un corro de puntos que se va comiendo; al final parpadea en blanco, como los fantasmas
+      if (Q && !Q.dead) for (let i = 0; i < n; i++) { const w = clamp(k - i, 0, 1) * a1; if (w <= 0) continue; const a = -Math.PI / 2 - (i + 0.5) * TAU / n, px = X + Math.cos(a) * R1, py = Y + Math.sin(a) * R1, z = (i % 4 ? 2.6 : 4.4) * (0.4 + 0.6 * w); g.globalAlpha = 0.85 * a1; g.fillStyle = '#10204f'; g.beginPath(); g.arc(px, py + 0.8, z + 1.5, 0, TAU); g.fill(); g.globalAlpha = a1; g.fillStyle = fin && Math.floor(o.t * 6) % 2 ? '#ffffff' : '#ffd98a'; g.beginPath(); g.arc(px, py, z, 0, TAU); g.fill(); } g.globalAlpha = 1; }
+    if (v <= 0) return; g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, Math.max(1, r), 0, TAU); g.clip(); g.globalAlpha = v * (o.t > 1 ? 0.86 + 0.14 * Math.sin(o.t * 9) : 1); g.drawImage(zpLaberinto(), -R, -R, R * 2, R * 2); g.restore();
     if (u < 1) { g.save(); g.translate(x, y); g.globalAlpha = 1 - u * u; for (const [w, c] of [[9, 'rgba(47,85,255,.55)'], [3, '#cfdcff']]) { g.lineWidth = w; g.strokeStyle = c; g.setLineDash([26, 10]); g.beginPath(); g.arc(0, 0, r, o.t * 1.4, o.t * 1.4 + TAU); g.stroke(); } g.restore(); }
   }
 });
@@ -596,18 +599,23 @@ aiReg('zd', {
   }
 });
 // ---- las bolas gigantes de las ultis que topan con un tronco o una pared: se aplastan y se deshacen en lenguas que rebotan (sin daño: eso no cambia)
-function zrRompe(b) { const a = Math.atan2(b.vy, b.vx); rfx({ k: 'zrrompe', x: b.x + Math.cos(a) * b.r * 0.3, y: b.y + Math.sin(a) * b.r * 0.3, a, R: b.r, tn: b.style === 'hadou' ? (b.color === '#a855f7' ? 'morado' : 'azul') : b.style === 'sphere' ? 'morado' : 'oro', col: b.color, life: 0.75 }); game.shake = Math.max(game.shake, 6); }
+function zrRompe(b) { const a = Math.atan2(b.vy, b.vx); rfx({ k: 'zrrompe', x: b.x + Math.cos(a) * b.r * 0.3, y: b.y + Math.sin(a) * b.r * 0.3, a, R: Math.max(b.r, 20), col: b.color, life: 0.75 }); game.shake = Math.max(game.shake, 6); }
 aiReg('zr', {
-  air(o, f, x, y, g) {
-    const u = clamp(o.t / o.life, 0, 1), e = easeOut(u), R = o.R, N = OPT.fx === 'bajo' ? 7 : 13, v = 1 - u * u; g.save(); g.translate(x, y);
-    if (u < 0.4) { const q = u / 0.4; g.save(); g.rotate(o.a); g.scale(1 - 0.75 * q, 1 + 0.55 * q); efBola(g, 0, 0, R * (1 - 0.35 * q), o.col, 1 - q * q, o.t * 9, 3); g.restore(); }   // se aplasta contra el obstáculo
-    for (let i = 0; i < N; i++) { const s = (i + 0.5) / N * 2 - 1 + 0.12 * (srnd(i, 6701) - 0.5), a = o.a + Math.PI + s * 1.95, d = R * (0.25 + e * (1.1 + 1.1 * srnd(i, 6702))), k = R * (1.15 + 0.9 * srnd(i, 6703)) * (0.55 + 0.45 * Math.min(1, u * 6)) * (1 - 0.55 * u); efLengua(g, o.tn, Math.cos(a) * d, Math.sin(a) * d, k, a, clamp(u * 0.9 + 0.1 * srnd(i, 6704), 0, 0.99), 0.95 * v, i % 2); }
+  air(o, f, x, y, g) {   // se aplasta contra el obstáculo, le deja la marca al rojo y revienta hacia atrás en un abanico de hebras con esquirlas que saltan
+    const u = clamp(o.t / o.life, 0, 1), R = o.R, low = OPT.fx === 'bajo', N = efNovaTen(o.col), px = x + Math.cos(o.a) * R * 0.45, py = y + Math.sin(o.a) * R * 0.45; g.save();
+    if (R > 12) efMarca(g, px, py, R * 0.95, Math.min(0.99, 0.05 + 0.95 * u), efRGB(o.col), R, 0);
+    g.save(); g.translate(x, y);
+    if (u < 0.35) { const q = u / 0.35; g.save(); g.rotate(o.a); g.translate(R * 0.25 * q, 0); g.scale(1 - 0.75 * q, 1 + 0.6 * q); efBola(g, 0, 0, R * (1 - 0.3 * q), o.col, 1 - q * q, o.t * 9, 3); g.restore(); }
+    if (N) { const z = R * (low ? 2.3 : 2.9); g.save(); g.rotate(o.a); g.beginPath(); g.rect(-z * 1.4, -z * 1.4, z * 1.4 + R * 0.75, z * 2.8); g.clip(); g.translate(-R * 0.15, 0); g.scale(0.82, 1); efNova(g, N, 0, 0, z, 0.04 + 0.95 * u, 1 + R % 3, 1); g.restore(); }
+    g.restore();
+    if (u < 0.8) efArco(g, x, y, R * (0.8 + 2.3 * easeOut(u)), u, o.col, 0.95, o.a + Math.PI, 2.5);
+    const n = low ? 5 : 10; for (let i = 0; i < n; i++) { const q = srnd(i, 6701), a = o.a + Math.PI + ((i + 0.5) / n * 2 - 1 + 0.2 * (q - 0.5)) * 1.35, d = R * (0.3 + (1.6 + 1.5 * srnd(i, 6702)) * easeOut(u)), h = Math.sin(Math.PI * u) * 22 * (0.5 + q); efPiedra(g, x + Math.cos(a) * d, y + Math.sin(a) * d - h, 2.5 + 4.5 * srnd(i, 6703), i, a + u * 9, 1 - u ** 3); }
     g.restore();
   }
 });
 
 // ---------------------------------------------------------------- Naruto: ¡PUF!, la nube de los clones de sombra al aparecer y al deshacerse
-function zcPuf(x, y) { rfx({ k: 'zcpuf', x, y, life: 1.05, s: Math.floor(Math.abs(x * 7 + y * 3)) % 97 }); }
+function zcPuf(x, y) { rfx({ k: 'zcpuf', x, y, life: 0.9, s: Math.floor(Math.abs(x * 7 + y * 3)) % 97 }); }
 aiReg('zc', {
   air(o, f, x, y, g) {   // estalla apretada, se abre por el centro (para que se vea quién sale) y se va en volutas
     const low = OPT.fx === 'bajo', n = low ? 5 : 8, e = 1 - (1 - f) ** 3, al = f < 0.22 ? 1 : (1 - (f - 0.22) / 0.78) ** 1.5; g.save();

@@ -159,7 +159,7 @@ function cpAir(Q, cx, cy) {
     const p = cpBomb(ap, i), dt = ap.t - p.tt; if (dt < 0) continue;
     if (dt < 0.35) { const q = dt / 0.35, s = 1.6 - q * 0.8; g.save(); g.translate(p.x - cx, p.y - cy - (1 - q) * 60); g.rotate(ap.a); g.scale(s, s); if (!efVehiculo(g, 2, 0, 0, 24, 0)) { g.fillStyle = '#334155'; aiRR(g, -8, -4, 16, 8, 4); g.fill(); g.fillStyle = `rgb(${CP_T})`; g.fillRect(-9, -5, 3, 10); } g.restore();
       g.globalAlpha = 0.4 * q; g.fillStyle = '#000'; g.beginPath(); g.ellipse(p.x - cx, p.y - cy, 10 * q, 6 * q, 0, 0, TAU); g.fill(); g.globalAlpha = 1; }
-    else if (!st.b[i]) { st.b[i] = 1; rkGlow(p.x, p.y, 130, 0.3, CP_Y); rkRing(p.x, p.y, 10, 120, 0.4, 5, CP_T, 0); rkSparks(p.x, p.y, 8, 320, i % 2 ? CP_P : CP_B); kjCracks(p.x, p.y, 14, 70, 6, 2.5); kjDust(p.x, p.y, 50, 0.9, 0, 0); kfx({ k: 'crater', x: p.x, y: p.y, r: 34, life: 3 }); }
+    else if (!st.b[i]) { st.b[i] = 1; rkGlow(p.x, p.y, 130, 0.3, CP_Y); rkRing(p.x, p.y, 10, 120, 0.4, 5, CP_T, 0); rkSparks(p.x, p.y, 8, 320, i % 2 ? CP_P : CP_B); { const q = srnd(i + ap.id % 50, 9901), v = srnd(i + ap.id % 50, 9902), X = p.x + (v - 0.5) * 34, Y = p.y + (q - 0.5) * 34; kjCracks(X, Y, 14, 48 + 46 * q, 4 + Math.round(3 * v), 2.5); kjDust(X, Y, 40 + 22 * q, 0.9, 0, 0); kfx({ k: 'crater', x: X, y: Y, r: 26 + 22 * q, life: 2.4 + 1.2 * v }); } }
   }
   for (let k = 0; k <= ap.two; k++) {
     if (ap.t > 1.7) continue; const p = cpPlane(ap, ap.t, k), lift = 120;
@@ -198,7 +198,7 @@ aiReg('cp', {
       g.fillStyle = f > 0.5 ? `rgb(${CP_T})` : '#e2e8f0'; aiRR(g, -20, -11, 40, 18, 4); g.fill(); g.strokeStyle = '#334155'; g.lineWidth = 1; g.stroke();
       g.font = '800 10px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#0f172a'; g.fillText('Tab ⇥', 0, -1.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (k === 'cpcall') {   // aviso de cabina sobre Copilot
-      const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y - 52, sc = rkBack(Math.min(1, f * 6)), al = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1, txt = '✈ Les habla su copiloto: ¡agárrense!';
+      const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y + 58, sc = rkBack(Math.min(1, f * 6)), al = f > 0.8 ? 1 - (f - 0.8) / 0.2 : 1, txt = '✈ Les habla su copiloto: ¡agárrense!';
       g.save(); g.translate(px, py); g.scale(sc, sc); g.globalAlpha = al; g.font = '700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; const w = g.measureText(txt).width + 18;
       g.fillStyle = '#0f172a'; aiRR(g, -w / 2, -11, w, 22, 11); g.fill(); g.strokeStyle = `rgb(${CP_T})`; g.lineWidth = 1.5; g.stroke(); g.fillStyle = '#f1f5f9'; g.fillText(txt, 0, 0.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (k === 'cpplus') { g.globalAlpha = Math.min(1, (1 - f) * 2); g.font = '900 16px Segoe UI, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = '#134e4a'; g.strokeText('+', x, y - f * 30); g.fillStyle = '#5eead4'; g.fillText('+', x, y - f * 30); }
