@@ -1,6 +1,7 @@
 """Cueva de cristal (3200×3200): geoda gigante abierta en el centro, mina de los enanos con su vía, lago de luz con río y puentes, bosque de setas luminosas, dragón de cristal dormido
 sobre su tesoro y observatorio de prismas. Diseño propio. python cristal.py salida.png [escala] [muestras] [caja] · … piezas"""
 from mapa import *
+from scipy.spatial import Voronoi
 C = (1600, 1580); MIN = (2520, 640); LAG = (700, 720); DRA = (2560, 2520); SET = (680, 2540); PRI = (1620, 2720)
 SITIOS = [(*C, 400), (*MIN, 440), (*LAG, 420), (*DRA, 440), (*SET, 430), (*PRI, 300)]
 ALD = (1340, 2290); FOR = (1960, 2300); ORG = (285, 265); GOLE = (2740, 1790); CAP = (2960, 290); RUN = (1980, 2990); ZEN = (640, 1400)   # rincones: aldea, forja, órgano, gólem dormido, capullos, puerta de runas y jardín de arena
@@ -42,13 +43,21 @@ def geodita(x, y, R, c):   # geoda abierta por arriba: corteza gris, banda clara
     n = 60; w1 = [R*(.8+.05*math.sin(i*TAU/n*5)+.03*math.sin(i*TAU/n*11+1)) for i in range(n)]; an = [Polygon([(x+math.cos(i*TAU/n)*w1[i]*k, y+math.sin(i*TAU/n)*w1[i]*k) for i in range(n)]) for k in (1.1, .99, .9)]; slab(an[0].difference(an[1]), z+R*.4, z+R*.585, '#8d7fb0', gloss(), 1.5); slab(an[1].difference(an[2]), z+R*.36, z+R*.575, '#d9cdf2', gloss(), 1.5)   # bandas de ágata, irregulares
     for rr, m, l, inc in ((.72, 22, .46, 1.0), (.55, 17, .5, .75), (.36, 11, .5, .5), (.14, 5, .62, .2)): [cristal(x+math.cos(a)*R*rr, y+math.sin(a)*R*rr, z+R*(.06+.5*rr*rr), R*l*RNG.uniform(.7, 1.25), R*RNG.uniform(.085, .15), a+math.pi+RNG.uniform(-.4, .4), inc, c) for a in np.arange(m)*TAU/m+RNG.uniform(0, 1)]
     lamp(x, y+R*.2, z+R*1.6, h, R*.14, R*.3); luz(x, y, R*3, rgb, .2); sol(x, y, R*1.05)
-def columnas(x, y, R, c):   # columnas de seis caras apretadas a distinta altura, como un órgano de piedra
-    z = gz(x, y); s = R*.3; h, rgb = LUZ[id(c)]; E_ = []
-    for i in range(-4, 5):
-        for j in range(-4, 5):
-            a, b = (i+j*.5)*s*1.76, j*s*1.53; d = math.hypot(a, b)/R
-            if d > 1.15 or RNG.random() < d*.5-.12: continue
-            H = R*max(.12, 1.5*max(0, 1-d)**.8+RNG.uniform(-.22, .3)); r = s*RNG.uniform(.92, .99); B(cris()).add(tr(lathe([(r, -4), (r, H-r*.2), (r*.8, H), (.2, H+RNG.uniform(0, r*.16))], 6), x+a, y+b, z, rot=math.pi/6), pick(c, .12) if d < .75 else mix(pick(c), RNG.choice(RO), .5))
+def estalagmita(x, y, R, col):   # cono de goteo: anillos ondulados, regueros que bajan, punta clara mojada y su charquito alrededor (azar propio)
+    G = random.Random(int(x*7+y)); z = gz(x, y); n, m = 72, 26; q = [G.uniform(0, TAU) for _ in range(4)]; k0 = G.randint(4, 6); ladea = G.uniform(0, TAU); V, C_ = [], []; base = np.array(col if not isinstance(col, str) else lin(col)); cla = lin('#cfc6ee')
+    for i in range(m):
+        t = i/(m-1); rr = R*1.25*(1-t)**1.35+R*.05*(i < m-1)+.05; h = R*2.7*t**.9; an = 1+.07*math.sin(t*34+q[0])
+        for j in range(n): a = j*TAU/n; o = 1+.075*math.sin(a*k0+q[1]+t*1.6)*(1-t*.6)+.025*math.sin(a*11+q[2]); e = rr*o*an; V.append((x+math.cos(a)*e+math.cos(ladea)*R*.3*t*t, y+math.sin(a)*e+math.sin(ladea)*R*.3*t*t, z-5+h)); s = max(0, math.sin(t*34+q[0]+1.2)); C_.append(base*(.72+.5*t+.2*s)*(1-.55*t*t)+cla*(.8*t*t+.1*s*(1-t)))
+    F = [[i*n+j, i*n+(j+1) % n, (i+1)*n+(j+1) % n, (i+1)*n+j] for i in range(m-1) for j in range(n)]; B(gloss(), True).add((np.array(V), F), np.array(C_))
+def columnas(x, y, R, c):   # órgano de cristal: columnas de caras desiguales apretadas unas contra otras, partidas a distinta altura y a bisel, más altas hacia un lado
+    z = gz(x, y); h, rgb = LUZ[id(c)]; G = random.Random(int(x*3+y)); st = R*.46; la = G.uniform(0, TAU); P_ = [(x+(i+j*.5)*st+G.uniform(-.24, .24)*st, y+j*st*.87+G.uniform(-.24, .24)*st) for i in range(-6, 7) for j in range(-5, 6)]; v = Voronoi(P_)
+    for (a, b), rg in zip(P_, v.point_region):
+        q = v.regions[rg]; d = math.hypot(a-x, b-y)/R; u = ((a-x)*math.cos(la)+(b-y)*math.sin(la))/R
+        if not q or -1 in q or d > 1.12 or G.random() < d*.7-.35: continue
+        q = Polygon(v.vertices[q]).buffer(-.8)
+        if q.is_empty or q.geom_type != 'Polygon': continue
+        q = shapely.affinity.scale(q, *(G.uniform(.86, 1),)*2); H = R*max(.16, 1.25*max(0, 1-math.hypot(a-x-math.cos(la)*R*.3, b-y-math.sin(la)*R*.3)/R/1.35)**.8+G.uniform(-.2, .34)); g = prism(q, -4, H, max(1.4, st*.1)); V = np.array(g[0], float); t = V[:, 2] > H*.6; bi, k = G.uniform(0, TAU), G.uniform(.2, .7); V[t, 2] += ((V[t, 0]-a)*math.cos(bi)+(V[t, 1]-b)*math.sin(bi))*k; V[:, 2] += z; B(cris()).add((V, *g[1:]), pick(c, .12) if d < .8 else mix(pick(c), RNG.choice(RO), .45))
+    for _ in range(4): a = G.uniform(0, TAU); cristal(x+math.cos(a)*R*.95, y+math.sin(a)*R*.95, z, R*G.uniform(.4, .7), R*G.uniform(.09, .14), a, G.uniform(.5, 1), c)
     rocas([(x+math.cos(a)*R*1.12, y+math.sin(a)*R*1.12, R*RNG.uniform(.12, .22)) for a in np.arange(0, TAU, .7)], RO, False); lamp(x-R*.4, y+R*.7, z+R*2, h, R*.12, R*.3); luz(x, y, R*2.8, rgb, .17); sol(x, y, R*.98)
 def agujas(x, y, R, c):   # mata de agujas finísimas que salen de un canto rodado
     z = gz(x, y); B(stone(), True).add(tr(rock(R*.5, .7), x, y, z), pick(RO)); h, rgb = LUZ[id(c)]
@@ -311,8 +320,12 @@ def crestas():   # paredes de roca que parten la cueva en salas, con cristales i
             if RNG.random() < .3: cristal(p.x, p.y, gz(p.x, p.y)+34*w, RNG.uniform(20, 46), RNG.uniform(4, 8), RNG.uniform(0, 6), RNG.uniform(.3, .9), c)
             sol(p.x, p.y, 30*w+8) if i % 2 == 0 else None
         m = L.interpolate(.5, normalized=True); druza(m.x, m.y+44, 30, c, 7)
+DUNAS = [(1760, 520, 150, 1.4), (1000, 1570, 200, .3), (2060, 1230, 190, -.7), (2900, 1190, 170, 1.7), (2030, 2010, 130, .8), (330, 2010, 120, 1.2), (1130, 720, 150, 1.0), (2300, 2960, 170, .1), (460, 3010, 200, .1), (2480, 200, 160, .2), (620, 1720, 150, 1.3)]
+VEN = [([(1998, 1690), (2110, 1690), (2230, 1640), (2330, 1700), (2520, 1690)], CIA), ([(1912, 1312), (2030, 1330), (2110, 1230), (2270, 1190), (2400, 1090), (2560, 1130)], ROS), ([(1700, 1186), (1760, 1040), (1740, 900), (1850, 790), (1800, 650), (1820, 470)], MOR), ([(1440, 1200), (1400, 1060), (1290, 960), (1290, 800), (1180, 700), (1160, 560)], CIA), ([(1196, 1600), (1100, 1650), (980, 1665), (850, 1650), (740, 1720), (650, 1690)], VER), ([(1240, 1760), (1120, 1800), (1010, 1900), (880, 1900), (790, 2010)], ROS), ([(1480, 1960), (1440, 2080), (1500, 2190), (1470, 2330), (1500, 2450)], MOR), ([(1730, 1960), (1790, 2060), (1900, 2110), (1920, 2130)], AMB)]
+CALZ = [(2075, 1130, 120, 3, -.8, .62), (1150, 1800, 130, 4, .2, .6), (2960, 1250, 110, 5, 1.4, .7), (1770, 760, 95, 6, 1.4, .6), (700, 1800, 100, 7, .4, .6), (2330, 3020, 120, 8, 0, .5), (330, 3060, 110, 9, .1, .5), (2330, 2030, 84, 10, .8, .6)]; TRA = (1140, 640, 96); AMO = (2158, 1985, 66); HUE = (1034, 1590, 250)
+LIB = [(TRA[0], TRA[1], 150), (AMO[0], AMO[1], 100), (HUE[0], HUE[1], 120), (HUE[0]-150, HUE[1]-20, 80)]+[(a, b, r*.62) for a, b, r, *_ in CALZ]   # sitio despejado para lo que va encima del suelo
 def resto():
-    pr = unary_union([Point(a, b).buffer(r*.93) for a, b, r in SITIOS]+[L.buffer(64) for L in CAL.values()]+[sbox(180, 1250, 460, 1372), sbox(360, 1930, 640, 2050)]+[VIA.buffer(64), RIO.buffer(50)]+[LineString(P_).buffer(70) for P_ in CRE]); reg = sbox(70, 70, 3130, 3130).difference(pr); Q = [MOR, CIA, ROS, VER, AMB]
+    pr = unary_union([Point(a, b).buffer(r*.93) for a, b, r in SITIOS]+[L.buffer(64) for L in CAL.values()]+[sbox(180, 1250, 460, 1372), sbox(360, 1930, 640, 2050)]+[VIA.buffer(64), RIO.buffer(50)]+[LineString(P_).buffer(70) for P_ in CRE]+[LineString(P_).buffer(30) for P_, _ in VEN]+[Point(a, b).buffer(r) for a, b, r in LIB]); reg = sbox(70, 70, 3130, 3130).difference(pr); Q = [MOR, CIA, ROS, VER, AMB]
     ya = []; libre = lambda x, y, d: all(math.hypot(x-a, y-b) > d+r for a, b, r in ya)
     for i, (x, y) in enumerate(dispersa(reg.buffer(-34), 40, 400, 4, 60)[:13]):   # vetas grandes, medianas y pequeñas; entre unas y otras queda roca desnuda
         L, R = ((300, 62), (190, 46), (110, 34))[i % 3]; ang = RNG.uniform(0, TAU); fuera = [a for a in np.arange(ang, ang+math.pi, .2) if reg.contains(LineString([(x-math.cos(a)*L*.5, y-math.sin(a)*L*.5), (x+math.cos(a)*L*.5, y+math.sin(a)*L*.5)]).buffer(R*.5))]
@@ -324,7 +337,7 @@ def resto():
         c = [VER, MOR, ROS, CIA, AMB, CIA, ROS, MOR, VER, CIA, AMB, MOR, CIA, ROS, VER, ROS, AMB][k % 17]; (geodita, columnas, agujas, caido, druza)[k % 5](x, y, (50, 46, 44, 48, 42)[k % 5]*RNG.uniform(.85, 1.15), c); ya.append((x, y, 60)); k += 1
     for i, (x, y) in enumerate(dispersa(reg, 90, 96, 6, 40)):
         if i % 3: [B(stone()).add(tr(rock(q, .9), x+math.cos(b)*w, y+math.sin(b)*w, gz(x, y)+q*.2, rot=RNG.uniform(0, 6)), pick(RO, .12)) for b, w, q in [(RNG.uniform(0, 6), 0, RNG.uniform(16, 30))]+[(RNG.uniform(0, 6), RNG.uniform(22, 40), RNG.uniform(6, 15)) for _ in range(3)]]; sol(x, y, 26); continue
-        R = RNG.uniform(18, 38); B(stone(), True).add(tr(lathe([(R*1.25, -6), (R*.9, R*.3), (R*.55, R*1.1), (R*.22, R*2), (.3, R*2.5)], 11), x, y, gz(x, y)), pick(RO, .1)); sol(x, y, R*.85)   # estalagmitas
+        R = RNG.uniform(18, 38); estalagmita(x, y, R, pick(RO, .1)); sol(x, y, R*.85)
     pal = [('#5a3fd0', '#8ff0ff'), ('#1f9ab0', '#d8ffb8'), ('#c03f9a', '#ffd8f4')]
     for x, y in dispersa(reg, 170, 58, 8, 30):
         if RNG.random() < .5: rocas([(x+RNG.uniform(-14, 14), y+RNG.uniform(-14, 14), RNG.uniform(6, 20)) for _ in range(3)], RO)
@@ -336,16 +349,24 @@ def resto():
         B(stone()).add(tr(rock(R, 1), x, y, 6+(34-d)*.6, rot=RNG.uniform(0, 6)), pick(RO, .1))
     for i in range(90): t = RNG.uniform(60, 3140); d = 44; x, y = [(t, d), (t, 3200-d), (d, t), (3200-d, t)][i % 4]; None if BO.buffer(30).contains(Point(x, y)) else druza(x, y, RNG.uniform(16, 32), RNG.choice(Q), 6, True, i % 4 == 0)
 def suelo_():
-    CAM = unary_union(M.CAM); shapely.prepare(CAM)
+    CAM = unary_union(M.CAM); shapely.prepare(CAM); LI = unary_union([Point(TRA[0], TRA[1]).buffer(112), Point(AMO[0], AMO[1]).buffer(80)]+[shapely.affinity.rotate(shapely.affinity.scale(Point(a, b).buffer(r), 1, al), an, use_radians=True) for a, b, r, _, an, al in CALZ]); shapely.prepare(LI)
     def cf(X, Y, Z):
         n1, n2, n3 = fnoise(X, Y, .004, 1), fnoise(X, Y, .018, 2), fnoise(X, Y, .08, 3, 2); t = np.clip(.5+.3*n1+.25*n2+.12*n3, 0, 1); c = ramp(t, [(0, '#231f33'), (.35, '#363048'), (.65, '#4a4260'), (1, '#6a5f7c')])
-        for x, y, r, col in [(*LAG, 400, '#2c5470'), (*SET, 420, '#2c5450'), (*MIN, 360, '#6b5248'), (*DRA, 320, '#6a4c4a'), (*C, 420, '#4a3a6e'), (2900, 1560, 330, '#4a3f5c'), (1560, 420, 330, '#3a4a66'), (*ALD, 190, '#5a4a52'), (*FOR, 170, '#5c4048'), (*ORG, 200, '#4a3a6e'), (*GOLE, 140, '#2c5054'), (*CAP, 180, '#4a3f6c'), (*RUN, 190, '#2f4a66'), (*ZEN, 150, '#40406a')]: p = (1-sm((np.hypot(X-x, Y-y)+n2*50-r)/120))[..., None]*.65; c = c*(1-p)+lin(col)*(1+.25*n3[..., None])*p
+        for x, y, r, col in [(*LAG, 370, '#2c5470'), (*SET, 420, '#2c5450'), (*MIN, 360, '#6b5248'), (*DRA, 320, '#6a4c4a'), (*C, 420, '#4a3a6e'), (2900, 1560, 330, '#4a3f5c'), (1560, 420, 330, '#3a4a66'), (*ALD, 190, '#5a4a52'), (*FOR, 170, '#5c4048'), (*ORG, 200, '#4a3a6e'), (*GOLE, 140, '#2c5054'), (*CAP, 180, '#4a3f6c'), (*RUN, 190, '#2f4a66'), (*ZEN, 150, '#40406a')]: p = (1-sm((np.hypot(X-x, Y-y)+n2*50-r)/120))[..., None]*.65; c = c*(1-p)+lin(col)*(1+.25*n3[..., None])*p   # cada sitio con su color
+        # estratos: la roca de la cueva aflora en capas de distinto tono, cada una con su canto claro a la luz y su sombra al otro lado
+        h = lambda x, y: gnoise(x, y, .0021, 61, 2)*4.4+gnoise(x, y, .009, 62, 2)*.34; H0 = h(X, Y)+10; dx = h(X+5, Y+5)+10-H0; i = np.floor(H0).astype(int); f = H0-i; g_ = np.maximum(np.abs(dx)/7.07, 3e-3); borde = np.minimum(f, 1-f)/g_
+        T_ = np.array([lin(q) for q in ('#4b4170', '#39406a', '#5d4f80', '#3c3760', '#42557c', '#584a74', '#34345a', '#655c8e')]); capa = T_[i % 8]; c = c*.45+capa*(.62+.38*t[..., None]+.12*n3[..., None])
+        fino = .5+.5*np.sin(f*22+n3*1.4); c = c*(1+.10*(fino[..., None]-.5))   # láminas finas dentro de cada capa
+        can = np.exp(-(borde/3.2)**2)[..., None]; cae = np.sign(dx)*np.where(f < .5, 1, 1)
+        c = c*(1-can*.4*(f > .5)[..., None])+0*c; c = c*(1-can*.36*(f <= .5)[..., None])+lin('#a596d6')*can*.36*(f <= .5)[..., None]
+        for x, y, r, a in DUNAS:   # polvo de cristal acumulado: claro, con rizos como los de una duna
+            q = np.hypot((X-x)*math.cos(a)+(Y-y)*math.sin(a), (-(X-x)*math.sin(a)+(Y-y)*math.cos(a))*1.5)+n2*46+n3*8; m = np.clip((r-q)/46, 0, 1)[..., None]; m = m*m*(3-2*m); u = (X-x)*math.cos(a+.5)+(Y-y)*math.sin(a+.5); ri = np.sin(u*.33+gnoise(X, Y, .02, 63, 2)*3.4); arena_ = lin('#9d90cc')*(1+.17*ri[..., None]+.1*n3[..., None]+.12*n2[..., None]); c = c*(1-m*.9)+arena_*m*.9
         v = np.abs(fnoise(X+40*n2, Y+40*n1, .0075, 9, 2)); w = np.clip(1-v/.011, 0, 1)[..., None]**1.4*sm((fnoise(X, Y, .0045, 77, 2)+.05)/.3)[..., None]; c = c*(1-w*.6)+lin('#8a62c8')*w*.6   # vetas finas de mineral
         m = np.clip(1-shapely.distance(CAM, shapely.points(X, Y))/22+n3*.4, 0, 1)[..., None]*.5; return c*(1-m)+lin('#3a3058')*m
     suelo(cf, 6, mat('caverna', .72, noise=.26, nscale=3, bump=.9, bscale=11, ao=.8, spec=.5)); seed(9); g = laguna.g.buffer(14)
     for _ in range(9000):   # esquirlas y musgo que brilla
         px, py = RNG.uniform(10, 3190), RNG.uniform(10, 3190); q = Point(px, py)
-        if CAM.contains(q) or g.contains(q): continue
+        if CAM.contains(q) or g.contains(q) or LI.contains(q): continue
         k = RNG.random(); z = gz(px, py)
         if k < .3: B(cris()).add(tr(punta(RNG.uniform(5, 15), RNG.uniform(1.6, 3.4), 5, .4), px, py, z, rot=RNG.uniform(0, 6), tilt=('X', RNG.uniform(.2, 1))), pick(RNG.choice([MOR, CIA, ROS])))
         elif k < .75: B(stone()).add(tr(rock(RNG.uniform(1.6, 5), .6), px, py, z), pick(RO, .12))
@@ -373,4 +394,65 @@ def ribera():   # cantos en el tramo del río que se quedaba con la orilla recta
         p = L.interpolate(d+RNG.uniform(-3, 3))
         if not (1372 < p.y < 1940) or RNG.random() < .1: continue
         r = RNG.uniform(7, 15); q = L.interpolate(d+1); n = math.atan2(q.y-p.y, q.x-p.x)+math.pi/2; o = RNG.uniform(-3, 5); X, Y = p.x+math.cos(n)*o, p.y+math.sin(n)*o; B(stone()).add(tr(rock(r, .72), X, Y, RNG.uniform(-3, 1)+r*.2, rot=RNG.uniform(0, 6)), pick(RO, .07))
-if __name__ == '__main__': correr('cristal', [caminos, via, geoda, mina, laguna, dragon, setal, prismas, crestas, rincones, resto, suelo_, ribera], {'piezas': piezas})
+def quebrada(P, w0, w1, G, paso=7):   # raja de luz: contorno mellado que se afila
+    Q = np.array(LineString(P).segmentize(paso).coords); n = len(Q); t = np.linspace(0, 1, n); o = np.cumsum([G.uniform(-1, 1) for _ in range(n)]); o = (o-np.linspace(o[0], o[-1], n))*2.1; d = np.gradient(Q, axis=0); d /= np.maximum(np.hypot(*d.T), 1e-6)[:, None]; N_ = np.c_[-d[:, 1], d[:, 0]]; Q = Q+N_*o[:, None]; w = np.maximum(.5, (w0*(1-t)+w1*t)*np.array([G.uniform(.45, 1.35) for _ in range(n)])); return Polygon(list(map(tuple, Q+N_*w[:, None]))+list(map(tuple, (Q-N_*w[:, None])[::-1]))).buffer(0), Q
+def rock_(G, r): return rock(r, .8)
+def venas():   # la luz de la gran geoda corre por las grietas del suelo hasta los rincones de la cueva, y donde asoma crecen cristalitos
+    G = random.Random(31); no = unary_union([Point(a, b).buffer(r*.9) for a, b, r in SITIOS[1:]]+[Point(*C).buffer(392)]+M.CAM+[VIA.buffer(34), RIO.buffer(30)]+[LineString(P_).buffer(44) for P_ in CRE]); DATA['venas'] = []
+    for P, c in VEN:
+        h, rgb = LUZ[id(c)]; L = suave(LineString(P)); g, Q = quebrada(L.coords, 4.6, .7, G); R_ = [g]; DATA['venas'].append([[round(v) for p in L.simplify(4).coords for v in p], rgb])
+        for k in range(5): t = G.uniform(.1, .9); p = L.interpolate(t, normalized=True); q = L.interpolate(t+.03, normalized=True); a = math.atan2(q.y-p.y, q.x-p.x)+G.choice([-1, 1])*G.uniform(.5, 1.1); l = G.uniform(50, 130)*(1.1-t); R_.append(quebrada([(p.x, p.y), (p.x+math.cos(a)*l*.5, p.y+math.sin(a)*l*.5), (p.x+math.cos(a+.4)*l, p.y+math.sin(a+.4)*l)], 2.2*(1.1-t), .35, G)[0])
+        R_ = unary_union(R_).difference(no)
+        for q in polys(R_.buffer(.7, join_style=2)): drape(q, M.hf, 1.1, '#1a1430', stone(), 9)
+        for q in polys(R_.buffer(-1.2)): drape(q, M.hf, 1.6, mix(h, '#241a4a', .35), glow(.9), 9)
+        fo = [G.uniform(0, 1) for _ in range(4)]   # el filón no es una raya: cristalitos que brotan de la raja, a rodales, grandes en los focos y como granos entre ellos
+        for d in np.arange(6, L.length-6, 3.4):
+            t = d/L.length; p = L.interpolate(d); p = Q[min(len(Q)-1, int(t*len(Q)))]; k = (.3+.95*max(math.exp(-((t-f_)/.055)**2) for f_ in fo))*(1.15-.6*t)
+            if no.contains(Point(*p)) or G.random() < .22: continue
+            a = G.uniform(0, TAU); x, y = p[0]+G.uniform(-1, 1)*(2+7*k), p[1]+G.uniform(-1, 1)*(2+7*k); cristal(x, y, M.hf(np.array([x]), np.array([y]))[0]-1, G.uniform(9, 30)*k+4, G.uniform(1.8, 4.6)*k+1, a, G.uniform(.2, 1.05), c)
+            if k > .8 and G.random() < .3: B(stone()).add(tr(rock_(G, G.uniform(4, 9)), x+math.cos(a)*15, y+math.sin(a)*15, gz(x, y)), pick(RO, .1))
+        for t in (.15, .4, .65, .9): p = L.interpolate(t, normalized=True); luz(p.x, p.y, 120, rgb, .1)
+def calzada(x, y, R, sd, ang, al):   # calzada de basalto: losas naturales de muchas caras que se apretaron al enfriarse, a distinta altura, comidas por los bordes
+    G = random.Random(sd); reg = irreg(shapely.affinity.rotate(shapely.affinity.scale(Point(x, y).buffer(R), 1, al), ang, use_radians=True), -R*.3, R*.12, sd, 40).difference(unary_union(M.CAM).buffer(8)); P_ = []; t = 0; x0, y0, x1, y1 = reg.buffer(40).bounds
+    while t < 9000:
+        t += 1; p = (G.uniform(x0, x1), G.uniform(y0, y1)); s = 27
+        if all((p[0]-a)**2+(p[1]-b)**2 > s*s for a, b in P_): P_.append(p)
+    v = Voronoi(P_)
+    for i, rg in enumerate(v.point_region):
+        q = v.regions[rg]
+        if not q or -1 in q: continue
+        q = Polygon(v.vertices[q])
+        if not reg.contains(q.centroid) or q.area > 2600: continue
+        e = reg.exterior.distance(q.centroid); k = min(1, e/60)
+        if G.random() > .5+.9*k: continue
+        q = q.buffer(-1.7).buffer(-1.5).buffer(1.5); z = gz(q.centroid.x, q.centroid.y); H = 1.5+k*(3+7*(.5+.5*float(gnoise(np.array([q.centroid.x]), np.array([q.centroid.y]), .02, sd, 2)[0])*1.6))+G.uniform(0, 2.4)
+        for w in polys(q): B(stone()).add(prism(w, z-6, z+H, 2.2), jit(mix(G.choice(['#5d5580', '#4c4a72', '#6d6494', '#454063', '#57618c']), '#b9aee6', .12*k*G.random()), .05))
+def travertino(x, y, R, sd, a0, c='#2fb4d8'):   # pozas escalonadas: cada una rebosa en la siguiente, con el reborde calizo ondulado
+    G = random.Random(sd); luz(x, y, R*1.5, '90,225,245', .2); N_ = [(0, 0, .42, 15), (.42, -.5, .36, 11), (.44, .42, .34, 11), (.84, -.12, .37, 7), (.86, .62, .3, 5), (.8, -.86, .29, 5), (1.22, .3, .28, 2.5), (1.2, -.52, .3, 2.5)]
+    for i, (u, w, q, h) in enumerate(sorted(N_, key=lambda n: n[3])):
+        X, Y = x+R*(math.cos(a0)*(u-.55)-math.sin(a0)*w), y+R*(math.sin(a0)*(u-.55)+math.cos(a0)*w); n = 96; k1, k2, f1, f2 = G.choice([5, 6, 7]), G.choice([11, 13]), G.uniform(0, 6), G.uniform(0, 6); W = lambda e: Polygon([(X+math.cos(t)*R*q*e*(1+.05*math.sin(t*k1+f1)+.03*math.sin(t*k2+f2)), Y+math.sin(t)*R*q*e*(1+.05*math.sin(t*k1+f1)+.03*math.sin(t*k2+f2))) for t in np.linspace(0, TAU, n, endpoint=False)]); z = gz(X, Y)+h
+        for e, dz, col in ((1.16, -h*.62, '#7f76a4'), (1.09, -h*.3, '#a79dcb'), (1.03, -.4, '#aba2cd')): slab(W(e), z-h-6, z+dz, col, gloss(), 1.6)
+        slab(W(1).difference(W(.9)), z-4, z+2.2, '#c9c0e6', gloss(), 1.1); poza_(W(.91), z+.7, c, sd+i, 1.15)
+    P0 = (x-R*.55*math.cos(a0), y-R*.55*math.sin(a0)); druza(P0[0]-R*.44*math.cos(a0), P0[1]-R*.44*math.sin(a0), R*.24, CIA, 8, False, False)
+def amonite(x, y, R, sd):   # fósil enorme que asoma en la roca lavada: espiral de costillas, con su losa rota alrededor
+    G = random.Random(sd); z = gz(x, y); los = irreg(Point(x, y).buffer(R*1.35), -R*.2, R*.16, sd, 26); slab(los, z-5, z+2, '#4d466c', stone(), 1.6); slab(los.buffer(-R*.08), z-2, z+3.2, '#6d6592', stone(), 1.4); n = 230; vue = 3.1; V, C_ = [], []; m = 13
+    for i in range(n):
+        t = i/(n-1); a = t*vue*TAU+.6; r = R*1.02*math.exp(-1.25*(1-t)*vue/1.6); w = r*.46+1.1; cx, cy = x+math.cos(a)*(r-w*.45), y+math.sin(a)*(r-w*.45); cos = .5+.5*math.sin(i*TAU/4.6)
+        for j in range(m): b = math.pi*j/(m-1); o = -math.cos(b)*w*.62; V.append((cx+math.cos(a)*o, cy+math.sin(a)*o, z+3+math.sin(b)*(w*.5)*(1+.16*cos))); C_.append(lin('#d9c9a8')*(.62+.45*cos*math.sin(b)) if G.random() < .97 else lin('#8b7a96'))
+    F = [[i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j][::-1] for i in range(n-1) for j in range(m-1)]; B(gloss(), True).add((np.array(V), F), np.array(C_)); [cristal(x+math.cos(a)*R*1.25, y+math.sin(a)*R*1.25, z, G.uniform(12, 24), G.uniform(3, 5), a, .6, AMB) for a in (.4, 2.2, 2.5, 4.4)]
+def costillar(x, y, L, a0, sd):   # esqueleto de una bestia antigua a medio enterrar: espinazo, costillas que se cierran y cráneo con cuernos
+    G = random.Random(sd); hue = lambda: jit(G.choice(['#e8dcc4', '#d6c8ae', '#f0e6d2']), .04); m = mat('hueso', .6, noise=.16, nscale=2, bump=.2, bscale=30); pt = lambda u, w, z: (x+math.cos(a0)*u*L-math.sin(a0)*(w*L+.07*L*math.sin(u*3.4)), y+math.sin(a0)*u*L+math.cos(a0)*(w*L+.07*L*math.sin(u*3.4)), gz(x, y)+z)
+    for i in range(19): u = -.5+i*.054; s = .024*L*(1-.65*max(0, u)*1.6); B(m, True).add(tr(ball(max(2.4, s), 12), *pt(u, 0, 8*(1-abs(u))+2), rot=a0, s=(.8, 1.1, 1)), hue()); i % 2 == 0 and B(m, True).add(tube(cur([pt(u, 0, 10), pt(u+.012, 0, 17)]), 1.7, 6, .5), hue())
+    for i in range(8):
+        u = -.36+i*.075; g = math.sin(math.pi*(i+1.4)/9.4)
+        for s in (-1, 1):
+            if (i, s) in ((3, 1), (6, -1)): B(m, True).add(tube(cur([pt(u, 0, 8), pt(u+.01, s*.07, 14)]), 3, 8, 2), hue()); continue
+            B(m, True).add(tube(cur([pt(u, 0, 8), pt(u+.02, s*.11*g, 26*g), pt(u+.05, s*.2*g, 20*g), pt(u+.085, s*.21*g, -3)]), 3.1, 8, 1.3), hue())
+    X, Y, Z = pt(-.62, 0, 6); q = lambda u, w, z=0: (X+math.cos(a0)*u-math.sin(a0)*w, Y+math.sin(a0)*u+math.cos(a0)*w, Z+z); k = L*.1
+    B(m, True).add(tr(ball(k*.62, 20), *q(0, 0), rot=a0, s=(1.05, .86, .7)), '#eadfc8'); B(m, True).add(tr(ball(k*.42, 18), *q(-k*.72, 0, -2), rot=a0, s=(1.5, .72, .6)), '#e2d6bd'); [B(stone(), True).add(tr(ball(k*.17, 12), *q(-k*.16, s*k*.36, k*.27), s=(1.2, 1, .7)), '#241c30') for s in (-1, 1)]; [B(stone(), True).add(tr(ball(k*.06, 8), *q(-k*1.2, s*k*.12, k*.12)), '#241c30') for s in (-1, 1)]
+    for s in (-1, 1): B(m, True).add(tube(cur([q(k*.2, s*k*.4, k*.2), q(k*.5, s*k*.95, k*.4), q(k*.05, s*k*1.5, k*.3), q(-k*.6, s*k*1.55, k*.1)]), k*.13, 10, .8), '#cbbb9d')
+    for _ in range(9): u, w = G.uniform(-.7, .55), G.uniform(-.3, .3); p = pt(u, w, 1); a = G.uniform(0, 6); B(m, True).add(tube([p, (p[0]+math.cos(a)*G.uniform(9, 20), p[1]+math.sin(a)*G.uniform(9, 20), p[2])], 1.8, 6, 1.4), hue())
+def mantos():
+    venas(); [calzada(*q) for q in CALZ]
+    travertino(*TRA, 21, .5); amonite(*AMO, 22); costillar(*HUE, .18, 23); sol(AMO[0], AMO[1], 46); sol(HUE[0]-156, HUE[1]-28, 24)
+if __name__ == '__main__': correr('cristal', [caminos, via, geoda, mina, laguna, dragon, setal, prismas, crestas, rincones, resto, suelo_, ribera, mantos], {'piezas': piezas})
