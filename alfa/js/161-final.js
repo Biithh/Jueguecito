@@ -28,7 +28,7 @@ function fePortal(g, x, y, R, t, low) {   // al salirse: el portal de vuelta, co
 }
 function fePinta(cv, o, t) {
   const W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return; const k = Math.min(2, window.devicePixelRatio || 1), g = cv.getContext('2d'), low = OPT.fx === 'bajo'; if (cv.width !== Math.round(W * k) || cv.height !== Math.round(H * k)) { cv.width = Math.round(W * k); cv.height = Math.round(H * k); } g.setTransform(k, 0, 0, k, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.imageSmoothingQuality = 'high';
-  const e = easeOut(clamp(t / 0.9, 0, 1)), alto = W < 560 && H > 200, HE = alto ? H - 114 : H, u = HE / (alto ? 150 : 168), hx = W * (alto ? 0.27 : o.modo === 'vuelve' ? 0.17 : 0.15), hy = HE * (alto ? 0.6 : 0.56), z = 1.5 * u * (1.16 - 0.16 * e) * Math.max(1, W / (900 * u) * 0.9), F = o.F;
+  const e = easeOut(clamp(t / 0.9, 0, 1)), alto = W < 560 && H > 200, HE = alto ? H - 114 : H, u = HE / (alto ? 150 : 168), hx = W * (alto ? (o.modo !== 'vuelve' && !o.malo ? 0.5 : o.modo === 'record' ? 0.33 : 0.27) : o.modo === 'vuelve' ? 0.17 : 0.15), hy = HE * (alto ? 0.6 : 0.56), z = 1.5 * u * (1.16 - 0.16 * e) * Math.max(1, W / (900 * u) * 0.9), F = o.F;
   // el suelo: ampliado y centrado en el personaje; las orillas que falten se rellenan estirando el propio cuadro
   let x0 = o.px - hx / z, y0 = o.py - hy / z; const vw = W / z, vh = H / z; x0 = clamp(x0, 0, Math.max(0, VW - vw)); y0 = clamp(y0, 0, Math.max(0, VH - vh)); g.drawImage(F.c, x0 * F.k, y0 * F.k, Math.min(vw, VW) * F.k, vh * F.k, 0, 0, W, H);
   const oro = o.modo === 'record', tin = oro ? '120,74,8' : o.modo === 'cae' ? '96,10,18' : '16,30,70'; g.fillStyle = `rgba(${tin},.3)`; g.fillRect(0, 0, W, H);
@@ -41,7 +41,7 @@ function fePinta(cv, o, t) {
     g.globalAlpha = a * 0.55; g.drawImage(o.silueta, mx - s / 2 + 7 * u, my - s / 2 + 12 * u, s, s); g.globalAlpha = a; g.drawImage(o.malo, mx - s / 2, my - s / 2, s, s); if (oro) { g.globalAlpha = a * 0.5; g.drawImage(o.silueta, mx - s / 2, my - s / 2, s, s); } g.globalAlpha = 1;
   }
   else if (o.modo === 'vuelve') fePortal(g, W * (alto ? 0.74 : 0.845), HE * (alto ? 0.54 : 0.5), (alto ? 56 : 57) * u * easeOut(clamp((t - 0.1) / 0.7, 0, 1)), t, low);
-  const h = o.heroe, r = (P.c.r || 16), esc = (oro ? 2.15 : o.modo === 'cae' ? 2 : 2.05) * u, S = h.c.width / h.z * esc, R = r * esc;
+  const h = o.heroe, r = (P.c.r || 16), esc = (oro ? (alto ? (o.malo ? 1.75 : 1.95) : 2.15) : o.modo === 'cae' ? 2 : 2.05) * u, S = h.c.width / h.z * esc, R = r * esc;
   g.globalAlpha = 0.6; g.drawImage(cdSoft('4,4,14'), hx - R * 1.9 + 3, hy - R * 1.4 + 8 * u, R * 3.8, R * 3.2); g.globalAlpha = 1;
   if (oro) { const n = easeOut(clamp(t / 0.6, 0, 1)); g.save(); g.translate(hx, hy); g.globalCompositeOperation = 'lighter'; efHaces(g, 150 * u * n, low ? 8 : 14, '255,190,60', '255,246,214', 0.62, t * 0.16); g.globalAlpha = 0.6; g.drawImage(cdSoft('255,190,70'), -96 * u, -96 * u, 192 * u, 192 * u); g.restore(); efMandala(g, hx, hy + 3, 62 * u * n, t * 0.5, 0.95, '255,200,80', 'estrella'); }
   else if (o.modo === 'vuelve') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.34; const c = cdSoft(efRGB(P.c.color)); g.drawImage(c, hx - 90 * u, hy - 90 * u, 180 * u, 180 * u); g.restore(); }

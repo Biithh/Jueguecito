@@ -671,7 +671,7 @@ function buildMenu() {
     const el = document.createElement('button'); el.dataset.i = i;
     const locked = !isUnlocked(c.id);
     el.className = 'tile' + (locked ? ' locked' : ''); el.style.setProperty('--c', c.color);
-    el.innerHTML = `<span class="key">${i < 9 ? i + 1 : i === 9 ? 0 : ''}</span><canvas width="192" height="192"></canvas><span class="tn${c.name.length > 11 ? ' largo' : ''}" style="color:color-mix(in srgb,${c.color} 70%,#fff)">${c.name}</span><span class="tw${locked ? ' rar' : ''}"${locked ? ` style="color:${RARITY[charRarity(c.id)].col}"` : ''}>${locked ? RARITY[charRarity(c.id)].name : c.weapon}</span>`;
+    el.innerHTML = `<span class="key">${i < 9 ? i + 1 : i === 9 ? 0 : ''}</span><canvas width="192" height="192"></canvas><span class="tn${c.name.length > 11 ? ' largo' : ''}" style="color:color-mix(in srgb,${colLegible(c.color)} 78%,#fff)">${c.name}</span><span class="tw${locked ? ' rar' : ''}"${locked ? ` style="color:${RARITY[charRarity(c.id)].col}"` : ''}>${locked ? RARITY[charRarity(c.id)].name : c.weapon}</span>`;
     // al hacer clic solo se elige: el botón de jugar está en la ficha de al lado
     el.addEventListener('click', () => { showDetail(i); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     wrap.appendChild(el);
