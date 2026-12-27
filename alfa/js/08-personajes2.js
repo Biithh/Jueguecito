@@ -968,5 +968,6 @@ function gyroAbility() {
 }
 function gyroUlt() {
   bulletOut(P.x + Math.cos(P.angle) * 30, P.y + Math.sin(P.angle) * 30, P.angle, 240, 140 * P.wDmg, { life: 4, hitsLeft: 9999, r: 42, color: '#facc15', knock: 50, style: 'bbreak', slow: 3, spinHit: 1, endBoom: { r: 220, dmg: 260 } });
+  kfx({ k: 'zgsurco', x: P.x, y: P.y, a: P.angle, life: 5.4, q: P });
   cutin('¡Ball Breaker!', 'Rotación del rectángulo áureo'); game.shake = 12; sfx('nuke');
 }

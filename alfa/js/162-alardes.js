@@ -538,3 +538,41 @@ aiReg('rw', {
     g.restore();
   }
 });
+// ---- Ball Breaker de Gyro: el rectángulo áureo se traza en el suelo, cuadrado a cuadrado, y la bola deja un surco sembrado de espirales
+const ZG_FI = (1 + Math.sqrt(5)) / 2, zgAurea = n => { const Q = []; let x = 0, y = 0, w = ZG_FI, h = 1; for (let i = 0; i < n; i++) { const s = Math.min(w, h), d = i % 4; let cx, cy, a; if (d === 0) { Q.push([x, y, s, cx = x + s, cy = y + s, a = Math.PI]); x += s; w -= s; } else if (d === 1) { Q.push([x, y, s, cx = x, cy = y + s, a = -Math.PI / 2]); y += s; h -= s; } else if (d === 2) { Q.push([x + w - s, y, s, cx = x + w - s, cy = y, a = 0]); w -= s; } else { Q.push([x, y + h - s, s, cx = x + s, cy = y + h - s, a = Math.PI / 2]); h -= s; } } return Q; }, ZG_Q = zgAurea(9);
+const zgEspiral = () => rkSpr('zgespiral', 256, (k, s) => { k.translate(s / 2, s / 2); for (const [w, c, al] of [[1.5, '#3a2206', 0.75], [1, '#f2b41f', 1], [0.36, '#fff6cc', 1]]) { const A = [], B = []; for (let i = 0; i <= 120; i++) { const f = i / 120, a = f * TAU * 2.6, r = s * 0.46 * Math.exp(-0.17 * a), h = w * (1.4 + r * 0.07) * Math.sin(Math.PI / 2 * Math.min(1, 0.03 + f * 6)); A.push([Math.cos(a) * (r + h), Math.sin(a) * (r + h)]); B.push([Math.cos(a) * (r - h), Math.sin(a) * (r - h)]); } k.globalAlpha = al; k.fillStyle = c; k.beginPath(); for (const p of A) k.lineTo(p[0], p[1]); for (const p of B.reverse()) k.lineTo(p[0], p[1]); k.fill(); } });
+aiReg('zg', {
+  ground(o, f, x, y, g) {
+    const low = OPT.fx === 'bajo', t = o.t, c = Math.cos(o.a), s = Math.sin(o.a), b = bullets.find(q => q.style === 'bbreak' && Math.abs((q.x - o.x) * s - (q.y - o.y) * c) < 40 && (q.x - o.x) * c + (q.y - o.y) * s > -20); if (b) o._L = (b.x - o.x) * c + (b.y - o.y) * s;
+    const L = Math.max(0, o._L || 0), v = clamp((o.life - t) / 1.1, 0, 1); g.save(); g.translate(x, y); g.rotate(o.a);
+    if (L > 6) {   // surco: hondo en medio, con la tierra apartada a los lados
+      const G = g.createLinearGradient(0, -30, 0, 30); G.addColorStop(0, 'rgba(255,226,150,0)'); G.addColorStop(0.16, 'rgba(255,226,150,.3)'); G.addColorStop(0.27, 'rgba(40,22,6,.42)'); G.addColorStop(0.5, 'rgba(22,12,4,.6)'); G.addColorStop(0.73, 'rgba(40,22,6,.42)'); G.addColorStop(0.84, 'rgba(255,226,150,.3)'); G.addColorStop(1, 'rgba(255,226,150,0)'); g.globalAlpha = 0.85 * v; g.fillStyle = G; g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(14, -30, 44, -30); g.lineTo(Math.max(44, L - 26), -30); g.quadraticCurveTo(L + 6, -28, L + 6, 0); g.quadraticCurveTo(L + 6, 28, Math.max(44, L - 26), 30); g.lineTo(44, 30); g.quadraticCurveTo(14, 30, 0, 0); g.fill();
+      const im = zgEspiral(); for (let i = 0, d = 62; d < L; i++, d += 78) { const e = clamp((L - d) / 90, 0, 1), k = 1 - (1 - e) ** 3, z = i % 2 ? 1 : -1, S = (74 + 34 * srnd(i, 6501)) * (0.35 + 0.65 * k), al = v * clamp(1.15 - (L - d) / 620, 0, 1); if (al < 0.02) continue; g.save(); g.translate(d, z * (30 + 12 * srnd(i, 6502))); g.rotate(-z * (1 - k) * 3.4 + srnd(i, 6503) * TAU); g.scale(1, z); g.globalAlpha = al; g.drawImage(im, -S / 2, -S / 2, S, S); g.restore(); }
+    }
+    if (t < 2.4) {   // el rectángulo áureo: cada cuadrado se dibuja dentro del anterior y la espiral los recorre
+      const H = 236, k = 1 - clamp((t - 1.6) / 0.8, 0, 1), N = low ? 6 : 9; g.translate(-H * 0.62, -H * 0.5); g.lineCap = 'round'; g.lineJoin = 'round';
+      for (let i = 0; i < N; i++) { const [a, e, w, cx, cy, A] = ZG_Q[i], u = clamp((t - i * 0.05) / 0.22, 0, 1); if (u <= 0) break; const W = w * H; g.globalAlpha = 0.16 * k * u; g.fillStyle = i % 2 ? '#ffe9a6' : '#f5b52a'; g.fillRect(a * H, e * H, W, W);
+        for (const [lw, co, al] of [[5.4, '#4a2c06', 0.7], [2.8, '#ffd65c', 1]]) { g.lineWidth = lw * Math.max(0.35, 1 - i * 0.09); g.strokeStyle = co; g.globalAlpha = al * k * 0.8; g.setLineDash([W * 4 * u, W * 4]); g.strokeRect(a * H, e * H, W, W); g.setLineDash([]); }
+        const q = clamp((t - 0.1 - i * 0.06) / 0.09, 0, 1); if (q > 0) for (const [lw, co, al] of [[12, '#4a2c06', 0.65], [8, '#ffbf2e', 1], [3, '#fffbe6', 1]]) { g.lineWidth = lw * Math.max(0.25, 1 - i * 0.1); g.strokeStyle = co; g.globalAlpha = al * k; g.beginPath(); g.arc(cx * H, cy * H, W, A, A + Math.PI / 2 * q); g.stroke(); } }
+    }
+    g.restore();
+  }
+});
+// ---- Superpastilla de Pac-Man: el suelo se enciende como un laberinto de recreativa que se abre desde él, con sus puntos
+const ZP_M = [[[0, 5], [0, 3.7]], [[1.25, 5], [2.5, 5]], [[3.8, 5], [5, 5], [5, 3.8]], [[0, 2.45], [1.2, 2.45]], [[1.25, 3.75], [2.5, 3.75]], [[2.45, 2.5], [2.45, 1.25]], [[3.75, 3.75], [3.75, 2.5]], [[5, 2.5], [5, 1.25]], [[3.75, 1.25], [3.75, 0]], [[2.45, 0], [3.75, 0]], [[5, 0], [6.2, 0]], [[3.75, 2.5], [2.45, 2.5]]];
+const zpLaberinto = () => rkSpr('zplaberinto', 720, (k, S) => {
+  const U = S / 12.4, H = S / 2, R = k.createRadialGradient(H, H, 0, H, H, H); R.addColorStop(0, 'rgba(5,8,44,.62)'); R.addColorStop(0.72, 'rgba(5,8,44,.5)'); R.addColorStop(1, 'rgba(5,8,44,0)');
+  const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = S; const seg = []; for (const L of ZP_M) for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { const l = L.map(p => [p[0] * a, p[1] * b]); for (let i = 1; i < l.length; i++) seg.push([l[i - 1], l[i]]); }
+  const traza = (w, col, op) => { q.globalCompositeOperation = op; q.lineCap = 'round'; q.lineJoin = 'round'; q.lineWidth = w; q.strokeStyle = col; q.beginPath(); for (const [a, b] of seg) { q.moveTo(H + a[0] * U, H + a[1] * U); q.lineTo(H + b[0] * U, H + b[1] * U); } q.stroke(); };
+  traza(U * 0.66, '#2f55ff', 'source-over'); traza(U * 0.54, '#000', 'destination-out'); traza(U * 0.36, '#7fa2ff', 'source-over'); traza(U * 0.29, '#000', 'destination-out');
+  q.globalCompositeOperation = 'source-over'; const D = (x, y) => Math.min(...seg.map(([a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t); }));
+  for (let i = -9; i <= 9; i++) for (let j = -9; j <= 9; j++) { const x = i * 0.625, y = j * 0.625; if ((i % 2 === 0 && j % 2 === 0) || Math.hypot(x, y) < 0.9 || D(x, y) < 0.56) continue; q.fillStyle = '#ffe9b0'; q.beginPath(); q.arc(H + x * U, H + y * U, U * 0.062, 0, TAU); q.fill(); }
+  k.fillStyle = R; k.fillRect(0, 0, S, S); k.shadowColor = '#3a62ff'; k.shadowBlur = 16; k.drawImage(c, 0, 0); k.shadowBlur = 0; k.drawImage(c, 0, 0);
+  k.globalCompositeOperation = 'destination-in'; const F = k.createRadialGradient(H, H, 0, H, H, H); F.addColorStop(0, '#000'); F.addColorStop(0.74, '#000'); F.addColorStop(1, 'rgba(0,0,0,0)'); k.fillStyle = F; k.fillRect(0, 0, S, S);
+});
+aiReg('zp', {
+  ground(o, f, x, y, g) {
+    const u = clamp(o.t / 0.55, 0, 1), e = 1 - (1 - u) ** 2.4, v = clamp((o.life - o.t) / 0.7, 0, 1), R = 372, r = R * e; g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, Math.max(1, r), 0, TAU); g.clip(); g.globalAlpha = v * (o.t > 1 ? 0.86 + 0.14 * Math.sin(o.t * 9) : 1); g.drawImage(zpLaberinto(), -R, -R, R * 2, R * 2); g.restore();
+    if (u < 1) { g.save(); g.translate(x, y); g.globalAlpha = 1 - u * u; for (const [w, c] of [[9, 'rgba(47,85,255,.55)'], [3, '#cfdcff']]) { g.lineWidth = w; g.strokeStyle = c; g.setLineDash([26, 10]); g.beginPath(); g.arc(0, 0, r, o.t * 1.4, o.t * 1.4 + TAU); g.stroke(); } g.restore(); }
+  }
+});
