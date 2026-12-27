@@ -100,8 +100,16 @@ let epKit = null;   // habitantes que también usan otros mapas (149-muros.js)
     },
     // ---------------------------------------------------------------- 5 · oeste
     oeste: {
+      // caballos ensillados (`arte/monturas.py`): tres en los ataderos y el tiro de la diligencia. [x, y, giro, capa, poste]
+      cab: [[504, 283, Math.PI + 0.05, 0, 421, 279], [1094, 306, -0.04, 2, 1177, 312], [1096, 1186, 0.06, 1, 1179, 1190], [1008, 482, 1.4, 2], [1043, 475, 1.4, 0]],
       bg: '#b8824e', wA: [[540, 560], [560, 300], [900, 200], [1050, 160]], wB: [[1060, 1020], [1000, 1130], [1070, 1330], [900, 1440]], wC: [[520, 1010], [700, 1080], [760, 1330]],
       ground(g, t, low) {
+        const im = artGet('monturas'); if (im) this.cab.forEach(([x, y, r, c, px, py], i) => {
+          if (!cdSee(x, y, 110)) return; const T = 2.8 + srnd(i, 731) * 1.6, u = t / T + srnd(i, 732) * 7, n = Math.floor(u), f = clamp((u - n) / 0.34, 0, 1), e = f * f * (3 - 2 * f), p = v => srnd(v, 733 + i) * 7, k = clamp(Math.round(p(n - 1) + (p(n) - p(n - 1)) * e), 0, 7), W = im.naturalWidth / 8, H = im.naturalHeight / 3, z = 0.8 + 0.006 * Math.sin(t * 2.1 + i * 2);
+          g.save(); g.translate(x + 9, y + 12); g.rotate(r); g.globalAlpha = 0.5; g.drawImage(cdSoft('40,20,10'), -80, -27, 156, 54); g.restore();
+          g.save(); g.translate(x, y); g.rotate(r); g.scale(z, z); g.drawImage(im, k * W, c * H, W, H, -92, -52, 192, 104); g.restore();
+          if (px) { const a = -0.42 + k * 0.12, u = (30 + 26 * Math.cos(a) + 21 * Math.cos(a * 1.35)) * z, v = (26 * Math.sin(a) + 21 * Math.sin(a * 1.35)) * z, hx = x + Math.cos(r) * u - Math.sin(r) * v, hy = y + Math.sin(r) * u + Math.cos(r) * v; g.lineCap = 'round'; for (const [w, q, d] of [[3.6, 'rgba(40,20,8,.35)', 4], [2.8, '#4a2a14', 0], [1.3, '#a8743f', -0.4]]) { g.lineWidth = w; g.strokeStyle = q; g.beginPath(); g.moveTo(hx + d, hy + d); g.quadraticCurveTo((hx + px) / 2 + d, (hy + py) / 2 + 9 + d, px + d, py + d); g.stroke(); } }   // riendas al poste
+        });
         anda(g, t, 'vaquera', this.wA, 40); anda(g, t, 'vaquera', this.wB, 36, 0.62, 1, 9); anda(g, t, 'vaquera', this.wC, 44, 0.62, 1, 21); picotea(g, t, 'gallina', 1410, 800, [70, 70], 0.44, 3, 731);
         for (let i = 0; i < 4; i++) { const T = 15 + i * 4, u = t / T + srnd(i, 741), n = Math.floor(u), f = u - n, x = -80 + f * 1760, y0 = 200 + srnd(n * 3 + i, 742) * 1200, y = y0 + Math.sin(x * 0.006 + i) * 60, b = Math.abs(Math.sin(x * 0.021 + i)) * 26, k = 0.34 + srnd(i, 743) * 0.22; if (!cdSee(x, y, 90)) continue; g.globalAlpha = 0.4 * (1 - b / 60); g.drawImage(cdSoft('50,26,10'), x - 30 + b * 0.5, y - 14 + b * 0.5, 64, 44); g.globalAlpha = 1; ftPiece(g, HOJA, ...Q.rodadora, 130, 130, x, y - b, k * (1 + b * 0.004), x * 0.03); if (b < 5) { g.globalAlpha = 0.3; g.drawImage(cdSoft('225,185,135'), x - 40, y - 12, 60, 32); } }   // plantas rodadoras que botan calle abajo
         g.globalAlpha = 1;
