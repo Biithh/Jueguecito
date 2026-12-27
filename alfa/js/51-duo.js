@@ -152,7 +152,7 @@ function dyRageFx(Q, cx, cy) {
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.12) { const fa = Math.random() * TAU; dyFeathers(Q.x + Math.cos(fa) * Q.r, Q.y + Math.sin(fa) * Q.r, 1, fa, 0.3, 160); }
   // la sombra gigante del búho que se cierne detrás de él, con los ojos encendidos (el «Duo que te vigila»)
-  const ba = (Q.angle || 0) + Math.PI, bx = x + Math.cos(ba) * 80, by = y + Math.sin(ba) * 80 - 6, S = 56 * (0.9 + 0.1 * k) + Math.sin(t * 2) * 2;
+  const ba = (Q.angle || 0) + Math.PI, bx = x + Math.cos(ba) * 122, by = y + Math.sin(ba) * 122 - 10, S = 68 * (0.7 + 0.3 * rkBack(k)) + Math.sin(t * 2) * 2;
   dySombra(g, bx, by, S, k, t);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }

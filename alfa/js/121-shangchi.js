@@ -17,8 +17,9 @@ const SQ_WHIP_T = 0.42, SQ_ULT_T = 3.4;
 function sqRing(g, R, glow, rot) {
   if (glow > 0 && !artGet('fx-anillo')) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, glow); g.drawImage(rkGlowSpr(SQ_B), -R * 2.2, -R * 2.2, R * 4.4, R * 4.4); g.restore(); }
   const im = artGet('fx-anillo'); if (im) {   // anillo de hierro forjado (arte/enseres.py) y su vena de luz
-    const s = R * 1.28; if (R > 14 && OPT.fx !== 'bajo') { const q = g.globalAlpha; g.globalAlpha = q * 0.4; g.filter = 'none'; g.drawImage(im, -s + R * 0.12, -s + R * 0.2, s * 2, s * 2); g.globalAlpha = q; } g.save(); g.rotate(rot || 0); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore();
-    if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, glow) * 0.5; const h = R * 2.1; g.drawImage(rkGlowSpr(SQ_B), -h, -h, h * 2, h * 2); g.restore(); } return;
+    const s = R * 1.28; if (R > 14 && OPT.fx !== 'bajo') { const q = g.globalAlpha; g.globalAlpha = q * 0.4; g.filter = 'none'; g.drawImage(im, -s + R * 0.12, -s + R * 0.2, s * 2, s * 2); g.globalAlpha = q; } if (R > 14 && EF_CLAROS.has(curBiome)) { const q = g.globalAlpha, z = R * 1.5, h = efEstHoja('sqhondo', 128, (c, H) => { const l = c.createRadialGradient(0, 0, H * 0.4, 0, 0, H); l.addColorStop(0, 'rgba(8,24,56,0)'); l.addColorStop(0.42, 'rgba(8,24,56,.62)'); l.addColorStop(1, 'rgba(8,24,56,0)'); c.fillStyle = l; c.fillRect(-H, -H, H * 2, H * 2); }); g.globalAlpha = q * 0.9; g.drawImage(h, -z, -z, z * 2, z * 2); g.globalAlpha = q; }   // sobre nieve o arena clara, un cerco hondo para que el hierro no se lave
+    g.save(); g.rotate(rot || 0); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore();
+    if (glow > 0) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha *= Math.min(1, glow) * (EF_CLAROS.has(curBiome) ? 0.14 : 0.5); const h = R * 2.1; g.drawImage(rkGlowSpr(SQ_B), -h, -h, h * 2, h * 2); g.restore(); } return;
   }
   const w = Math.max(1.6, R * 0.34);
   g.lineWidth = w + 2; g.strokeStyle = '#0b1220'; efCirc(g, 0, 0, R);   // contorno

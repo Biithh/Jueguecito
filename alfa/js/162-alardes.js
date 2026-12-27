@@ -75,9 +75,14 @@ function cgSello() {   // el escudo hecho de luz: aros cepillados y la estrella 
     for (let i = 0; i < 10; i++) { const p = j => { const a = -Math.PI / 2 + j * Math.PI / 5, r = R * (j % 2 ? 0.135 : 0.335); return [Math.cos(a) * r, Math.sin(a) * r]; }, A = p(i), C = p(i + 1); q.fillStyle = i % 2 ? '#ffffff' : '#cfdcf2'; q.beginPath(); q.moveTo(0, 0); q.lineTo(...A); q.lineTo(...C); q.closePath(); q.fill(); }
   });
 }
-function cgAstro() {   // estrella azul de facetas con el filo blanco encendido
-  return efEstHoja('cgastro', 200, (q, h) => { const R = h * 0.84, p = (j, k = 1) => { const a = -Math.PI / 2 + j * Math.PI / 5, r = R * k * (j % 2 ? 0.42 : 1); return [Math.cos(a) * r, Math.sin(a) * r]; }, forma = k => { q.beginPath(); for (let j = 0; j < 10; j++) q.lineTo(...p(j, k)); q.closePath(); };
-    q.lineJoin = 'round'; q.shadowColor = 'rgba(90,160,255,.95)'; q.shadowBlur = 14; q.strokeStyle = '#eaf3ff'; q.lineWidth = 6; forma(1); q.stroke(); q.shadowBlur = 0; for (let j = 0; j < 10; j++) { q.fillStyle = j % 2 ? 'rgba(76,140,255,.8)' : 'rgba(28,74,190,.8)'; q.beginPath(); q.moveTo(0, 0); q.lineTo(...p(j)); q.lineTo(...p(j + 1)); q.closePath(); q.fill(); } q.strokeStyle = '#ffffff'; q.lineWidth = 3; forma(1); q.stroke(); });
+function cgPunta() {   // una de las cinco puntas de la estrella del escudo, tallada en dos planos: apunta hacia arriba y nace en el centro
+  return efEstHoja('cgpunta', 256, (q, h) => { const R = h * 0.94, p = (d, k) => [Math.sin(d) * R * k, -Math.cos(d) * R * k], A = p(-Math.PI / 5, 0.42), B = p(0, 1), D = p(Math.PI / 5, 0.42), cara = (P1, c0, c1) => { const l = q.createLinearGradient(0, 0, 0, -R); l.addColorStop(0.1, c0); l.addColorStop(1, c1); q.fillStyle = l; q.beginPath(); q.moveTo(0, 0); q.lineTo(...P1); q.lineTo(...B); q.closePath(); q.fill(); };
+    q.lineJoin = 'round'; q.lineCap = 'round'; q.save(); q.shadowColor = 'rgba(70,140,255,1)'; q.shadowBlur = 16; q.strokeStyle = '#2f6fe0'; q.lineWidth = 12; q.beginPath(); q.moveTo(...A); q.lineTo(...B); q.lineTo(...D); q.stroke(); q.restore(); cara(A, '#163a96', '#5b9bff'); cara(D, '#0c2468', '#2a5fd0');
+    const k = 0.84, a = A.map(v => v * k), b = B.map(v => v * k), d = D.map(v => v * k); q.strokeStyle = 'rgba(190,220,255,.55)'; q.lineWidth = 1.6; q.beginPath(); q.moveTo(...a); q.lineTo(...b); q.lineTo(...d); q.stroke(); q.strokeStyle = 'rgba(210,232,255,.7)'; q.lineWidth = 1.4; q.beginPath(); q.moveTo(0, 0); q.lineTo(...B); q.stroke();
+    q.strokeStyle = '#ffffff'; q.lineWidth = 6; q.beginPath(); q.moveTo(...A); q.lineTo(...B); q.lineTo(...D); q.stroke(); q.strokeStyle = '#ff4658'; q.lineWidth = 2; q.stroke(); });
+}
+function cgEstrella(g, R, al, abre = 0, viva = 5) {   // las cinco puntas juntas; abre: se separan hacia fuera; viva: cuántas siguen encendidas (la que toca se va apagando)
+  const im = cgPunta(), s = R / 0.94; for (let i = 0; i < 5; i++) { const v = clamp(viva - i, 0, 1); g.save(); g.rotate(i * TAU / 5); g.translate(0, -abre * (1 + 0.3 * (i % 2))); g.globalAlpha = al * (0.16 + 0.84 * v); g.drawImage(im, -s, -s, s * 2, s * 2); g.restore(); }
 }
 function cgGrito(Q, R) {
   kfx({ k: 'cgsello', x: Q.x, y: Q.y, R, life: 1.25 }); rfx({ k: 'cgalza', x: Q.x, y: Q.y, q: Q, R, life: 0.95 });
@@ -89,12 +94,12 @@ aiReg('cg', {
     const low = OPT.fx === 'bajo'; g.save();
     if (o.k === 'cgsello') {   // se planta de golpe, late y al irse se abre hacia fuera como un eco
       const p = clamp(f * 5.5, 0, 1), R = o.R * 0.46 * rkBack(p), al = Math.min(1, (1 - f) * 1.7);   // la estrella del escudo hecha de luz: azul y blanca, para que nadie la tome por un aviso de peligro
-      g.globalAlpha = 0.6 * al; g.drawImage(cdSoft('36,92,220'), x - R * 1.5, y - R * 1.5, R * 3, R * 3); g.save(); g.translate(x, y); g.rotate(0.9 * (1 - rkOut(p)) + f * 0.12); g.globalAlpha = al * 0.62; const Z = R * 1.19; g.drawImage(cgAstro(), -Z, -Z, Z * 2, Z * 2); g.restore();
+      g.globalAlpha = 0.6 * al; g.drawImage(cdSoft('36,92,220'), x - R * 1.5, y - R * 1.5, R * 3, R * 3); g.save(); g.translate(x, y); g.rotate(0.9 * (1 - rkOut(p)) + f * 0.12); cgEstrella(g, R, al * 0.8, 46 * Math.max(0, (f - 0.5) / 0.5) ** 2); g.restore();
       const b = 1 - Math.abs(f - 0.14) / 0.14; if (b > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = b * 0.75; g.drawImage(cdSoft('205,225,255'), x - R * 1.25, y - R * 1.25, R * 2.5, R * 2.5); }
       g.globalCompositeOperation = 'source-over'; for (let i = 0; i < (low ? 2 : 3); i++) { const u = (f - 0.08 - i * 0.1) / 0.42; if (u > 0 && u < 1) efOnda(g, x, y, 400 * (0.24 + 0.76 * rkOut(u)), u, ['#3b7ff0', '#dfe9ff', '#4d92ff'][i], (1 - u) * 0.95, low); }
     } else if (o.k === 'cgaliado') {   // estrella de luz bajo los pies de quien ha recibido el grito, mientras le dura
       const T = o.q; if (!T || T.dead) { g.restore(); return; } const tt = o.t, al = Math.min(1, tt * 4, (o.life - tt) * 1.6), X = x + (T.x - o.x), Y = y + (T.y - o.y), R = 38 * rkBack(Math.min(1, tt * 3.4)) * (1 + 0.04 * Math.sin(tt * 6));
-      g.globalAlpha = 0.55 * al; g.drawImage(cdSoft('24,66,190'), X - R * 1.35, Y - R * 1.35, R * 2.7, R * 2.7); g.save(); g.translate(X, Y); g.rotate(tt * 0.5); g.globalAlpha = 0.8 * al; const Z = R * 1.25; g.drawImage(cgAstro(), -Z, -Z, Z * 2, Z * 2); g.restore(); g.globalAlpha = 1; alRato(g, X, Y, 45, 1 - tt / o.life, '#4d8dff', al * (tt > o.life - 1 ? 0.55 + 0.45 * Math.cos(tt * 16) : 1), low);
+      g.globalAlpha = 0.55 * al; g.drawImage(cdSoft('24,66,190'), X - R * 1.35, Y - R * 1.35, R * 2.7, R * 2.7); g.save(); g.translate(X, Y); g.rotate(tt * 0.5); cgEstrella(g, R * 1.3, al * (tt > o.life - 1 ? 0.7 + 0.3 * Math.cos(tt * 14) : 1), 0, 5 * (1 - tt / o.life)); g.restore();   // cada punta dura un segundo: se ve de un vistazo cuánto queda
       if (!low) for (let i = 0; i < 3; i++) { const u = (tt * 0.8 + i / 3) % 1, a = i * 2.4 + Math.floor(tt * 0.8 + i / 3) * 1.7; g.globalAlpha = al * Math.sin(u * Math.PI); efEstrella5(g, X + Math.cos(a) * (26 + 6 * u), Y + Math.sin(a) * 26 - 24 * u, 4.2, a + tt, al * Math.sin(u * Math.PI)); }
     }
     g.restore();

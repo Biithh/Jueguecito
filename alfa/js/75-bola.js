@@ -65,7 +65,7 @@ function wbGarra(g, x, y, a, abre, luz) {   // electroimán con bobina de cobre 
   g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = 1.8; g.beginPath(); g.arc(0, 0, 13, 3.6 - a, 4.9 - a); g.stroke(); g.fillStyle = '#eaf6ff'; g.beginPath(); g.arc(0, 0, 3.6, 0, TAU); g.fill();
   g.globalCompositeOperation = 'lighter'; const r = 15 + 5 * luz; g.globalAlpha = luz; g.drawImage(cdSoft('120,190,255'), -r, -r, r * 2, r * 2); g.restore();
 }
-function wbGrapple(tx, ty) { rfx({ k: 'wbhook', x: P.x, y: P.y, tx, ty, o: P, life: 0.95 }); for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, tx, ty) < 160 * 160) rfx({ k: 'wbpull', x: e.x, y: e.y, tx, ty, life: 0.35 }); later(0.12, () => { rkRing(tx, ty, 160, 20, 0.35, 4, WB_STEEL, 0); rkSparks(tx, ty, 8, 220, WB_ORANGE); hkDust(tx, ty, 5, 20, -60, 0.8); }); }
+function wbGrapple(tx, ty) { rfx({ k: 'wbhook', x: P.x, y: P.y, tx, ty, o: P, life: 0.95 }); for (const e of enemies) if (!e.dead && e.type !== 'jefe' && d2(e.x, e.y, tx, ty) < 160 * 160) rfx({ k: 'wbpull', x: e.x, y: e.y, tx, ty, life: 0.35 }); later(0.12, () => { rkSparks(tx, ty, 8, 220, WB_ORANGE); hkDust(tx, ty, 5, 20, -60, 0.8); }); }
 
 // ---------------------------------------------------------------- minas (ulti)
 function drawWbMine(z, cx, cy) {

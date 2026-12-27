@@ -53,7 +53,7 @@ function vdAtk(V) { const u = V.atk / 0.24; return u < 1 ? (1 - u) * (1 - u) : 0
 // cuánto se separa del suelo (la sombra se queda abajo) y cuánto gira el cuerpo en cada paso
 function vdOnda(V) { const s = Math.sin(V.ph); return V.S && V.S.seco ? clamp(s * 2.4, -1, 1) : s; }
 function vdAlto(V, t) { const S = V.S; if (!S) return 0; const q = 1 - 0.75 * V.oc; return (S.hop ? S.hop * Math.abs(Math.sin(V.ph)) * V.m * q : 0) + (V.h > 0.02 ? V.h * (14 + 2 * Math.sin(t * 2.3) * q) : 0); }
-const VD_HOM = { mono: 0.24, aracnido: 0.2, mercenario: 0.1, saltarin: 0.16, chef: 0.18, gambito: 0.18, mrbeast: 0.2, balatro: 0.18, isaac: 0 };   // cuánto adelanta el hombro del brazo que lanza (o que dispara), uno y luego el otro
+const VD_HOM = { mono: 0.24, aracnido: 0.36, mercenario: 0.28, saltarin: 0.16, chef: 0.18, gambito: 0.18, mrbeast: 0.2, balatro: 0.18, isaac: 0 };   // cuánto adelanta el hombro del brazo que lanza (o que dispara), uno y luego el otro
 function vdHombro(V) { const k = V.c && VD_HOM[V.c.id], u = (V.at2 === undefined ? 9 : V.at2) / 0.2; return k && u < 1 ? -k * (V.tm || 1) * Math.sin(Math.PI * Math.min(1, u * 0.75 + 0.25)) : 0; }
 function vdGiro(V) { return vdHombro(V) + (V.S && V.S.gi ? V.S.gi * vdOnda(V) * V.m * (1 - 0.7 * V.oc) : 0); }
 function vdBody(Q, V) {

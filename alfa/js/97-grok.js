@@ -188,7 +188,8 @@ aiReg('gk', {
     } else if (k === 'gkboot') {   // arranque del superordenador: texto de consola sobre la zona
       const al = f < 0.1 ? f / 0.1 : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, n = Math.min(3, Math.floor(f * 8));
       g.save(); g.globalAlpha = al; g.font = '700 16px Consolas, monospace'; g.textAlign = 'center'; const L = ['> colossus --boot', '> 200 000 GPU en línea', '> objetivo: todos'];
-      for (let i = 0; i < n; i++) { g.lineWidth = 4.5; g.lineJoin = 'round'; g.strokeStyle = '#050a16'; g.strokeText(L[i], x, y - 142 + i * 20); g.fillStyle = i === n - 1 ? '#f8fafc' : '#93c5fd'; g.fillText(L[i], x, y - 142 + i * 20); }
+      const Y = Math.max(76, y - 214); g.fillStyle = 'rgba(5,10,22,.86)'; g.strokeStyle = 'rgba(120,170,255,.55)'; g.lineWidth = 1.5; g.beginPath(); g.roundRect(x - 122, Y - 24, 244, 76, 9); g.fill(); g.stroke(); g.fillStyle = 'rgba(120,170,255,.2)'; g.fillRect(x - 121, Y - 6 - 1, 242, 1); for (const [j, c] of [[0, '#ff6a5a'], [1, '#ffc93c'], [2, '#5ad06a']]) { g.fillStyle = c; g.beginPath(); g.arc(x - 110 + j * 11, Y - 15, 3, 0, TAU); g.fill(); }   // una ventana de terminal por encima de los ventiladores
+      g.font = '700 14px Consolas, monospace'; g.textAlign = 'left'; for (let i = 0; i < n; i++) { g.fillStyle = i === n - 1 ? '#f8fafc' : '#93c5fd'; g.fillText(L[i], x - 110, Y + 9 + i * 17); } if (Math.sin(o.t * 14) > 0) { g.fillStyle = '#f8fafc'; g.fillRect(x - 108 + g.measureText(L[n - 1] || '').width, Y - 3 + Math.max(0, n - 1) * 17, 8, 14); }
       g.restore();
     }
   },
