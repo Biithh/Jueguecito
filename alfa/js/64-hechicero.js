@@ -137,8 +137,7 @@ HEROES.hechicero = { head: SKIN.claro, suit: '#1e3a8a', line: '#0f172a', fist: S
     for (const s of [-1, 1]) hcirc(Math.cos(Math.PI * 0.55) * r * 1.15, s * Math.sin(Math.PI * 0.55) * r * 1.15, 2.2, '#facc15', '#713f12', 0.8);   // broches dorados
     hair(r, '#111827', 1.0);   // pelo negro peinado hacia atrás
     ctx.save(); ctx.beginPath(); ctx.arc(-r * 0.1, 0, r * 0.98, 1.0, TAU - 1.0); ctx.closePath(); ctx.clip();
-    ctx.strokeStyle = 'rgba(148,163,184,.25)'; ctx.lineWidth = 1.2; for (const k of [-0.35, 0, 0.35]) { ctx.beginPath(); ctx.moveTo(r * 0.45, k * r); ctx.quadraticCurveTo(-r * 0.2, k * r * 1.3, -r * 0.95, k * r * 1.1); ctx.stroke(); }
-    ctx.strokeStyle = 'rgba(203,213,225,.85)'; ctx.lineWidth = 2.2; ctx.lineCap = 'round'; for (const s of [-1, 1]) for (const k of [0, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.42, s * r * (0.72 + k * 0.1)); ctx.quadraticCurveTo(r * 0.05, s * r * (0.82 + k * 0.08), -r * 0.35, s * r * (0.78 + k * 0.1)); ctx.stroke(); } ctx.lineCap = 'butt';   // sienes canosas
+    const [lx, ly] = fqLuz(g); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) { const y = s * r * (0.64 + k * 0.08), w = r * 0.045, x0 = r * (0.42 - k * 0.05), L = r * (0.95 - k * 0.12); ctx.fillStyle = (k + (s * ly > 0 ? 0 : 1)) % 2 ? '#8b95a6' : '#dfe5ee'; ctx.beginPath(); ctx.moveTo(x0, y); ctx.quadraticCurveTo(x0 - L * 0.5, y + s * r * 0.09 - w, x0 - L, y - s * r * 0.02); ctx.quadraticCurveTo(x0 - L * 0.5, y + s * r * 0.09 + w, x0, y); ctx.fill(); }   // sienes canosas: mechas finas peinadas hacia atrás
     ctx.restore();
   },
   face(g) {

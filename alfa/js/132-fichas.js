@@ -34,6 +34,14 @@ function fnCaras(k) {
   for (const s of [1, -1]) { const p = new Path2D(); p.moveTo(b[0] + nx * h * s, b[1] + ny * h * s); p.quadraticCurveTo(mx + nx * h * 0.85 * s, my + ny * h * 0.85 * s, t[0], t[1]); p.quadraticCurveTo(mx + nx * h * 0.12, my + ny * h * 0.12, b[0] + nx * h * 0.1, b[1] + ny * h * 0.1); p.closePath(); r.push(p); }
   return r;
 }
+// peinado liso de las fichas sencillas (`hair`, 14-aspecto.js): las mismas mechas, sobre su casquete
+let FN_ANG = 0;   // hacia dónde mira la ficha que se está pintando (drawHero)
+function fnPeina(r, col, open) {
+  if (OPT.fx === 'bajo' || col[0] !== '#' || col.length !== 7) return;
+  const o = fnHairBuild('h' + col + open, { cap: [-0.1, 0.98, open * 180 / Math.PI] }), [lx, ly] = fqLuz({ a: FN_ANG }), k = 'h' + col; let T = FN_TONO.get(k);
+  if (!T) FN_TONO.set(k, T = [gzMix(col, '#000000', 0.5), gzMix(col, '#000000', 0.26), col, gzMix(col, '#dfe6ff', 0.1), gzMix(col, '#dfe6ff', 0.22), gzMix(col, '#dfe6ff', 0.38)]);
+  ctx.save(); ctx.scale(r, r); ctx.clip(o.front); for (const [p, c, s, q] of o.me) { const li = c * lx + s * ly + (q - 0.5) * 0.9; ctx.fillStyle = T[li > 0.62 ? 5 : li > 0.15 ? 4 : li > -0.3 ? 3 : li > -0.7 ? 1 : 0]; ctx.fill(p); } ctx.restore();
+}
 const FN_TONO = new Map();   // seis tonos por peinado, de la sombra al brillo
 function fnTonos(C) { const k = C[0] + C[1] + C[2]; let T = FN_TONO.get(k); if (!T) { if (FN_TONO.size > 200) FN_TONO.clear(); const ok = C.every(c => c.length === 7 && c[0] === '#'); FN_TONO.set(k, T = ok ? [gzMix(C[0], C[1], 0.85), gzMix(C[0], C[1], 0.45), C[0], gzMix(C[0], C[2], 0.2), gzMix(C[0], C[2], 0.42), gzMix(C[0], C[2], 0.7)] : [C[1], C[1], C[0], C[0], C[2], C[2]]); } return T; }
 // C = [color, sombra, brillo, contorno]. Todo el pelo es una sola masa: primero el contorno, luego los rellenos y al final los mechones por dentro

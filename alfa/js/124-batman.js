@@ -15,12 +15,17 @@
 const BM_BL = '165,180,252', BM_Y = '253,224,71', BM_W = '255,255,255', BB_R = '239,68,68', BB_RL = '254,202,202';
 
 // ---------------------------------------------------------------- piezas comunes
-function bmCowl(r, col, eyes, earCol) {   // capucha con orejas en punta, vista desde arriba (cara hacia +x)
-  hcirc(-r * 0.05, 0, r * 0.97, col);
-  for (const s of [-1, 1]) hpoly([[r * 0.15, s * r * 0.35], [r * 0.32, s * r * 1.05], [r * 0.5, s * r * 0.48]], earCol || col, '#000', 1);   // orejas
-  ctx.beginPath(); ctx.moveTo(r * 0.55, -r * 0.42); ctx.quadraticCurveTo(r * 1.0, 0, r * 0.55, r * 0.42); ctx.lineTo(r * 0.72, 0); ctx.closePath(); ctx.fillStyle = '#e8b89a'; ctx.fill();   // barbilla
-  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.42, s * r * 0.12); ctx.lineTo(r * 0.62, s * r * 0.36); ctx.lineTo(r * 0.38, s * r * 0.4); ctx.closePath(); ctx.fillStyle = eyes; ctx.fill(); }   // ojos rasgados
-  ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(-r * 0.38, -r * 0.42, r * 0.32, r * 0.11, -0.5, 0, TAU); ctx.fill();
+function bmCowl(r, col, eyes, earCol) {   // capucha con volumen: orejas altas de dos caras, ceño marcado, ojos rasgados y la mandíbula al aire (cara hacia +x)
+  const [lx, ly] = fqLuz({ a: FN_ANG }), cl = gzMix(col, '#93a0d8', 0.42), me = gzMix(col, '#93a0d8', 0.2), li = '#000000';
+  ctx.beginPath(); ctx.moveTo(r * 0.5, -r * 0.5); ctx.quadraticCurveTo(r * 1.12, -r * 0.34, r * 1.02, 0); ctx.quadraticCurveTo(r * 1.12, r * 0.34, r * 0.5, r * 0.5); ctx.closePath(); ctx.fillStyle = '#e2ab88'; ctx.fill(); ctx.strokeStyle = '#3a1c10'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(r * 0.93, -r * 0.13); ctx.lineTo(r * 0.93, r * 0.13); ctx.stroke(); ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.arc(-r * 0.05, 0, r * 0.95, 0.62, TAU - 0.62); ctx.lineTo(r * 0.66, -r * 0.3); ctx.lineTo(r * 0.86, 0); ctx.lineTo(r * 0.66, r * 0.3); ctx.closePath();
+  const G = ctx.createRadialGradient(r * (lx * 0.45 - 0.05), r * ly * 0.45, r * 0.08, 0, 0, r * 1.05); G.addColorStop(0, cl); G.addColorStop(0.4, me); G.addColorStop(0.8, col); G.addColorStop(1, '#050507'); ctx.fillStyle = G; ctx.fill(); ctx.strokeStyle = li; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.stroke();
+  ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(-r * 0.92, 0); ctx.lineTo(r * 0.6, 0); for (const s of [-1, 1]) { ctx.moveTo(r * 0.7, s * r * 0.06); ctx.quadraticCurveTo(r * 0.4, s * r * 0.14, r * 0.26, s * r * 0.56); } ctx.stroke();   // costura y ceño
+  for (const s of [-1, 1]) {   // orejas: la cara que mira a la luz, clara
+    const A = [r * 0.34, s * r * 0.34], B = [-r * 0.1, s * r * 0.84], C = [0, s * r * 0.5], Q = [-r * 0.66, s * r * 1.2], d = -0.8 * lx - s * 0.6 * ly > 0;
+    hpoly([A, Q, B], earCol || col, li, 1.8); hpoly([A, Q, C], d ? cl : gzMix(col, '#000000', 0.35)); hpoly([C, Q, B], d ? me : me);
+  }
+  for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.7, s * r * 0.08); ctx.quadraticCurveTo(r * 0.74, s * r * 0.38, r * 0.38, s * r * 0.58); ctx.quadraticCurveTo(r * 0.36, s * r * 0.26, r * 0.7, s * r * 0.08); ctx.closePath(); ctx.fillStyle = eyes; ctx.fill(); ctx.strokeStyle = li; ctx.lineWidth = 1; ctx.stroke(); }
 }
 function bmGauntlet(x, y, s, col) {   // guantelete con las tres aletas
   ctx.fillStyle = col; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(x - 4 - k * 2.4, y + s * 2.5); ctx.lineTo(x - 2 - k * 2.4, y + s * 5.6); ctx.lineTo(x - k * 2.4, y + s * 2.5); ctx.closePath(); ctx.fill(); }
@@ -40,9 +45,11 @@ HEROES.sombra = { head: '#18181b', suit: '#3f3f46', line: '#000000', fist: '#181
   back(g) {
     const r = g.r, sw = Math.sin(g.t * (g.o.moving ? 9 : 2.2)) * (g.o.moving ? 1 : 0.35);
     ctx.save(); if (g.o.moving) ctx.scale(1.08, 1);
-    bmCapePath(r, sw); ctx.fillStyle = '#111114'; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.6; ctx.stroke();
-    ctx.strokeStyle = 'rgba(165,180,252,.28)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-r * 0.6, -r * 0.7); ctx.quadraticCurveTo(-r * 1.4, -r * 0.6, -r * 1.9, -r * 0.4); ctx.moveTo(-r * 0.6, r * 0.7); ctx.quadraticCurveTo(-r * 1.4, r * 0.6, -r * 1.9, r * 0.4); ctx.stroke();   // pliegues
-    ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.beginPath(); ctx.ellipse(-r * 1.1, -r * 0.5, r * 0.7, r * 0.22, 0.2, 0, TAU); ctx.fill();
+    bmCapePath(r, sw); ctx.fillStyle = '#17181f'; ctx.fill(); ctx.strokeStyle = '#000'; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.stroke(); ctx.save(); ctx.clip();
+    const L = r * 2.25, [lx, ly] = fqLuz(g), V = [[-0.78, -1.5], [-0.85, -1.35], [-0.86, -0.9], [-1, -0.45], [-0.8, 0], [-0.95, 0.45], [-0.82, 0.9], [-0.85, 1.35], [-0.78, 1.5]];   // paños entre varilla y varilla: uno a la luz y otro en sombra
+    for (let i = 0; i < 8; i++) { const [a0, b0] = V[i], [a1, b1] = V[i + 1], d = (i % 2 ? 1 : -1) * ly - lx * 0.2; ctx.fillStyle = d > 0 ? '#343a55' : '#0c0d12'; ctx.beginPath(); ctx.moveTo(-r * 0.1, b0 * r * 0.4); ctx.lineTo(a0 * L * 1.1, b0 * r * 1.05 + sw * 4); ctx.lineTo(a1 * L * 1.1, b1 * r * 1.05 + sw * 4); ctx.lineTo(-r * 0.1, b1 * r * 0.4); ctx.fill(); }
+    ctx.lineCap = 'round'; for (const [q, c, w] of [[0, '#050507', 2.6], [-0.8, 'rgba(150,164,226,.5)', 0.9]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (const i of [1, 3, 5, 7]) { ctx.moveTo(-r * 0.2, V[i][1] * r * 0.42 + q); ctx.lineTo(V[i][0] * L, V[i][1] * r + sw * 5 + q); } ctx.stroke(); } ctx.lineCap = 'butt';
+    const S = ctx.createLinearGradient(-L, 0, 0, 0); S.addColorStop(0, 'rgba(0,0,0,0)'); S.addColorStop(0.5, 'rgba(0,0,0,0)'); S.addColorStop(1, 'rgba(0,0,0,.7)'); ctx.fillStyle = S; ctx.fillRect(-L * 1.2, -r * 2, L * 1.3, r * 4); ctx.restore();
     ctx.restore();
   },
   weapon(g) {
