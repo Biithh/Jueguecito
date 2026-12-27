@@ -385,7 +385,10 @@ const HEROES = {
 };
 function drawAxeShape(x, y, rot, noGlow) {
   ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
-  if (!noGlow) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(186,230,253,.25)'; circle(0, 0, 20); ctx.fill(); ctx.globalCompositeOperation = 'source-over'; }
+  const im = artGet('fx-hacha'); if (im) {   // hoja de arte/armas.py (frio)
+    if (!noGlow) { ctx.save(); ctx.rotate(-rot); ctx.globalAlpha *= 0.45; ctx.drawImage(cdSoft('0,0,0'), -24, -14, 54, 46); ctx.restore(); ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= 0.55 + 0.15 * Math.sin(game.t * 5); ctx.drawImage(cdSoft('120,205,255'), -10, -38, 46, 46); ctx.restore(); }
+    const k = noGlow ? 0.3 : 0.36; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, -100 * k, -104 * k, 200 * k, 160 * k); ctx.restore(); return;
+  }
   hrect(-14, -2, 28, 4, '#57534e', '#292524', 1);
   ctx.beginPath(); ctx.moveTo(6, -2); ctx.quadraticCurveTo(20, -16, 16, 6); ctx.quadraticCurveTo(12, 2, 6, 2); ctx.closePath(); ctx.fillStyle = '#e0f2fe'; ctx.fill(); ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 1.5; ctx.stroke();
   hrect(3, -3, 3, 6, '#facc15');
@@ -1419,15 +1422,12 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   }
   if (P.slotSpin || P.slotShow) drawSlotMachine(x, y - P.r - 34);
   if (c.id === 'pilota' && P.mechOn) {   // barra del blindaje sobre el mecha
-    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 24, y + P.r + 6, 48, 5);
-    ctx.fillStyle = '#f472b6'; ctx.fillRect(x - 24, y + P.r + 6, 48 * Math.max(0, P.mechHp / P.mechMax), 5);
+    efBarrita(ctx, x, y + P.r + 9, 48, P.mechHp / P.mechMax, '#f45aa8');
   }
   if (P.reloading) {
     const f = 1 - P.reloadT / P.reloadTotal;
-    ctx.fillStyle = 'rgba(0,0,0,.7)'; ctx.fillRect(x - 26, y + 26, 52, 7);
-    ctx.fillStyle = '#facc15'; ctx.fillRect(x - 25, y + 27, 50 * f, 5);
-    ctx.fillStyle = '#fde68a'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('RECARGANDO', x, y + 46);
+    const by = P.mechOn ? y + P.r + 22 : y + 27; efBarrita(ctx, x, by, 52, f, '#f7c21c');
+    ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 3.4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(28,16,4,.9)'; ctx.strokeText('RECARGANDO', x, by + 19); ctx.fillStyle = '#ffe9a6'; ctx.fillText('RECARGANDO', x, by + 19);
   } else if (c.kind === 'gun' && c.mag > 0 && !ultBuff('dragon') && P.ammo <= Math.ceil(magSize() * 0.2)) {
     ctx.fillStyle = '#fca5a5'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
     ctx.lineWidth = 3.4; ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(24,4,8,.92)'; const tx = `${P.ammo} ${P.ammo === 1 ? 'bala' : 'balas'} · R`; ctx.strokeText(tx, x, y + 40); ctx.fillStyle = '#ffd9d2'; ctx.fillText(tx, x, y + 40);
@@ -1709,6 +1709,7 @@ function drawSlash(s, cx, cy) {
       const g2 = ctx.createLinearGradient(0, -6, 0, 6); g2.addColorStop(0, '#e7c08a'); g2.addColorStop(1, '#a16207'); ctx.fillStyle = g2; ctx.strokeStyle = '#5b3a1a'; ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(8, -2.5); ctx.lineTo(L * 0.45, -3); ctx.quadraticCurveTo(L - 4, -8, L, -4); ctx.lineTo(L, 4); ctx.quadraticCurveTo(L - 4, 8, L * 0.45, 3); ctx.lineTo(8, 2.5); ctx.closePath(); ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#1f2937'; ctx.fillRect(8, -3, 14, 6);
+    } else if (id === 'espartano' && artGet('fx-hacha')) { const k = (L + 2) / 150; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(artGet('fx-hacha'), 4 - 15 * k, -104 * k, 200 * k, 160 * k);
     } else if (id === 'espartano') {   // hacha con el filo de hielo
       ctx.fillStyle = '#4a2f1d'; ctx.fillRect(8, -2.5, L - 12, 5); ctx.fillStyle = '#9ca3af'; ctx.fillRect(L * 0.55, -3, 5, 6);
       ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.5;
@@ -2651,7 +2652,7 @@ function drawPlayerUnder(cx, cy) {
   if (P.web) {   // telaraña del Arácnido
     const ax = P.web.ax - cx, ay = P.web.ay - cy;
     if (P.c.id === 'capitan') { const a = Math.atan2(ay - P.y + cy, ax - P.x + cx); for (const k of [-1, 1]) efCable(ctx, P.x - cx - Math.sin(a) * k * P.r * 0.75, P.y - cy + Math.cos(a) * k * P.r * 0.75, ax - Math.sin(a) * k * 7, ay + Math.cos(a) * k * 7, game.t + k, 1); } else efHebra(ctx, P.x - cx, P.y - cy, ax, ay, 2.6, game.t, 1);
-    if (P.c.id === 'capitan') { if (Math.random() < 0.6) particles.push({ x: P.x - Math.cos(P.angle) * 14, y: P.y - Math.sin(P.angle) * 14, vx: rand(-40, 40), vy: rand(-40, 40), t: 0, life: 0.4, color: 'rgba(226,232,240,.6)', size: 7 }); }
+    if (P.c.id === 'capitan') { if (Math.random() < 0.6) for (const k of [-1, 1]) kjDust(P.x - Math.cos(P.angle) * 22 - Math.sin(P.angle) * k * 9, P.y - Math.sin(P.angle) * 22 + Math.cos(P.angle) * k * 9, 15, 0.6, -Math.cos(P.angle) * 90 + rand(-30, 30), -Math.sin(P.angle) * 90 + rand(-30, 30), '#e9eff7'); }
     else {
     efTela(ctx, ax, ay, 24, 0.4, 1, 9);
     }
@@ -2875,10 +2876,7 @@ function drawEmoteWheel() {
 }
 function drawMateTag(cx, cy) {
   const x = P.x - cx, y = P.y - cy, r = P.r;
-  ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 22, y - r - 18, 44, 6);
-  ctx.fillStyle = '#22c55e'; ctx.fillRect(x - 21, y - r - 17, 42 * Math.max(0, P.hp / P.maxHp), 4);
-  ctx.fillStyle = '#e0f2fe'; ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'center';
-  ctx.fillText(playerName(P), x, y - r - 22);
+  efVidaAliado(ctx, x, y - r - 17, 44, P.hp / P.maxHp, '#35c96a', playerName(P));
 }
 let atmoCv = null, atmoRays = null;
 function drawAtmosphere() {   // viñeta suave y rayos de luz por encima del escenario

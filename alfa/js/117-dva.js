@@ -25,7 +25,8 @@ function dvDraw(c, x, y, a, o) {
   if (!mech) { dvDrawPilot(x, y, a, recoil, hurt, o.blink); return; }
   const cs = Math.cos(a), sn = Math.sin(a), px = -sn, py = cs, step = Math.sin(t * 9) * (o.moving ? 5 : 0);
   // sombra en el suelo
-  ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 6, 27, 21, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.globalAlpha *= 0.6; ctx.drawImage(cdSoft('0,0,0'), x - 34, y - 24, 76, 64); ctx.restore();
+  const lx = -(cs * 0.55 + sn * 0.83), ly = sn * 0.55 - cs * 0.83, T = hurt ? ['#fff1f1', '#fecaca', '#d97a7a', '#8f3b3b'] : ['#ffffff', '#e9eef7', '#a9b4cb', '#5f6b86'];   // la luz viene siempre de arriba a la izquierda, gire hacia donde gire
   // patas (las garras del MEKA asoman por debajo)
   for (const sg of [-1, 1]) {
     const fx = x + px * sg * 14 + cs * step * sg, fy = y + py * sg * 14 + sn * step * sg;
@@ -37,8 +38,9 @@ function dvDraw(c, x, y, a, o) {
   // turbinas de la espalda (con llama azul al moverse o en los propulsores)
   const boost = Q && Q.dash ? 1 : o.dash ? 1 : 0;
   for (const sg of [-1, 1]) {
-    hcirc(-21, sg * 10, 7.5, '#334155', '#0f172a', 2); hcirc(-21, sg * 10, 4.5, '#0b1220');
-    ctx.strokeStyle = 'rgba(148,163,184,.8)'; ctx.lineWidth = 1; for (let k = 0; k < 6; k++) { const aa = k * TAU / 6 + t * (boost ? 30 : 6); ctx.beginPath(); ctx.moveTo(-21, sg * 10); ctx.lineTo(-21 + Math.cos(aa) * 4.3, sg * 10 + Math.sin(aa) * 4.3); ctx.stroke(); }
+    const yy = sg * 10; hcirc(-21, yy, 8.2, dvBola(-21, yy, 8.2, lx, ly, ['#b9c4d8', '#5d6a84', '#2b3448', '#121826']), '#0c111d', 1.6); hcirc(-21, yy, 5.7, '#070b14', '#8793ab', 0.9);
+    ctx.save(); ctx.translate(-21, yy); ctx.rotate(t * (boost ? 30 : 6) * sg); for (let k = 0; k < 7; k++) { ctx.rotate(TAU / 7); ctx.fillStyle = k % 2 ? '#9fb0cc' : '#6d7c98'; ctx.beginPath(); ctx.moveTo(1, -0.5); ctx.quadraticCurveTo(3.6, -2.2, 5.2, -0.4); ctx.quadraticCurveTo(3.4, 0.4, 1, 0.8); ctx.fill(); } ctx.restore();
+    hcirc(-21, yy, 1.8, `rgb(${DV_P})`, '#5b1238', 0.5); ctx.strokeStyle = 'rgba(255,255,255,.65)'; ctx.lineWidth = 1; const la = Math.atan2(ly, lx); ctx.beginPath(); ctx.arc(-21, yy, 7, la - 0.7, la + 0.7); ctx.stroke();
   }
   if (o.moving || boost) {
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -50,34 +52,43 @@ function dvDraw(c, x, y, a, o) {
     }
     ctx.restore();
   }
-  // cañones de fusión (los brazos): blanco con franja rosa y boca negra de tres cañones; retroceden por turnos
+  // cañones de fusión (los brazos): tubos blancos con anillos rosas y boca de tres cañones; retroceden por turnos
   for (const sg of [-1, 1]) {
-    const back = recoil * (o.swing === sg ? 6 : 2), yy = sg * 16;
-    hrect(2 - back, yy - 6, 30, 12, hurt ? '#fecaca' : '#f1f5f9', '#1e293b', 1.6, 5);
-    hrect(9 - back, yy - 6, 4, 12, `rgb(${DV_P})`); hrect(22 - back, yy - 6, 2.5, 12, `rgb(${DV_P})`);
-    hrect(31 - back, yy - 5, 6, 10, '#1f2937', '#0f172a', 1, 2);
-    ctx.fillStyle = '#0b0f19'; for (const k of [-2.8, 0, 2.8]) { ctx.beginPath(); ctx.arc(37 - back, yy + k, 1.2, 0, TAU); ctx.fill(); }
-    ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(4 - back, yy - 4.5, 24, 2);   // brillo de arriba
+    const back = recoil * (o.swing === sg ? 6 : 2), yy = sg * 16, tubo = (y0, h, C) => { const G = ctx.createLinearGradient(0, y0, 0, y0 + h), u = clamp(0.5 + ly * 0.34, 0.14, 0.86); G.addColorStop(0, C[2]); G.addColorStop(u * 0.55, C[1]); G.addColorStop(u, C[0]); G.addColorStop(u + (1 - u) * 0.45, C[1]); G.addColorStop(1, C[3]); return G; };
+    ctx.save(); ctx.globalAlpha *= 0.35; ctx.drawImage(cdSoft('0,0,0'), -2, yy - 7, 46, 22); ctx.restore();
+    hrect(2 - back, yy - 6.4, 30, 12.8, tubo(yy - 6.4, 12.8, T), '#161d2e', 1.7, 5.5);
+    for (const [u, w] of [[8.5, 4.6], [22, 2.8]]) hrect(u - back, yy - 6.9, w, 13.8, tubo(yy - 6.9, 13.8, ['#ffc3e0', `rgb(${DV_P})`, '#b32a72', '#6d1346']), '#4d0f33', 0.7, 1);
+    ctx.strokeStyle = 'rgba(40,52,78,.55)'; ctx.lineWidth = 0.8; ctx.beginPath(); for (const u of [15.5, 18]) { ctx.moveTo(u - back, yy - 3.2); ctx.lineTo(u - back, yy + 3.2); } ctx.stroke();
+    hrect(30.5 - back, yy - 5.4, 6.5, 10.8, tubo(yy - 5.4, 10.8, ['#8d9ab4', '#46526b', '#1f2738', '#0b0f1a']), '#0b0f1a', 1.1, 2);
+    for (const k of [-3.2, 0, 3.2]) hrect(36.6 - back, yy + k - 1.35, 3.4, 2.7, tubo(yy + k - 1.35, 2.7, ['#a9b5cc', '#4b5670', '#232b3d', '#0b0f1a']), '#0b0f1a', 0.6, 1);
+    if (recoil > 0.35) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = recoil * 0.8; ctx.drawImage(cdSoft('255,130,200'), 30 - back, yy - 10, 22, 20); ctx.restore(); }
   }
-  // caparazón: forma redondeada blanca con los paneles rosas a los lados
-  ctx.beginPath(); ctx.moveTo(18, -12); ctx.quadraticCurveTo(22, 0, 18, 12); ctx.quadraticCurveTo(10, 20, -6, 19); ctx.quadraticCurveTo(-21, 17, -21, 0); ctx.quadraticCurveTo(-21, -17, -6, -19); ctx.quadraticCurveTo(10, -20, 18, -12); ctx.closePath();
-  ctx.fillStyle = hurt ? '#fecaca' : '#f8fafc'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2.5; ctx.stroke();
+  // caparazón: chapa blanca abombada, con las cachas rosas, juntas y tornillos
+  const cas = k => { ctx.beginPath(); ctx.moveTo(18 * k, -12 * k); ctx.quadraticCurveTo(22 * k, 0, 18 * k, 12 * k); ctx.quadraticCurveTo(10 * k, 20 * k, -6 * k, 19 * k); ctx.quadraticCurveTo(-21 * k, 17 * k, -21 * k, 0); ctx.quadraticCurveTo(-21 * k, -17 * k, -6 * k, -19 * k); ctx.quadraticCurveTo(10 * k, -20 * k, 18 * k, -12 * k); ctx.closePath(); };
+  cas(1); ctx.fillStyle = dvBola(0, 0, 23, lx, ly, T); ctx.fill(); ctx.strokeStyle = '#161d2e'; ctx.lineWidth = 2.4; ctx.stroke();
   ctx.save(); ctx.clip();
-  ctx.fillStyle = `rgb(${DV_P})`; ctx.fillRect(-22, -20, 40, 6); ctx.fillRect(-22, 14, 40, 6);   // franjas rosas laterales
-  ctx.fillStyle = 'rgba(15,23,42,.18)'; ctx.beginPath(); ctx.ellipse(-4, 8, 22, 14, 0, 0, TAU); ctx.fill();   // sombra abajo a la derecha
-  ctx.fillStyle = 'rgba(255,255,255,.6)'; ctx.beginPath(); ctx.ellipse(-6, -9, 12, 5, -0.2, 0, TAU); ctx.fill();   // brillo arriba a la izquierda
+  for (const sg of [-1, 1]) { const G = ctx.createLinearGradient(0, sg * 12, 0, sg * 20), claro = -ly * -sg > 0.15; G.addColorStop(0, claro ? '#ffa3d0' : `rgb(${DV_P})`); G.addColorStop(0.5, claro ? `rgb(${DV_P})` : '#c23580'); G.addColorStop(1, claro ? '#b32a72' : '#6d1346'); ctx.fillStyle = G; ctx.beginPath(); ctx.moveTo(-24, sg * 12.6); ctx.quadraticCurveTo(-4, sg * 17, 19, sg * 13); ctx.lineTo(20, sg * 24); ctx.lineTo(-24, sg * 24); ctx.fill(); ctx.strokeStyle = 'rgba(70,14,46,.7)'; ctx.lineWidth = 0.9; ctx.beginPath(); ctx.moveTo(-24, sg * 12.6); ctx.quadraticCurveTo(-4, sg * 17, 19, sg * 13); ctx.stroke(); }
+  ctx.strokeStyle = 'rgba(52,64,92,.42)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(8.5, -13.5); ctx.quadraticCurveTo(10.6, 0, 8.5, 13.5); ctx.moveTo(-16.5, -12); ctx.quadraticCurveTo(-18.2, 0, -16.5, 12); ctx.stroke();
+  ctx.fillStyle = '#5a6682'; for (const [u, v] of [[6.4, -10.6], [6.4, 10.6], [-14.6, -10.2], [-14.6, 10.2]]) { circleEn(ctx, u, v, 0.75); ctx.fill(); }
+  cas(0.93); ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.1; ctx.save(); const la0 = Math.atan2(ly, lx); ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 40, la0 - 0.75, la0 + 0.75); ctx.clip(); cas(0.93); ctx.stroke(); ctx.restore();
   ctx.restore();
   // placa frontal con el conejito
-  hpoly([[11, -9], [20, -6], [21, 6], [11, 9]], `rgb(${DV_P})`, '#831843', 1.2);
-  dvBunny(16, 0, 1.25, '#fdf2f8', Math.PI / 2);
-  // cabina abierta por arriba: hueco oscuro con D.Va sentada (melena castaña y orejeras rosas), con el reborde rosa
-  hrect(-14, -9, 19, 18, '#1e293b', `rgb(${DV_P})`, 1.8, 6);
-  hell(-7, 0, 5.5, 4.6, 0, '#4a2f22'); hcirc(-4.5, 0, 4.3, '#5b3a29', '#2b1a12', 0.8);   // la melena cae hacia atrás
-  hcirc(-4.5, -4.4, 1.5, `rgb(${DV_P})`); hcirc(-4.5, 4.4, 1.5, `rgb(${DV_P})`);   // auriculares
-  ctx.fillStyle = 'rgba(255,255,255,.22)'; ctx.fillRect(-12, -7.5, 15, 2);   // reflejo del reborde
+  { const G = ctx.createLinearGradient(11, 0, 21, 0); G.addColorStop(0, '#ff8cc4'); G.addColorStop(0.5, `rgb(${DV_P})`); G.addColorStop(1, '#a62467'); hpoly([[10.6, -9], [19.4, -6.4], [20.8, 0], [19.4, 6.4], [10.6, 9]], G, '#5b1238', 1.2); ctx.strokeStyle = 'rgba(255,220,238,.7)'; ctx.lineWidth = 0.8; ctx.beginPath(); ctx.moveTo(11.8, -7.6); ctx.lineTo(11.8, 7.6); ctx.stroke(); }
+  dvBunny(16, 0, 1.25, '#fff5fa', Math.PI / 2);
+  // cabina abierta por arriba: reborde rosa acolchado, tablero encendido y D.Va sentada (melena castaña y orejeras rosas)
+  hrect(-15.4, -10.2, 22, 20.4, dvBola(-4.5, 0, 15, lx, ly, ['#ffc8e2', `rgb(${DV_P})`, '#b32a72', '#7a1a50']), '#4d0f33', 1.3, 7.5);
+  hrect(-12.8, -7.8, 16.8, 15.6, '#0d1322', '#3a0c28', 1, 5.4); { const G = ctx.createLinearGradient(-12, 0, 4, 0); G.addColorStop(0, '#26304a'); G.addColorStop(1, '#0a0f1c'); hrect(-11.8, -6.8, 14.8, 13.6, G, null, 0, 4.6); }
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.12 * Math.sin(t * 4); ctx.drawImage(cdSoft('110,220,255'), -3, -8, 12, 16); ctx.restore(); hrect(1.2, -4.8, 1.8, 9.6, '#8fe9ff', null, 0, 0.8);
+  hell(-7.6, 0, 5.2, 4.9, 0, '#3a2318'); hcirc(-4.8, 0, 4.5, dvBola(-4.8, 0, 4.5, lx, ly, ['#a9735a', '#6b4431', '#432818', '#24140b']), '#1d0f08', 0.9);
+  ctx.strokeStyle = 'rgba(255,214,190,.35)'; ctx.lineWidth = 0.6; for (const v of [-2, 0, 2]) { ctx.beginPath(); ctx.moveTo(-1.6, v * 0.7); ctx.quadraticCurveTo(-5, v * 1.1, -9.6, v * 1.3); ctx.stroke(); }
+  ctx.strokeStyle = '#f4f7fd'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-4.4, -4.4); ctx.quadraticCurveTo(-3.4, 0, -4.4, 4.4); ctx.stroke(); for (const sg of [-1, 1]) hcirc(-4.5, sg * 4.7, 1.8, dvBola(-4.5, sg * 4.7, 1.8, lx, ly, ['#ffd0e6', `rgb(${DV_P})`, '#a62467', '#6d1346']), '#4d0f33', 0.5);
+  ctx.save(); ctx.globalAlpha *= 0.5; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-10.4, -6.2); ctx.quadraticCurveTo(-4, -7.4, 1.6, -6.2); ctx.stroke(); ctx.globalAlpha *= 0.4; ctx.beginPath(); ctx.moveTo(-9, 6); ctx.lineTo(-3, 6.4); ctx.stroke(); ctx.restore();   // reflejo del cristal
   ctx.restore();
   if (Q && Q.dvMx > 0) dvDrawMatrix(Q, x, y, a, t);
   if (o.blink) { ctx.globalAlpha = 0.35; ctx.fillStyle = '#fff'; circle(x, y, 24); ctx.fill(); ctx.globalAlpha = 1; }
+}
+function dvBola(x, y, R, lx, ly, C) {   // degradado de volumen: claro donde da la luz (lx, ly) y oscuro por el canto contrario
+  const G = ctx.createRadialGradient(x + lx * R * 0.5, y + ly * R * 0.5, R * 0.05, x, y, R * 1.12); G.addColorStop(0, C[0]); G.addColorStop(0.45, C[1]); G.addColorStop(0.82, C[2]); G.addColorStop(1, C[3]); return G;
 }
 function dvDrawPilot(x, y, a, recoil, hurt, blink) {
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x + 2, y + 4, 14, 11, 0, 0, TAU); ctx.fill();

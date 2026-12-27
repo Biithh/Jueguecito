@@ -27,7 +27,7 @@ function ctChargeFx(Q, cx, cy) {
   const st = Q._ct || (Q._ct = { last: 0, hit: new Set() }), C = Q.spinCharge, g = ctx, x = Q.x - cx, y = Q.y - cy;
   if (C) {
     const p = Math.min(1, C.t / 2), rev = Math.floor(C.t / 0.3);
-    if (st.rev !== rev) { st.rev = rev; rkRing(Q.x, Q.y, 12, 40 + p * 40, 0.3, 3 + p * 4, CT_SKY, 0); for (let i = 0; i < 3; i++) kjDust(Q.x - Math.cos(Q.angle) * 18, Q.y - Math.sin(Q.angle) * 18, 14, 0.5, -Math.cos(Q.angle + rand(-0.6, 0.6)) * 160, -Math.sin(Q.angle + rand(-0.6, 0.6)) * 160); }
+    if (st.rev !== rev) { st.rev = rev; rkRing(Q.x, Q.y, 12, 40 + p * 40, 0.3, 3 + p * 4, CT_SKY, 0); for (let i = 0; i < 3; i++) kjDust(Q.x - Math.cos(Q.angle) * 36, Q.y - Math.sin(Q.angle) * 36, 14, 0.5, -Math.cos(Q.angle + rand(-0.6, 0.6)) * 160, -Math.sin(Q.angle + rand(-0.6, 0.6)) * 160); }
     g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3 + p * 0.5; g.drawImage(rkGlowSpr(CT_BLUE), x - 30 - p * 20, y - 30 - p * 20, 60 + p * 40, 60 + p * 40);
     g.strokeStyle = `rgb(${CT_SKY})`; g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const a = game.t * 30 + i * TAU / 3; g.globalAlpha = 0.9; g.lineWidth = 2.5; g.beginPath(); g.arc(x, y, Q.r + 5, a, a + 1.2); g.stroke(); }
     g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
@@ -36,7 +36,7 @@ function ctChargeFx(Q, cx, cy) {
   } else if (st.charging) {   // ¡suelta!: explosión sónica en cono hacia delante
     st.charging = false; const a = Q.angle;
     rkGlow(Q.x, Q.y, 90, 0.25, '255,255,255'); rfx({ k: 'ctboom', x: Q.x, y: Q.y, life: 0.4, a });
-    for (let i = 0; i < 8; i++) kjDust(Q.x - Math.cos(a) * 10 + rand(-10, 10), Q.y - Math.sin(a) * 10 + rand(-10, 10), 18, 0.6, -Math.cos(a + rand(-0.8, 0.8)) * 200, -Math.sin(a + rand(-0.8, 0.8)) * 200);
+    for (let i = 0; i < 8; i++) kjDust(Q.x - Math.cos(a) * 34 + rand(-10, 10), Q.y - Math.sin(a) * 34 + rand(-10, 10), 18, 0.6, -Math.cos(a + rand(-0.8, 0.8)) * 200, -Math.sin(a + rand(-0.8, 0.8)) * 200);
     game.shake = Math.max(game.shake, 5);
   }
 }

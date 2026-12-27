@@ -10,7 +10,7 @@ function spFrostPatch(x, y, r) { kfx({ k: 'spfrost', x, y, r, life: 3, seed: Mat
 // ---------------------------------------------------------------- el hacha
 function spStickFx(x, y) {   // se clava: estallido de hielo, cristales y escarcha en el suelo
   rkGlow(x, y, 70, 0.25, SP_W); rkRing(x, y, 6, 70, 0.35, 5, SP_I, 4); rkSparks(x, y, 8, 260, SP_W);
-  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + rand(-0.2, 0.2); rfx({ k: 'spspike', x, y, a, L: rand(18, 34), life: 0.9 }); }
+  for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + rand(-0.2, 0.2); rfx({ k: 'spspike', x, y, a, L: rand(30, 48), life: 1.1 }); }
   spFrostPatch(x, y, 34); kjDust(x, y, 18, 0.5); game.shake = Math.max(game.shake, 5);
 }
 function spAxeTick(Q) {   // vuelo, vuelta y atrapada (se detecta por el estado del hacha)
@@ -54,6 +54,11 @@ function drawSpartanGround(cx, cy) {
     g.globalAlpha = 0.35 * k; g.fillStyle = `rgb(${SP_W})`; efVelo(g, x, y, o.r);
     g.globalAlpha = 0.6 * k; g.strokeStyle = '#e0f2fe'; g.lineWidth = 1; g.beginPath(); for (let i = 0; i < 8; i++) { const a = i * 0.785 + o.seed; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * o.r * 1.1, y + Math.sin(a) * o.r * 1.1); } g.stroke();
   }
+  for (const o of RFX) if (o.k === 'spspike' && o.t >= 0) {   const f = o.t / o.life, x = o.x - cx, y = o.y - cy;   // púa de hielo que sale del suelo y se rompe
+      const up = f < 0.15 ? f / 0.15 : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, L = o.L * up, ca = Math.cos(o.a), sa = Math.sin(o.a);
+      const px = x + ca * L, py = y + sa * L - L * 0.3, w = 3 + o.L * 0.09; g.globalAlpha = 0.35; g.fillStyle = '#0b2540'; g.beginPath(); g.moveTo(x - sa * w + 2, y + ca * w + 4); g.lineTo(px + 3, py + 6); g.lineTo(x + sa * w + 2, y - ca * w + 4); g.fill(); g.globalAlpha = 0.97;   // sombra y dos caras: una a la luz y otra en azul
+      const mx = x + ca * L * 0.22, my = y + sa * L * 0.22 - L * 0.1; for (const [s, c] of [[1, ca - sa * 0.6 > 0 ? '#5fb2ec' : '#eefaff'], [-1, ca - sa * 0.6 > 0 ? '#eefaff' : '#5fb2ec']]) { g.fillStyle = c; g.beginPath(); g.moveTo(x, y); g.lineTo(x - sa * w * s, y + ca * w * s); g.lineTo(mx - sa * w * 1.15 * s, my + ca * w * 1.15 * s); g.lineTo(px, py); g.closePath(); g.fill(); } g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x, y); g.lineTo(px, py); g.stroke();
+  }
   g.globalAlpha = 1;
   for (const Q of players) if (!Q.dead && Q.c.id === 'espartano') { spAxeTick(Q); spRageFx(Q, cx, cy); }
 }
@@ -67,10 +72,6 @@ function drawSpartanAir(cx, cy) {
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * (1 - f); g.strokeStyle = `rgb(${SP_W})`; g.lineWidth = 3; g.lineCap = 'round';
       for (let i = 0; i < 2; i++) { g.beginPath(); g.arc(x, y, 18, o.a + i * Math.PI, o.a + i * Math.PI + 1.6); g.stroke(); }
       g.globalAlpha = 0.35 * (1 - f); g.drawImage(rkGlowSpr(SP_I), x - 22, y - 22, 44, 44); g.globalCompositeOperation = 'source-over';
-    }
-    else if (o.k === 'spspike') {   // púa de hielo que sale del suelo y se rompe
-      const up = f < 0.15 ? f / 0.15 : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, L = o.L * up, ca = Math.cos(o.a), sa = Math.sin(o.a);
-      g.globalAlpha = 0.95; g.fillStyle = '#e0f2fe'; g.strokeStyle = '#60a5fa'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x - sa * 4, y + ca * 4); g.lineTo(x + ca * L, y + sa * L - L * 0.3); g.lineTo(x + sa * 4, y - ca * 4); g.closePath(); g.fill(); g.stroke();
     }
     else if (o.k === 'spcatch') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; g.globalAlpha = 1 - f; g.strokeStyle = `rgb(${SP_W})`; g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i * TAU / 8, r0 = 18 + f * 10, r1 = 26 + f * 22; efPua(g, qx + Math.cos(a) * r0, qy + Math.sin(a) * r0, qx + Math.cos(a) * r1, qy + Math.sin(a) * r1); } }
   }

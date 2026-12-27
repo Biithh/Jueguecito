@@ -51,4 +51,14 @@ def katana_oro():   # la espada dorada de Kai: hoja curva con templado claro, gu
 def filos(out):   # fx-filos.webp: 0 sierra de huesos, 1 katana dorada; celdas de 280 × 90, la mano en x = 55 (sierra) y 50 (katana)
     for i, f in enumerate((sierra_hueso, katana_oro)): seed(70+i); grupo(f, 134+i*280, 45)
     shoot(out, 0, 0, 560, 90, 1.2, 48, alpha=True, expo=-.15)
-if __name__ == '__main__': correr('armas', [], {'piezas': piezas, 'filos': filos})
+def hacha_hielo():   # hacha de escarcha: mango de fresno forrado de cuero, cabeza forjada con runas encendidas, filo de hielo tallado y pico corto al otro lado
+    eje([(0, 0), (6.6, 2), (7.4, 8), (5.4, 13), (4.4, 18), (4.6, 60), (5.2, 110), (4.8, 136), (0, 139)], wood(), '#6b4226', 18, x0=-84); vuelta(-64, -14, 6, '#7e2f22', 11); vuelta(-61.5, -16.5, 5.6, '#9c4430', 10)
+    for x, c in ((-71, '#8f9db0'), (-9, '#d9a63c'), (8, '#8f9db0')): B(metal(), True).add(tr(torus(6.4, 2, 22, 8), x, 0, 14, rot=math.pi/2, tilt=('X', math.pi/2)), c)
+    CB = Polygon([(20, -9), (22, -24), (12, -50), (30, -47), (46, -50), (62, -44), (52, -24), (51, -8), (51, 9), (45, 24), (36, 32), (28, 23), (20, 9)]).buffer(-2).buffer(2); B(metal()).add(prism(CB, 7, 21, 2.6), '#6f7f97'); B(ace()).add(prism(CB.buffer(-4.6).intersection(sbox(0, -42, 90, 20)), 20.4, 23.4, 1.2), '#aebccf')
+    P_ = [(9, -46), (2, -60), (-8, -76)]+[(-8+84*t, -76-15*math.sin(math.pi*t)) for t in (.14, .3, .46, .62, .78, .92)]+[(76, -72), (69, -56), (62, -42), (46, -48), (30, -45)]; ic = mat('filohielo', .08, coat=1, spec=1, ao=.15, emit=.18); F_ = Polygon(P_).buffer(0)
+    B(ic).add(prism(F_, 9, 13.5, 1), '#5fb6ee'); B(ic).add(prism(F_.buffer(-3), 13.2, 18.5, 3.2), '#a9e2ff'); C_ = [(-3+(75)*i/8, -73-13*math.sin(math.pi*i/8)) for i in range(9)]
+    for i in range(8): p, q = C_[i], C_[i+1]; m = ((p[0]+q[0])/2+(35-(p[0]+q[0])/2)*.3, -56); B(ic).add(prism(Polygon([p, q, m]).buffer(-.6), 17.6, 20.6+(i % 2)*1.4, .8), '#e8f8ff' if i % 2 else '#7cc8f6')
+    for L in ([(29, -33), (35, -41), (41, -33)], [(35, -41), (35, -27)], [(29, -19), (41, -13)], [(41, -19), (29, -13)], [(35, 3), (35, 14)], [(30, 7), (35, 3), (40, 7)]): B(glow(2.4), True).add(tube([(x, y, 23.6) for x, y in L], 1.25, 6), '#7fe0ff')
+    B(metal(), True).add(tr(ball(4.2, 16), 35.5, -3.5, 21), '#d9a63c')
+def frio(out): seed(90); grupo(hacha_hielo, 100, 104); shoot(out, 0, 0, 200, 160, 1.8, 64, alpha=True, expo=-.1)   # fx-hacha.webp: mango en y = 104, el centro del mango en x = 100
+if __name__ == '__main__': correr('armas', [], {'piezas': piezas, 'filos': filos, 'frio': frio})

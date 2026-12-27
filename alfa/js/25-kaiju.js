@@ -137,7 +137,7 @@ function kjBeamFx(Q, b, cx, cy, w, fade, pal) {   // encima del rayo: espiral, d
   const st = Q._kjB;
   if (t - st.melt > 0.05) { st.melt = t; kfx({ k: 'melt', x1: ox + ux * 20, y1: oy + uy * 20, x2: ex, y2: ey, w: w * 1.3, rgb: c1, life: 1.9 }); }
   if (t - st.hit > 0.1 || !st.hit) { st.hit = t; let m = 0; for (const en of enemies) { if (en.dead || m > 8) continue; const dx = en.x - ox, dy = en.y - oy, along = dx * ux + dy * uy, side = Math.abs(dx * px + dy * py); if (along < 0 || along > L || side > w * 0.6 + en.r) continue; m++; rkGlow(en.x, en.y, 44, 0.16, c2); rkSparks(en.x, en.y, 3, 240, c1, b.ang + Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1), 0.5); } }
-  if (t - st.boom > 0.11) { st.boom = t; rkGlow(ex, ey, 60, 0.25, c1); rkRing(ex, ey, 10, 70, 0.3, 5, c2, 0); rkSparks(ex, ey, 5, 320, c2); if (Math.random() < 0.6) rkChunk(ex, ey, Math.random() * TAU, rand(120, 240), '#44403c'); if (Math.random() < 0.5) kjDust(ex, ey, 26, 0.8); game.shake = Math.max(game.shake, 3); }
+  if (t - st.boom > 0.11 && L > 100) { st.boom = t; rkGlow(ex, ey, 60, 0.25, c1); rkRing(ex, ey, 10, 70, 0.3, 5, c2, 0); rkSparks(ex, ey, 5, 320, c2); if (Math.random() < 0.6) rkChunk(ex, ey, Math.random() * TAU, rand(120, 240), '#44403c'); if (Math.random() < 0.5) kjDust(ex, ey, 26, 0.8); game.shake = Math.max(game.shake, 3); }
 }
 
 // ---------------------------------------------------------------- 3) COLETAZO: la cola barre 360° alrededor

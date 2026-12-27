@@ -38,7 +38,7 @@ function drawPlBarrier(Q, cx, cy) {
   g.globalAlpha = 0.6; g.lineWidth = 2; g.beginPath(); g.moveTo(x + Math.cos(a) * 16, y + Math.sin(a) * 16); for (const s of [-1, 1]) { g.moveTo(x + Math.cos(a) * 16, y + Math.sin(a) * 16); g.lineTo(x + Math.cos(a + s * half * 0.9) * R0, y + Math.sin(a + s * half * 0.9) * R0); } g.stroke();   // haces desde el proyector del pecho
   g.restore();
   if (frac < 0.5) { g.save(); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.5; const n = Math.ceil((0.5 - frac) * 14); for (let i = 0; i < n; i++) { const b = a + (srnd ? (srnd(7, i) - 0.5) : Math.sin(i * 3.1) * 0.5) * 2 * half * 0.9, r0 = R0 + 8 + (i % 3) * 10; g.beginPath(); g.moveTo(x + Math.cos(b) * r0, y + Math.sin(b) * r0); g.lineTo(x + Math.cos(b + 0.08) * (r0 + 12), y + Math.sin(b + 0.08) * (r0 + 12)); g.lineTo(x + Math.cos(b - 0.02) * (r0 + 22), y + Math.sin(b - 0.02) * (r0 + 22)); g.stroke(); } g.restore(); }   // grietas cuando le queda poco
-  g.fillStyle = 'rgba(0,0,0,.6)'; g.fillRect(x - 25, y + Q.r + 12, 50, 5); g.fillStyle = `rgb(${col})`; g.fillRect(x - 25, y + Q.r + 12, 50 * frac, 5);
+  efBarrita(g, x, y + Q.r + 14, 50, frac, frac > 0.5 ? '#4fb8f5' : frac > 0.22 ? '#f5b53a' : '#ef4a3c');
 }
 
 // ---------------------------------------------------------------- Carga (C)

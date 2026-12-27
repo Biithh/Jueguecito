@@ -63,10 +63,10 @@ function drawThorAir(cx, cy) {
   for (const Q of players) {
     if (Q.c.id !== 'tronador' || Q.dead) continue;
     if (Q.thorBeam > 0) {   // rayo del trueno
-      const L = rayClip(Q.x, Q.y, Q.angle, 560), ux = Math.cos(Q.angle), uy = Math.sin(Q.angle), sx = Q.x + ux * 20 - cx, sy = Q.y + uy * 20 - cy, ex = Q.x + ux * L - cx, ey = Q.y + uy * L - cy, k = Math.min(1, Q.thorBeam * 4);
+      const L = rayClip(Q.x, Q.y, Q.angle, 560), ux = Math.cos(Q.angle), uy = Math.sin(Q.angle), mk = Q.r / 22, sx = Q.x + (ux * 46 - uy * 16) * mk - cx, sy = Q.y + (uy * 46 + ux * 16) * mk - cy, ex = Q.x + ux * L - cx, ey = Q.y + uy * L - cy, k = Math.min(1, Q.thorBeam * 4), m1 = Math.min(L * 0.5, 88), m2 = Math.min(L * 0.8, 150), px = d => Q.x + ux * d - cx, py = d => Q.y + uy * d - cy;   // sale de la cabeza del martillo y se pone en la línea de tiro
       g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      for (const [w, a, c] of [[30, 0.25, TD_B], [12, 0.5, TD_L], [3.5, 1, TD_W]]) { g.globalAlpha = a * k; g.strokeStyle = `rgb(${c})`; g.lineWidth = w * (0.85 + 0.15 * Math.sin(game.t * 60)); g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.stroke(); }
-      g.lineJoin = 'round'; for (let s = 0; s < 3; s++) { const p = jagged(sx, sy, ex, ey, 14); g.globalAlpha = 0.8 * k; g.strokeStyle = s ? `rgb(${TD_L})` : '#fff'; g.lineWidth = s ? 1.4 : 2; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.stroke(); }   // hebras que tiemblan
+      for (const [w, a, c] of [[30, 0.25, TD_B], [12, 0.5, TD_L], [3.5, 1, TD_W]]) { g.globalAlpha = a * k; g.strokeStyle = `rgb(${c})`; g.lineWidth = w * (0.85 + 0.15 * Math.sin(game.t * 60)); g.beginPath(); g.moveTo(sx, sy); g.quadraticCurveTo(px(m1), py(m1), px(m2), py(m2)); g.lineTo(ex, ey); g.stroke(); }
+      g.lineJoin = 'round'; for (let s = 0; s < 3; s++) { const p = jagged(sx, sy, px(m2), py(m2), 5).concat(jagged(px(m2), py(m2), ex, ey, 11)); g.globalAlpha = 0.8 * k; g.strokeStyle = s ? `rgb(${TD_L})` : '#fff'; g.lineWidth = s ? 1.4 : 2; g.beginPath(); p.forEach((q, i) => i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y)); g.stroke(); }   // hebras que tiemblan
       g.globalAlpha = k; g.drawImage(rkGlowSpr(TD_B), sx - 34, sy - 34, 68, 68); g.drawImage(rkGlowSpr(TD_B), ex - 40, ey - 40, 80, 80);
       g.restore();
       if (Math.random() < 0.5) rkSparks(ex + cx, ey + cy, 2, 260, TD_L);

@@ -304,6 +304,7 @@ def arbolado():
     R2 = sbox(20, 20, 3180, 3180).difference(unary_union([Point(x, y).buffer(r*.72) for x, y, r in RADIOS]+[Point(x, y).buffer(r*.97) for x, y, r in RIN]+[AGUAS.buffer(26)]+[L.buffer(48) for L in CAL.values()]+[sbox(1090, 1000, 1400, 1260), sbox(1420, 640, 1960, 1420), sbox(1080, 2970, 2020, 3200)]+[LineString([(2800, 470), (2760, 640), (2700, 790)]).buffer(48)]))
     for x, y in dispersa(R2, 270, 60, 15):
         k = RNG.random(); z = gz(x, y)
+        if math.hypot(x-HIN[0]-130, y-HIN[1]-82) < 105: x += 9e4   # nada encima de la cama elástica
         if k < .42: n = RNG.randint(4, 9); matas(x+NR.normal(0, 24, n), y+NR.normal(0, 18, n), RNG.uniform(18, 28), ['#2f6a34', '#4f8f42', '#76b354'], k=12, alto=1.1)
         elif k < .68: [bush(x+RNG.uniform(-20, 20), y+RNG.uniform(-15, 15), RNG.uniform(12, 22), z, leafs=5.5, dens=.08, flowers=(RNG.choice([['#d8433f', '#ff8a7a'], ['#4f5fc8', '#8a9aff'], ['#fff', '#ffe08a']]), .1) if RNG.random() < .5 else None) for _ in range(2)]
         elif k < .95: s = RNG.uniform(12, 27); B(stone()).add(tr(rock(s, .75), x, y, z+s*.2), pick(PIED)); B(stone()).add(tr(rock(s*.55, .75), x+s*1.2, y+s*.4, z+s*.1), pick(PIED)); sol(x, y, s*.95) if s > 15 else None
