@@ -118,6 +118,14 @@ function lfG3Melee() {   // Gigant Pistol: un puño enorme y lento
   game.shake = Math.max(game.shake, hits.length ? 7 : 3); sfx('punch'); return true;
 }
 function lfInflate(Q, col, big, t) { rfx({ k: 'lfinf', x: Q.x, y: Q.y, o: Q, life: t, col, big }); sfx('lfinf'); }
+function lfAplasta(Q, range) {   // el puño gigante de Luffy al llegar a tope: cráter, losas que saltan y la presión que sigue adelante; solo dibujo
+  const a = Q.angle; later(0.27, () => asP(Q, () => {
+    const c = Math.cos(a), s = Math.sin(a), x = Q.x + c * range * 0.97, y = Q.y + s * range * 0.97;
+    hkCrater(x, y, 118, 6); hkDust(x, y, 16, 90, 190, 1.2); hkRocks(x, y, 14, 420, a, 1.1, true); rkGlow(x, y, 190, 0.22, '255,214,190'); rkRing(x, y, 30, 270, 0.5, 12, '255,232,214', 0);
+    for (let i = 1; i < 4; i++) later(i * 0.05, () => kjDust(x + c * i * 62, y + s * i * 62, 74 - i * 10, 0.9));
+    game.shake = Math.max(game.shake, 20); sfx('boom');
+  }));
+}
 function lfG3Ab() {   // Elephant Gun: infla el brazo, lo cubre de haki y suelta el puño gigante
   const Q = P, t = 0.35; P.lfLock = t; lfInflate(P, LF_HAKI, 1, t);
   later(t, () => withPlayer(Q, () => {
@@ -317,9 +325,9 @@ aiReg('lf', {
   ground(o, f, x, y, g) {
     if (o.k === 'lfburn') { g.save(); g.globalAlpha = 0.5 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.3, y - o.r * 1.3, o.r * 2.6, o.r * 2.6); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.max(0, 0.7 - f * 1.2) * (0.8 + 0.2 * Math.sin(game.t * 20 + x)); g.drawImage(rkGlowSpr(LF_FIRE), x - o.r, y - o.r, o.r * 2, o.r * 2); g.restore(); }
     else if (o.k === 'lfcrater') {
-      g.save(); g.globalAlpha = 0.6 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.3, y - o.r * 1.3, o.r * 2.6, o.r * 2.6);
+      if (!efGrietaDe({ c: { id: 'elastico' } }, g, x, y, o.r * 1.35, Math.min(1, (1 - f) * 2.5), o.r * 0.7 + Math.floor(o.x) % 6, Math.min(1, o.t / 0.12))) { g.save(); g.globalAlpha = 0.6 * (1 - f); g.drawImage(lvDarkSpr(), x - o.r * 1.3, y - o.r * 1.3, o.r * 2.6, o.r * 2.6);
       g.strokeStyle = '#1c1917'; g.lineWidth = 2; for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + skHash(i, o.r), L = o.r * (0.9 + skHash(i + 2, o.r) * 0.6); g.beginPath(); g.moveTo(x + Math.cos(a) * o.r * 0.4, y + Math.sin(a) * o.r * 0.4); g.lineTo(x + Math.cos(a + 0.1) * L * 0.7, y + Math.sin(a + 0.1) * L * 0.7); g.lineTo(x + Math.cos(a) * L, y + Math.sin(a) * L); g.stroke(); }
-      g.restore();
+      g.restore(); }
     }
   },
 });

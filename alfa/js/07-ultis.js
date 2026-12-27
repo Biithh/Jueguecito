@@ -700,7 +700,7 @@ function updateAbilities(dt) {
         coneHit(range, arc, (w.dmg || 700) * P.wDmg, 160, false);
         slashes.push({ x: P.x, y: P.y, ang: P.angle, arc, range, t: 0, life: 0.5, style: 'shock', color: P.c.color });
         if (P.c.id === 'prodigio') { zones.push({ type: 'dekuSmash', x: P.x, y: P.y, r: range, range, arc, ang: P.angle, t: 0, life: 0.7 }); rings.push({ x: P.x, y: P.y, r: 0, max: 260, t: 0, life: 0.5, color: '#4ade80' }, { x: P.x, y: P.y, r: 0, max: 180, t: 0, life: 0.4, color: '#facc15' }); for (let k = 0; k < 40; k++) { const aa = P.angle + rand(-arc / 2, arc / 2), sp = rand(300, 900); particles.push({ x: P.x, y: P.y, vx: Math.cos(aa) * sp, vy: Math.sin(aa) * sp, t: 0, life: 0.6, color: ['#4ade80', '#facc15', '#ffffff', '#ef4444'][k % 4], size: 5 }); } game.shake = 34; game.flash = 0.35; }
-        if (P.c.id === 'elastico') slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range, t: 0, life: 0.7, style: 'stretch', flip: 1, follow: true, big: 4.5 });   // puño gigante de goma
+        if (P.c.id === 'elastico') { slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range, t: 0, life: 0.7, style: 'stretch', flip: 1, follow: true, big: 4.5 }); lfAplasta(P, range); }   // puño gigante de goma, y el suelo reventado donde llega
         else slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 0.6, range: 90, t: 0, life: 0.25, style: 'punch', flip: 1, follow: true });
         game.shake = 24; game.flash = 0.15; sfx('punch'); sfx('boom');
       }

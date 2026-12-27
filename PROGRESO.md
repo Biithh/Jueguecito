@@ -3098,6 +3098,7 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Alfa, vehículos de habilidad** (`arte/vehiculos.py`, ahora 1536×512): el avión de Copilot es un reactor con planchas, flaps y turbinas, con la franja de colores pegada a la curva del fuselaje; carrito de golf y bomba con cantos redondeados. Copilot y Grok pierden los hexágonos.
 - **Alfa, Camping**: nenúfares con nervios y borde ondulado en el lago y, junto a la playa, un plano del campamento (lago, pinos, senderos, tiendas y «estás aquí») donde había un tablero que parecía un arenero.
 - **Alfa, Sanctum**: huertos nuevos (trigal con siega y gavillas, girasoles, coles, calabazas y flores en franjas), abejas y brisa; diez cestos y obstáculos pequeños nuevos que chocan.
+- **Alfa, ulti de Luffy** (`lfAplasta`, `112-gears.js`): el puño gigante revienta el suelo donde llega; los cráteres de Gear 3, 4 y 5 usan la rotura modelada. Solo dibujo.
 - **Alfa, Barco**: doce arrecifes de roca con espuma, resaca viva alrededor de cada escollo, del faro y del pecio (`arte/resaca.py` → `fx-resaca.webp`; repetirlo si cambia `orilla`), islote del tesoro junto al remolino, que ahora lo rodea (`shIslote`). El islote no choca.
 - **Alfa, ulti de Claude** (`clRamas`, `clFlor`, `54-claude.js`): el pensamiento crece en ramas que se bifurcan hasta el borde y florecen; las flores laten al paso de cada cura. Solo dibujo.
 - **Alfa, ulti de ChatGPT** (`gtEspectro`, `55-chatgpt.js`): dos espectros de audio enrollados marcan el alcance del Modo voz y se estiran con cada palabra. Solo dibujo.
