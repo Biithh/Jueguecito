@@ -51,6 +51,21 @@ const muVe = (w, m = 60) => w.x < cam.x + VW + m && w.y < cam.y + VH + m && w.x 
     else if (n === 7) { g.globalAlpha = 0.36 + 0.08 * Math.sin(t * 2 + y); g.drawImage(cdSoft('70,230,160'), x - 78, y - 78, 156, 156); if (!low) for (let k = 0; k < 3; k++) { const f = (t * 0.25 + k / 3) % 1, r = 12 + f * 30; g.globalAlpha = 0.2 * Math.sin(f * Math.PI); g.drawImage(cdSoft('170,240,210'), x + Math.sin(k * 3 + t * 0.6) * 12 - r, y - f * 40 - r, r * 2, r * 2); } }
     g.restore(); g.globalAlpha = 1;
   }
+  const CL_GENTE = [[5, 2352, 1996, Math.PI, 0.56], [1, 2050, 2378, -1.75, 0.56], [3, 2712, 2566, -1.57, 0.54], [0, 2574, 2836, 2.6, 0.56], [4, 2478, 2982, -1.3, 0.5], [6, 2320, 2492, 0.75, 0.56]], CL_ARQ = [715, 65], CL_VELAS = [[-38, 14], [-26, 18], [-14, 14], [18, 15], [30, 19], [42, 13]];
+  function clOficios(g, t, low) {   // los oficios de la pradera: tejer, ensayar la carrera, tirar con arco, hornear, cuidar las colmenas…
+    for (const [i, x, y, a, k] of CL_GENTE) ftWalker(g, 'gente', 65 + i * 130, 65, 130, [x, y, a + Math.sin(t * (i === 1 ? 3.4 : 0.7) + x) * (i === 1 ? 0.2 : 0.06), 0], t, k, 1, x);
+    if (cdSee(2296, 1965, 60)) { const f = t * 0.8, u = Math.floor(f) % 2 ? 1 - f % 1 : f % 1, q = clamp((u - 0.2) / 0.6, 0, 1); g.fillStyle = 'rgba(20,14,8,.4)'; g.fillRect(2267 + q * 44, 1972, 16, 4); g.fillStyle = '#c8482e'; g.fillRect(2266 + q * 44, 1969, 16, 4.4); g.fillStyle = '#ffd9b0'; g.fillRect(2272 + q * 44, 1970, 4, 2.4); }   // la lanzadera va y viene
+    if (cdSee(2538, 2128, 130)) {   // un corredor ensaya las vallas y se vuelve trotando
+      const L = 196, T = 4.6, f = (t % T) / T, ida = f < 0.56, u = ida ? f / 0.56 : 1 - (f - 0.56) / 0.44, d = -98 + u * L, v = ida ? -30 : -66, c = Math.cos(-0.72), s = Math.sin(-0.72); let h = 0; if (ida) for (const q of [-54, -20, 14]) h = Math.max(h, 1 - ((d - q + 3) / 17) ** 2);
+      const x = 2538 + d * c - v * s, y = 2128 + d * s + v * c; g.globalAlpha = 0.34; g.drawImage(cdSoft('10,12,8'), x + 4 + h * 9 - 15, y + 5 + h * 11 - 13, 30, 26); g.globalAlpha = 1; ftWalker(g, 'gente', 65 + 130, 65, 130, [x, y - h * 7, -0.72 + (ida ? 0 : Math.PI), 1], t * 1.7, 0.52 + h * 0.07, 1, 7); }
+    if (cdSee(2770, 1866, 130)) {   // quien practica con el arco: tensa, suelta y la flecha se clava
+      const n = Math.floor(t / 3.2), f = (t / 3.2) % 1, B = n % 2 ? [2836, 1894] : [2828, 1838], A = [2718, 1866], a = Math.atan2(B[1] - A[1], B[0] - A[0]), fl = (x, y) => { g.save(); g.translate(x, y); g.rotate(a); g.strokeStyle = '#8a5e3a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-22, 0); g.lineTo(0, 0); g.stroke(); g.fillStyle = '#f4eee0'; g.fillRect(-23, -2.6, 7, 1.8); g.fillRect(-23, 0.8, 7, 1.8); g.restore(); };
+      ftWalker(g, 'camping-piezas', ...CL_ARQ, 130, [A[0], A[1], a - (f > 0.5 && f < 0.56 ? 0.06 : 0), 0], t, 0.56, 1, 3); if (f > 0.5) { const q = Math.min(1, (f - 0.5) / 0.07), w = q >= 1 && f < 0.66 ? Math.sin(t * 70) * 1.2 * (1 - (f - 0.57) / 0.09) : 0; g.globalAlpha = f > 0.92 ? (1 - f) / 0.08 : 1; fl(A[0] + 14 + (B[0] - A[0] - 14) * q, A[1] + (B[1] - A[1]) * q + w); g.globalAlpha = 1; } }
+    if (cdSee(1864, 2752, 90)) for (let i = 0; i < (low ? 5 : 14); i++) { const a = t * (0.9 + srnd(i, 2661) * 0.8) * (i % 2 ? 1 : -1) + i * 1.7, x = 1872 + Math.cos(a) * (12 + srnd(i, 2662) * 34) + Math.sin(t * 5 + i) * 3, y = 2718 + (i % 3) * 34 + Math.sin(a * 1.3) * (8 + srnd(i, 2663) * 22) + Math.cos(t * 6 + i) * 2.4; g.globalAlpha = 0.3; g.fillStyle = '#0c140a'; g.fillRect(x + 4, y + 6, 4, 2.4); g.globalAlpha = 0.65; g.fillStyle = '#f4faff'; circleEn(g, x, y - 1.8, 2.3); circleEn(g, x, y + 1.8, 2.3); g.globalAlpha = 1; g.fillStyle = '#ffc93a'; circleEn(g, x, y, 2.1); g.fillStyle = '#3a2410'; g.fillRect(x - 0.6, y - 2, 1.2, 4); }   // abejas
+    if (cdSee(2506, 2960, 90)) for (const [n, [x, y]] of CL_VELAS.entries()) { g.globalAlpha = 0.32 + 0.12 * Math.sin(t * 9 + n * 2) * Math.sin(t * 5.3 + n); g.drawImage(cdSoft('255,196,110'), 2506 + x - 15, 2944 + y - 15, 30, 30); } g.globalAlpha = 1;
+    if (!low && cdSee(2320, 2470, 90)) for (let i = 0; i < 3; i++) { const f = (t * 0.32 + i / 3) % 1; g.globalAlpha = Math.sin(Math.PI * f) * 0.9; efNota(g, 2334 + i * 9 + Math.sin(t * 2 + i) * 7, 2484 - f * 52, 7, ['#ffe27a', '#9be8ff', '#ffb0c8'][i], i % 2 === 1, Math.sin(t * 2 + i) * 0.2); } g.globalAlpha = 1;   // la canción junto a la hoguera
+    if (cdSee(2228, 2600, 110)) for (let i = 0; i < (low ? 2 : 5); i++) { const f = (t * 0.2 + i / 5) % 1; efBocanada(g, 2228 + Math.sin(t * 0.6 + i) * 6 * f + f * 22, 2620 - f * 66, 7 + 18 * f, f, '#d8d4cc', 0.42 * Math.sin(Math.PI * Math.min(1, f * 1.5)), i); } g.globalAlpha = 1;   // humo del horno
+  }
   const fuera = (x, y) => Math.abs(x - C) > 660 || Math.abs(y - C) > 660;
   FT.claro = {
     bg: '#2e342c', azar: true,
@@ -64,6 +79,7 @@ const muVe = (w, m = 60) => w.x < cam.x + VW + m && w.y < cam.y + VH + m && w.x 
       if (!cdSee(C, C, 1300)) return;
       if (epKit) { epKit.picotea(g, t, 'gallina', 2290, 2745, [70, 60], 0.42, low ? 3 : 6, 2621); epKit.picotea(g, t, 'oveja', 2040, 2690, [60, 26], 0.62, 1, 2631); epKit.picotea(g, t, 'oveja', 2150, 2800, [50, 24], 0.6, 2, 2641); }
       for (const [n, [i, sp, P]] of GEN.entries()) ftWalker(g, 'gente', 65 + (i % 8) * 130, 65, 130, ftWalk(P, t + n * 9, sp), t, i > 6 ? 0.42 : 0.6, 1, n + 180);
+      clOficios(g, t, low);
       for (let i = 0; i < 3; i++) { const a = t * 0.12 + i * 2.1, x = 2750 + Math.cos(a) * 26, y = 2280 + Math.sin(a) * 22; if (!cdSee(x, y, 30)) continue; g.globalAlpha = 0.5; g.strokeStyle = '#e8fff8'; g.lineWidth = 1.2; for (const q of [0, 0.5]) { const f = (t * 0.6 + q + i) % 1; g.globalAlpha = 0.4 * (1 - f); efCirc(g, x, y, 5 + f * 12); } g.globalAlpha = 1; ftPiece(g, HOJA, 960, 540, 60, 60, x, y, 0.62, a + Math.PI / 2); }
     },
     muros(ctx2, cx, cy) {

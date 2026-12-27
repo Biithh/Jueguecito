@@ -47,6 +47,10 @@ q = np.maximum(abs(XC-1600), abs(YC-1600)) < 280; NIV[q] = 0; Z_(q, 'adoquin'); 
 TEM = (np.abs(XC-2720) < 260) & (np.abs(YC-2620) < 260); NIV[TEM] = 0; Z_(TEM, 'arena')
 CLARO_ = [(1600, 1600, 330), (2720, 2620, 300), (1215, 2020, 190), (1980, 1900, 160), (1970, 1360, 140), (1230, 1440, 130), (1370, 2560, 140), (2040, 2160, 200)]; CORR = (np.abs(XC-2040) < 180) & (np.abs(YC-2160) < 130); NIV[CORR] = 0; Z_(CORR, 'prado'); NIV[CASITA] = 0; Z_(CASITA, 'prado'); q = (dist(1215, 2020) < 190) & ~AGUA; NIV[q] = 0
 for x, y, r in CLARO_[2:]: NIV[(dist(x, y) < r) & (NIV > 0) & (NIV < 3)] = 0
+SITIOS = [(640, 1935, 130), (560, 2520, 150), (330, 2910, 140), (1290, 2960, 160), (1830, 3000, 150), (1310, 310, 165), (1760, 520, 130), (2865, 1565, 210), (2205, 2930, 172), (300, 1420, 140), (1040, 520, 120), (2230, 2520, 110)]   # rincones(): suelo llano y sin árboles
+NIVL = NIV.copy()   # el bosque se siembra con el relieve de antes: así los demás árboles no se mueven
+for x, y, r in SITIOS: NIV[(dist(x, y) < r+15) & (NIV > 0) & (NIV < 3)] = 0
+enS = lambda x, y, m=0: any(math.hypot(x-a, y-b) < r+m for a, b, r in SITIOS)
 ZT = NIV*ZH*1.
 def hc(x, y): i, j = int(np.clip(x//U, 0, N-1)), int(np.clip(y//U, 0, N-1)); return ZT[i, j]
 def terreno_():
@@ -110,7 +114,7 @@ def terreno_():
         for dj in (-1, 1):
             if 0 <= j+dj < N and not PUE[i, j+dj] and AGUA[i, j+dj]: bloque(x, y+dj*17, 16, 40, 5, 5, 'tronco'); bloque(x, y+dj*17, 4, 6, 6, 14, 'tronco')
 # ---------------------------------------------------------------- vegetación y construcciones
-def libre_(x, y, r=0): i, j = int(x//U), int(y//U); return 1 <= i < N-1 and 1 <= j < N-1 and not (AGUA | LAVA | PUE)[i-1:i+2, j-1:j+2].any() and abs(NIV[i-1:i+2, j-1:j+2]-NIV[i, j]).max() == 0 and NIV[i, j] < 3 and TIP[i, j] not in ('senda', 'adoquin', 'huerta') and all(math.hypot(x-a, y-b) > c+r for a, b, c in CLARO_)
+def libre_(x, y, r=0): i, j = int(x//U), int(y//U); return 1 <= i < N-1 and 1 <= j < N-1 and not (AGUA | LAVA | PUE)[i-1:i+2, j-1:j+2].any() and abs(NIVL[i-1:i+2, j-1:j+2]-NIVL[i, j]).max() == 0 and NIVL[i, j] < 3 and TIP[i, j] not in ('senda', 'adoquin', 'huerta') and all(math.hypot(x-a, y-b) > c+r for a, b, c in CLARO_)
 def tronco_(x, y, h=70): z = hc(x, y); bloque(x, y, z, 30, 30, h, 'tronco'); [B(glow(e)).add(tr(cbox(w, w, .6+k*.3, .1), x, y, z+h), c) for k, (w, e, c) in enumerate(((30, .16, '#6a4a2c'), (22, .4, '#c49a62'), (12, .3, '#a8804c'), (6, .4, '#d8b078')))]; sol(x, y, 19)   # la copa le quita la luz: el corte lleva un poco propia
 def copab(x, y, z, k, R, sd, tag=None):   # copa de cubos: capas recortadas en diamante con bloques sueltos
     seed(sd); q = 26
@@ -122,6 +126,11 @@ def copab(x, y, z, k, R, sd, tag=None):   # copa de cubos: capas recortadas en d
                 if lv < 2 and abs(a) < r-1 and abs(b) < r-1: continue
                 if lv == 0 and RNG.random() < .22: continue
                 bloque(x+a*q, y+b*q, z+zz*q, q, q, q, k, t=5.2)
+def mudo(fn):   # gasta el mismo azar sin poner nada: lo que venga después no se mueve
+    global cara, B; c0, b0, D0 = cara, B, {k: len(v) for k, v in DATA.items() if isinstance(v, list)}
+    class Nada: add = lambda *a, **k: None
+    cara, B = (lambda *a, **k: None), (lambda *a, **k: Nada); fn(); cara, B = c0, b0
+    for k, n in D0.items(): del DATA[k][n:]
 def bosque():
     seed(7); PT = []; ESP = {'hierba': 'v', 'prado': 'v', 'otono': 'o', 'rosa': 'c', 'nieve': 'p'}
     for _ in range(5200):
@@ -129,7 +138,9 @@ def bosque():
         if k not in ESP or not libre_(x, y, 60): continue
         d = {'otono': .85, 'rosa': .62}.get(k, .5 if fnoise(np.array([x*1.]), np.array([y*1.]), .004, 21)[0] > .05 else .05)
         if RNG.random() > d or any(math.hypot(x-a, y-b) < 128 for a, b in PT): continue
-        PT.append((x, y)); e = ESP[k]; e = 'p' if e == 'v' and y < 1000 and x > 1500 else e; e = RNG.choice('nra') if e == 'o' else e; tronco_(x, y); DATA['copa'].append([x, y, 92, e, RNG.randrange(3) if e in 'vp' else 0]); layer('sombra_copa'); copab(x, y, hc(x, y)+62, {'v': 'hv', 'p': 'hp', 'n': 'hn', 'r': 'hr', 'a': 'ha', 'c': 'hc'}[e], 2, len(PT)); layer(None)
+        PT.append((x, y)); e = ESP[k]; e = 'p' if e == 'v' and y < 1000 and x > 1500 else e; e = RNG.choice('nra') if e == 'o' else e; 
+        def arbol_(): tronco_(x, y); DATA['copa'].append([x, y, 92, e, RNG.randrange(3) if e in 'vp' else 0]); layer('sombra_copa'); copab(x, y, hc(x, y)+62, {'v': 'hv', 'p': 'hp', 'n': 'hn', 'r': 'hr', 'a': 'ha', 'c': 'hc'}[e], 2, len(PT)); layer(None)
+        mudo(arbol_) if enS(x, y, 45) else arbol_()
         if len(PT) > 118: break
     seed(9)
     for _ in range(2600):   # flores, matas, setas y calabazas: también de cubitos
@@ -138,10 +149,12 @@ def bosque():
         z = ZT[i, j]
         if not (6 < x-i*U < 34 and 6 < y-j*U < 34) or fnoise(np.array([x]), np.array([y]), .009, 31)[0] < -.05: continue
         if k == 'arena': RNG.random() < .1 and [bloque(x+a, y+b, z, 5, 5, h, '#b89a5a') for a, b, h in ((0, 0, 14), (6, 4, 9), (-5, 5, 11), (4, -6, 8))]; continue
-        c = RNG.choice({'otono': ['#e8602c', '#f2c040', '#d8d0c0'], 'rosa': ['#ff9ac4', '#ffffff', '#c89af0']}.get(k, ['#e8383a', '#ffd83a', '#ffffff', '#5a8af0', '#ff8ac0', '#b06af0']))
-        if RNG.random() < .4: [bloque(x+RNG.choice((-10, -5, 0, 5, 10)), y+RNG.choice((-10, -5, 0, 5, 10)), z, 5, 5, RNG.choice((10, 15, 20)), k, t=5) for _ in range(6)]
-        else: bloque(x, y, z, 4, 4, 14, '#3f7a30'); [bloque(x+a*5, y+b*5, z+13, 5, 5, 5, c) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]; bloque(x, y, z+14, 5, 5, 6, '#ffe27a')
-    for x, y in ((300, 2460), (540, 2560), (700, 2820), (240, 2900), (610, 2380)): libre_(x, y) and calabaza(x, y)
+        def mata_():
+            c = RNG.choice({'otono': ['#e8602c', '#f2c040', '#d8d0c0'], 'rosa': ['#ff9ac4', '#ffffff', '#c89af0']}.get(k, ['#e8383a', '#ffd83a', '#ffffff', '#5a8af0', '#ff8ac0', '#b06af0']))
+            if RNG.random() < .4: [bloque(x+RNG.choice((-10, -5, 0, 5, 10)), y+RNG.choice((-10, -5, 0, 5, 10)), z, 5, 5, RNG.choice((10, 15, 20)), k, t=5) for _ in range(6)]
+            else: bloque(x, y, z, 4, 4, 14, '#3f7a30'); [bloque(x+a*5, y+b*5, z+13, 5, 5, 5, c) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]; bloque(x, y, z+14, 5, 5, 6, '#ffe27a')
+        mudo(mata_) if enS(x, y, -20) else mata_()
+    for x, y in ((300, 2460), (540, 2560), (700, 2820), (240, 2900), (610, 2380)): libre_(x, y) and not enS(x, y) and calabaza(x, y)
 def calabaza(x, y, luzz=False, s=30): z = hc(x, y); bloque(x, y, z, s, s, s*.8, '#e8842a'); [bloque(x+q*s*.25, y, z+s*.8-1, 2.4, s, 2, '#c86a1c') for q in (-1, 0, 1)]; bloque(x, y, z+s*.8, 6, 6, 8, '#4f7a30'); sol(x, y, s*.55)
 def farolb(x, y, h=74): z = hc(x, y); bloque(x, y, z, 16, 16, 10, 'roca2'); bloque(x, y, z+10, 8, 8, h-10, 'tronco'); bloque(x, y, z+h, 20, 20, 5, '#3a3d45'); B(glow(5)).add(tr(cbox(16, 16, 14, 1), x, y, z+h+5), '#ffc864'); bloque(x, y, z+h+19, 9, 9, 3, '#3a3d45'); [bloque(x+a*8, y+b*8, z+h+5, 3, 3, 15, '#3a3d45') for a in (-1, 1) for b in (-1, 1)]; sol(x, y, 11); luz(x, y+6, 150, '255,205,120', .16); lamp(x+14, y+14, z+h+4, '#ffc870', 7, 7)
 def casab(x, y, nx, ny, tj, muro='yeso', puerta=1, chim=True):   # casa de bloques: zócalo de piedra, vigas, tejado escalonado a dos aguas y chimenea
@@ -252,7 +265,9 @@ def templo():   # zigurat del desierto: gradas con friso de color, escalinata y 
         if TIP[X//U, Y//U] != 'arena' or not libre_(X, Y, 30) or not DES[X//U, Y//U] or any(math.hypot(X-a, Y-b) < 170 for a, b, _r in DATA['sol'][-60:]): continue
         o = math.hypot(X-2640, Y-2210) < 300
         if o: bloque(X, Y, 0, 20, 20, 96, 'tronco'); [bloque(X+c*22*k, Y+d*22*k, 104-k*k*4, 22, 22, 7, 'hv') for c, d in ((1, 0), (-1, 0), (0, 1), (0, -1), (.8, .8), (-.8, .8), (.8, -.8), (-.8, -.8)) for k in (1, 2, 3)]; bloque(X, Y, 98, 30, 30, 10, 'hv'); [bloque(X+c*12, Y+d*12, 94, 10, 10, 10, '#7a4a26') for c, d in ((1, 1), (-1, 1), (1, -1))]; sol(X, Y, 14)
-        elif RNG.random() < .5: h = RNG.choice((50, 80, 100)); bloque(X, Y, 0, 30, 30, h, 'cactus'); bloque(X+28, Y, 30, 26, 18, 16, 'cactus'); bloque(X+36, Y, 44, 16, 18, 24, 'cactus'); bloque(X, Y, h, 10, 10, 6, '#ff7ab0'); sol(X, Y, 21)
+        elif RNG.random() < .5:
+            def cac(): h = RNG.choice((50, 80, 100)); bloque(X, Y, 0, 30, 30, h, 'cactus'); bloque(X+28, Y, 30, 26, 18, 16, 'cactus'); bloque(X+36, Y, 44, 16, 18, 24, 'cactus'); bloque(X, Y, h, 10, 10, 6, '#ff7ab0'); sol(X, Y, 21)
+            mudo(cac) if enS(X, Y, 10) else cac()
 def mina():   # boca de la mina con vías, vagonetas, vetas de mineral y cristales
     x, y = 2380, 1080; i, j = x//U, y//U
     bloque(x, y-30, 0, 130, 60, 6, 'tierra', '#1c1a20'); [bloque(x+s*60, y-10, 0, 18, 22, 84, 'tronco') for s in (-1, 1)]; bloque(x, y-10, 84, 150, 24, 18, 'tronco'); [farolb(x+s*96, y+24, 54) for s in (-1, 1)]
@@ -269,7 +284,7 @@ def mina():   # boca de la mina con vías, vagonetas, vetas de mineral y cristal
         z = hc(x, y); [B(glow(CR[c][1]*.5)).add(tr(cbox(a, a, h, 2), x+u, y+v, z), CR[c][0]) for u, v, a, h in ((0, 0, 20, 58), (18, 8, 14, 36), (-16, 10, 14, 42), (6, -16, 12, 30), (-10, -12, 10, 24))]; sol(x, y, 25); luz(x, y, 130, '%d,%d,%d' % tuple(int(CR[c][0][q:q+2], 16) for q in (1, 3, 5)), .1)
     DATA['via'] = [[2380, 1090, 1290]]
     _let = {'hierba': 'h', 'prado': 'h', 'rosa': 'h', 'otono': 'o', 'arena': 'a', 'ceniza': 'r', 'roca': 'r', 'basalto': 'r'}   # dónde puede haber bloques sueltos y de qué material (una letra por casilla, por columnas; «.» = no)
-    DATA['suelo'] = [''.join('.' if (AGUA | LAVA | PUE)[i, j] or NIV[i, j] > 1 or NIV[i, j] < 0 or any(math.hypot(i*U+20-x, j*U+20-y) < r+10 for x, y, r in CLARO_) else _let.get(TIP[i, j], '.') for j in range(N)) for i in range(N)]
+    DATA['suelo'] = [''.join('.' if (AGUA | LAVA | PUE)[i, j] or NIV[i, j] > 1 or NIV[i, j] < 0 or any(math.hypot(i*U+20-x, j*U+20-y) < r+10 for x, y, r in CLARO_+SITIOS) else _let.get(TIP[i, j], '.') for j in range(N)) for i in range(N)]
 def detalles():
     seed(15)
     for x, y in ((840, 360), (900, 620), (230, 760), (380, 860), (860, 900), (180, 560)):   # rocas de basalto con brasas
@@ -277,12 +292,12 @@ def detalles():
         if NIV[i, j] > 2 or LAVA[i, j]: continue
         z = hc(x, y); bloque(x, y, z, 40, 40, 34, 'basalto'); bloque(x+26, y+14, z, 26, 26, 20, 'basalto'); [B(glow(3)).add(tr(cbox(5, 5, 1.4, .3), x-17+RNG.randrange(7)*5, y-17+RNG.randrange(7)*5, z+34), '#ff7a1e') for _ in range(5)]; sol(x+6, y+4, 30)
     for x, y, r in ((1360, 700, 40), (2040, 2520, 46), (1380, 2380, 40), (2280, 2060, 40), (740, 2230, 40), (200, 1840, 40), (3080, 1840, 44), (1820, 2780, 40), (1180, 560, 44), (2300, 3080, 40), (1080, 3100, 40)):   # peñas con musgo
-        if not libre_(x, y): continue
+        if not libre_(x, y) or enS(x, y, 20): continue
         z = hc(x, y); bloque(x, y, z, r, r, r*.9, 'roca', 'hierba', franja='hierba'); bloque(x+r*.7, y+r*.3, z, r*.6, r*.6, r*.5, 'roca'); bloque(x-r*.5, y+r*.6, z, r*.4, r*.4, r*.35, 'roca2'); sol(x+4, y+4, r*.72)
     # campamento: tienda de lana, hoguera y banderines; barca en el lago; cofre junto al templo
     x, y = 1330, 2560; [bloque(x, y+s*(34-k*10), 0+k*13+(s < 0)*.4, 90, 20, 14, ['#d8403a', 'lana'][k % 2]) for k in range(4) for s in (-1, 1)]; solcaja(x, y, 92, 88); X = x+110; [bloque(X+a*14, y+b*14, 0, 24 if b == 0 else 8, 8 if b == 0 else 24, 8, 'tronco') for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))]; DATA['fuego'].append([X, y, 11]); sol(X, y, 18); luz(X, y, 190, '255,160,70', .3); lamp(X, y, 30, '#ff9a40', 10, 8)
     x, y = 1090, 1210; bloque(x, y, -14, 100, 44, 12, 'tabla'); bloque(x, y, -2, 84, 30, 1, 'tronco'); [bloque(x, y+s*20, -2, 100, 6, 9, '#c8443a') for s in (-1, 1)]; [bloque(x+s*48, y, -2, 6, 44, 9, '#c8443a') for s in (-1, 1)]; [bloque(x+q, y, -1, 9, 32, 5, 'tabla') for q in (-18, 16)]
-    for x, y in ((2560, 2960), (1130, 2300), (2960, 1400)): z = hc(x, y); libre_(x, y) and (bloque(x, y, z, 38, 28, 20, 'tabla', 'tabla'), [bloque(x+q, y, z, 5, 29, 21, '#3a3d45') for q in (-12, 12)], bloque(x, y+14, z+10, 8, 4, 9, 'oro'), sol(x, y, 21))
+    for x, y in ((2560, 2960), (1130, 2300), (2960, 1400)): z = hc(x, y); libre_(x, y) and not enS(x, y) and (bloque(x, y, z, 38, 28, 20, 'tabla', 'tabla'), [bloque(x+q, y, z, 5, 29, 21, '#3a3d45') for q in (-12, 12)], bloque(x, y+14, z+10, 8, 4, 9, 'oro'), sol(x, y, 21))
 def cumbre():   # lo alto de la montaña (no se pisa): abetos nevados, campamento de escaladores, charca helada con pesca y escalera de tablas hasta la mina
     st, ns = RNG.getstate(), NR.bit_generator.state; seed(191); D0 = {k: len(v) for k, v in DATA.items() if isinstance(v, list)}; plano = lambda x, y, r=1: len({ZT[a, b] for a in range(int(x)//U-r, int(x)//U+r+1) for b in range(int(y)//U-r, int(y)//U+r+1) if 0 <= a < N and 0 <= b < N}) == 1
     hielo = mat('hielob', .12, noise=.03, ao=.3, coat=1); ocup = [(2600, 520, 170), (2740, 70, 150), (2600, 640, 66), (2590, 720, 66), (2570, 800, 66), (2530, 880, 66), (2480, 960, 66)]
@@ -333,6 +348,125 @@ def cumbre():   # lo alto de la montaña (no se pisa): abetos nevados, campament
     for k, n_ in D0.items():   # solo adorno: ni choca ni cambia los datos, salvo la hoguera y su luz
         if k in ('sol', 'wall'): del DATA[k][n_:]
     RNG.setstate(st); NR.bit_generator.state = ns
+# ---------------------------------------------------------------- rincones: una escena de bloques en cada hueco del bosque
+def disco(x, y, z, R, h, p, q=10, top=None, m=None):   # rodaja redonda de bloques, por filas
+    n = int(R//q)
+    for b in range(-n, n+1):
+        w = int(math.sqrt(max(0, R*R-(b*q)**2))//q); bloque(x, y+b*q, z, (2*w+1)*q, q, h, p, top, m)
+def dibujo(x, y, z, F, C, q=13, h=3):   # dibujo de píxeles en el suelo: filas de letras y su color
+    for j, f in enumerate(F):
+        for i, c in enumerate(f): c in C and bloque(x+(i-(len(f)-1)/2)*q, y+(j-(len(F)-1)/2)*q, z, q-.6, q-.6, h, C[c], t=4.4)
+def farolillo(x, y, z, c='#e8483a'): bloque(x, y, z, 12, 12, 13, c, t=4); bloque(x, y, z+13, 8, 8, 2, '#2a1c16', t=4); bloque(x, y, z+15, 4, 4, 2, 'oro', t=4); luz(x, y, 80, '255,150,90', .16)
+def cajon(x, y, z=0, s=24, p='tabla'): bloque(x, y, z, s, s, s*.8, p); [bloque(x+a*(s/2-2), y, z+.2, 4, s+.6, s*.8+.8, 'tronco', t=4) for a in (-1, 1)]; sol(x, y, s*.62) if z == 0 else None
+def rincones():
+    ag = mat('aguab', .05, noise=.02, ao=.25, coat=1); PH = np.array([lin(c) for c in ('#5fc0d8', '#74cfe2', '#50b0ca', '#e8fcff')])
+    def charco(x, y, w, d, z=1): cara((x-w/2, y-d/2, z), (w, 0, 0), (0, d, 0), PH[NR.choice(4, round(w/5)*round(d/5), p=[.45, .3, .2, .05])], round(w/5), round(d/5), ag)
+    # molino de agua: casa de tablas con tejado de pizarra; la rueda va en su foso y el juego le mueve las palas
+    seed(301); x, y = 662, 1930; casab(x, y, 4, 3, 'tejaz', 'tabla'); [bloque(x+112+s*0, y+s*62, -20, 40, 12, 60, 'roca2', 'adoquin') for s in (-1, 1)]; bloque(x+92, y, 0, 24, 16, 34, 'tronco'); bloque(x+118, y, 34, 60, 9, 9, 'tronco')
+    [bloque(x+118+s*17, y, 30, 5, 112, 8, 'tronco', '#8a5c34') for s in (-1, 1)]; bloque(x+118, y, 41, 14, 14, 4, 'oro'); wall(x+82, y-66, 60, 132)
+    for a, b in ((-70, 86), (-44, 92), (-60, 108)): bloque(x+a, y+b, 0, 24, 18, 14, 'lana', '#e8dcbc'); bloque(x+a, y+b, 14, 8, 6, 5, '#c8a868'); sol(x+a, y+b, 13)
+    bloque(x+20, y+100, 0, 50, 30, 10, 'tabla'); [bloque(x+20+a*30, y+100, 0, 6, 26, 22, 'tronco') for a in (-1, 1)]; [bloque(x+8+k*12, y+100, 10, 10, 22, 6, 'oro') for k in range(3)]; solcaja(x+20, y+100, 64, 30)
+    # calabaza-casa: gajos de naranja, rabo con zarcillo, porche con farol, y su calabazar alrededor
+    seed(302); x, y = 560, 2500
+    for lv, (R_, z) in enumerate(((66, 0), (80, 14), (86, 28), (86, 46), (80, 64), (68, 80), (48, 92))):
+        n = int(R_//10)
+        for a in range(-n, n+1):
+            for b in range(-n, n+1):
+                r = math.hypot(a*10, b*9.4); gj = abs(math.sin(math.atan2(b, a)*5))**.5
+                if r > R_*(.86+.14*gj) or r < R_-40 and lv < 6: continue
+                h_ = 18 if lv < 5 else 14; su = gj < .62 and r > 18; bloque(x+a*10, y+b*10, z, 10, 10, h_-(6 if su else 0), '#b4541a' if su else '#e27a26' if gj < .86 else '#f0963a', t=5)
+    [bloque(x+k*4, y-k*3, 104+k*9, 20-k*2, 20-k*2, 10, 'hv') for k in range(4)]; [bloque(x+24+k*9, y-16-round(6*math.sin(k*1.1)), 106-k*3, 9, 7, 5, 'cactus') for k in range(6)]; [bloque(x-34+a*9, y+18+b*9, 104, 9, 9, 4, 'hv') for a, b in ((0, 0), (1, 0), (0, 1), (-1, 0), (0, -1), (-2, 0), (1, -1))]
+    bloque(x, y+92, 0, 54, 26, 8, 'tabla'); bloque(x, y+88, 50, 66, 34, 6, 'tejam'); [bloque(x+s*28, y+102, 8, 6, 6, 42, 'tronco') for s in (-1, 1)]; B(glow(3)).add(tr(cbox(20, 8, 1, .2), x, y+108, 8), '#ffd078'); luz(x, y+110, 130, '255,190,100', .16); solmasa(shapely.Point(x, y).buffer(92), 30); solcaja(x, y+92, 60, 26)
+    for a, b, c in ((-118, 40, 26), (-96, 74, 20), (-130, -20, 22), (112, 60, 28), (128, 18, 18), (88, 92, 20), (-110, -70, 24), (104, -78, 26), (134, -40, 16)): X, Y = x+a, y+b; [bloque(X+RNG.choice((-15, -10, 10, 15)), Y+RNG.choice((-15, -10, 10, 15)), 0, 10, 10, 5, 'hv') for _ in range(5)]; calabaza(X, Y, s=c)
+    bloque(x-60, y+116, 0, 5, 5, 40, 'tronco'); bloque(x-60, y+116, 40, 40, 14, 5, 'tabla'); bloque(x-60, y+116, 45, 10, 8, 1, '#e8842a', t=4)
+    # corro de setas gigantes, con sus setitas y un banco de tronco
+    seed(303); x, y = 330, 2910
+    for X, Y, R_, H, c, p in ((x-62, y-40, 74, 90, '#d8382e', '#fff4e4'), (x+72, y-58, 56, 64, '#b07a42', '#d8a870'), (x+48, y+62, 66, 78, '#8a4ac8', '#e8d0ff'), (x-74, y+78, 46, 50, '#e88a2a', '#fff0c8')):
+        bloque(X, Y, 0, 28, 28, H, 'lana'); [disco(X, Y, H+k*9, R_*q_, 9, c) for k, q_ in enumerate((1, .94, .8, .58))]; L_ = []
+        for _ in range(60):
+            a, r = RNG.uniform(0, TAU), RNG.uniform(.15, .86)*R_; u, v = round(math.cos(a)*r/10)*10, round(math.sin(a)*r/10)*10; k = sum(math.hypot(u, v) < R_*q_-4 for q_ in (1, .94, .8, .58))
+            if k and all(math.hypot(u-a_, v-b_) > 27 for a_, b_ in L_): L_.append((u, v)); w = RNG.choice((10, 20)); bloque(X+u, Y+v, H+k*9, w, w, 2, p)
+        solmasa(shapely.Point(X, Y).buffer(R_*.92), 26); luz(X, Y, R_*1.5, {'#8a4ac8': '190,120,255', '#d8382e': '255,120,90'}.get(c, '255,190,110'), .1)
+    for _ in range(26):
+        a, r = RNG.uniform(0, TAU), RNG.uniform(108, 150); X, Y = x+math.cos(a)*r, y+math.sin(a)*r; c = RNG.choice(['#d8382e', '#b07a42', '#8a4ac8', '#e88a2a', '#f4ead8']); h = RNG.choice((10, 15, 20)); bloque(X, Y, 0, 5, 5, h, 'lana'); bloque(X, Y, h, 15, 15, 5, c); bloque(X, Y, h+5, 5, 5, 3, '#fff4e4')
+    bloque(x+4, y+8, 0, 44, 16, 14, 'tronco', 'tabla'); solcaja(x+4, y+8, 44, 16)
+    # casa en obras: cimiento, muros a medias, andamio, palés de bloques por colores, planos y una grúa de madera
+    seed(304); x, y = 1285, 2950; bloque(x, y, 0, 200, 160, 8, 'roca', 'tabla'); W = []
+    for a in range(-4, 5):
+        for s in (-1, 1): W += [(x+a*22, y+s*72, 1 if s > 0 else 5-abs(a+2)//2, a, s)]
+    for b in range(-2, 3):
+        for s in (-1, 1): W += [(x+s*88, y+b*24, 3+(b < 0)*1-(b > 1)*2 if s < 0 else 1+(b < 0)*2, b, s*3)]
+    for X, Y, n, a, s in W:
+        if s == 1 and abs(a) < 2: continue
+        for k in range(max(1, n)): bloque(X, Y, 8+k*20, 22, 24 if abs(s) == 3 else 20, 20, 'ladrillo' if (a+k) % 5 else 'yeso')
+    [bloque(x+a*88, y+b*72, 8, 14, 14, 112 if b < 0 else 60, 'tronco') for a in (-1, 1) for b in (-1, 1)]; bloque(x, y-72, 108, 196, 10, 10, 'tronco'); bloque(x-20, y, 20, 8, 140, 8, 'tronco')
+    [bloque(x-70+k*13, y-46, 8, 13, 34, 8+k*8, 'tabla') for k in range(4)]; bloque(x+44, y-34, 8, 50, 30, 18, 'tronco', 'tabla'); bloque(x+36, y-36, 26, 14, 10, 7, '#d8403a', t=4); bloque(x+54, y-30, 26, 10, 14, 1, '#f4ead8', t=4); [bloque(x-60+a, y+b, 8, 24, 16, 12, '#d8d0c0', '#eee8da') for a, b in ((0, 22), (6, 40), (26, 28))]; bloque(x+40, y+30, 8, 40, 26, 12, '#5a626c', '#a8a49c')
+    [bloque(x+a*50, y-104, 0, 7, 7, 96, 'tronco') for a in (-2, -1, 0, 1, 2)]; bloque(x, y-100, 60, 210, 26, 5, 'tabla'); bloque(x-40, y-100, 65, 20, 16, 12, 'ladrillo'); bloque(x+30, y-100, 65, 14, 14, 10, '#8a929c'); [bloque(x+90+k*6, y-86+k*9, 60-k*10, 16, 5, 4, 'tabla') for k in range(6)]
+    for i, (a, b, p) in enumerate(((-140, 40, 'ladrillo'), (-140, 90, 'yeso'), (-94, 118, 'tejaz'), (130, 96, 'tabla'), (142, 40, 'roca'))):   # palés
+        X, Y = x+a, y+b; bloque(X, Y, 0, 44, 44, 6, 'tronco', 'tabla'); [bloque(X+u*20-10+.0, Y+v*20-10, 6+k*19, 19, 19, 19, p) for u in (0, 1) for v in (0, 1) for k in range(1+(u+v+i) % 2)]; solcaja(X, Y, 44, 44)
+    bloque(x+20, y+122, 0, 60, 36, 22, 'tronco', 'tabla'); bloque(x+20, y+122, 22, 46, 28, 1, '#2f6fb0'); [bloque(x+20+a, y+122+b, 23, w, d, .6, '#e8f4ff', t=3) for a, b, w, d in ((0, -8, 30, 1.6), (0, 8, 30, 1.6), (-15, 0, 1.6, 17), (15, 0, 1.6, 17), (0, 2, 1.6, 12))]; solcaja(x+20, y+122, 60, 36)
+    X, Y = x+140, y-60; bloque(X, Y, 0, 40, 40, 12, 'roca2'); bloque(X, Y, 12, 16, 16, 128, 'tronco'); [bloque(X-52, Y+a, 140, 160, 5, 6, '#e8a82a') for a in (-8, 8)]; [bloque(X-124+k*16, Y, 141, 4, 14, 4, '#e8a82a') for k in range(10)]; bloque(X+36, Y, 134, 24, 24, 20, 'roca'); solcaja(X, Y, 40, 40)
+    wall(x-102, y-84, 204, 20); wall(x-102, y-84, 24, 166); wall(x+78, y-84, 24, 166); wall(x-102, y+62, 74, 22); wall(x+28, y+62, 74, 22); wall(x-108, y-116, 216, 32)
+    # casa del árbol: tronco enorme, plataforma a su alrededor, cabaña con tejado, matas de hojas en las esquinas y escala de cuerda
+    seed(305); x, y = 1830, 2990; bloque(x, y, 0, 90, 90, 78, 'tronco'); [bloque(x+a*52, y+b*52, 0, 24, 24, 20+10*(a*b > 0), 'tronco') for a in (-1, 1) for b in (-1, 1)]
+    [bloque(x-105+k*15, y, 78, 14.4, 200-(20 if k in (0, 14) else 0), 6, 'tabla') for k in range(15)]; bloque(x+36, y-30, 84, 76, 76, 66, 'tronco'); [B(glow(.4)).add(tr(cbox(w, w, .6+k*.3, .1), x+36, y-30, 150), c) for k, (w, c) in enumerate(((76, '#5c3f25'), (62, '#c49a62'), (48, '#a8804c'), (34, '#c49a62'), (20, '#a8804c'), (8, '#d8b078')))]
+    X, Y = x-50, y-36; bloque(X, Y, 84, 84, 90, 46, 'tabla'); [bloque(X, Y+s*(48-k*12), 124+k*11+(s < 0)*.4, 104, 24, 11, 'tejav') for k in range(5) for s in (-1, 1)]; bloque(X, Y, 178, 104, 12, 6, 'tejav'); bloque(X+20, Y+60, 84, 24, 6, 34, '#5a3a20'); luz(X+20, Y+70, 90, '255,200,120', .14)
+    for a, b, R_ in ((104, -96, 2), (112, 74, 2), (-112, 92, 1), (0, -112, 1), (-120, -100, 1)): copab(x+a, y+b, 92, 'hv', R_, 400+a)
+    [bloque(x+q*103, y+20, 84, 4, 150, 14, '#d8b888', t=4) for q in (-1, 1)]; [bloque(x+s*62, y+98, 84, 80, 4, 14, '#d8b888', t=4) for s in (-1, 1)]
+    [bloque(x, y+104+k*7, 74-k*13, 34, 5, 4, 'tabla') for k in range(6)]; [bloque(x+s*16, y+122, 0, 3, 40, 30, '#d8b888', t=4) for s in (-1, 1)]; bloque(x+40, y+56, 84, 34, 24, 14, 'tronco', 'tabla'); bloque(x+40, y+56, 98, 10, 10, 6, '#e8383a'); bloque(x+66, y+30, 84, 18, 18, 14, 'tabla'); [farolillo(x+a, y+b, 98, '#ffd070') for a, b in ((-96, 94), (96, 94))]; wall(x-108, y-104, 216, 208)
+    # observatorio: torre blanca y redonda, cúpula azul abierta por una ranura y catalejo de latón; al lado, la rosa de estrellas
+    seed(306); x, y = 1270, 290; disco(x, y, 0, 84, 12, 'roca', top='adoquin'); disco(x, y, 12, 74, 60, 'yeso')
+    for k, R_ in enumerate((74, 70, 62, 50, 34, 14)):
+        n = int(R_//10)
+        for b in range(-n, n+1):
+            w = int(math.sqrt(max(0, R_*R_-(b*10)**2))//10)
+            for a in range(-w, w+1):
+                if abs(a-b*-1) < 2 and a-b > 1: bloque(x+a*10, y+b*10, 70, 10, 10, 3, '#1c2238'); continue
+                bloque(x+a*10, y+b*10, 72+k*11, 10, 10, 11, 'oro' if k == 0 and (a+b) % 4 == 0 else 'tejaz')
+    [bloque(x+k*7, y-k*7, 88+k*7, 17+(k > 7)*5, 17+(k > 7)*5, 13, 'oro' if k % 4 else '#8a5a2a') for k in range(2, 13)]; bloque(x+13*7, y-13*7, 182, 18, 18, 8, '#8fdcf8'); solmasa(shapely.Point(x, y).buffer(88), 30); bloque(x, y+84, 12, 30, 8, 36, 'tronco'); luz(x, y+100, 110, '255,205,130', .13)
+    disco(x+132, y+76, 0, 76, 3, 'roca2', 12, 'adoquin'); disco(x+132, y+76, 3, 64, 2, '#26305c', 12); dibujo(x+132, y+76, 5, ('.....d.....', '.....o.....', '..a..o..a..', '...a.o.a...', '....ooo....', 'dooooWooood', '....ooo....', '...a.o.a...', '..a..o..a..', '.....o.....', '.....d.....'), {'o': '#f2c23a', 'W': '#ffffff', 'a': '#8fd0ff', 'd': '#e8483a'}, 12); bloque(x-104, y+80, 0, 50, 14, 12, 'tronco', 'tabla'); solcaja(x-104, y+80, 50, 14)
+    # serrería: cobertizo a medio techar, banco con sierra (el disco lo gira el juego), troncos apilados, tablas y serrín
+    seed(307); x, y = 1755, 520; bloque(x, y, 0, 180, 130, 4, 'tierra', '#c8a878'); [bloque(x+a*84, y+b*58, 0, 9, 9, 84, 'tronco') for a in (-1, 0, 1) for b in (-1, 1)]; [bloque(x-88+q*10+4, y-46+b*13, 86+b*5, 9.4, 14, 5, 'tabla') for q in range(18) for b in range(4)]
+    bloque(x+4, y+34, 4, 120, 34, 24, 'tronco', 'tabla'); bloque(x+44, y+34, 28, 44, 20, 14, 'tronco', '#c49a62'); bloque(x+4, y+34, 28, 5, 30, .6, '#1c1a20', t=4); [bloque(x+a, y+b, 4, 5, 5, 1, '#f0d8a0') for a, b in [(RNG.randrange(-14, 14)*5, RNG.randrange(3, 13)*5) for _ in range(60)]]; solcaja(x+4, y+34, 120, 34)
+    for k in range(4): bloque(x-118, y-20+k*22, 0, 90, 20, 18, 'tronco'); [bloque(x-118+s*45, y-20+k*22, 3, 2, 14, 12, '#c49a62') for s in (-1, 1)]
+    for k in range(3): bloque(x-118, y-9+k*22, 18, 86, 20, 18, 'tronco'); [bloque(x-118+s*43, y-9+k*22, 21, 2, 14, 12, '#c49a62') for s in (-1, 1)]
+    solcaja(x-118, y+13, 92, 88); [bloque(x+124+(k % 2)*3, y-10+a*13, k*7, 60, 12, 6, 'tabla') for k in range(5) for a in range(-2, 3)]; solcaja(x+125, y-10, 62, 64); bloque(x+112, y+66, 0, 28, 28, 22, 'tronco', '#c49a62'); bloque(x+116, y+62, 22, 5, 30, 5, 'tabla', t=4); bloque(x+116, y+50, 22, 20, 8, 9, '#c0c8d2', t=4); sol(x+112, y+66, 17); wall(x-90, y-64, 180, 12)
+    # galería de mosaicos: cuatro dibujos de píxeles en el suelo, con marco y farolas; en el último faltan piezas
+    seed(308); x, y = 2865, 1565; C = {'r': '#d8382e', 'p': '#ff8a8a', 'k': '#2a2430', 'a': '#ffd23a', 'n': '#f08a2a', 'b': '#58b8f0', 'w': '#fbf8f2', 'c': '#8fd8f8', 'm': '#8a5a34', 'g': '#5aa838', 'h': '#8a929c', 'f': '#2f6a9c', 'v': '#7a4ac0'}
+    for a, b, F in ((-84, -78, ('fffffffff', 'ffrrfrrff', 'frprrrrrf', 'frrrrrrrf', 'frrrrrrrf', 'ffrrrrrff', 'fffrrrfff', 'ffffrffff', 'fffffffff')), (84, -78, ('vvvvvvvvv', 'vvvvvvcwv', 'vvvvvcwcv', 'vvvvcwcvv', 'vavcwcvvv', 'vvaacvvvv', 'vvmaavvvv', 'vmvvvavvv', 'vvvvvvvvv')), (-84, 84, ('ccccccccc', 'cccaaaccc', 'cccakancc', 'cccaaaccc', 'cacaaaaac', 'caaaaaaac', 'ccaaaaacc', 'bbbbbbbbb', 'bfbbfbbfb')), (84, 84, ('kkkkkkkkk', 'kkkkakkkk', 'kkkaaakkk', 'kaaaaaaak', 'kkaaaaakk', 'kkkaaa...', 'kkaak....', 'kaakk....', 'kkkk.....'))):
+        X, Y = x+a, y+b; bloque(X, Y, 0, 138, 138, 3, 'roca2', 'adoquin'); dibujo(X, Y, 3, F, C)
+    [bloque(x+84+a, y+84+b, 3+k, 12, 12, 4, c, t=4) for a, b, k, c in ((34, 34, 0, '#ffd23a'), (36, 36, 4, '#ffd23a'), (18, 48, 0, '#2a2430'), (46, 14, 0, '#2a2430'), (48, 16, 4, '#2a2430'), (45, 15, 8, '#ffd23a'))]; bloque(x, y, 0, 26, 26, 14, 'roca', 'adoquin'); farolb(x, y, 60)
+    for s in (-1, 1): bloque(x+s*176, y, 0, 14, 60, 12, 'tronco', 'tabla'); solcaja(x+s*176, y, 14, 60)
+    # excavación: la zanja con cuerdas, el esqueleto de bloques a medio salir, criba, herramientas y toldo
+    seed(309); x, y = 2220, 2930
+    for a in range(-6, 7):
+        for b in range(-4, 5): (abs(a) < 6 or abs(b) < 4) and bloque(x+a*20, y+b*20, 0, 20, 20, 1.2, 'arena2' if RNG.random() < .7 else 'tierra')
+    [bloque(x+a*128, y+b*90, 0, 6, 6, 22, 'tronco') for a in (-1, 0, 1) for b in (-1, 1)]; [bloque(x, y+s*90, 16, 256, 1.6, 1.6, '#f4ead8', t=6) for s in (-1, 1)]; [bloque(x+s*128, y, 16, 1.6, 180, 1.6, '#f4ead8', t=6) for s in (-1, 1)]; HU = '#f2ead4'
+    for k in range(20): u = k/19; X, Y = x-92+u*170, y+14*math.sin(u*5.2)-6; w = 12-abs(u-.55)*8; bloque(round(X/2)*2, round(Y/2)*2, 1, 7.4, w, 8+w*.4, HU, t=3)   # espinazo
+    for k in range(6): X = x-22+k*16; L_ = (34, 42, 46, 44, 36, 26)[k]; Y0 = y+14*math.sin((X-x+92)/170*5.2)-6; [bloque(X+q_*1.6, Y0+s*(8+q_*L_/5), 1, 5, L_/5+1, 9-q_*1.2, HU, t=3) for s in (-1, 1) for q_ in range(5)]
+    X, Y = x+96, y-22; bloque(X, Y, 1, 44, 36, 18, HU); bloque(X+30, Y+2, 1, 26, 26, 13, HU); bloque(X+4, Y-8, 19, 10, 9, .8, '#4a3a2c', t=4); [bloque(X+20+q_*8, Y+s*14+2, 1, 5, 5, 6, '#ffffff', t=4) for q_ in range(3) for s in (-1, 1)]; [bloque(X-20, Y+s*20, 6, 14, 7, 12, HU, t=4) for s in (-1, 1)]
+    for a, b, s in ((-34, 44, 1), (44, 50, 1), (-34, -52, -1), (42, -52, -1)): [bloque(x+a+q_*5, y+b+s*q_*5, 1, 7, 12, 7, HU, t=4) for q_ in range(4)]
+    X, Y = x-150, y-40; [bloque(X+a*26, Y+b*34, 0, 5, 5, 60, 'tronco') for a in (-1, 1) for b in (-1, 1)]; [bloque(X-24+k*12, Y, 62+(k % 2)*2, 12, 78, 4, ['#e8a82a', 'lana'][k % 2]) for k in range(5)]; cajon(X+4, Y+66, s=26); bloque(x-60, y+112, 0, 40, 30, 16, 'tabla', '#d8c08a'); solcaja(x-60, y+112, 40, 30); bloque(x+20, y+108, 0, 5, 40, 4, 'tronco'); bloque(x+20, y+88, 0, 22, 7, 7, '#8a929c', t=4); cajon(x+80, y+112, s=22); solmasa(sbox(X-30, Y-38, X+30, Y+38), 24)
+    # casa de té entre cerezos: tejado verde de dos alturas, estanque con puente rojo, linternas de papel y jardín de arena rastrillada
+    seed(310); x, y = 255, 1380; bloque(x, y, 0, 150, 120, 14, 'roca2', 'tabla'); bloque(x, y-6, 14, 116, 84, 52, 'yeso'); [bloque(x+a*68, y+b*52, 14, 8, 8, 54, '#a8342c') for a in (-1, 0, 1) for b in (-1, 1)]
+    for k, (w, d) in enumerate(((172, 142), (156, 124), (136, 104), (112, 82))): bloque(x, y, 66+k*9, w, d, 9, 'tejav')
+    bloque(x, y, 102, 80, 50, 16, 'yeso'); [bloque(x, y, 118+k*9, w, d, 9, 'tejav') for k, (w, d) in enumerate(((110, 80), (92, 60), (70, 38), (44, 14)))]; bloque(x, y, 154, 60, 8, 7, '#a8342c'); [bloque(x+a*84, y+b*69, 75, 14, 14, 9, 'oro') for a in (-1, 1) for b in (-1, 1)]; [farolillo(x+a*62, y+76, 30) for a in (-1, 1)]; wall(x-76, y-61, 152, 122)
+    X, Y = x+124, y+90; R_ = [(a, b) for a in range(-4, 5) for b in range(-2, 3) if (a/4.4)**2+(b/2.5)**2 <= 1]; [charco(X+a*20, Y+b*20, 20, 20, 1.5) for a, b in R_]
+    for a in range(-5, 6):
+        for b in range(-3, 4): (a, b) not in R_ and any((a+c, b+d) in R_ for c, d in ((1, 0), (-1, 0), (0, 1), (0, -1))) and RNG.random() < .8 and bloque(X+a*20, Y+b*20, 0, 20, 20, RNG.choice((5, 8, 10)), 'roca')
+    [bloque(X-10+a*9, Y, 6+10-abs(a)*1.6, 9, 34, 5, '#c8382e') for a in range(-6, 7)]; [bloque(X-10+a*9, Y+s*18, 14+10-abs(a)*1.6, 9, 4, 7, '#a8281e') for a in range(-6, 7) for s in (-1, 1)]; [bloque(X+a, Y+b, 2, 10, 10, 1.6, 'cactus') for a, b in ((52, 14), (60, -12), (-62, 22), (40, -26))]; bloque(X+52, Y+14, 3.6, 5, 5, 4, '#ff9ac4')
+    X, Y = x-20, y+132; bloque(X, Y, 0, 110, 60, 3, 'roca2', 'arena'); [bloque(X, Y-22+k*9, 3, 102, 3, 1.2, '#d6bd7c', t=5) for k in range(6)]; [bloque(X+a, Y+b, 3, w, w, h, 'roca', 'hierba') for a, b, w, h in ((-26, -6, 20, 14), (30, 8, 14, 9), (-6, 14, 10, 6))]
+    # estación del volcán: tienda blanca, antena con plato, sonda perforadora, sismógrafo y cables hasta los sensores
+    seed(311); x, y = 1032, 510; [bloque(x-30, y-34+s*(34-k*9), k*12+(s < 0)*.4, 96, 18, 13, '#f0f2f4' if k % 2 else '#d8dde2') for k in range(5) for s in (-1, 1)]; bloque(x-30, y-34, 60, 96, 8, 3, '#e8602c'); solcaja(x-30, y-34, 98, 84)
+    X, Y = x+66, y-46; bloque(X, Y, 0, 30, 30, 10, 'roca2'); bloque(X, Y, 10, 7, 7, 80, '#b8c0ca'); disco(X, Y, 90, 27, 5, '#e8ecf0', 6); disco(X, Y, 95, 20, 1, '#b8c4d0', 6); bloque(X, Y, 95, 5, 5, 20, '#e8483a', t=4); sol(X, Y, 20)
+    X, Y = x+40, y+56; [bloque(X+a*22, Y+b*22, 0, 8, 8, 84, '#e8a82a') for a in (-1, 1) for b in (-1, 1)]; [bloque(X, Y+s*22, 80, 52, 6, 6, '#e8a82a') for s in (-1, 1)]; [bloque(X+s*22, Y, 80, 6, 52, 6, '#e8a82a') for s in (-1, 1)]; bloque(X, Y, 2, 14, 14, 86, '#7a828c'); bloque(X, Y, 88, 24, 24, 12, '#3a3d45'); bloque(X, Y, 0, 40, 40, 2, '#1c1a20'); B(glow(2.4)).add(tr(cbox(12, 12, 1, .2), X+12, Y+12, 2), '#ff7a2a'); solcaja(X, Y, 56, 56)
+    X, Y = x-50, y+56; bloque(X, Y, 0, 54, 28, 20, '#7a828c', '#5a626c'); bloque(X-10, Y, 20, 24, 18, 3, '#f4f0e0'); [bloque(X-20+k*4, Y+(3 if k % 3 else -4)*(-1)**k, 23, 3, 3, .8, '#d8382e', t=3) for k in range(6)]; bloque(X+16, Y, 20, 14, 18, 12, '#3a3d45'); B(glow(2)).add(tr(cbox(10, 10, 1, .2), X+16, Y, 32), '#5af08a'); solcaja(X, Y, 54, 28)
+    for a, b in ((-104, 20), (-90, 96), (104, 10), (0, 112)): bloque(x+a, y+b, 0, 14, 14, 10, '#e8602c'); B(glow(4)).add(tr(cbox(5, 5, 3, .3), x+a, y+b, 10), '#ff4a3a'); [bloque(x+a+(x-50-x-a)*u_, y+b+(y+56-y-b)*u_, 0, 4, 4, 2, '#1a1a20', t=4) for u_ in np.linspace(.08, .9, 24)]
+    cajon(x-104, y-60, s=26); cajon(x-104, y-32, s=20)
+    # caravana: jaima a rayas, alfombras, cojines, tetera y un camello de bloques echado
+    seed(312); x, y = 2230, 2520; [bloque(x-40, y-40+k*12-24, 40+(18-abs(k-2)*8), 110, 12, 5, ['#d8403a', 'lana', '#e8a82a', 'lana', '#d8403a'][k]) for k in range(5)]; [bloque(x-40+a*50, y-40+b*30, 0, 5, 5, 40, 'tronco') for a in (-1, 1) for b in (-1, 1)]; solcaja(x-40, y-40, 110, 62)
+    bloque(x-30, y+36, 0, 100, 62, 1.6, '#a8342c'); bloque(x-30, y+36, 1.6, 84, 46, .8, '#e8b83a'); bloque(x-30, y+36, 2.4, 72, 34, .8, '#2f6a9c'); [bloque(x-30+a*18, y+36, 3.2, 12, 12, .8, c, t=4) for a, c in ((-1, '#f4ead8'), (0, '#d8403a'), (1, '#f4ead8'))]; [bloque(x-30+a, y+36+b, 2, 18, 18, 7, c) for a, b, c in ((-60, 0, '#8a4ac8'), (58, -12, '#e8782a'), (4, 40, '#3f9a8a'))]; bloque(x-12, y+30, 4, 9, 9, 10, 'oro', t=4)
+    X, Y = x+70, y-14; bloque(X, Y, 0, 64, 34, 26, '#c89a5a'); bloque(X-6, Y, 26, 28, 24, 16, '#b88a4c'); bloque(X-6, Y, 24, 34, 38, 6, '#d8403a'); bloque(X+38, Y, 8, 16, 14, 34, '#c89a5a'); bloque(X+50, Y, 38, 26, 16, 14, '#c89a5a'); [bloque(X+44, Y+s*8, 52, 5, 5, 4, '#a87a40', t=4) for s in (-1, 1)]; [bloque(X+54, Y+s*6, 52, 3, 3, .8, '#1a1518', t=3) for s in (-1, 1)]; solcaja(X+10, Y, 88, 36); [cajon(x+a, y+b, s=c) for a, b, c in ((62, 48, 24), (88, 54, 18))]
 # ---------------------------------------------------------------- piezas: copas, animales y aldeanos de cubos (miran a +x)
 def bicho(c, L, W, H, pata='#3a2c24', cab=None, hoc='#f0c0b0'):
     [bloque(a*(L/2-6), b*(W/2-5), 0, 9, 9, 14, pata, t=4.5) for a in (-1, 1) for b in (-1, 1)]; bloque(0, 0, 13, L, W, H, c, t=4.5); bloque(L/2+8, 0, 18+H*.3, 22, W*.68, 19, cab or c, t=4.4); bloque(L/2+20, 0, 20+H*.3, 5, W*.36, 8, hoc); [bloque(L/2+15, s*W*.24, 36.6+H*.3-19+19, 4, 4, 1.2, '#1a1518') for s in (-1, 1)]; [bloque(L/2+2, s*W*.4, 30+H*.3, 7, 6, 5, cab or c) for s in (-1, 1)]
@@ -357,4 +491,4 @@ def bloques(out):   # bloques sueltos del combate (12-dibujo.js), 5 celdas de 60
                 if h > 0: bloque(-17.5+i*5, -17.5+j*5, 30, 5, 5, h, vena if vena and not borde[i, j] and RNG.random() < .3 else q)
     for i, a in enumerate((('tierra', 'hierba', 2), ('roca', 'roca', 2, 1), ('arena2', 'arena', 1, 1), ('tierra', 'otono', 2), ('roca', 'roca2', 2, 1, 'oro'))): seed(140+i); grupo(lambda: uno(*a), 30+i*60, 30)
     shoot(out, 0, 0, 300, 60, 3, 48, alpha=True)
-if __name__ == '__main__': correr('cubos', [terreno_, bosque, aldea, templo, mina, detalles, cumbre], {'piezas': piezas, 'bloques': bloques}, hide=('sombra_copa',))
+if __name__ == '__main__': correr('cubos', [terreno_, bosque, aldea, templo, mina, detalles, cumbre, rincones], {'piezas': piezas, 'bloques': bloques}, hide=('sombra_copa',))

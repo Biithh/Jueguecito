@@ -3034,4 +3034,6 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Habilidades retocadas** (solo se ve; no cambia nada del equilibrio): la Pluma de Madeline da alas de oro que baten mientras dura, el parry de Cuphead enseña con naipes rosas que sigue activo, la merienda de Finn está modelada, el yoyó bomba se ve y la sonrisa de oro ya no tiene el borde a esquinas.
 - **Detalles**: charcos medievales con ondas, ruinas carbonizadas en el Reino de Fuego y bomba del Lich más ligera.
 - **Se nota al jugar**: los objetos nuevos chocan y las sendas quitan algún árbol, así que cambia un poco la cobertura en el Bosque y el Jurásico.
+- **Cubos**: doce rincones de bloques: molino con la rueda en el río, casa calabaza, setas gigantes, casa en obras con grúa, casa del árbol, observatorio con su rosa de estrellas, serrería, cuatro mosaicos (uno a medio poner), excavación con fósil, casa de té con carpas, estación al pie del volcán y caravana. Con vecinos trabajando.
+- **Claro del Laberinto**: diez rincones de oficio: telar con tintes, astillero con una canoa a medio hacer, enfermería, horno de pan, pozo, colmenas con lavanda, pista de vallas, tiro con arco, leñera y muro de los nombres con velas. Con quien teje, corre, dispara y canta junto a la hoguera.
 
