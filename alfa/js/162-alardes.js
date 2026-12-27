@@ -631,12 +631,14 @@ function zhPompas(b, x, y, R) {   // pompitas que giran dentro de la grande y ot
   for (let i = 0; i < (low ? 2 : 5); i++) { const a = t * (1.1 + 0.5 * srnd(i, 6801)) * (i % 2 ? 1 : -1) + i * 2.4, d = R * (0.25 + 0.42 * srnd(i, 6802)); efPompa(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d * 0.85, R * (0.1 + 0.13 * srnd(i, 6803)), 0.9, i); }
   if (!low && t - (b._zh || 0) > 0.07) { b._zh = t; const a = Math.atan2(b.vy, b.vx) + Math.PI + rand(-0.9, 0.9); rfx({ k: 'pompa', x: b.x + Math.cos(a) * R * 0.9, y: b.y + Math.sin(a) * R * 0.9, vx: Math.cos(a) * 26, vy: Math.sin(a) * 26 - 8, drag: 0.5, life: rand(0.6, 1.1), s: rand(4, 10), sd: Math.random() * 6 }); }
 }
+function zhGota(g, x, y, l, a, k = 1.6) { g.fillStyle = '#3f86c4'; g.beginPath(); g.ellipse(x, y, l * k + 0.8, l + 0.8, a, 0, TAU); g.fill(); g.fillStyle = '#d8f1ff'; g.beginPath(); g.ellipse(x, y, l * k, l * 0.85, a, 0, TAU); g.fill(); }
 function zhEscarcha(b) {   // por donde pasa brotan carámbanos a los dos lados, inclinados hacia delante
   if (b._zx !== undefined && Math.hypot(b.x - b._zx, b.y - b._zy) < (OPT.fx === 'bajo' ? 64 : 34)) return; b._zx = b.x; b._zy = b.y; b._zn2 = (b._zn2 || 0) + 1;
   kfx({ k: 'zhhielo', x: b.x, y: b.y, a: Math.atan2(b.vy, b.vx), sd: b._zn2, life: 1.7 });
 }
 aiReg('zh', {
   ground(o, f, x, y, g) {
+    if (o.k === 'zhcharco') { g.save(); efSinMuros(g, x, y, o.R * 1.6); efSalpicon(g, x, y, o.R * 0.95 * rkOut(Math.min(1, o.t / 0.22)) * (1 - 0.12 * f), '#6fb4e8', 0.72 * Math.min(1, (1 - f) * 2.5), o.sd); g.restore(); return; }
     if (o.k !== 'zhhielo') return; const e = rkBack(Math.min(1, o.t / 0.22)), al = Math.min(1, (1 - f) * 2.6), low = OPT.fx === 'bajo'; g.save(); efSinMuros(g, x, y, 60); g.translate(x, y); g.rotate(o.a);
     g.globalAlpha = al * 0.5; g.drawImage(cdSoft('196,232,255'), -34, -24, 68, 48);
     for (const s of [1, -1]) for (let i = 0; i < (low ? 1 : 2); i++) { const n = o.sd * 4 + i * 2 + (s > 0 ? 1 : 0), L = (24 + 26 * srnd(n, 6811)) * e, a = s * (0.75 + 0.5 * srnd(n, 6812)), px = (srnd(n, 6813) - 0.5) * 30, py = s * (9 + 7 * i); g.globalAlpha = al * 0.3; g.drawImage(cdSoft('12,30,66'), px - 2, py - 7 + 3, L * 0.8, 14); efEstacaHielo(g, px + Math.cos(a) * L * 0.4, py + Math.sin(a) * L * 0.4, L, a, al); }
@@ -646,8 +648,11 @@ aiReg('zh', {
     const u = clamp(f, 0, 1), e = easeOut(u), low = OPT.fx === 'bajo'; g.save();
     if (o.k === 'zhpompa') {   // la película se abre por un punto y se recoge; quedan gotas de jabón y pompas sueltas
       const R = o.R * 2, w = 1 - Math.min(1, u * 2.6); if (w > 0) { g.save(); g.beginPath(); g.moveTo(x, y); g.arc(x, y, R * 1.6, o.a + Math.PI * (1 - w), o.a + Math.PI * (1 + w)); g.clip(); efPompa(g, x, y, R * (1 + 0.14 * u), 1, 0.4); g.restore(); }
-      for (let i = 0; i < (low ? 9 : 20); i++) { const a = i * TAU / (low ? 9 : 20) + 0.3 * srnd(i + o.sd, 6821), d = R * (0.86 + (0.35 + 0.75 * srnd(i + o.sd, 6822)) * e), l = 3.4 * (0.5 + srnd(i, 6823)) * (1 - u); g.globalAlpha = Math.min(1, (1 - u) * 1.8); const px = x + Math.cos(a) * d, py = y + Math.sin(a) * d; g.fillStyle = '#3f86c4'; g.beginPath(); g.ellipse(px, py, l * 1.7 + 0.8, l + 0.8, a, 0, TAU); g.fill(); g.fillStyle = '#d8f1ff'; g.beginPath(); g.ellipse(px, py, l * 1.6, l * 0.85, a, 0, TAU); g.fill(); }   // gotas de jabón
+      for (let i = 0; i < (low ? 9 : 20); i++) { const a = i * TAU / (low ? 9 : 20) + 0.3 * srnd(i + o.sd, 6821), d = R * (0.86 + (0.35 + 0.75 * srnd(i + o.sd, 6822)) * e), l = 3.4 * (0.5 + srnd(i, 6823)) * (1 - u); g.globalAlpha = Math.min(1, (1 - u) * 1.8); zhGota(g, x + Math.cos(a) * d, y + Math.sin(a) * d, l, a); }   // gotas de jabón
       for (let i = 0; i < (low ? 3 : 7); i++) { const a = i * 2.4 + o.sd, d = R * (0.2 + 0.75 * e * (0.5 + 0.6 * srnd(i + o.sd, 6824))), v = 0.55 + 0.45 * srnd(i, 6825); if (u < v) efPompa(g, x + Math.cos(a) * d, y + Math.sin(a) * d - 16 * e, R * (0.13 + 0.14 * srnd(i, 6826)), 1, i); }
+    } else if (o.k === 'zhlagrima') {   // la lágrima se estampa: corona de agua hacia delante y lagrimitas que saltan
+      const R = o.R, N = low ? 9 : 18, v = 1 - u * u; efOnda(g, x, y, R * (0.7 + 2 * e), Math.min(0.96, u), '#8fd0ff', 0.9 * v, low);
+      for (let i = 0; i < N; i++) { const a = o.a + (srnd(i + o.sd, 6841) - 0.5) * (i % 3 ? 2.2 : TAU), d = R * (0.5 + (1 + 2.4 * srnd(i + o.sd, 6842)) * e), h = R * 1.3 * srnd(i, 6843) * Math.sin(Math.PI * Math.min(1, u * 1.15)); g.globalAlpha = Math.min(1, (1 - u) * 2.4); zhGota(g, x + Math.cos(a) * d, y + Math.sin(a) * d - h, (2.2 + 4.2 * srnd(i, 6844)) * (1 - 0.5 * u), a, 1.9 - 0.8 * u); }
     } else if (o.k === 'zhestrella') {   // el shuriken estalla en esquirlas de hielo que salen despedidas
       const R = o.R * 2, al = Math.min(1, (1 - u) * 2.2), N = low ? 8 : 14; if (u < 0.3) { g.globalAlpha = 1 - u / 0.3; g.drawImage(cdSoft('225,244,255'), x - R * 1.7, y - R * 1.7, R * 3.4, R * 3.4); }
       for (let i = 0; i < N; i++) { const a = i * TAU / N + 0.4 * srnd(i + o.sd, 6831), d = R * (0.3 + (1.1 + 1.2 * srnd(i + o.sd, 6832)) * e), L = R * (0.55 + 0.6 * srnd(i, 6833)) * (1 - 0.5 * u); efEstacaHielo(g, x + Math.cos(a) * d, y + Math.sin(a) * d + 14 * u * u, L, a + (srnd(i, 6834) - 0.5) * 3 * u, al); }
