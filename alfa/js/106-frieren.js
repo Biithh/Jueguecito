@@ -143,7 +143,11 @@ function frGround(Q, cx, cy) {
   g.save();
   g.globalAlpha = 0.28 * out * grow; g.fillStyle = '#14532d'; efVelo(g, x, y, R * grow);   // hierba
   g.globalAlpha = 0.12 * out * grow; g.fillStyle = '#86efac'; efVelo(g, x, y, R * grow * 0.7);
-  const N = OPT.fx === 'bajo' ? 80 : 170;
+  const PR = artGet('fx-prado'), low = OPT.fx === 'bajo';
+  if (PR) { const M = low ? 34 : 76, n = PR.naturalWidth / 4;   // prado azul modelado (arte/prado.py): las matas brotan del centro hacia fuera, se mecen y al final se recogen
+    for (let i = 0; i < M; i++) { const d = Math.sqrt((i + 0.6) / M) * R * 0.95, a = i * 2.39996 + (frHash(i + 500, f.id) - 0.5) * 0.7, born = d / R * 1.1, k = clamp((age - born) / 0.45, 0, 1) * out; if (k <= 0) continue; const X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, s = (low ? 62 : 47) * (0.8 + 0.45 * frHash(i + 900, f.id)) * rkBack(k); if (X < -s || X > VW + s || Y < -s || Y > VH + s) continue;
+      const v = Math.floor(frHash(i + 77, f.id) * 7.99); g.save(); g.translate(X, Y); g.globalAlpha = 0.4 * k; g.drawImage(cdSoft('6,18,30'), -s * 1.05, -s * 0.95, s * 2.2, s * 2.2); g.globalAlpha = Math.min(1, k * 2); g.rotate(frHash(i + 31, f.id) * TAU + Math.sin(t * 1.7 + X * 0.02 + Y * 0.013) * 0.05); g.drawImage(PR, (v % 4) * n, (v >> 2) * n, n, n, -s, -s, s * 2, s * 2); g.restore(); } }
+  const N = PR ? 0 : low ? 80 : 170;
   for (let i = 0; i < N; i++) {   // las flores brotan desde el centro hacia fuera y se mecen
     const d = Math.sqrt(frHash(i, f.id)) * R * 0.97, a = frHash(i + 500, f.id) * TAU, born = d / R * 1.2, k = Math.max(0, Math.min(1, (age - born) / 0.35));
     if (k <= 0) continue; const s = (5 + frHash(i + 900, f.id) * 4) * rkBack(k) * out, sw = Math.sin(t * 2 + i) * 0.25;
