@@ -2244,7 +2244,12 @@ function paintEnemy(g, type, x, y, r, col, dark, flash) {
 const EYES = { zombi: 'normal', corredor: 'normal', tanque: 'normal', babosa: 'normal', babosita: 'normal', kamikaze: 'angry', escupidor: 'small',
                arquero: 'glow', chaman: 'none', golem: 'glow', fantasma: 'ghost', arana: 'spider', murcielago: 'bat' };
 
+function tiraPos(e) {   // dónde se ve un enemigo al que acaban de arrastrar: de verdad ya está junto al jugador, pero a la vista viaja con la cadena o la mano
+  const T = e._tira, u = T ? (game.t - T.t) / (T.c ? 0.26 : 0.24) : 1; if (!(u >= 0 && u < 1)) { if (T) e._tira = null; return e; }
+  const k = T.c ? 1 - (1 - u) ** 2 : u ** 1.6; return { x: T.x + (e.x - T.x) * k, y: T.y + (e.y - T.y) * k };
+}
 function drawEnemy(e, cx, cy) {
+  if (e._tira) { const p = tiraPos(e); cx += e.x - p.x; cy += e.y - p.y; }
   if (e.vuela > game.t) return;   // va por el aire: lo dibuja la zona «tthrow»
   if (e.dhc !== undefined || e.dhBoss) return;   // el hielo lo dibuja 130-deshielo.js
   drawEnemyRaw(e, cx, cy);

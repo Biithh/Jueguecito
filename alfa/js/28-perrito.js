@@ -19,25 +19,32 @@ function jkPunchFx(s, px, py, f, sz) {
 
 // ---------------------------------------------------------------- 2) BRAZO LARGO (bala 'arm' que atrapa y tira)
 function drawJakeArm(b, x, y) {
-  const g = ctx, own = P, th = own && own.giant > 0 ? 2.2 : 1, ox = own.x - (b.x - x), oy = own.y - (b.y - y), dx = x - ox, dy = y - oy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, t = game.t;
-  // brazo de goma que ondula, con sombra y brillo
-  const pts = []; for (let i = 0; i <= 12; i++) { const q = i / 12, w = Math.sin(q * Math.PI) * Math.sin(t * 40 + q * 9) * 5 * th; pts.push([ox + dx * q - uy * w, oy + dy * q + ux * w]); }
-  const path = () => { g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); };
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  path(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 13 * th; g.save(); g.translate(3, 4); g.stroke(); g.restore();
-  path(); g.strokeStyle = JK_D; g.lineWidth = 11 * th; g.stroke(); g.strokeStyle = JK_Y; g.lineWidth = 8 * th; g.stroke(); g.strokeStyle = 'rgba(254,243,199,.8)'; g.lineWidth = 2.5 * th; g.stroke();
-  // líneas de velocidad a los lados
-  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 1.6; for (const k of [-1, 1]) { efPua(g, x - ux * 40 - uy * k * 14 * th, y - uy * 40 + ux * k * 14 * th, x - ux * 12 - uy * k * 14 * th, y - uy * 12 + ux * k * 14 * th); }
-  // mano abierta con dedos (va a agarrar)
-  g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.scale(th, th);
-  g.fillStyle = JK_Y; g.strokeStyle = JK_D; g.lineWidth = 2;
-  for (let i = -1.5; i <= 1.5; i++) { g.beginPath(); g.ellipse(9, i * 4.2, 5.5, 2.4, i * 0.18, 0, TAU); g.fill(); g.stroke(); }
-  g.beginPath(); g.arc(0, 0, 8.5, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.ellipse(1, -8, 4, 2.2, -0.9, 0, TAU); g.fill(); g.stroke();
+  const own = P; if (!own) return; const A = own._jkA && game.t - own._jkA.t < 0.1 && game.t >= own._jkA.t ? own._jkA : (own._jkA = { ag: 0 }); A.x = b.x; A.y = b.y; A.t = game.t;   // se apunta dónde va la mano para dibujar luego la vuelta
+  jkBrazo(ctx, own.x - (b.x - x), own.y - (b.y - y), x, y, own.giant > 0 ? 2.2 : 1, 0, 5, 1);
+}
+function jkBrazo(g, ox, oy, x, y, th, puno, onda, ve) {   // brazo de goma con volumen que se adelgaza al estirarse; `puno`: mano cerrada; `ve`: rayas de velocidad
+  const dx = x - ox, dy = y - oy, L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L, t = game.t, N = 16, G = 6.4 * th * clamp(1.25 - L / 620, 0.72, 1.2), pts = [], bajo = OPT.fx === 'bajo';
+  for (let i = 0; i <= N; i++) { const q = i / N, w = Math.sin(q * Math.PI) * Math.sin(t * 40 + q * 9) * onda * th; pts.push([ox + dx * q - uy * w, oy + dy * q + ux * w, G * (1.15 - 0.5 * Math.sin(q * Math.PI))]); }   // más fino por el centro, como la goma tensa
+  const tira = (k, off, col) => { const A = [], B = []; for (let i = 0; i <= N; i++) { const p = pts[i], a = pts[Math.max(0, i - 1)], c = pts[Math.min(N, i + 1)], l = Math.hypot(c[0] - a[0], c[1] - a[1]) || 1, nx = -(c[1] - a[1]) / l, ny = (c[0] - a[0]) / l, r = p[2] * k; A.push([p[0] + nx * (r + off * p[2]), p[1] + ny * (r + off * p[2])]); B.push([p[0] - nx * (r - off * p[2]), p[1] - ny * (r - off * p[2])]); } g.fillStyle = col; g.beginPath(); A.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); for (let i = N; i >= 0; i--) g.lineTo(B[i][0], B[i][1]); g.closePath(); g.fill(); };
+  g.save(); g.translate(4, 8); g.globalAlpha *= 0.24; tira(1.05, 0, '#1a1206'); g.restore();
+  const s = uy * 0.5 < ux ? -1 : 1;   // la luz viene de arriba
+  tira(1.28, 0, '#6d3f08'); tira(1, 0, '#d9921a'); tira(0.74, s * 0.2, '#fbbf38'); if (!bajo) tira(0.2, s * 0.42, 'rgba(255,247,214,.9)');
+  if (ve) { g.fillStyle = 'rgba(255,255,255,.6)'; for (const k of [-1, 1]) efPuaR(g, x - ux * 62 - uy * k * 14 * th, y - uy * 62 + ux * k * 14 * th, x - ux * 10 - uy * k * 14 * th, y - uy * 10 + ux * k * 14 * th, 3); }
+  g.save(); g.translate(x, y); g.rotate(Math.atan2(uy, ux)); g.scale(th * 1.15, th * 1.15); g.strokeStyle = '#6d3f08'; g.lineWidth = 2.2; g.lineJoin = 'round';
+  const lz = g.createRadialGradient(-3, -4, 1, 0, 0, 13); lz.addColorStop(0, '#ffe08a'); lz.addColorStop(0.5, '#fbbf38'); lz.addColorStop(1, '#d08a14'); g.fillStyle = lz;
+  if (puno) { g.beginPath(); g.roundRect(-8, -9.5, 18, 19, 7.5); g.fill(); g.stroke(); g.lineWidth = 1.5; for (const k of [-4.6, 0, 4.6]) { g.beginPath(); g.moveTo(3, k); g.quadraticCurveTo(7, k + 0.6, 9.4, k); g.stroke(); } g.lineWidth = 2; g.beginPath(); g.ellipse(1, -8.4, 5.4, 2.9, 0.35, 0, TAU); g.fill(); g.stroke(); }
+  else { for (let i = -1.5; i <= 1.5; i++) { g.beginPath(); g.ellipse(9, i * 4.6, 6.4, 2.7, i * 0.2, 0, TAU); g.fill(); g.stroke(); } g.beginPath(); g.ellipse(1, -8.6, 4.8, 2.5, -0.9, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.arc(0, 0, 9, 0, TAU); g.fill(); g.stroke(); }
   g.restore();
+}
+function jkVuelve(Q, cx, cy) {   // la vuelta: la goma se recoge de golpe hasta el hombro y rebota
+  const A = Q._jkA, dt = A ? game.t - A.t : -1, V = 0.3; if (!(dt > 0.012)) return; if (dt > V + 0.02) { Q._jkA = null; return; }
+  const u = clamp((dt - 0.012) / V, 0, 1), k = 1 - Math.pow(u, 2.1), hx = Q.x + Math.cos(Q.angle) * Q.r * 0.7, hy = Q.y + Math.sin(Q.angle) * Q.r * 0.7, pr = A.ag && A.e && !A.e.dead ? tiraPos(A.e) : null;   // con presa, la mano va pegada a ella
+  const mx = pr ? pr.x : hx + (A.x - hx) * k, my = pr ? pr.y : hy + (A.y - hy) * k, bx = mx - Q.x, by = my - Q.y, l = Math.hypot(bx, by) || 1, e = Math.min(l * 0.8, Q.r * 0.95); if (l < Q.r * 1.1) return;
+  jkBrazo(ctx, Q.x + bx / l * e - cx, Q.y + by / l * e - cy, mx - cx, my - cy, Q.giant > 0 ? 2.2 : 1, A.ag, 11 * (1 - u), 0);
 }
 function jkGrab(b, e) {   // atrapa: la mano se cierra con un ¡PAF!, anillo de goma y polvo
   jkPow(e.x, e.y, 30, 0.3); rkRing(e.x, e.y, e.r, e.r + 30, 0.3, 5, JK_RGB, 3); rkSparks(e.x, e.y, 5, 220, JK_RGB); kjDust(e.x, e.y, 18, 0.5);
-  rfx({ k: 'jksnap', x: e.x, y: e.y, life: 0.35, ox: P });
+  if (P._jkA) P._jkA.ag = 1;
 }
 
 // ---------------------------------------------------------------- 3) BRAZO MARTILLO: el brazo se convierte en un martillo gigante
@@ -86,7 +93,7 @@ function drawJakeGround(cx, cy) {
   for (const Q of players) { if (Q.dead || Q.c.id !== 'perrito') continue; jkGiantFx(Q, cx, cy); if (Q.jkHam !== undefined) drawJakeHammer(Q, cx, cy); }
 }
 function drawJakeAir(cx, cy) {
-  const g = ctx;
+  const g = ctx; for (const Q of players) if (!Q.dead && Q._jkA) jkVuelve(Q, cx, cy);
   for (const o of RFX) {
     if (o.k === 'jkpow') {
       const f = o.t / o.life, s = rkBack(Math.min(1, f * 3)), x = o.x - cx, y = o.y - cy; g.globalAlpha = 1 - Math.max(0, (f - 0.5) / 0.5);
@@ -94,8 +101,6 @@ function drawJakeAir(cx, cy) {
     } else if (o.k === 'jkcloud') {
       const f = o.t / o.life, r = o.r * (0.7 + 0.7 * rkOut(f)); g.globalAlpha = 0.8 * (1 - f) * Math.min(1, o.t / 0.06);
       g.drawImage(rkSpr('jkcloud', 96, (q, S) => { const gr = q.createRadialGradient(S * 0.42, S * 0.4, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(255,251,235,.95)'); gr.addColorStop(0.55, 'rgba(254,243,199,.7)'); gr.addColorStop(0.85, 'rgba(253,230,138,.25)'); gr.addColorStop(1, 'rgba(253,230,138,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), o.x - cx - r, o.y - cy - r, r * 2, r * 2);
-    } else if (o.k === 'jksnap' && o.ox) {   // tirón: líneas de goma desde el mob hasta Jake
-      const f = o.t / o.life, Q = o.ox; g.globalAlpha = 1 - f; g.strokeStyle = JK_Y; g.lineWidth = 4 * (1 - f); efHilo(g, o.x - cx, o.y - cy, Q.x - cx, Q.y - cy, 5);
     }
   }
   g.globalAlpha = 1;
