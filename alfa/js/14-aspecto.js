@@ -2925,11 +2925,16 @@ function drawAtmosphere() {   // viñeta suave y rayos de luz por encima del esc
 }
 function atmoHaces() { if (!atmoRays) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = (0.75 + 0.25 * Math.sin(game.t * 0.4)) / 4.5; ctx.drawImage(atmoRays, Math.sin(game.t * 0.11) * VW * 0.02, 0, VW, VH); ctx.restore(); }
 function rrect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2)); else ctx.rect(x, y, w, h); }
+const BAR_COL = new Map();
+function barCol(c) {   // en las barras gruesas va un letrero blanco encima: los colores muy claros se oscurecen lo justo
+  let v = BAR_COL.get(c); if (v !== undefined) return v; v = c; const m = /^#([0-9a-f]{6})$/i.exec(c), q = m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)) : /^rgb\(/.test(c) ? c.match(/[\d.]+/g).map(Number) : null;
+  if (q) { const l = (0.3 * q[0] + 0.59 * q[1] + 0.11 * q[2]) / 255; if (l > 0.62) v = `rgb(${q.slice(0, 3).map(n => Math.round(n * 0.6 / l)).join()})`; } if (BAR_COL.size > 200) BAR_COL.clear(); BAR_COL.set(c, v); return v;
+}
 function bar(x, y, w, h, f, color, bg) {
   ctx.fillStyle = bg || 'rgba(0,0,0,.65)'; rrect(x, y, w, h, h / 2); ctx.fill();
   const fw = Math.max(0, (w - 4) * clamp(f, 0, 1));
   if (fw > 1) {   // relleno con volumen: luz por arriba, sombra por abajo, brillo fino y la punta encendida
-    ctx.fillStyle = color; rrect(x + 2, y + 2, fw, h - 4, (h - 4) / 2); ctx.fill(); ctx.fillStyle = hudVert(y, h, 'b'); ctx.fill();
+    ctx.fillStyle = h >= 15 ? barCol(color) : color; rrect(x + 2, y + 2, fw, h - 4, (h - 4) / 2); ctx.fill(); ctx.fillStyle = hudVert(y, h, 'b'); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.34)'; rrect(x + 5, y + 3.2, Math.max(0, fw - 6), Math.max(1, (h - 4) * 0.2), (h - 4) / 4); ctx.fill();
     if (fw > h && f < 0.995) { ctx.fillStyle = 'rgba(255,255,255,.5)'; rrect(x + fw - 1.5, y + 4.5, 2, h - 9, 1); ctx.fill(); }
   }
@@ -3177,7 +3182,7 @@ function drawHud() {
 
   }
   drawPortalArrow();
-  const baja = hudBase();   // en la base, los paneles de combate se guardan por abajo y salen al acercarte a la zona de pruebas o al atacar
+  const baja = VW < 1500 && !game.lobby && $('levelup').classList.contains('show') ? 1 : hudBase();   // al elegir mejora, las tarjetas no se montan sobre los paneles de abajo. En la base, los paneles de combate se guardan por abajo y salen al acercarte a la zona de pruebas o al atacar
   if (baja < 0.99) {
     ctx.save(); ctx.translate(0, baja * 150);
     if (MOBILE) { const u = armaViva(P) ? 0 : clamp((game.t - 14) / 0.6, 0, 1); if (u < 1) { ctx.save(); ctx.translate(260 - VW, 7 + u * u * 120); drawWeaponBox(); ctx.restore(); } }   // en móvil, abajo a la izquierda: la técnica y la ulti ya están en sus botones

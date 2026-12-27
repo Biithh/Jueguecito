@@ -339,7 +339,7 @@ function cdAbejas(g, t, low) {   // salen de su colmena, liban en dos o tres mat
 }
 const CD_LABELS = [], CD_PALOMAS = [[640, 862], [1430, 905], [1040, 1390], [1806, 980], [335, 1235]], CD_PAL = [];
 function cdLabel(x, y, text, col, sub) {   // placa de una estación: si cae bajo el título de arriba, baja lo justo para leerse
-  if (x < -200 || x > VW + 200 || y < -90 || y > VH + 60) return; if (y < 96 && Math.abs(x - VW / 2) < 330) y = 96; if (y > VH - 34) y = VH - 34; if (y < 72 && (x > VW - 230 || x < 290)) y = 72; if (text === LOBBY.train.name && me && me.x > ARENA.x && me.y > ARENA.y - 10 && me.y < ARENA.y + ARENA.h) return; CD_LABELS.push([x, y, text, col, sub]);
+  if (x < -200 || x > VW + 200 || y < -90 || y > VH + 60) return; if (y < 96 && Math.abs(x - VW / 2) < 330) y = 96; if (text === LOBBY.train.name && y < 60) return; if (y > VH - 34) y = VH - 34; if (MOBILE && x < 290 && y > VH - 86 && hudBase() < 0.9) y = VH - 86; if (y < 72 && (x > VW - 230 || x < 290)) y = 72; if (text === LOBBY.train.name && me && me.x > ARENA.x && me.y > ARENA.y - 10 && me.y < ARENA.y + ARENA.h) return; CD_LABELS.push([x, y, text, col, sub]);
 }
 function lbNear(k) { const s = LOBBY[k]; return me && !game.inspect ? Math.max(0, 1 - Math.hypot(me.x - s.x, me.y - s.y) / 260) : 0; }
 // ---------------------------------------------------------------- los vecinos (hoja `gente`, arte/gente.py): pasean, trabajan y se giran a saludarte

@@ -612,6 +612,7 @@ function mapaVivo() {   // vista grande del mapa elegido: un vuelo lento por enc
 const TAC_TX = [[/ ?[:;,]? se recarga con R/i, ''], [/(el )?clic derecho( ?\(o Espacio\)| o Espacio| ?\/ ?Espacio)?/gi, 'el botón de habilidad'], [/Al hacer clic/g, 'Al atacar'], [/Haz clic/g, 'Toca el botón de ataque'], [/haz clic/g, 'toca el botón de ataque'], [/el clic( izquierdo)?/g, 'el botón de ataque'], [/ con C\b/g, ' con la segunda'], [/\(tecla C\)/g, '(botón C)'], [/con la tecla (<b>)?C/g, 'con el botón $1C'], [/con la C\b/g, 'con el botón C'], [/mueve el ratón/g, 'mueve el dedo']];
 function tacTx(s) { if (!(typeof MOBILE !== 'undefined' && MOBILE) || !s) return s; for (const [a, b] of TAC_TX) s = s.replace(a, b); return s.replace(/a el botón/g, 'al botón'); }   // en táctil no hay clic ni teclas: los textos nombran los botones de la pantalla
 let detPes = 0;   // pestaña de la ficha: 0 habilidad, 1 segunda (C), 2 ulti, 3 pasiva. Se conserva al pasar de un personaje a otro, para comparar
+function colLegible(h) { const n = parseInt(h.slice(1, 7), 16), l = (0.3 * (n >> 16) + 0.59 * (n >> 8 & 255) + 0.11 * (n & 255)) / 255; return h.length === 7 && l < 0.58 ? shade(h, 0.62 - l) : h; }   // los colores muy oscuros se aclaran para poder leer nombres y títulos
 function showDetail(i) {
   menuSel = i;
   const c = skView(CHARS[i]);   // con la skin elegida (108-skins.js)
@@ -621,7 +622,7 @@ function showDetail(i) {
   const ya = c.id === 'espina' || c.id === 'paragon', E = EVO[c.id], sec = c.id === 'paragon' ? ['Soplido helado', 'Soplas y congelas a todos en la zona donde apuntas.'] : E && E.sec ? [E.sec[0], E.sec[2]] : null;   // la C: esos dos la llevan de serie
   const pes = [[0, 'Habilidad', tac ? '' : 'Clic derecho', c.ability.name, c.ability.desc], sec && [1, 'Segunda', (tac ? '' : 'C') + (ya ? '' : (tac ? '' : ' · ') + 'al subir de nivel'), sec[0], sec[1]], [2, 'Ulti', tac ? '' : 'Q', c.ult.name, c.ult.desc], c.passive && [3, 'Pasiva', 'siempre activa', c.passive.name, c.passive.desc], (SKINS[c.id] || c.id === 'kaiju') && [4, 'Aspecto']].filter(Boolean);
   const todas = matchMedia('(min-width:1400px) and (min-height:860px)').matches;   // en una pantalla grande caben todas las técnicas a la vez: sin pestañas
-  D.style.borderColor = ''; D.classList.toggle('todas', todas); D.style.setProperty('--c', c.color); D.scrollTop = 0;
+  D.style.borderColor = ''; D.classList.toggle('todas', todas); D.style.setProperty('--c', colLegible(c.color)); D.scrollTop = 0;
   D.innerHTML = `<div class="dv"><div class="dh"><canvas id="detalleCara" width="440" height="440"></canvas><div><h3>${c.name}</h3><div class="dw">${c.weapon}</div><div class="dr">${iconHtml({ tanque: 'shield', dano: 'sword', apoyo: 'heartplus' }[rl[0]], rl[2])}<span style="color:${rl[2]}">${{ tanque: 'Tanque', dano: 'Ataque', apoyo: 'Apoyo' }[rl[0]]}</span>${R ? `<span class="rz" style="--r:${R.col}">${R.name}</span>` : ''}</div>
       <div class="dbs">${c.bars.map((b, k) => `<div class="bar-row">${iconHtml(icn[k], cols[k])}<span>${names[k]}</span><div class="bar"><i style="width:${Math.round(clamp(b, 0.05, 1) * 100)}%;background:${cols[k]}"></i></div></div>`).join('')}</div></div></div>
       <div class="dd">${tacTx(c.desc)}</div>

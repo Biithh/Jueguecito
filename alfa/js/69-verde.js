@@ -66,7 +66,7 @@ function hkLand(Q) {
   rkRing(x, y, 20, R, 0.22, 6, HK_W, 0); rkRing(x, y, 14, R * 1.05, 0.42, 12, HK_G, 0); rkRing(x, y, 30, R * 1.25, 0.9, 5, HK_DUST, 0);
   hkRocks(x, y, 26, 320, undefined, 0, true); hkDust(x, y, 16, R * 0.5, 220, 1.3);
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) { hkDust(e.x, e.y, 1, 4, 40, 0.6); rfx({ k: 'hkstun', x: e.x, y: e.y, e, life: 1.3 }); }
-  hkText(x, y - 70, '¡APLASTAR!', 1.3); game.flash = Math.max(game.flash || 0, 0.18);
+  later(0.12, () => hkText(x, y - 128, '¡APLASTAR!', 1.3)); game.flash = Math.max(game.flash || 0, 0.18);
 }
 function hkJumpDraw(Q, x, y, c, a) {   // en el aire: sube alto, crece, su sombra se queda en el suelo; anticipación de la caída
   const f = 1 - Q.jump.t / Q.jump.total, h = Math.sin(f * Math.PI) * 170, sc = 1 + h / 230, g = ctx;
