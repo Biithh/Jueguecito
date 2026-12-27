@@ -49,6 +49,7 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 - **A oscuras se ven los enemigos**: noche de Batman, apagón del Impostor y película de Cuphead los vuelven a pintar por encima; la niebla de Subaru ya no tiene lados rectos.
 - **Definitivas más legibles**: rayo de Cíclope sin anillos que lo tapen, calavera del Lich que clarea antes, Big Bang de Vegeta sin destello blanco, llegada de Alien X con cielo estrellado, onda de miedo de Lord Sonrisa.
 - **Runas solo para magos**: Johnny traza una espiral áurea; Steven, Mob, Shang-Chi y Claude tienen motivo propio.
+- **Hecho de su lista**: faraón del Desierto tallado de nuevo, foso del gusano con garganta y tres coronas de dientes, pilas de rocío; mina de Cristal con bocamina de verdad; molino en escorzo, cañón y nubes del Reino; mamut con patas; esqueleto del Jurásico articulado; charca del Pantano; minigolf y círculos del Camping; espiral y laboratorio de Halloween; motos de Sanctum; orillas mojadas en Namek. Base: postes de bastón de caramelo, borde de nieve con volumen y rótulos que no se pisan en el móvil. La vida del jefe se lee entera aunque él se ponga detrás.
 
 ## Alfa · Estación y Coliseo: los dos mapas más vacíos, amueblados (26-12-2026)
 - **Fallo corregido en la Estación**: las torretas que se encienden con monedas habían desaparecido al rehacer el mapa. Vuelven, con 24 repartidas por el borde y los pasos entre sectores. Cuestan y pegan lo mismo que antes. En línea el invitado ve cuáles están encendidas.

@@ -265,10 +265,18 @@ def esqueleto():   # cuello largo de treinta metros, medio enterrado: cráneo, e
                 for s_ in (-1, 1):
                     if (i*7+s_) % 11 == 0: continue
                     B(m, True).add(tr(tube(cur([(0, s_*4, 0), (-4, s_*R*.55, 14), (-9, s_*R*.95, 4), (-12, s_*R*1.02, -10)], 2), 2.9, 8, 1.7), p.x, p.y, h, rot=a), pick(c, .05))
-        for px, py, a, s_ in ((-62, 30, 2.0, 1), (-52, -40, -2.0, 1), (76, 44, 1.2, .9), (70, -34, -1.3, .9)):   # patas: fémur, tibia y dedos
+        for px, py, a, s_ in ((-60, 12, 2.05, 1.02), (-56, -20, -2.15, 1.02), (72, 22, 1.25, .92), (76, -6, -1.2, .92)):   # patas: fémur, tibia y dedos
             def pt(): [B(m, True).add(tube([(0, 0, 5), (46, 0, 5)], 5, 10), '#e9dcbc')]; [B(m, True).add(tr(ball(7.6, 12), q, b, 5), '#e9dcbc') for q in (0, 46) for b in (-3.4, 3.4)]; [B(m, True).add(tube([(54, b, 4), (92, b*1.5+8, 4)], 3, 8), '#efe4c8') for b in (-4, 4)]; [B(m, True).add(tube([(98, 8+b*6, 3), (112, 9+b*9, 2)], 2.7, 7, 1.4), '#f6eed8') for b in (-1, 0, 1)]
             grupo(pt, px, py, 0, a, s_)
-        def cr(): q = ball(1, 22); B(m, True).add(tr((q[0]*np.array([19, 13, 9]), q[1]), 0, 0, 6), '#f2e8d0'); B(m, True).add(tr((q[0]*np.array([19, 9, 6]), q[1]), 19, 0, 5), '#efe4c8'); [B(m, True).add(tr((q[0]*np.array([5, 3.6, 4]), q[1]), 2, s_*7.4, 12), '#4a3826') for s_ in (-1, 1)]; [B(m, True).add(tr((q[0]*np.array([3.4, 2, 2]), q[1]), 14, s_*3, 10), '#4a3826') for s_ in (-1, 1)]; [B(m, True).add(tr(cyl(1.1, 5, 6, .4), 20+i*3.4, s_*(8-i*1.1), 1), '#fff8e6') for i in range(5) for s_ in (-1, 1)]
+        for px, py, a, w in ((-60, 0, .25, 22), (74, 9, .5, 18)):   # cadera y hombros: placas anchas de las que salen los fémures
+            for s_ in (-1, 1): q = ball(1, 18); B(m, True).add(tr((q[0]*np.array([w*.62, w*.8, 4]), q[1]), px, py+s_*w*.55, 6, rot=a+s_*.35), '#e4d6b4')
+        def cr():   # cráneo largo de cuello largo: hocico ancho, fosas arriba, cuencas a los lados, mandíbula y dientes de peine
+            pf = [(-20, 5, 5), (-15, 10, 8), (-7, 13.6, 11), (2, 13, 11.5), (10, 9.4, 10), (18, 8.4, 7.6), (28, 10, 6), (36, 10.4, 5), (42, 7, 3.6), (45, 1, 1)]; V, F, N = [], [], 20
+            for u, w, h in pf: V += [(u, math.cos(b)*w, 5+math.sin(b)*h) for b in np.arange(N)*TAU/N]
+            for e in range(len(pf)-1): F += [[e*N+b, (e+1)*N+b, (e+1)*N+(b+1) % N, e*N+(b+1) % N] for b in range(N)]
+            B(m, True).add((np.array(V), F), '#f2e8d0'); q = ball(1, 18); el = lambda u, v, h, a, b, c_, col, r_=0: B(m, True).add(tr((q[0]*np.array([a, b, c_]), q[1]), u, v, h, rot=r_), col)
+            for s_ in (-1, 1): el(3, s_*10.4, 11, 5, 3.2, 3.6, '#3a2a1c', -s_*.25); el(-10, s_*9.4, 11, 3, 2, 3, '#4a3826', s_*.5); el(12.5, s_*3, 13.6, 4, 1.7, 1.8, '#4a3826', -s_*.12); el(3, s_*12.4, 14, 6.4, 1.7, 2, '#e4d6b4', -s_*.25); B(m, True).add(tube([(-14, s_*10, 2), (8, s_*13, 1), (28, s_*12.6, 1), (41, s_*7, 1)], 2.2, 7), '#ddceaa'); [B(m, True).add(tr(cyl(1.2, 5, 6, .4), 25+i*3.6, s_*(11.4-max(0, i-2)*2.2), 1), '#fff8e6') for i in range(5)]
+            el(24, 0, 11, 13, 1.6, 1.4, '#dccda8')
         grupo(cr, 204, -104, 2, -1.05, 1.25)
     grupo(en, x, y, gz(x, y)+1, 0, 1.05); solpath([(x-60, y-6), (x+30, y-8)], 24, 24); sol(x+214, y-110, 20)
     for i in range(34): a, b = x+RNG.uniform(-220, 220), y+RNG.uniform(-120, 120); matas(a+NR.normal(0, 10, 4), b+NR.normal(0, 8, 4), 9, ['#5f7f3f', '#7a9a4c', '#8a9a44'], k=8, alto=1.5)

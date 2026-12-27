@@ -323,7 +323,7 @@ function cdAir(cx, cy) {
   cdRoza(g, t, low); if (low) cdNocheBaja(g, t); else cdNoche(g, t); if (NV.on) nvLuces(g, t); cdOnda(g, t, cdTema()[0]); cdFiesta(g, t, low);
   g.restore(); g.globalAlpha = 1;
   cdBocas(cx, cy);
-  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS.sort((a, b) => Math.hypot(a[0] + cx - me.x, a[1] + cy - me.y) - Math.hypot(b[0] + cx - me.x, b[1] + cy - me.y))) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > VH - 185 && L[1] < VH - 88)) { if (tuto && L[1] > -10 && L[1] < 106 && Math.abs(L[0] - VW / 2) < 420) L[1] = 106; stationLabel(...L); } CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
+  LB_PLACAS.length = 0; const av = !lobbyPanel && !lobbyAnim && stationNear(me); if (!cdCineOn()) for (const L of CD_LABELS.sort((a, b) => Math.hypot(a[0] + cx - me.x, a[1] + cy - me.y) - Math.hypot(b[0] + cx - me.x, b[1] + cy - me.y))) if (!(av && Math.abs(L[0] - VW / 2) < 330 && L[1] > (MOBILE && VH > VW ? VH - 172 * VW / innerWidth - 35 : VH - 185) && L[1] < VH - 88)) { if (tuto && L[1] > -10 && L[1] < 106 && Math.abs(L[0] - VW / 2) < 420) L[1] = 106; stationLabel(...L); } CD_LABELS.length = 0;   // debajo del aviso «pulsa E» no se pinta ninguna   // las placas, por encima de los árboles
 }
 const CD_PIQUERAS = [[120, 480], [114, 522], [163, 509]], CD_NECTAR = [[116, 448], [130, 454], [144, 462], [154, 544], [166, 551], [176, 560], [76, 556], [92, 561], [190, 456], [186, 590]];   // bocas de las colmenas y matas de lavanda
 function cdAbejas(g, t, low) {   // salen de su colmena, liban en dos o tres matas y vuelven; de noche y con nieve duermen

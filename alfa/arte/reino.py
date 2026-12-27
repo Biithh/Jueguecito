@@ -2,7 +2,7 @@
 tuberías que se comunican y bloques sorpresa (estos dos los lleva el juego). Diseño propio.
 python reino.py salida.png [escala] [muestras] [caja] · … piezas"""
 from mapa import *
-TAL = (1805, 1115); CAN = (2185, 1800); TRE = (560, 2945); HUE = (3000, 805); CAR = (1010, 185); PIA = (2275, 150); FAB = (2995, 1800); TET = (172, 865)   # rincones: taller de karts, cañón de estrellas, tren de juguete, huerto gigante, carrusel, piano de suelo, fábrica de bloques y casa tetera
+TAL = (1805, 1115); CAN = (2150, 1788); TRE = (560, 2945); HUE = (3000, 805); CAR = (1010, 185); PIA = (2275, 150); FAB = (2995, 1800); TET = (172, 865)   # rincones: taller de karts, cañón de estrellas, tren de juguete, huerto gigante, carrusel, piano de suelo, fábrica de bloques y casa tetera
 RIN = [(*TAL, 165), (*CAN, 135), (*TRE, 232), (*HUE, 165), (*CAR, 180), (*PIA, 172), (*FAB, 165), (*TET, 165)]
 def llano(X, Y):   # el terreno se allana bajo cada rincón
     k = 1.
@@ -18,7 +18,7 @@ def pol(x, y, a, r): return x+math.cos(a)*r, y+math.sin(a)*r
 CAM_ = [[(1600, 1420), (1590, 1200), (1610, 900), (1600, 700)], [(1450, 1500), (1240, 1370), (1000, 1100), (850, 860)], [(1750, 1500), (1980, 1330), (2240, 1060), (2420, 830)], [(1420, 1620), (1180, 1640), (860, 1560), (640, 1530)], [(1780, 1620), (2020, 1650), (2380, 1602), (2560, 1642), (2728, 1656)], [(1460, 1730), (1240, 1900), (980, 2120), (820, 2270), (735, 2345)], [(1740, 1730), (1960, 1920), (2160, 2110), (2330, 2270)], [(1600, 1780), (1610, 1980), (1600, 2160), (1600, 2700), (1600, 3230)]]
 SEND = [suave(LineString(c)) for c in CAM_]; SEN = unary_union([s.buffer(34) for s in SEND]); shapely.prepare(SEN)
 TUB = [(1130, 420), (2060, 380), (300, 1090), (2940, 1050), (1020, 1890), (2210, 1420), (300, 2060), (2960, 2050), (1020, 2900), (2240, 2760), (1330, 1160), (1880, 2060)]
-BLO = [(1340, 775, 0), (1390, 775, 1), (1440, 775, 0), (1490, 775, 1), (1540, 775, 0), (1600, 330, 1), (640, 2420, 1), (1240, 1500, 1), (1290, 1500, 0), (1340, 1500, 1), (1900, 1440, 1), (1950, 1440, 0), (2000, 1440, 1), (1330, 1960, 1), (1870, 1890, 1), (900, 330, 1), (2300, 340, 1), (2900, 1250, 1), (300, 1800, 1), (1290, 2620, 1), (1340, 2620, 0), (1390, 2620, 1), (1810, 2620, 1), (1860, 2620, 0), (1910, 2620, 1), (905, 1235, 1), (2200, 1880, 1), (2950, 2300, 1), (330, 2860, 1), (2300, 2960, 1)]
+BLO = [(1340, 775, 0), (1390, 775, 1), (1440, 775, 0), (1490, 775, 1), (1540, 775, 0), (1600, 330, 1), (640, 2420, 1), (1240, 1500, 1), (1290, 1500, 0), (1340, 1500, 1), (1900, 1440, 1), (1950, 1440, 0), (2000, 1440, 1), (1330, 1960, 1), (1870, 1890, 1), (900, 330, 1), (2300, 340, 1), (2900, 1250, 1), (300, 1800, 1), (1290, 2620, 1), (1340, 2620, 0), (1390, 2620, 1), (1810, 2620, 1), (1860, 2620, 0), (1910, 2620, 1), (905, 1235, 1), (2335, 2030, 1), (2950, 2300, 1), (330, 2860, 1), (2300, 2960, 1)]
 def capucha(x, y, z, r, c, sd=1, h=.62, pintas='#fff8ea', n=9, borde=None, forma=None):   # sombrero de seta. Formas: 0 cúpula, 1 plana con ombligo, 2 cónica con pico torcido, 3 vieja con mordiscos y láminas a la vista
     R = random.Random(sd); fo = (sd % 4 if r > 40 else 0) if forma is None else forma; m = mat('seta', .5, noise=.16, nscale=5, bump=.3, bscale=12, coat=.22, ao=.6); p1, p2 = R.uniform(0, 6), R.uniform(0, 6); nA, nR = 84, 20; H = r*h*(1, .62, 1.75, .8)[fo]; co = lin(c); os = lin(mix(c, '#2a0c10', .5)); mord = [(R.uniform(0, 1)+_*TAU/3, R.uniform(.16, .3), R.uniform(.16, .3)) for _ in range(3)] if fo == 3 else []
     def f(a):
@@ -159,6 +159,24 @@ def fortaleza():   # fortaleza de lava: anillo de roca negra, foso ardiente, tor
     for u, v, q in ((-30, 138, 17), (22, -140, 15)): p = g(u, v); B(hie(), True).add(tr(ball(q, 18), *p, q), '#3a3642'); [B(hie(), True).add(tr(tr(lathe([(4, 0), (.3, 13)], 8), tilt=('Y', b_)), p[0]+math.cos(a)*q*math.sin(b_)*.9, p[1]+math.sin(a)*q*math.sin(b_)*.9, q+q*math.cos(b_)*.9, rot=a), '#b8b2bc') for b_ in (.5, 1.2) for a in np.linspace(0, TAU, 7)[:-1]]; sol(*p, q+3)
     for u, v in ((130, 60), (134, -56)): p = g(u, v); B(bone() if 'bone' in globals() else stone(), True).add(tr(ball(8, 12), *p, 7), '#e8dcc4'); [B(stone(), True).add(tube([(p[0]-14, p[1]+10+k*5, 3), (p[0]+12, p[1]+14+k*4, 3)], 2, 6), '#e0d2b8') for k in range(2)]
     for k in range(26): a, q = RNG.uniform(0, TAU), RNG.uniform(200, 262); p = pol(x, y, a, q); br.buffer(16).contains(Point(*p)) or B(stone(), True).add(tr(rock(RNG.uniform(8, 19), .35, .3), *p, -7), pick(['#2a1c1a', '#382420', '#231614']))
+def molino_():   # molino de viento sobre la colina: tambor de piedra con mirador, torre encalada que se estrecha, sombrero de seta y eje al sureste (las aspas las gira el juego)
+    e0 = RNG.getstate(); seed(3111); x, y = 2836, 1486; z = 78; EJE = .55; ESC = 2.2; d = lambda a, r: (x+math.cos(a)*r, y+math.sin(a)*r); hueco = lambda a, w=.3: abs((a-ESC+math.pi) % TAU-math.pi) < w
+    for k in range(5): ringstones(x, y, 60-k*.6, 76-k*.6, 26, z-62+k*13, 13, ['#c9b48e', '#d8c8a0', '#b8a27c', '#e6d8b4'], off=k*.5, b=2.4)
+    slab(circle(x, y, 74, 56), z, z+5, '#a9743f', wood(), 1.5)
+    for q in np.arange(-70, 71, 10.6): h = math.sqrt(max(0, 73**2-q*q)); B(wood()).add(tr(cbox(9.6, h*2-3, 4, 1.3), x+q, y, z+4), pick(['#c08a4e', '#b07a42', '#cf9a5c']))   # tarima del mirador
+    N = 22; A = [a for a in np.arange(N)*TAU/N if not hueco(a)]
+    for a in A: B(wood(), True).add(tr(lathe([(4.4, 0), (3.4, 6), (3.4, 21), (5, 24), (3, 29), (.3, 30)], 10), *d(a, 69), z+7), '#fff4ea')
+    for h in (16, 25): t = [a for a in np.linspace(ESC+.32, ESC+TAU-.32, 60)]; B(wood(), True).add(tube([(*d(a, 69), z+7+h) for a in t], 2.4 if h > 20 else 1.7, 8), '#e0503a' if h > 20 else '#fff4ea')
+    B(stone(), True).add(tr(lathe([(53, 0), (53, 9), (49, 11), (42, 60), (36, 104), (40, 108), (40, 114)], 44), x, y, z+6), '#fff6ea'); B(stone(), True).add(tr(torus(52, 3.4, 44, 8), x, y, z+15), '#e0503a')
+    for a in np.arange(8)*TAU/8+.2: B(wood(), True).add(tube([(*d(a, 50.6), z+18), (*d(a, 43.4), z+66), (*d(a, 37.4), z+110)], 3, 7), '#a8643a')   # entramado de vigas por la torre
+    for a in (EJE+1.05, EJE-.95, EJE+3.7):   # ventanas con su luz y su jardinera
+        p = d(a, 47); B(wood()).add(tr(cbox(8, 21, 24, 2), *p, z+30, rot=a), '#7a4a2a'); B(glow(2.6)).add(tr(cbox(4, 14, 17, 1), *d(a, 51), z+34, rot=a), '#ffd98a'); B(wood()).add(tr(cbox(9, 25, 7, 1.5), *d(a, 54), z+24, rot=a), '#c0392f'); [flower(*d(a+k*.13, 55), z+33, 5, ['#ff8fc0', '#fff', '#ffd84a'][k+1], n=5) for k in (-1, 0, 1)]; luz(*d(a, 62), 60, '255,210,120', .25)
+    B(wood()).add(tr(cbox(10, 34, 46, 3), *d(ESC, 49), z+6, rot=ESC), '#7a4a2a'); B(wood()).add(tr(cbox(5, 25, 39, 2), *d(ESC, 54), z+6, rot=ESC), '#3f8fd8')   # puerta azul con toldillo de rayas
+    for k in range(-3, 4): B(cloth()).add(tr(cbox(27, 6.6, 2.6, .8), *(d(ESC, 60)[0]-math.sin(ESC)*k*6.7, d(ESC, 60)[1]+math.cos(ESC)*k*6.7), z+52-abs(k)*.5, rot=ESC, tilt=('Y', .35)), '#e0382f' if k % 2 else '#fff6ea')
+    capucha(x, y, z+112, 38, '#3f8fd8', 8, h=1.05, forma=0); B(gold(), True).add(tr(lathe([(6, 0), (3, 7), (6.6, 13), (4, 19), (.3, 22)], 16), x-3, y-2, z+154), '#ffcf3a')
+    B(wood(), True).add(tube([(*d(EJE, 10), z+128), (*d(EJE, 76), z+126)], 6.4, 12), '#7a4a2a'); [B(metal(), True).add(tr(tr(torus(7.4, 1.8, 20, 6), 0, 0, 0, tilt=('Y', math.pi/2)), *d(EJE, q), z+127, rot=EJE), '#8f98a8') for q in (48, 58)]; B(wood()).add(tr(cbox(24, 22, 26, 3), *d(EJE, 38), z+114, rot=EJE), '#c08a4e')
+    for a, r_, s_ in ((-1.35, 60, 1), (-1.6, 60, .9), (-1.48, 58, .8)): B(cloth(), True).add(tr(lathe([(9*s_, 0), (11*s_, 7), (9*s_, 16), (4*s_, 20), (5.6*s_, 24), (.3, 23)], 14), *d(a, r_), z+8+(14 if s_ == .8 else 0)), '#f0e2c0')   # sacos de harina
+    barrel(*d(-.95, 60), 8, 18, z+8, '#a9743f'); DATA['molino'] = [[round(d(EJE, 78)[0]), round(d(EJE, 78)[1]), EJE]]; RNG.setstate(e0)
 def colinas():   # colinas redondas en terrazas con ojos de flor y un molino de viento de tela
     for x, y, r, n in [(2840, 1500, 170, 4), (1180, 640, 96, 3), (2050, 640, 88, 3), (330, 330, 84, 3), (2930, 2900, 92, 3), (240, 2680, 80, 3), (2920, 330, 90, 3)]:
         for k in range(n):   # cada terraza: talud de tierra y piedra y manto de hierba con flores en el borde
@@ -168,7 +186,7 @@ def colinas():   # colinas redondas en terrazas con ojos de flor y un molino de 
         ne = int((r*.66+10)/12.5)+1
         for e in range(ne): d = r+10-e*12.5; k = min(n-1, max(-1, int((r-d+13)/(r*.25)) if d < r+5 else -1)); B(stone()).add(tr(cbox((46 if n == 4 else 30)*(1-.25*e/ne), 11, 30, 2.4), x+math.cos(2.2)*d, y+math.sin(2.2)*d, (k*20+19 if k >= 0 else 0)-8, rot=2.2+1.57), pick(CREMA))   # escalones que asoman por encima de la hierba hasta lo alto
         sol(x, y, r+2)
-    x, y = 2826, 1486; z = 80; B(stone(), True).add(tr(lathe([(44, 0), (36, 60), (31, 96), (35, 102)], 36), x, y, z), '#fff4ea'); capucha(x, y, z+102, 45, '#3f8fd8', 8, h=.85); DATA['molino'] = [[x, y+44]]
+    molino_()
 def tuberias():   # tuberías de latón verde: boca ancha con remaches, reflejo y hueco negro
     m = mat('tubo', .22, noise=.03, coat=.9, ao=.5, metal=.35) if True else metal()
     for i, (x, y) in enumerate(TUB):
@@ -281,9 +299,8 @@ def canon():   # cañón de estrellas: tubo barrigudo con ojos de buey dorados s
     def tubo_(): B(gloss(), True).add(tr(lathe([(.4, -46), (22, -42), (33, -26), (35, -6), (30, 14), (26, 34), (26, 48), (33, 50), (33, 62), (25, 63), (22, 58), (21, 20), (.4, 16)], 44), 0, 0, 0), '#3a4152'); [B(gold(), True).add(tr(torus(q, 3, 44, 8), 0, 0, h), '#ffcf3a') for q, h in ((34.6, -10), (27.6, 26))]; [B(gloss()).add(tr(tr(prism(star(0, 0, 11, 5, 5), 0, 3, .8), tilt=('Y', math.pi/2)), 32, 0, 8, 1), '#ffd23f')]; el(0, 0, -50, 7, 7, 7, '#ffcf3a', gold())
     def monta(): inclina(tubo_, 0, 0, 44, .95); [B(wood(), True).add(tr(tr(cyl(21, 8, 28, 2), tilt=('Y', math.pi/2)), s_*42-4, -6, 30), '#c0392f') or B(gold(), True).add(tr(tr(cyl(7, 11, 18, 1.4), tilt=('Y', math.pi/2)), s_*42-5.5, -6, 30), '#ffcf3a') for s_ in (-1, 1)]
     grupo(monta, x, y, z, 3.05-math.pi/2); sol(x, y, 60); DATA['canon'] = [x, y]
-    for q in range(3):
-        for p in range(3-q): el(x+40+p*17+q*8.5, y+66, z+8+q*13, 9, 9, 9, '#2a2d36')
-    sol(x+57, y+66, 26); pasos([(2148, 1655), (2160, 1690), (2170, 1705)])
+    for a, b, h in ((0, 0, 0), (18, 0, 0), (9, 15.6, 0), (9, 5.2, 14.7)): el(x+44+a, y+50+b, z+9+h, 9, 9, 9, '#2a2d36')   # balas en pirámide
+    sol(x+53, y+56, 20); pasos([(2128, 1652), (2136, 1680)])
 def trenet():   # tren de juguete: vía ovalada, estación, castillo de cubos y montones de juguetes (el tren lo mueve el juego)
     seed(3003); x, y = TRE; z = gz(x, y); P_ = [(x+math.cos(a)*196, y+math.sin(a)*136*(1+.1*math.cos(2*a))) for a in np.linspace(0, TAU, 97)]; L = LineString(P_); slab(L.buffer(25), z-4, z+2, '#c8a468', soil(), 2); n = int(L.length/21)
     for i in range(n): d = i*L.length/n; p, q = L.interpolate(d), L.interpolate((d+3) % L.length); B(wood()).add(tr(cbox(9, 38, 4, 1.2), p.x, p.y, z+2, rot=math.atan2(q.y-p.y, q.x-p.x)), ['#e0382f', '#ffd23f', '#3f8fd8', '#4fae5a'][i % 4])

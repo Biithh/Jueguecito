@@ -3150,6 +3150,7 @@ function drawHud() {
     const rot = tx => { ctx.save(); ctx.globalAlpha = 1; ctx.font = 'bold 13px Segoe UI, sans-serif'; if (HUD_FASE.a < 0.98) { ctx.lineJoin = 'round'; ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(12,8,24,.92)'; ctx.strokeText(tx, xm, y + 10); } ctx.fillStyle = '#efe4ff'; ctx.fillText(tx, xm, y + 10); ctx.restore(); };
     { const B = game.boss; hudTapa(B.x, B.y, B.r, w); ctx.save(); ctx.globalAlpha = HUD_FASE.a; }   // si el jefe asoma por detrás, la barra se aclara
     panel(x - 4, y - 4, w + 8, 40);
+    ctx.globalAlpha = Math.max(HUD_FASE.a, 0.86);   // se aclara el panel, no la vida
     const bph = bossPhaseOf(game.boss);
     bar(x, y + 14, w, 14, game.boss.hp / game.boss.maxHp, bph === 3 ? '#ef4444' : bph === 2 ? '#f59e0b' : '#a855f7');
     ctx.fillStyle = 'rgba(255,255,255,.75)'; for (const m of [0.33, 0.66]) ctx.fillRect(x + w * m - 1, y + 14, 2, 14);   // marcas de las fases

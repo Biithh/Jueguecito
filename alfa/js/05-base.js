@@ -244,7 +244,8 @@ function drawLobbyGuide() {
   if (tuto === null && store('asedio_tuto') !== '1' && state !== 'netguest') tutoStart();
   const st = stationNear(me);
   if (st && LOBBY[st].e) {   // aviso grande de lo que hace la E
-    const txt = LOBBY[st].e[0].toUpperCase() + LOBBY[st].e.slice(1); ctx.font = 'bold 17px Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 76 + (MOBILE ? 26 : 0), kw = MOBILE ? 56 : 30, x = VW / 2 - w / 2, y = VH - 150;
+    const txt = LOBBY[st].e[0].toUpperCase() + LOBBY[st].e.slice(1); ctx.font = 'bold 17px Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 76 + (MOBILE ? 26 : 0), kw = MOBILE ? 56 : 30, x = VW / 2 - w / 2, y = VH - (MOBILE && VH > VW ? 172 * VW / innerWidth : 150);   // en vertical, por encima de los botones redondos
+   
     ctx.fillStyle = 'rgba(10,14,20,.9)'; rrect(x, y, w, 40, 20); ctx.fill(); ctx.strokeStyle = LOBBY[st].col; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#f8fafc'; rrect(x + 8, y + 7, kw, 26, 7); ctx.fill(); ctx.fillStyle = '#0b0e12'; ctx.textAlign = 'center'; ctx.fillText(MOBILE ? 'Usar' : 'E', x + 8 + kw / 2, y + 26); ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(txt, x + 20 + kw, y + 26);
   }
@@ -264,7 +265,7 @@ function drawLobbyGuide() {
   ctx.textAlign = 'left';
 }
 function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y su placa
-  const L = LOBBY, guest = state === 'netguest', A = lobbyAnim, lab = (k, dy, sub, name, col) => L[k].y - cy > -14 && L[k].y - cy < VH + (dy < 0 ? 70 : -20) && L[k].x - cx > -40 && L[k].x - cx < VW + 40 && cdLabel(L[k].x - cx, L[k].y + dy - cy, name || L[k].name, col || L[k].col, sub);
+  const L = LOBBY, guest = state === 'netguest', A = lobbyAnim, lab = (k, dy, sub, name, col, dx = 0) => L[k].y - cy > -14 && L[k].y - cy < VH + (dy < 0 ? 70 : -20) && L[k].x - cx > -40 && L[k].x - cx < VW + 40 && cdLabel(L[k].x + dx - cx, L[k].y + dy - cy, name || L[k].name, col || L[k].col, sub);
   const mapName = guest ? (net.hostMap ? (net.hostMap === 'aleatorio' ? 'Mapa al azar' : (BIOMES[net.hostMap] || {}).name) : '') : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name, full = me && me.ult >= 1, nAch = achCount();
   ctx.save(); ctx.translate(-cx, -cy); cdGuia(ctx, game.t);
   cdVest(L.chars.x, L.chars.y); cdMapa(L.maps.x, L.maps.y); cdTablon(L.syn.x, L.syn.y); cdAjustes(L.opts.x, L.opts.y, lbNear('opts')); cdVitrina(L.ach.x, L.ach.y);
@@ -273,7 +274,7 @@ function drawLobby(cx, cy) {   // lo vivo de cada estación (134-ciudadela.js) y
   lab('start', me && L.start.y - 112 - cy < 112 && L.start.y + 170 - cy < VH - 150 ? 158 : -112, mapName ? (!guest && curMode !== 'normal' ? `${MODES[curMode].name} · ` : '') + (!guest && curMode === 'diario' ? 'desafío de hoy' : `Mapa: ${mapName}`) + (guest ? ' · lo abre el anfitrión' : ' · entra para empezar') : '');
   lab('chars', -146, 'Cambia de personaje'); lab('maps', -106, mapName);
   cdLabel(1600 - cx, 172 - cy, 'Teletransportador', L.net.col, guest ? 'Usa el ordenador para volver a tu base' : 'Usa el ordenador: invita a amigos o ve a su base');
-  lab('ult', -64, full ? (MOBILE ? 'Ya la tienes: toca «Ulti»' : 'Ya la tienes: pulsa Q') : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras');
+  lab('ult', -64, full ? (MOBILE ? 'Ya la tienes: toca «Ulti»' : 'Ya la tienes: pulsa Q') : '', 'Da ulti', '#d8b4fe'); cdLabel(L.train.x - cx, ARENA.y - 14 - cy, L.train.name, L.train.col, 'Muñecos, disparos y aliados para probar'); lab('perks', 62, 'Prueba las mejoras', '', '', -18);
   lab('opts', -96, ''); lab('ach', -116, `${nAch}/${ACH.length} logros`); lab('gacha', -118, `Consigue personajes · ${miles(getFrags())} fragmentos`); lab('syn', -108, 'Qué personajes combinan');
   const p = dhStationPct(); lab('hielo', -128, p >= 1 ? '¡Derretido del todo!' : p > 0 ? `Derretido: ${dhPct(p)}` : 'Rompe el glaciar con tu personaje');
   // (el aviso de la tecla E lo pone drawLobbyGuide, abajo)

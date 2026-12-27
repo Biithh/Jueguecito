@@ -2,6 +2,7 @@
 cosechadora de especia varada, osamenta gigante y mesas de roca. Diseño propio. python desierto.py salida.png [escala] [muestras] [caja] · … piezas"""
 from mapa import *
 import mapa
+from faraon import faraon_talla
 C = (1600, 1560); PIR = (2660, 620); COL = (720, 640); OAS = (2640, 1740); MAD = (2560, 2720); COS = (1500, 2720); HUE = (560, 2620); RUI = (2060, 1000); POZ = (1290, 950); ESQ = (1070, 2070); MES = [(300, 1480, 250, 150), (620, 1700, 130, 105), (1740, 330, 190, 135), (1500, 200, 110, 90), (3080, 1180, 130, 120), (3110, 2300, 150, 130), (130, 2080, 130, 110), (2060, 3080, 150, 110), (90, 130, 170, 140), (1130, 3090, 150, 100)]
 SITIOS = [(*C, 520), (*PIR, 440), (*COL, 430), (*OAS, 400), (*MAD, 330), (*COS, 330), (*HUE, 380), (*RUI, 215), (*POZ, 150), (*ESQ, 170)]
 NAV = (2110, 2585); GLO = (850, 1375); MOS = (985, 235); EXC = (235, 960); SAL = (330, 3010); OBS = (2230, 300); ROC = (2935, 2985)   # rincones: nave estrellada, globo, mosaico, excavación, salinas, observatorio y torres de rocío
@@ -17,7 +18,7 @@ LOMAS = [(-205, 100, 46, 62), (-140, 170, 46, 70), (196, 120, 52, 70), (-96, 300
 def hf(X, Y):
     k = llano(X, Y); h = 58*duna(X, Y)*k+1.5*rizo(X, Y)*(.35+.65*k)+3*fnoise(X, Y, .008, 24, 3); d = np.hypot(X-MAD[0], Y-MAD[1]); a = np.arctan2(Y-MAD[1], X-MAD[0])
     for a, b, r, k_ in LOMAS: h = h+k_*np.exp(-((X-COL[0]-a*.961-b*.2764)**2+(Y-COL[1]+a*.2764-b*.961)**2)/r**2)   # arena amontonada contra el coloso
-    return h-78*(1-sm((d-34)/170))+15*np.exp(-((d-216)/34)**2)+4.5*np.sin(d*.13+a*2)*(d < 205)*(d > 40)
+    return h-78*(1-sm((d-34)/170))+15*np.exp(-((d-216)/34)**2)+4.5*np.sin(d*.13+a*2)*(d < 205)*(d > 40)-150*(1-sm((d-64)/9))   # (el pozo de la garganta)
 mundo(3200, hf); M.hondo = 40
 ADO = ['#d9a870', '#cf9a60', '#e2b680', '#c78f58']; PI = ['#d8b27a', '#c9a066', '#e4c492', '#bd935a']; ROCA = ['#b4663a', '#c47a48', '#9c5530', '#d08c58']
 CAL = {k: suave(LineString(v)) for k, v in dict(ne=[(1820, 1380), (2060, 1290), (2340, 1262), (2570, 1230), (2652, 1130), (2660, 905)], e=[(1790, 1625), (1900, 1656), (2010, 1664), (2130, 1690), (2300, 1700), (2440, 1660)], nw=[(1446, 1410), (1362, 1290), (1290, 1160), (1080, 960), (960, 860)], s=[(1600, 1850), (1640, 2060), (1560, 2280), (1500, 2440)], w=[(1310, 1580), (1120, 1640), (960, 1790), (850, 2040), (740, 2280)]).items()}
@@ -67,57 +68,19 @@ def hilada(s, w):   # bloques de un escalón cuadrado
     for i in range(m): o += [(-s, -s+w+i*L, w, L), (s-w, -s+w+i*L, w, L)]
     return o
 def mastaba(x, y, s): [B(stone()).add(tr(cbox(s-i*22, s*.72-i*22, 16, 3), x, y, gz(x, y)-2+i*14), pick(PI, .05)) for i in range(4)]; B(soil()).add(tr(cbox(24, 6, 24, 1), x, y+s*.36, gz(x, y)), '#2a1a10'); solcaja(x, y, s, s*.72)
-def coloso():   # estatua gigantesca de bloques tallados, caída de espaldas y medio tragada por la duna: tocado de franjas, collar, brazos cruzados con los cetros y faldellín; a un lado, el obelisco partido
-    x, y = COL; st = mat('arenisca', .86, noise=.2, nscale=2.2, bump=.55, bscale=11, ao=.75); az = mat('esmalte', .42, noise=.3, nscale=3, bump=.35, bscale=9, coat=.25, ao=.6); C = ['#cfa36a', '#c4965c', '#d8b07a']; c2 = '#dcb581'; osc = '#7a5430'
-    def suave(g): k = math.sqrt(g.area)*.05; return g.buffer(k).buffer(-2*k).buffer(k)
-    def raja(P, z, w=1.7): [B(soil()).add(prism(h, z-.6, z+.7, .1), '#5b3a20') for h in polys(LineString(P).buffer(w, cap_style=3))]
-    def quiebra(a, b, an, L, z, reg): 
-        q = [(a, b)]
-        for _ in range(int(L/13)): an += RNG.uniform(-.7, .7); q.append((q[-1][0]+math.cos(an)*13, q[-1][1]+math.sin(an)*13))
-        [B(soil()).add(prism(h, z-.6, z+.8, .1), '#5b3a20') for h in polys(LineString(q).buffer(RNG.uniform(1, 2), cap_style=3).intersection(reg.buffer(-4))) if not h.interiors]
+def coloso():   # estatua gigantesca tallada (faraon.py), caída de espaldas y medio tragada por la duna: tocado de franjas, collar, brazos cruzados con los cetros y faldellín; a un lado, el obelisco partido
+    x, y = COL; st = mat('arenisca', .86, noise=.2, nscale=2.2, bump=.55, bscale=11, ao=.75); az = mat('esmalte', .42, noise=.3, nscale=3, bump=.35, bscale=9, coat=.25, ao=.6); C = ['#cfa36a', '#c4965c', '#d8b07a']
     def en():
-        # torso: hombros anchos, cintura estrecha; hiladas de bloques de sillería
-        T_ = suave(Polygon([(-178, -20), (-150, -52), (-60, -60), (60, -60), (150, -52), (178, -20), (170, 60), (118, 96), (92, 190), (100, 236), (-100, 236), (-92, 190), (-118, 96), (-170, 60)])).buffer(0)
-        slab(T_, -30, 34, C[1], st, 16); Q = T_.buffer(-16); slab(Q, 30, 46, C[0], st, 9); Q = Q.buffer(-9)
-        for b in (120, 160): [B(soil()).add(prism(h, 45.6, 46.8, .1), '#5b3a20') for h in polys(LineString([(-130, b+RNG.uniform(-3, 3)), (0, b+RNG.uniform(-3, 3)), (130, b)]).buffer(.9).intersection(Q.buffer(-2)))]
-        slab(suave(Polygon([(-16, 104), (16, 104), (13, 186), (-13, 186)])), 44, 50, C[2], st, 3); B(soil(), True).add(tr(ball(5, 10), 0, 172, 50), osc)   # vientre
-        for q in (-1, 1): slab(suave(Polygon([(q*14, 62), (q*84, 58), (q*92, 92), (q*52, 112), (q*16, 104)])), 44, 55, C[2], st, 7)
-        # faldellín de pliegues con cinturón de esmalte, que se hunde en la arena
-        slab(rrect(-106, 198, 106, 222, 5), 40, 58, '#2f7f9c', az, 3); [slab(rrect(k*21-8, 202, k*21+8, 218, 3), 57, 61, '#e8b84a' if k % 2 else '#c4513a', gold() if k % 2 else az, 1.5) for k in range(-4, 5)]
-        for k in range(-5, 6): slab(Polygon([(k*19-9, 220), (k*19+9, 220), (k*23+10, 300), (k*23-10, 300)]), 6, 50-abs(k)*2.5, C[abs(k) % 3], st, 4)
-        slab(Polygon([(-24, 218), (24, 218), (31, 306), (-31, 306)]), 30, 60, '#e0c08c', st, 4); [slab(Polygon([(-18+q, 230+r_*18), (18-q, 230+r_*18), (20-q, 240+r_*18), (-20+q, 240+r_*18)]), 59, 62, '#2f7f9c' if r_ % 2 else '#c4513a', az, 1) for q in (2,) for r_ in range(4)]
-        # tocado de franjas que cae sobre los hombros
-        N = suave(Polygon([(-52, -196), (0, -212), (52, -196), (92, -120), (104, -62), (96, 22), (52, 30), (46, -40), (-46, -40), (-52, 30), (-96, 22), (-104, -62), (-92, -120)])).buffer(0); slab(N, 0, 62, C[1], st, 10)
-        for k in range(13):
-            b = -196+k*18; F = sbox(-130, b, 130, b+9).intersection(N.buffer(-7)); [slab(g, 58, 67 if b < -40 else 65, '#2f7f9c', az, 2) for g in polys(F)]
-        for q in (-1, 1): slab(rrect(min(q*56, q*90), 18, max(q*56, q*90), 30, 3), 58, 69, '#e8b84a', gold(), 2)
-        slab(suave(Polygon([(-50, -66), (50, -66), (54, 26), (-54, 26)])), 30, 57, C[2], st, 7); [B(soil()).add(prism(h, 56.4, 57.6, .1), '#5b3a20') for b in (-14, 4) for h in polys(LineString([(-44, b), (0, b+5), (44, b)]).buffer(1))]   # cuello
-        # collar ancho de esmaltes
-        for k, (r0, r1, co, m_) in enumerate([(60, 71, '#2f7f9c', az), (72, 78, '#e8b84a', gold()), (79, 92, '#c4513a', az), (93, 99, '#e8b84a', gold()), (100, 114, '#2f7f9c', az), (115, 121, '#e8b84a', gold())]):
-            n = 9+k*3
-            for i in range(n): t0, t1 = .30+i*(math.pi-.6)/n+.012, .30+(i+1)*(math.pi-.6)/n-.012; P = [(math.cos(t)*r1, -42+math.sin(t)*r1*.92) for t in np.linspace(t0, t1, 4)]+[(math.cos(t)*r0, -42+math.sin(t)*r0*.92) for t in np.linspace(t1, t0, 4)]; slab(Polygon(P), 40, 62-k*1.5, co, m_, 1.4)
-        # rostro: óvalo tallado en planos, cejas, ojos almendrados con kohl, nariz, labios y barba trenzada
-        H = suave(Polygon([(-44, -150), (-24, -166), (24, -166), (44, -150), (47, -108), (36, -70), (14, -50), (-14, -50), (-36, -70), (-47, -108)])); slab(H, 40, 76, c2, st, 12); slab(H.buffer(-13), 74, 84, '#e6c494', st, 8)
-        slab(suave(Polygon([(-50, -150), (-30, -170), (30, -170), (50, -150), (44, -141), (0, -150), (-44, -141)])), 70, 90, '#e8b84a', gold(), 4); slab(circle(0, -160, 13, 32), 84, 98, '#c4513a', gloss(), 4); [slab(suave(Polygon([(q*14, -166), (q*30, -178), (q*44, -168), (q*28, -158)])), 80, 92, '#2f7f9c', az, 3) for q in (-1, 1)]
-        for q in (-1, 1):
-            slab(suave(Polygon([(q*8, -121), (q*22, -128), (q*38, -119), (q*36, -115), (q*22, -122), (q*9, -116)])), 80, 90, '#2b4f63', az, 1.5)
-            slab(suave(Polygon([(q*7, -107), (q*20, -115), (q*36, -107), (q*46, -101), (q*34, -101), (q*20, -98)])), 80, 87, '#2a2c33', az, 1.4); slab(suave(Polygon([(q*11, -107), (q*20, -112), (q*32, -107), (q*20, -101.5)])), 85, 88.6, '#f2e6cc', st, 1.2); B(gloss(), True).add(tr(ball(4.4, 14), q*20, -107, 88), '#1c2530')
-            slab(suave(Polygon([(q*50, -120), (q*62, -114), (q*60, -88), (q*50, -86)])), 50, 74, c2, st, 2)
-        slab(Polygon([(-4, -112), (4, -112), (10, -83), (6, -79), (-6, -79), (-10, -83)]), 82, 100, '#e6c494', st, 4); slab(suave(Polygon([(-15, -70), (-5, -74), (0, -72), (5, -74), (15, -70), (6, -64), (-6, -64)])), 82, 91, '#b9855a', st, 2); raja([(-13, -69.5), (0, -68.5), (13, -69.5)], 90.6, .7)
-        for k in range(6): slab(rrect(-9+k*.4, -52+k*11, 9-k*.4, -42+k*11, 3), 70, 86-k*1.2, '#2f7f9c' if k % 2 else '#e8b84a', az if k % 2 else gold(), 2.6)
-        # brazos cruzados sobre el pecho: antebrazo, brazalete, puño con dedos y los dos cetros
-        for q, z in ((1, 58), (-1, 72)):
-            slab(suave(Polygon([(q*172, -22), (q*186, 20), (q*176, 92), (q*146, 112), (q*128, 70), (q*132, -10)])), 10, 54, C[0], st, 6); slab(rrect(min(q*134, q*180), 22, max(q*134, q*180), 38, 4), 48, 61, '#e8b84a', gold(), 3)
-            A = LineString([(q*156, 96), (q*60, 74), (-q*28, 46)]).buffer(23, cap_style=2); slab(A, z-26, z, C[2], st, 10)
-            u = np.array([-q*88, -28]); u = u/np.linalg.norm(u); w = np.array([-u[1], u[0]]); p0 = np.array([-q*8., 52.]); [slab(Polygon([tuple(p0+u*a+w*b_) for a, b_ in ((d, -26), (d+13, -26), (d+13, 26), (d, 26))]), z-8, z+5, co, m_, 2) for d, co, m_ in ((-24, '#e8b84a', gold()), (-9, '#2f7f9c', az))]
-            f = p0+u*34; slab(suave(Polygon([tuple(f+u*a+w*b_) for a, b_ in ((-22, -24), (18, -27), (24, 0), (18, 27), (-22, 24))])), z-20, z+4, c2, st, 7); [slab(shapely.affinity.translate(shapely.affinity.rotate(rrect(-11, -5, 13, 5, 4), math.degrees(math.atan2(u[1], u[0])), origin=(0, 0)), *(f+u*6+w*(k*11.5-17))), z, z+11, '#e6c494', st, 3) for k in range(4)]
-            d = np.array([-q*.42, -1.]); d /= np.linalg.norm(d); a0, a1 = f-d*70, f+d*92; n_ = 9
-            for k in range(n_): a, b_ = a0+(a1-a0)*k/n_, a0+(a1-a0)*(k+.94)/n_; B(gold() if k % 2 else az, True).add(tube([(*a, z+12), (*b_, z+12)], 6, 10), '#e8b84a' if k % 2 else '#2f7f9c')
-            if q > 0: B(gold(), True).add(tr(torus(21, 6, 34, 10), *(a1+d*20), z+13), '#ffcf5a'); B(gloss(), True).add(tr(ball(12, 18), *(a1+d*20), z+13), '#c4513a')
-            else: B(gold(), True).add(tube([(*a1, z+12), (*(a1+d*18+[-10, 0]), z+13), (*(a1+d*30+[-26, 4]), z+13), (*(a1+d*18+[-40, 10]), z+13)], 6, 10, 3), '#ffcf5a')
-        for a, b, an, L, z, reg in [(-120, 0, 1.2, 90, 46.4, Q), (70, 150, 2.4, 80, 46.4, Q), (-60, 190, -1, 70, 46.4, Q), (30, -140, 1.9, 60, 84.4, H.buffer(-14)), (-78, -100, 1.2, 100, 62.6, N), (84, -60, 1.6, 70, 62.6, N)]: quiebra(a, b, an, L, z, reg)
+        seed(71); faraon_talla(mat('talla', .8, noise=.12, nscale=2.4, bump=.4, bscale=14, ao=.8, coat=.06))
+        for q, z in ((1, 44), (-1, 60)):   # cetros de esmalte y oro que asoman por los dos lados del puño
+            u = np.array([-q*88., -28.]); u /= np.linalg.norm(u); f = np.array([-q*8., 52.])+u*32; d = np.array([-q*.42, -1.]); d /= np.linalg.norm(d)
+            for i0, i1, n_ in ((-74, -20, 5), (20, 98, 7)):
+                for k in range(n_): a, b_ = f+d*(i0+(i1-i0)*k/n_), f+d*(i0+(i1-i0)*(k+.93)/n_); B(gold() if k % 2 else az, True).add(tube([(*a, z+19), (*b_, z+19)], 6.4, 12), '#e8b84a' if k % 2 else '#2f86a6')
+            a1 = f+d*98
+            if q > 0: B(gold(), True).add(tr(torus(20, 5.6, 34, 10), *(a1+d*18), z+20), '#ffcf5a'); B(gloss(), True).add(tr(ball(11, 18), *(a1+d*18), z+20), '#c4513a')
+            else: B(gold(), True).add(tubo([(*a1, z+19), (*(a1+d*18+[-6, 0]), z+20), (*(a1+d*30+[-22, 2]), z+20), (*(a1+d*16+[-38, 12]), z+20)], 6, 10, .5), '#ffcf5a')
         for i in range(26): a = RNG.uniform(0, TAU); d = RNG.uniform(.85, 1.35); B(st).add(tr(rock(RNG.uniform(7, 22), .7), math.cos(a)*200*d, math.sin(a)*230*d+40, 4), pick(C, .06))
-    grupo(en, x, y, gz(x, y)-14, -.28)
+    e0, e1 = RNG.getstate(), NR.bit_generator.state; grupo(en, x, y, gz(x, y)-14, -.28); RNG.setstate(e0); NR.bit_generator.state = e1; [RNG.getrandbits(32) for _ in range(1061)]; NR.bit_generator.advance(716)   # (deja el azar donde lo dejaba la estatua vieja: el resto del mapa no se mueve)
     ca, sa = math.cos(-.28), math.sin(-.28); T = lambda a, b: (x+a*ca-b*sa, y+a*sa+b*ca)
     for a, b, r in [(0, 20, 96), (-112, 10, 70), (112, 10, 70), (0, 120, 100), (-130, 70, 46), (130, 70, 46), (0, 220, 104), (-60, 262, 46), (60, 262, 46), (0, -100, 88), (0, -176, 44)]: sol(*T(a, b), r)
     def obelisco():   # partido en dos: el pie sigue clavado y la punta dorada quedó tumbada
@@ -142,14 +105,17 @@ def oasis():
     fogata(x+170, y+440, 19); [grupo(lambda: rug(Polygon([(-30, -18), (30, -18), (30, 18), (-30, 18)]), 1, c, '#f3d79a', 4, 4), x+170+math.cos(a)*82, y+440+math.sin(a)*66, gz(x+170, y+440)+2, a+1.57) for a, c in ((.3, '#a8323a'), (2.6, '#2f6f9a'), (4.2, '#7a4fa8'))]
 def gusano():   # la madriguera: embudo de arena con anillos de dientes al fondo
     x, y = MAD
-    for k, (r, n, L) in enumerate([(64, 26, 34), (46, 20, 28), (29, 13, 22)]):
-        z = gz(x+r, y)-2; B(gloss(), True).add(tr(torus(r+5, 9, 60, 10), x, y, z-6), ['#a8564a', '#8a3f3a', '#6b2c2c'][k])
-        for i in range(n): a = (i+.5*(k % 2))*TAU/n; B(gloss(), True).add(tube([(x+math.cos(a)*(r+4), y+math.sin(a)*(r+4), z), (x+math.cos(a)*(r-L*.45), y+math.sin(a)*(r-L*.45), z+13), (x+math.cos(a)*(r-L*.9), y+math.sin(a)*(r-L*.9), z+9)], 4.6, 8, .5), pick(['#f3e2c0', '#e8d2a6'], .05))
+    e0, e1 = RNG.getstate(), NR.bit_generator.state; seed(143); car = mat('garganta', .3, noise=.35, nscale=4, bump=.5, bscale=10, ao=.8, coat=.5); zz = gz(x+82, y)
+    B(car, True).add(tr(lathe([(76, 8), (66, 4), (62, -10), (50, -16), (46, -34), (34, -40), (30, -58), (18, -66), (12, -86), (.4, -90)], 72, False), x, y, zz), '#7c2f2c'); B(soil()).add(tr(cyl(20, 2, 30), x, y, zz-84), '#0a0305')
+    for k, (r, n, L, h) in enumerate(((65, 19, 25, 3), (49, 15, 20, -15), (33, 11, 15, -39))):
+        for i in range(n):
+            a = (i+.5*(k % 2))*TAU/n+RNG.uniform(-.05, .05); q = L*RNG.uniform(.72, 1.12); P = lambda d, u: (x+math.cos(a)*d, y+math.sin(a)*d, zz+h+u); B(gloss(), True).add(tubo([P(r+3, 0), P(r-q*.45, 7), P(r-q, 3)], 6.6-k*.9, 10, .3), pick(['#f3e2c0', '#e8d2a6', '#d8bd8c'], .06)); B(car, True).add(tr(ball(8.4-k, 12), *P(r+3, 0)), pick(['#a04a40', '#8a3a34'], .05))
+    RNG.setstate(e0); NR.bit_generator.state = e1; [(pick(['#f3e2c0', '#e8d2a6'], .05)) for _ in range(59)]
     for i in range(15):   # labios carnosos, agrietados y comidos por la arena
         a = i*TAU/15+RNG.uniform(-.06, .06); R = 80+RNG.uniform(-3, 5); X, Y = x+math.cos(a)*R, y+math.sin(a)*R; q = ball(1, 18); w = RNG.uniform(15, 19); B(mat('labio', .62, noise=.3, nscale=5, bump=.5, bscale=14, ao=.7), True).add(tr((q[0]*np.array([20, w, 11]), q[1]), X, Y, gz(X, Y)-1, rot=a), pick(['#9c5240', '#ae6249', '#87443a'], .06))
         B(gloss(), True).add(tube([(x+math.cos(a+.2)*66, y+math.sin(a+.2)*66, gz(X, Y)+6), (x+math.cos(a+.21)*84, y+math.sin(a+.21)*84, gz(X, Y)+8), (x+math.cos(a+.2)*100, y+math.sin(a+.2)*100, gz(X, Y)+2)], 2, 6, .4), '#5b2820')
     for i in range(46): a, d = RNG.uniform(0, TAU), RNG.uniform(94, 122); X, Y = x+math.cos(a)*d, y+math.sin(a)*d; s = RNG.uniform(6, 15); B(mat('arena', .94)).add(tr(rock(s, .6), X, Y, gz(X, Y)-s*.15, rot=a), pick(['#c98a4e', '#b87840', '#d89c5e'], .05))
-    B(gloss(), True).add(tr(lathe([(66, 0), (40, -24), (14, -46), (.5, -52)], 40, False), x, y, gz(x, y)+18), '#3a1216'); B(soil()).add(tr(cyl(30, 2, 30), x, y, gz(x, y)+4), '#1a0709'); hoyo_ = circle(x, y, 60); [DATA['agua'].append([round(x+math.cos(a)*q), round(y+math.sin(a)*q), 34]) for q, n in ((74, 14), (34, 7), (0, 1)) for a in np.linspace(0, TAU, n+1)[:-1]]
+    [DATA['agua'].append([round(x+math.cos(a)*q), round(y+math.sin(a)*q), 34]) for q, n in ((74, 14), (34, 7), (0, 1)) for a in np.linspace(0, TAU, n+1)[:-1]]
     for i in range(20): a, d = RNG.uniform(0, TAU), RNG.uniform(190, 330); rocas([(x+math.cos(a)*d, y+math.sin(a)*d, RNG.uniform(8, 20))], ROCA)
     for i, (a, b) in enumerate([(-280, -90), (-250, 150), (240, -190)]): z = gz(x+a, y+b); B(wood()).add(tr(cbox(7, 7, 56, 1.4), x+a, y+b, z), '#7a4d24'); B(wood()).add(tr(cbox(58, 7, 26, 2), x+a, y+b+5, z+34, rot=[.1, -.12, .06][i]), '#c08a4e'); B(gloss()).add(tr(prism(Polygon([(-9, 7), (9, 7), (0, -9)]), 0, 1.4, .3), x+a, y+b, z+61), '#d8332f'); sol(x+a, y+b, 14)
 def cosechadora():   # la máquina que criba la especia, varada en su campo naranja
@@ -372,12 +338,12 @@ def observatorio():   # observatorio al aire libre: losa con el cielo grabado, g
 def rocio():   # torres de rocío: velas de malla que beben la niebla, canalillos y huertos en cuadros con sandías y agaves
     seed(807); x, y = ROC; z = gz(x, y)+5; me = mat('malla_r', .5, noise=.05, nscale=6, ao=.3, trans=.6)
     for a, b, ro in ((-118, -92, .2), (22, -122, -.1), (142, -46, .5)):
-        X, Y = x+a, y+b; Z = gz(X, Y); B(stone(), True).add(tr(lathe([(38, -3), (38, 12), (33, 15), (30, 15), (30, 9), (.3, 9)], 34), X, Y, Z), '#cfae7e'); pool(circle(X, Y, 30), Z+10, water('fte', '#1b7f8f', '#7fe0dc', '#ffffff', scale=2.2), 9, 3); sol(X, Y, 38)
+        X, Y = x+a, y+b; Z = gz(X, Y); B(stone(), True).add(tr(lathe([(55, -3), (55, 12), (52, 15), (48, 15), (46, 9), (.3, 5)], 44), X, Y, Z), '#cfae7e'); pool(circle(X, Y, 47), Z+11, water('fte', '#1b7f8f', '#7fe0dc', '#ffffff', scale=2.2), 9, 3); sol(X, Y, 53); lamp(X, Y, Z+60, '#8ff0ff', 5, 10)
         [B(metal(), True).add(tube([(X+math.cos(ro+i*TAU/6)*33, Y+math.sin(ro+i*TAU/6)*33, Z+12), (X+math.cos(ro+i*TAU/6+.5)*20, Y+math.sin(ro+i*TAU/6+.5)*20, Z+80), (X+math.cos(ro+i*TAU/6+1)*30, Y+math.sin(ro+i*TAU/6+1)*30, Z+128)], 2.4, 7), '#c98a2f') for i in range(6)]
         for i in range(6):   # paños retorcidos
             V = [(X+math.cos(ro+i*TAU/6+t+u*TAU/6*.86)*(33-26*math.sin(t*3.0)*.5), Y+math.sin(ro+i*TAU/6+t+u*TAU/6*.86)*(33-26*math.sin(t*3.0)*.5), Z+14+t*112) for t in np.linspace(0, 1, 9) for u in np.linspace(0, 1, 6)]; B(me, True).add((np.array(V), [[k*6+j, k*6+j+1, (k+1)*6+j+1, (k+1)*6+j] for k in range(8) for j in range(5)]), ['#f3e4c4', '#e8743a', '#f3e4c4', '#2f9a96', '#f3e4c4', '#e0a030'][i])
         B(gold(), True).add(tr(torus(30, 2.2, 36, 7), X, Y, Z+128), '#e8b84a')
-    CAN = [[(x-118, y-54), (x-118, y+16)], [(x+22, y-84), (x+22, y+16)], [(x+142, y-8), (x+142, y+16)], [(x-128, y+18), (x+152, y+18)]]; g = unary_union([LineString(p).buffer(7, cap_style=2) for p in CAN]); slab(g.buffer(5).difference(g), z-3, z+7, '#cfae7e', mat('caliza', .88), 1.6); pool(g, z+3, water('fte'), 6, 3)
+    CAN = [[(x-118, y-36), (x-118, y+16)], [(x+22, y-66), (x+22, y+16)], [(x+142, y+10), (x+142, y+16)], [(x-128, y+18), (x+152, y+18)]]; g = unary_union([LineString(p).buffer(7, cap_style=2) for p in CAN]); slab(g.buffer(5).difference(g), z-3, z+7, '#cfae7e', mat('caliza', .88), 1.6); pool(g, z+3, water('fte'), 6, 3)
     for i in range(4):
         X, Y = x-124+i*82, y+82; R_ = sbox(X-34, Y-48, X+34, Y+48); slab(R_.buffer(5).difference(R_), z-3, z+9, '#a9753f', wood(), 1.6); slab(R_, z-3, z+4, '#5a3a24', soil(), .4)
         for a in (-20, 0, 20):

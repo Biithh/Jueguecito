@@ -4,7 +4,7 @@
 // Lo llama 134-ciudadela.js (cdSolids, cdGround y cdAir). Para probarlo en otra fecha: NV.on = true (o false).
 const NV = { on: (d => { const m = d.getMonth(), n = d.getDate(); return m === 11 && n >= 8 || m === 0 && n <= 6; })(new Date()) };
 const NV_REGALOS = [[1452, 502, 0, 0.62], [1474, 446, 1, 0.54], [1686, 478, 3, 0.58], [1514, 424, 3, 0.44], [1556, 420, 2, 0.56], [1660, 444, 0, 0.5]];
-const NV_HILOS = [[0, 1], [2, 3], [4, 5], [6, 7], [10, 11], [12, 13], [14, 15]].map(([a, b], i) => [...CD_LAMPS[a], ...CD_LAMPS[b], i % 2]), NV_LUZ = ['255,86,70', '255,206,90', '96,220,130', '96,170,255', '255,140,220'];
+const NV_HILOS = [[0, 1], [2, 3], [4, 5], [6, 7], [10, 11], [12, 13], [14, 15]].map(([a, b], i) => { const [x0, y0] = CD_LAMPS[a], [x1, y1] = CD_LAMPS[b], ho = Math.abs(x1 - x0) > Math.abs(y1 - y0), s = ho ? 1 : -1; return [x0 + 19, y0 - 14, x1 - 19 * s, y1 - 14, i % 2, [x0, y0, 1], [x1, y1, -s]]; }), NV_LUZ = ['255,86,70', '255,206,90', '96,220,130', '96,170,255', '255,140,220'];
 function nvNoche(L, n, t) {   // lo que alumbran de noche: entra en el mapa de luces de cdNoche
   L.push([1575, 540, 260, '255,214,150', n * (0.92 + 0.08 * Math.sin(t * 2.2))]); for (const [i, H] of NV_HILOS.entries()) L.push([(H[0] + H[2]) / 2, (H[1] + H[3]) / 2, 170, ['255,170,150', '255,226,160', '170,235,190'][i % 3], n * 0.7]);
 }
@@ -35,7 +35,14 @@ function nvArbolLuz(g, x, y, t, al) {   // va después de la noche: es luz
   const e = 0.75 + 0.25 * Math.sin(t * 2.2); g.globalAlpha = 0.55 * e * al; g.drawImage(cdSoft('255,214,110'), x - 62, y - 62, 124, 124); g.globalAlpha = 0.5 * e * al; g.translate(x, y); g.rotate(t * 0.12); g.fillStyle = 'rgba(255,240,190,.8)'; for (let i = 0; i < 4; i++) { g.rotate(TAU / 8 + (i % 2) * 0.0); const L = i % 2 ? 30 : 52; g.beginPath(); g.moveTo(-L, 0); g.quadraticCurveTo(0, -1.8, L, 0); g.quadraticCurveTo(0, 1.8, -L, 0); g.fill(); } g.restore();
 }
 const nvPunto = ([x0, y0, x1, y1], u, t, i) => { const c = 4 * u * (1 - u), v = Math.sin(t * 0.9 + i * 1.3 + u * 2) * 2.4 * c, ho = Math.abs(x1 - x0) > Math.abs(y1 - y0); return [x0 + (x1 - x0) * u + (ho ? 0 : 20 * c + v), y0 + (y1 - y0) * u + (ho ? 24 * c + v : 0)]; };   // la catenaria, vista desde arriba con la misma inclinación que las sombras
+function nvPostes(g) {   // bastones de caramelo de los que cuelgan las guirnaldas (arte/bastones.py): el pie, en [x, y]; el gancho mira al cable
+  const im = artGet('navidad-poste'); if (!im) return; for (const H of NV_HILOS) for (const [x, y, s] of [H[5], H[6]]) {
+    if (!cdSee(x, y, 70)) continue; g.globalAlpha = 0.5; g.drawImage(cdSoft('10,8,24'), x - 14, y - 12, 46, 40); g.globalAlpha = 0.2; g.strokeStyle = '#120c20'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(x + 4, y + 3); g.lineTo(x + 24 + s * 2, y + 12); g.quadraticCurveTo(x + 40, y + 16, x + 28 + s * 16, y + 24); g.stroke(); g.globalAlpha = 1;
+    g.save(); g.translate(x, y); g.scale(s, 1); g.drawImage(im, -31, -46.5, 62, 62); g.restore();
+  }
+}
 function nvHilos(g, t) {   // el cable y su sombra, con una corona o unas campanas colgando del centro
+  nvPostes(g);
   for (const [i, H] of NV_HILOS.entries()) {
     if (!cdSee((H[0] + H[2]) / 2, (H[1] + H[3]) / 2, 240)) continue; const L = [...Array(17)].map((_, k) => nvPunto(H, k / 16, t, i)), m = nvPunto(H, 0.5, t, i), ln = (dx, dy) => { g.beginPath(); L.forEach(([x, y], k) => g[k ? 'lineTo' : 'moveTo'](x + dx, y + dy)); g.stroke(); };
     g.lineCap = g.lineJoin = 'round'; g.globalAlpha = 0.22; g.strokeStyle = '#120c20'; g.lineWidth = 3; ln(20, 27); g.globalAlpha = 0.3; g.drawImage(cdSoft('10,8,24'), m[0] - 12, m[1] - 2, 64, 60);

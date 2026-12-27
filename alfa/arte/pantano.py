@@ -23,6 +23,7 @@ def _mancha():
     from scipy.ndimage import map_coordinates
     q = np.arange(-40, 3241, 8.); X, Y = np.meshgrid(q, q); NO = unary_union([ORO.buffer(36)]+CH+[RIO, ENL]+[Point(a, b).buffer(r*.94) for a, b, r in SITIOS]); d = shapely.distance(NO, shapely.points(X, Y))
     n = fnoise(X, Y, .0056, 88, 3)+.22*fnoise(X, Y, .024, 89, 2)-.03; w = np.clip(n/.3, -1, 1)*1.-np.clip(1-(d-16)/60, 0, 1)*1.4; w[(X < 26) | (Y < 26) | (X > 3174) | (Y > 3174)] = -1   # >0 dentro
+    for a, b, r, k in ((1672, 78, 52, 1.7), (1892, 236, 62, 1.7), (1880, 60, 40, 1.1), (1705, 262, 40, 1.2)): w = w-k*np.exp(-((X-a)**2+(Y-b)**2)/r**2)   # la charca del norte, con forma de riñón y no de cuadro
     return lambda A, B_: map_coordinates(w, [(np.ravel(B_)+40)/8, (np.ravel(A)+40)/8], order=1, mode='nearest').reshape(np.shape(A))
 MAN = _mancha()
 def hf2(X, Y):

@@ -192,11 +192,18 @@ def arroyo():   # arroyo helado que nace del estanque rojo y baja al sur: placa 
 def lenadores():   # campamento de leñadores: tienda de pieles, troncos apilados, sierra de banco, tocones con el hacha clavada, trineo y lumbre
     x, y = LEN; tienda(x-96, y-70, 126, 112, .5, '#a8794a', '#f3ead6', 58, tipo='cono'); monton(x-120, y-78, 26, gz(x, y)+44, .3); tienda(x+110, y-86, 112, 90, 2.5, '#8a3a34', '#f3ead6', 54, tipo='lisa'); fogata(x+4, y+4, 20)
     for a in (.3, 1.57, 2.84): X, Y = x+4+math.cos(a)*62, y+4+math.sin(a)*52; B(wood(), True).add(tr(tr(tr(cyl(10, 58, 12, 1), 0, 0, 0, tilt=('Y', math.pi/2)), -29, 0, 0), X, Y, gz(X, Y)+8, rot=a+math.pi/2), '#7a5638'); solcaja(X, Y, 58, 20, a+math.pi/2, 0)
-    def pila():
-        for f, n in enumerate((6, 5, 4)):
-            for i in range(n): B(corteza(), True).add(tr(tr(cyl(10.5, 118, 12, .8), 0, 0, 0, tilt=('X', math.pi/2)), (i-(n-1)/2)*21.6, 59+RNG.uniform(-3, 3), 10+f*18), pick(['#6b4a30', '#7a5638'], .06)); [B(wood()).add(tr(tr(cyl(9.2, 1.4, 14, .2), 0, 0, 0, tilt=('X', math.pi/2)), (i-(n-1)/2)*21.6, q*60, 10+f*18), pick(['#d8b27a', '#c99b60'], .05)) for q in (-1, 1)]
-        monton(-6, -18, 30, 52, .3); monton(16, 26, 22, 50, .3)
-    for a, b, ro in [(-160, 78, .25), (150, 96, 1.35)]: grupo(pila, x+a, y+b, gz(x+a, y+b)-2, ro); solcaja(x+a, y+b, 134, 124, ro)
+    def pila():   # troncos en pirámide entre estacas, de largos desiguales, con los cortes claros a la vista, soga y nieve en lo alto
+        for f, n in enumerate((6, 5, 4, 3, 2)):
+            for i in range(n):
+                q0, l, r_ = RNG.uniform(-11, 11), RNG.uniform(108, 136)-f*3, RNG.uniform(9.4, 11.4); X_ = (i-(n-1)/2)*21.4; Z_ = 10+f*17.6; dz = RNG.uniform(-.045, .045)
+                B(corteza(), True).add(tr(tr(cyl(r_, l, 14, .8), 0, 0, 0, tilt=('X', math.pi/2+dz)), X_, l/2+q0, Z_), pick([['#5a3d28', '#6b4a30'], ['#6b4a30', '#7a5638'], ['#7a5638', '#8a6442'], ['#8a6442', '#9a7450'], ['#9a7450', '#a8825c']][f], .07))
+                for q in (-1, 1): B(wood()).add(tr(tr(cyl(r_*.93, 2.4, 16, .3), 0, 0, 0, tilt=('X', math.pi/2)), X_, q0+q*l/2+1.2, Z_-q*l/2*dz), pick(['#e8c690', '#d8b27a'], .04)); B(wood()).add(tr(tr(cyl(r_*.5, 3, 12, .3), 0, 0, 0, tilt=('X', math.pi/2)), X_, q0+q*l/2+1.5, Z_-q*l/2*dz), '#c0905a')
+                if f > 1 and RNG.random() < .5: B(corteza(), True).add(tr(tr(cyl(3.6, 13, 8, .8), tilt=('X', .5)), X_, q0+RNG.uniform(-30, 30), Z_+r_-3), '#6b4a30')
+        for q in (-1, 1):
+            for h in (-36, 36): B(wood(), True).add(tr(lathe([(5, -4), (5, 62), (4, 70), (.3, 74)], 9), q*69, h, 0), '#a5794c')
+            B(cloth(), True).add(tube([(-70, q*36, 30), (-46, q*36, 62), (-15, q*36, 95), (15, q*36, 95), (46, q*36, 62), (70, q*36, 30)], 2.4, 7), '#d9c08c')
+        monton(-3, -26, 17, 88, .34); monton(4, 14, 13, 90, .34); monton(-38, 30, 12, 60, .3); monton(40, -8, 13, 60, .3)
+    for a, b, ro, n_ in [(-160, 78, .25, 472), (150, 96, 1.35, 480)]: e0, e1 = RNG.getstate(), NR.bit_generator.state; grupo(pila, x+a, y+b, gz(x+a, y+b)-2, ro); RNG.setstate(e0); NR.bit_generator.state = e1; [RNG.getrandbits(32) for _ in range(n_)]; solcaja(x+a, y+b, 134, 124, ro)   # (gasta el mismo azar que antes)
     for a, b, r in [(-40, 118, 19), (34, 140, 15), (86, 28, 17), (-190, -20, 14)]: toc_(x+a, y+b, r)
     X, Y = x-40, y+118; z = gz(X, Y)+14; B(wood(), True).add(tube([(X+2, Y, z+3), (X+34, Y-12, z+24)], 2.4, 8), '#c99b60'); B(metal()).add(tr(prism(Polygon([(-8, -5), (8, -8), (8, 8), (-8, 4)]), -2, 2, .6), X+2, Y, z+4, rot=-.36), '#b9c3cf')
     for i in range(70): a, d = RNG.uniform(0, TAU), RNG.uniform(16, 52); X, Y = x-40+math.cos(a)*d, y+118+math.sin(a)*d*.8; B(wood()).add(tr(cbox(RNG.uniform(3, 7), 2.4, 1.4, .3), X, Y, gz(X, Y)+.6, rot=a*3), pick(['#e0bd86', '#c99b60'], .06))
@@ -295,7 +302,12 @@ def mamut():   # mamut dormido en su bloque de hielo a medio descubrir: andamio,
     def ma():   # de lado sobre el hielo, mirando a la izquierda
         for px, py, pz, a, b, c in ((18, -6, 26, 78, 50, 34), (-44, -18, 32, 40, 38, 33), (70, 4, 20, 38, 40, 28)): q = ball(1, 26); B(pe, True).add(tr((q[0]*np.array([a, b, c]), q[1]), px, py, pz), pick(c0, .04))
         q = ball(1, 24); B(pe, True).add(tr((q[0]*np.array([34, 31, 28]), q[1]), -88, -4, 30), '#8a5a38'); B(pe, True).add(tr((q[0]*np.array([19, 17, 15]), q[1]), -92, -20, 50), '#5f3b24')
-        for a, b in ((-40, 34), (-14, 42), (62, 40), (88, 32)): B(pe, True).add(tube([(a, b-12, 16), (a-6, b+22, 12), (a-10, b+44, 9)], 15, 14, 12), pick(c0, .04)); [B(gloss(), True).add(tr(ball(3.6, 8), a-10+k*7, b+56, 9), '#d9ceb8') for k in (-1, 0, 1)]
+        for a, b, d_, r_ in ((-44, 32, -26, 16), (-12, 42, -12, 17), (60, 40, 10, 17), (90, 30, 24, 16)):   # patas dobladas de dormir: muslo ancho, rodilla, pie redondo con uñas y calzas de lana
+            P_ = [(a, b-16, 18), (a+d_*.1, b+14, 15), (a+d_*.7, b+30, 11), (a+d_*1.15, b+38, 9)]; R_ = [r_+5, r_+1, r_-2, r_-3]; c_ = pick(c0, .04); [B(pe, True).add(tube([P_[e], P_[e+1]], R_[e], 14, R_[e+1]), c_) for e in range(3)]; [B(pe, True).add(tr(ball(R_[e], 14), *P_[e]), c_) for e in (1, 2)]; fx, fy = P_[-1][:2]; q = ball(1, 18); B(pe, True).add(tr((q[0]*np.array([r_+1, r_-1, 10]), q[1]), fx, fy, 9), '#5a3a26'); an = math.atan2(8, d_*.45)
+            [B(gloss(), True).add(tr((ball(1, 10)[0]*np.array([4.6, 3.8, 4]), ball(1, 10)[1]), fx+math.cos(an+k*.42)*(r_-1), fy+math.sin(an+k*.42)*(r_-3), 8), '#e6dcc6') for k in (-1.5, -.5, .5, 1.5)]
+            for _ in range(110):
+                t = RNG.random(); e = min(2, int(t*3)); t = t*3-e; cx, cy, cz = [P_[e][w]+(P_[e+1][w]-P_[e][w])*t for w in range(3)]; rr = R_[e]+(R_[e+1]-R_[e])*t; o = RNG.uniform(-1, 1); h = cz+rr*math.sqrt(1-o*o*.98); u = 1.45+RNG.uniform(-.5, .5)+d_*-.02; dx, dy = P_[e+1][0]-P_[e][0], P_[e+1][1]-P_[e][1]; L_ = math.hypot(dx, dy); px, py = cx-dy/L_*o*rr, cy+dx/L_*o*rr; l = RNG.uniform(7, 13)
+                B(pe, True).add(tube([(px, py, h-1), (px+math.cos(u)*l*.55, py+math.sin(u)*l*.55, h+1.6), (px+math.cos(u)*l, py+math.sin(u)*l, h-3)], 2.2, 5, .3), pick(['#9a6a46', '#6a422a', '#a87850', '#7a4e30'], .06))
         B(pe, True).add(tube(cur([(-108, 6, 30), (-134, 22, 22), (-140, 50, 14), (-120, 66, 10), (-104, 54, 10)]), 13, 13, 5), '#7a4e30'); [B(gloss(), True).add(tube(cur([(-108, 8+q*13, 32), (-146, 24+q*17, 34), (-172, 8+q*20, 40), (-168, -22+q*18, 44)]), 7.4, 12, 1.4), '#f3e8d0') for q in (-1, 1)]; q = ball(1, 18); B(pe, True).add(tr((q[0]*np.array([15, 24, 6]), q[1]), -70, -4, 54, rot=.5), '#6a422a'); B(gloss(), True).add(tube([(-104, 8, 50), (-99, 10, 52), (-95, 8, 51)], 1.4, 6), '#1c1210')
         EL = [((18, -6, 26), (78, 50, 34)), ((-44, -18, 32), (40, 38, 33)), ((70, 4, 20), (38, 40, 28)), ((-88, -4, 30), (34, 31, 28)), ((-92, -20, 50), (19, 17, 15))]   # lana: mechones largos que caen hacia la panza
         for i in range(1500):

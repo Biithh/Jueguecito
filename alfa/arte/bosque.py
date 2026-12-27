@@ -291,7 +291,11 @@ def arbolado():
         elif k < .955: [seta(x+RNG.uniform(-18, 18), y+RNG.uniform(-14, 14), RNG.uniform(5, 11), RNG.choice(['#d8433f', '#e8b05a', '#f0d8b8', '#a56ad8'])) for _ in range(3)] if False else [mini(x+RNG.uniform(-18, 18), y+RNG.uniform(-14, 14), RNG.uniform(5, 10)) for _ in range(4)]
         else:
             a = RNG.uniform(0, 3); L = RNG.uniform(46, 80); r = RNG.uniform(11, 16); B(mat('corteza', .95, noise=.35, nscale=5, bump=.9, bscale=40, ao=.75), True).add(tr(tube([(-L, 0, r*.8), (0, 3, r*.85), (L, 0, r*.7)], r, 14, r*.8), x, y, z, rot=a), pick(['#6b5034', '#7d6040'])); [B(wood()).add(tr(tr(tr(cyl(r*.84, 1.6, 14, .3), 0, 0, 0, tilt=('Y', math.pi/2)), q*L, 0, r*.76), x, y, z, rot=a), '#d0a56c') for q in (-1, 1)]; t = NR.uniform(-L*.8, L*.8, 12); matas(x+t*math.cos(a), y+t*math.sin(a), 8, MUSGO, alto=3); solcaja(x, y, L*2, r*2, a, 0)
-def mini(x, y, r): z = gz(x, y); c = RNG.choice(['#d8433f', '#e8b05a', '#f0d8b8', '#a56ad8']); B(mat('pie', .8, noise=.1), True).add(tr(lathe([(r*.4, 0), (r*.3, r*1.2)], 10), x, y, z), '#f1e4cc'); B(gloss(), True).add(tr(lathe([(r, r), (r*.93, r*1.35), (r*.55, r*1.75), (.4, r*1.9)], 18), x, y, z), c)
+def mini(x, y, r): z = gz(x, y); c = RNG.choice(['#d8433f', '#e8b05a', '#f0d8b8', '#a56ad8']); B(mat('pie', .8, noise=.1), True).add(tr(lathe([(r*.4, 0), (r*.3, r*1.2)], 10), x, y, z), '#f1e4cc'); B(gloss(), True).add(tr(lathe([(r*.5, r*.95), (r*1.05, r*.8), (r*1.14, r*.98), (r*1.02, r*1.3), (r*.62, r*1.58), (.4, r*1.7)], 22), x+r*.1, y+r*.08, z), c); dibuja_mini(x+r*.1, y+r*.08, z, r, c)
+def dibuja_mini(x, y, z, r, c):   # sombrero con centro tostado, motas en corro y borde claro: que se lea seta desde arriba y no bola (no gasta azar)
+    k = int(abs(x*3+y)) % 7; B(cloth(), True).add(tr(lathe([(r*.5, r*1.63), (r*.3, r*1.72), (.3, r*1.76)], 16), x, y, z), mix(c, '#4a1c10', .35)); B(cloth(), True).add(tr(torus(r*1.1, r*.09, 24, 6), x, y, z+r*.92), mix(c, '#fff3dc', .6))
+    for n, d, w in ((5, .5, .17), (8, .84, .12)):
+        for i in range(n): a = (i+k*.3+(k*i*i % 3)*.12)*TAU/n; h = 1.6-.62*d*d; q = ball(1, 10); B(cloth(), True).add(tr((q[0]*np.array([r*w, r*w*.85, r*.07]), q[1]), x+math.cos(a)*r*d, y+math.sin(a)*r*d, z+r*h, rot=a), '#fff6e6')
 def suelo_():
     CAM = unary_union(M.CAM); shapely.prepare(CAM)
     def cf(X, Y, Z):
@@ -304,6 +308,13 @@ def suelo_():
     X, Y = NR.uniform(0, 3200, 26000), NR.uniform(0, 3200, 26000); k = (fnoise(X, Y, .0018, 9, 2) < -.1) & libre(L_, X, Y); matas(X[k], Y[k], 7, ['#d98a2f', '#c8602a', '#e8b83f', '#a8452a'], k=2, alto=.3)   # hojas caídas en la zona de otoño
     seed(9)
     for x, y in dispersa(A_.difference(Q.buffer(24)), 150, 74, 8): flores(x, y, RNG.randint(6, 14), 20, RNG.choice([['#ffffff', '#fff3c4'], ['#9fb8ff', '#d5e0ff'], ['#ffd35c', '#fff0b8'], ['#ff9cc0', '#ffd8e6'], ['#b58cff', '#e2d2ff']]), libre=L_)
+def remate():   # (lo último, para no mover el azar de nadie) hierba que se mete entre las losas del ajedrez y los surcos del huerto: así el claro no acaba en línea recta
+    seed(414); x, y = AJE; q = 37; W = q*4; R_ = .12; rt = lambda a, b: (x+a*math.cos(R_)-b*math.sin(R_), y+a*math.sin(R_)+b*math.cos(R_)); T = []; G = ('#447f35', '#86bd4e', '#356a2c')
+    for i in range(8):
+        for j in range(8):
+            if (i, j) not in ((0, 7), (7, 1), (4, 7)): p = rt((i-3.5)*q, (j-3.5)*q); T.append(shapely.affinity.rotate(sbox(p[0]-q/2+2, p[1]-q/2+2, p[0]+q/2-2, p[1]+q/2-2), math.degrees(R_)))
+    g = shapely.affinity.rotate(sbox(x-196, y-196, x+196, y+196), 6.9).difference(unary_union(T)).difference(unary_union(M.CAM).buffer(3)); briznas(g, .085, G, (5, 11)); cj = g.difference(shapely.affinity.rotate(sbox(x-150, y-150, x+150, y+150), 6.9)); X, Y = pts_in(cj, 170); matas(X, Y, 11, ['#5f9a3a', '#86bd4e', '#3f7a34'], k=8, alto=.9)
+    h = irreg(sbox(548, 1758, 782, 1932), -10, 12, 6, 26); S_ = unary_union([sbox(586, 1802+j*34, 738, 1822+j*34) for j in range(3)]); briznas(h.difference(S_), .08, G, (4, 9)); X, Y = pts_in(h.difference(S_.buffer(4)), 40); matas(X[9:], Y[9:], 9, ['#5f9a3a', '#86bd4e', '#3f7a34'], k=7, alto=.8); matas(X[:9], Y[:9], 7, ['#5f9a3a', '#86bd4e'], ['#fff3c4', '#ffffff'], k=6, alto=.8)
 # ---------------------------------------------------------------- piezas: copas, la del roble, la noria y los animales
 VER = [('#1f4f2a', '#2f7238', '#4f9a45', '#8cc860'), ('#2f6a2a', '#4a8f36', '#76b848', '#b8e070'), ('#4f7a24', '#7aa634', '#a8cc48', '#dcee88'), ('#8a4a1c', '#c8782a', '#e8a63c', '#ffdc80')]
 def elip(x, y, z, a, b, c, col, m=None, rot=0): q = ball(1, 24); B(m or mat('pelo', .85), True).add(tr((q[0]*np.array([a, b, c]), q[1]), x, y, z, rot=rot), col)
@@ -338,4 +349,4 @@ def piezas(out):
 def copon(out):   # la copa del roble milenario
     seed(77); BL = [(0, -10, 150, 150), (-150, -40, 110, 118), (150, -60, 115, 120), (-70, -170, 110, 112), (90, -180, 105, 108), (-130, 110, 90, 104), (130, 100, 95, 106), (0, 165, 80, 96), (-215, 60, 70, 74), (222, 40, 70, 76), (-190, -150, 70, 76), (205, -160, 70, 74)]
     bush(330, 330, 100, 0, cols=VER[0], leafs=10, dens=.055, blobs=BL); [bush(330+a, 330+b, r, z, cols=VER[1], leafs=9, dens=.06) for a, b, z, r in ((-40, -60, 262, 60), (100, -100, 205, 50), (-150, -70, 196, 46), (60, 70, 225, 52), (-90, 90, 160, 44))]; shoot(out, 0, 0, 660, 660, 1.3, 40, alpha=True)
-if __name__ == '__main__': correr('bosque', [senderos, rio, santuario, aserradero, piedras, aldea, roble, torre, estanque, rincones, arbolado, suelo_], {'piezas': piezas, 'copon': copon})
+if __name__ == '__main__': correr('bosque', [senderos, rio, santuario, aserradero, piedras, aldea, roble, torre, estanque, rincones, arbolado, suelo_, remate], {'piezas': piezas, 'copon': copon})
