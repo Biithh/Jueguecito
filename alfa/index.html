@@ -138,25 +138,31 @@
 <div class="overlay" id="options">
   <h2>Opciones</h2>
   <div class="opts">
+    <section><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2v5.6h3.8L12 19V5L6.8 9.2z"/><path class="t" d="M15.2 8.6a4.8 4.8 0 0 1 0 6.8M17.8 5.8a8.8 8.8 0 0 1 0 12.4"/></svg>Sonido</h3>
     <label>Volumen de los efectos <input type="range" id="optVol" min="0" max="100"></label>
     <label>Sonido ambiente <input type="range" id="optAmb" min="0" max="100"></label>
     <label>Estilo de sonido <select id="optSnd"><option value="nuevo">Con cuerpo</option><option value="clasico">Clásico</option></select></label>
     <label>Voces de los personajes <select id="optVoices"><option value="1">Sí</option><option value="0">No</option></select></label>
+    </section>
+    <section><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path class="t" d="M2.5 12S6 5.6 12 5.6 21.5 12 21.5 12 18 18.4 12 18.4 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.300"/></svg>Imagen</h3>
     <label>Temblor de pantalla <select id="optShake"><option value="1">Sí</option><option value="0">No</option></select></label>
     <label>Números de daño <select id="optNums"><option value="all">Todos</option><option value="crit">Solo críticos</option><option value="none">Ninguno</option></select></label>
-    <label>Dificultad <select id="optDiff"><option value="facil">Fácil (×0,7 monedas)</option><option value="normal">Normal</option><option value="dificil">Difícil (×1,5 monedas)</option></select></label>
     <label>Efectos (partículas) <select id="optFx"><option value="alto">Todos</option><option value="bajo">Reducidos (va más fluido)</option></select></label>
     <label>Oscuridad del mapa <select id="optDark"><option value="1">Normal</option><option value="0.5">Suave</option><option value="0">Sin oscuridad</option></select></label>
-  </div>
-  <div class="btns" style="margin-top:6px">
+    </section>
+    <section><h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.200l7.600 2.800v6.200c0 4.800-3 8.400-7.600 10.600-4.600-2.200-7.600-5.800-7.600-10.600V5z"/></svg>Partida</h3>
+    <label>Dificultad <select id="optDiff"><option value="facil">Fácil (×0,7 monedas)</option><option value="normal">Normal</option><option value="dificil">Difícil (×1,5 monedas)</option></select></label>
+  <div class="btns">
     <button class="btn" id="btnExport">Exportar mi partida</button>
     <button class="btn" id="btnImport">Importar partida</button>
     <button class="btn" id="btnTuto">Repetir tutorial</button>
     <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
   </div>
   <div class="help" id="saveMsg" style="min-height:20px">Guarda tus monedas, personajes y logros en un archivo para llevarlos a otro navegador u ordenador.</div>
+    </section>
+  </div>
   <div class="help" style="opacity:.6;font-size:11px">Siluetas de los iconos de técnicas: game-icons.net (Lorc, Delapouite y colaboradores), licencia CC BY 3.0, con cambios.</div>
-  <button class="btn" id="btnOptBack">Volver</button>
+    <button class="btn" id="btnOptBack">Volver</button>
 </div>
 
 <div class="overlay" id="pause">
