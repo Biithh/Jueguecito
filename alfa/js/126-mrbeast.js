@@ -167,9 +167,10 @@ function mbCheque(g, x, y, s, al, som) {   // cheque gigante visto desde arriba
   const im = artGet('fx-cheque'); if (im) { const so = efHoja('fx-cheque', '#000000', 256, 124), W = 214 * s, H = W * 248 / 512; g.save(); if (so) { const z = som || 0, q = Math.min(1, z / 34), X = x + 7 + z * 0.3, Y = y + 11 + z; if (q < 1) { g.globalAlpha = al * 0.34 * (1 - q); g.drawImage(so, X - W / 2, Y - H / 2, W, H); } if (q > 0) { const n = cdSoft('0,0,0'); g.globalAlpha = al * 0.34 * q; for (const o of [-0.24, 0, 0.24]) g.drawImage(n, X + o * W - W * 0.42, Y - H * 0.85, W * 0.84, H * 1.7); }   // cerca del suelo la sombra es nítida; en lo alto se difumina
     } g.globalAlpha = al;
     // papel grande: se comba y ondea al caer, y al posarse solo respira por las esquinas
-    const N = 22, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, amp = (4 + Math.min(1, (som || 0) / 90) * 15) * s, wt = game.t * 7;
+    const N = OPT.fx === 'bajo' ? 22 : 54, iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height, amp = (4 + Math.min(1, (som || 0) / 90) * 15) * s, wt = game.t * 7;
     const F = u => Math.sin(u * 5.2 - wt) * amp * (0.35 + Math.abs(u - 0.5) * 1.3);
-    for (let i = 0; i < N; i++) { const u = i / N, w1 = W / N, y0 = F(u), l = Math.cos(u * 5.2 - wt), sx = x - W / 2 + i * w1; g.save(); g.transform(1, (F(u + 1 / N) - y0) / w1, 0, 1, sx, y - H / 2 + y0); g.drawImage(im, u * iw, 0, iw / N, ih, 0, 0, w1 + 0.6, H); g.fillStyle = l > 0 ? `rgba(255,255,255,${0.2 * l})` : `rgba(20,40,30,${-0.24 * l})`; g.fillRect(0, 0, w1 + 0.1, H); g.restore(); }
+    for (let i = 0; i < N; i++) { const u = i / N, w1 = W / N, y0 = F(u), sx = x - W / 2 + i * w1; g.save(); g.transform(1, (F(u + 1 / N) - y0) / w1, 0, 1, sx, y - H / 2 + y0); const m = i < N - 1 ? 0.35 : 0; g.drawImage(im, u * iw, 0, iw / N * (1 + m), ih, 0, 0, w1 * (1 + m), H); g.restore(); }
+    { const X = x - W / 2, Y = y - H / 2, L = g.createLinearGradient(X, 0, X + W, 0); for (let i = 0; i <= 16; i++) { const l = Math.cos(i / 16 * 5.2 - wt); L.addColorStop(i / 16, l > 0 ? `rgba(255,255,255,${0.2 * l})` : `rgba(20,40,30,${-0.24 * l})`); } g.fillStyle = L; g.beginPath(); for (let i = 0; i <= 24; i++) g.lineTo(X + W * i / 24, Y + F(i / 24)); for (let i = 24; i >= 0; i--) g.lineTo(X + W * i / 24, Y + H + F(i / 24)); g.fill(); }   // la sombra de la ola, seguida
     g.restore(); return; }
   g.save(); g.translate(x, y); g.scale(s, s); g.globalAlpha = al;
   g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-92, -36, 196, 84);

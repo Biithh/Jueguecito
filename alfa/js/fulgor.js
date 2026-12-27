@@ -83,7 +83,7 @@ rayo K B KU
 esponja X R RN
 verde E K WE
 furia L U LK
-sonrisa Y D OZ
+sonrisa Y D O
 aura V U VU
 tusk O N GN
 gyro N H UN
@@ -598,7 +598,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        if(t>.02&&t<1)efZarpa(ctx,r*t-l*.62,0,l*.9,-1.15,1.15,2+l*.085,h,o*sin(t*PI)*.75,'#ffffff',.6)   // frente de aire: media luna que se afila en las puntas
      }ctx.restore();break;
    case 'L': // abanico de plumas
-     if(id==='angel'&&ult)break;   // la Valquiria ya abre las suyas
+     if((id==='angel'||id==='peacemaker')&&ult)break;   // la Valquiria abre las suyas y Eagly trae las de verdad
      if(id==='furia'){   // el dragón no tiene plumas: alas de membrana, con dedos y borde festoneado, que se abren de golpe
        const ab=min(1,d*1.5)-.18*max(0,sin(f*9)),L=o*min(1,(1-f)*2.4),R=v*1.02;ctx.save();ctx.rotate(a);ctx.globalCompositeOperation='source-over';
        for(const q of [-1,1]){const D=[],O=[-10,q*R*.1];for(let i=0;i<5;i++){const b=q*(PI/2-.62+i*.46)*(.35+.65*ab),l=R*[.98,1.06,.94,.78,.56][i];D.push([O[0]+cos(b)*l*.72,O[1]+sin(b)*l])}
@@ -662,7 +662,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        if(kind==='P'){
          if(id==='neo'){ctx.globalAlpha=o*.68;ctx.fillStyle=i%2?c:h;ctx.fillRect(-w,0,w*.45,w*3)}else{const q=cdSoft(efRGB(i%2?c:h));ctx.globalAlpha=Math.min(1,o*1.1);ctx.drawImage(q,-w*2.6,-w*.5,w*5.2,w);ctx.drawImage(q,-w*1.2,-w*.16,w*2.4,w*.32)}   // vetas de luz afiladas
        }else{
-         ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;if(id!=='proyector'&&efNaipe(ctx,i%3?5:i%5,0,0,34,0,Math.cos(b*2+f*7),Math.min(1,o*1.2),7)){ctx.restore();continue}   // naipes modelados que voltean
+         ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;if(id==='mrbeast'){ctx.globalAlpha=Math.min(1,o*1.3);mbBill(ctx,0,0,.72+.3*seed(k+i),b*1.3,cos(b*2+f*8));ctx.restore();continue}if(id!=='proyector'&&efNaipe(ctx,i%3?5:i%5,0,0,34,0,Math.cos(b*2+f*7),Math.min(1,o*1.2),7)){ctx.restore();continue}   // naipes modelados que voltean
          path([-8,-13,8,-13,8,13,-8,13,-8,-13]);fill(ink,o*.87);pen(c,2,o);
          path([0,-8,5,0,0,8,-5,0]);fill(h,o)
        }ctx.restore()

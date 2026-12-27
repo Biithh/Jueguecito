@@ -72,7 +72,7 @@ function useUlt() {
   if (id === 'ritmo') {
     luBarrierFx(P); P.amp = 6; for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, P.x, P.y) < 450 * 450) { Q.extraHp = Math.max(Q.extraHp || 0, Math.round(Q.maxHp * 0.75 + 60)); Q.extraMax = Q.extraHp; asP(Q, () => addText(Q.x, Q.y - 40, `+${Q.extraHp} de salud adicional`, '#a3e635', 14, true, 1)); }
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < 300 * 300) { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; stun(e, 1); if (e.type !== 'jefe') for (let k = 0; k < 6; k++) { const nx = e.x + dx / d * 30, ny = e.y + dy / d * 30; if (obstacleAt(nx, ny)) break; e.x = nx; e.y = ny; } }
-    for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 450 - k * 80, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#facc15' : '#a3e635' }); game.shake = 14; game.flash = 0.2;
+    rings.push({ x: P.x, y: P.y, r: 0, max: 450, t: 0, life: 0.6, color: '#facc15' }); game.shake = 14; game.flash = 0.2;
     return;
   }
   if (id === 'escudera') { P.rally = 10; H.buff('Spd', 10); rings.push({ x: P.x, y: P.y, r: 0, max: 400, t: 0, life: 0.6, color: '#fbbf24' }); return; }
@@ -113,7 +113,6 @@ function useUlt() {
     P.giga = { t: 2.5, tick: 0 }; game.shake = 12; sfx('saw'); sfx('beam', 2.5);
   } else if (id === 'caos') {
     explosionAt(P.x, P.y, 380 * P.wDmg, 420, '#ff3a2c'); game.shake = 22; game.flash = 0.3;
-    for (let k = 0; k < 4; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 420 - k * 60, t: 0, life: 0.6 + k * 0.1, color: k % 2 ? '#ffb54a' : '#ef3b30' });
     P.chaosOn = 8; sfx('nuke');
   } else if (id === 'come') {
     const T = 8 * (P.pillLong || 1); P.pill = T; P.eatChain = 0;

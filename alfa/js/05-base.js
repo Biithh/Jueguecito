@@ -879,7 +879,7 @@ function startFusion(A, B) {
   for (const Q of [lead, fol]) { Q.fusKind = kind; Q.fusT = FUS_TIME; Q.fusUsed = false; Q.fusC = -9; Q.fuseAsk = 0; Q.fusLead = Q === lead; Q.fusWith = (Q === lead ? fol : lead).idx; Q.hp = Math.min(Q.maxHp, Q.hp + Q.maxHp * 0.3); }
   fol.x = lead.x; fol.y = lead.y; lead.fx = lead.x; lead.fy = lead.y;
   banner('¡FUSIÓN! ' + FUS_INFO[kind].name, 'Pulsad C los dos a la vez: ' + FUS_INFO[kind].joint); game.flash = 0.5; game.shake = 16;
-  for (let k = 0; k < 3; k++) rings.push({ x: lead.x, y: lead.y, r: 0, max: 220 - k * 50, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#fff' : FUS_INFO[kind].col });
+  for (let k = 0; k < 1; k++) rings.push({ x: lead.x, y: lead.y, r: 0, max: 220 - k * 50, t: 0, life: 0.5 + k * 0.1, color: k % 2 ? '#fff' : FUS_INFO[kind].col });
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, lead.x, lead.y) < 220 * 220) stun(e, 1.2);
   sfx('jackpot');
 }
@@ -913,7 +913,7 @@ function jointAttack(kind) {
   banner('¡' + FUS_INFO[kind].joint.toUpperCase() + '!', FUS_INFO[kind].name); game.flash = 0.5; game.shake = 24; sfx('ult', 'guerrero');
   if (kind === 'gogeta') {   // esfera arcoíris que lo borra todo
     const t = H.aim(520); zones.push({ type: 'stardust', x: P.x, y: P.y, sx: P.x, sy: P.y, tx: t.x, ty: t.y, r: 30, t: 0, life: 0.7 });
-    later(0.7, () => { explosionAt(t.x, t.y, 1100 * P.wDmg, 420, '#a78bfa'); for (let k = 0; k < 6; k++) rings.push({ x: t.x, y: t.y, r: 0, max: 420 - k * 50, t: 0, life: 0.6 + k * 0.08, color: ['#f87171', '#fb923c', '#fde047', '#4ade80', '#60a5fa', '#c084fc'][k] }); game.shake = 30; game.flash = 0.6; });
+    later(0.7, () => { explosionAt(t.x, t.y, 1100 * P.wDmg, 420, '#a78bfa'); for (let k = 0; k < 6; k += 3) rings.push({ x: t.x, y: t.y, r: 0, max: 420 - k * 50, t: 0, life: 0.6 + k * 0.08, color: ['#f87171', '#fb923c', '#fde047', '#4ade80', '#60a5fa', '#c084fc'][k] }); game.shake = 30; game.flash = 0.6; });
   } else if (kind === 'vegito') {
     P.breath = { phase: 'charge', t: 0.7, total: 0.7, fireT: 3.2, ang: P.angle, tick: 0, len: 0, mult: 4.5, wide: 4.8, pal: 'blue', maxLen: 2400 };
   } else if (kind === 'jakefinn') {

@@ -924,7 +924,7 @@ function thanosTick(dt) {
     if (st.taken || d2(st.x, st.y, P.x, P.y) > 50 * 50) continue;
     st.taken = true; if (!P.stones.includes(st.k)) P.stones.push(st.k);
     const S2 = STONES[st.k]; banner(`¡Gema del ${S2.name}!`, S2.desc + ` · ${P.stones.length}/6`);
-    for (let k = 0; k < 3; k++) rings.push({ x: P.x, y: P.y, r: 0, max: 140 - k * 30, t: 0, life: 0.6, color: S2.col }); game.flash = 0.2; sfx('jackpot');
+    rings.push({ x: P.x, y: P.y, r: 0, max: 140, t: 0, life: 0.6, color: S2.col }); game.flash = 0.2; sfx('jackpot');
     if (P.stones.length === 6) addText(P.x, P.y - 70, '¡Las 6 gemas! La ulti es el chasquido', '#fde68a', 18, true, 2);
   }
 }
@@ -962,7 +962,7 @@ function gyroAbility() {
   for (let k = 0; k < 3; k++) later(0.15 + k * 0.35, () => {
     const R = 110 + k * 45;
     for (const e of enemies) if (!e.dead && d2(e.x, e.y, x, y) < (R + e.r) ** 2) { damageEnemy(e, 38 * P.wDmg); stun(e, 0.6 * (P.spinStun || 1)); }
-    for (let j = 0; j < 2; j++) rings.push({ x, y, r: 0, max: R - j * 18, t: 0, life: 0.45, color: j ? '#bbf7d0' : '#4ade80' }); game.shake = Math.max(game.shake, 4); sfx('boom');
+    rings.push({ x, y, r: 0, max: R, t: 0, life: 0.45, color: '#4ade80' }); game.shake = Math.max(game.shake, 4); sfx('boom');
   });
   markers.push({ x, y, t: 0, life: 0.15, r: 30, color: '#4ade80', coin: false }); sfx('throw');
 }
