@@ -109,7 +109,7 @@ function drawMikuAir(cx, cy) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 117) continue;   // solo las 'mu…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'munote') { g.globalAlpha = Math.min(1, f * 6, (1 - f) * 2.5); efNota(g, x + Math.sin(o.t * 6) * 4, y - f * 26 - 5, 9 * Math.min(1, f * 8), o.pink ? `rgb(${MU_P})` : `rgb(${MU_T})`, o.s === '♫', Math.sin(o.t * 5 + x * 0.1) * 0.3); }
-    else if (o.k === 'muleaf') { g.save(); g.translate(x, y); g.rotate(o.rot); g.globalAlpha = Math.min(1, (1 - f) * 3); g.fillStyle = '#22c55e'; g.beginPath(); g.ellipse(0, 0, 7, 2.5, 0, 0, TAU); g.fill(); g.restore(); }
+    else if (o.k === 'muleaf') { efHojilla(g, x, y, 21, Math.round(o.rot * 9), 3, '#35c25e', game.t, Math.min(1, (1 - f) * 3)); g.globalAlpha = 1; }
     else if (o.k === 'mustar') { g.globalAlpha = 1 - f; for (let i = 0; i < 3; i++) { const a = o.t * 8 + i * TAU / 3; efNota(g, x + Math.cos(a) * 15, y - 14 + Math.sin(a) * 6, 6, i % 2 ? `rgb(${MU_P})` : `rgb(${MU_T})`, i % 2); } }
     else if (o.k === 'muclef') { const sc = rkBack(Math.min(1, f * 4)); g.save(); g.translate(x, y - f * 20); g.scale(sc, sc); g.globalAlpha = 1 - f * f; g.font = '900 30px Segoe UI Symbol, serif'; g.textAlign = 'center'; g.lineWidth = 4; g.strokeStyle = '#042f2e'; g.strokeText('𝄞', 0, 0); g.fillStyle = `rgb(${MU_W})`; g.fillText('𝄞', 0, 0); g.restore(); }
   }

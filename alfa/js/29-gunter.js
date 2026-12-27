@@ -24,8 +24,9 @@ function drawGuEgg(z, cx, cy) {
   g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x + 3, y + 12, 17, 7, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
   g.save(); g.translate(x, y + 6); g.rotate(wob); g.scale(sc, sc);
   const eg = g.createRadialGradient(-4, -10, 1, 0, -6, 15); eg.addColorStop(0, '#fffbeb'); eg.addColorStop(1, '#fde68a'); g.fillStyle = eg; g.strokeStyle = '#78350f'; g.lineWidth = 1.6;
-  g.beginPath(); g.ellipse(0, -6, 10, 13, 0, 0, TAU); g.fill(); g.stroke();
-  if (f > 0.35) { g.strokeStyle = '#78350f'; g.lineWidth = 1.4; g.beginPath(); const k = Math.min(1, (f - 0.35) / 0.5); g.moveTo(-9, -6); for (let i = 1; i <= 6; i++) g.lineTo(-9 + i * 3 * k, -6 + (i % 2 ? -3 : 2)); g.stroke(); }
+  g.beginPath(); g.moveTo(0, -20); g.bezierCurveTo(7, -20, 10.6, -9, 10.2, -3.6); g.bezierCurveTo(9.6, 4.6, 4.6, 7, 0, 7); g.bezierCurveTo(-4.6, 7, -9.6, 4.6, -10.2, -3.6); g.bezierCurveTo(-10.6, -9, -7, -20, 0, -20); g.closePath(); g.fillStyle = dvBola(0, -5, 13.5, -0.55, -0.83, ['#ffffff', '#fdf3dc', '#e9cf9c', '#b5894a']); g.fill(); g.strokeStyle = '#5b3410'; g.lineWidth = 1.5; g.stroke();
+  g.save(); g.clip(); for (let i = 0; i < 17; i++) { g.fillStyle = i % 3 ? 'rgba(166,112,56,.6)' : 'rgba(120,150,190,.6)'; g.beginPath(); g.ellipse((srnd(i, 641) - 0.5) * 19, -19 + srnd(i, 642) * 26, 0.6 + srnd(i, 643) * 1.1, 0.5 + srnd(i, 644) * 0.9, i, 0, TAU); g.fill(); } g.globalAlpha = 0.75; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(-4, -12, 1.9, 4, 0.5, 0, TAU); g.fill(); g.restore();
+  if (f > 0.35) { g.strokeStyle = '#78350f'; g.lineWidth = 1.4; g.beginPath(); const k = Math.min(1, (f - 0.35) / 0.5); g.moveTo(-9, -6); for (let i = 1; i <= Math.ceil(6 * k); i++) { const m = Math.min(1, 6 * k - i + 1), y0 = i > 1 ? (i % 2 ? 2 : -3) : 0; g.lineTo(-9 + (i - 1 + m) * 3, -6 + y0 + ((i % 2 ? -3 : 2) - y0) * m); } g.stroke(); }
   g.restore();
 }
 

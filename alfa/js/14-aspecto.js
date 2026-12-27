@@ -707,8 +707,7 @@ Object.assign(HEROES, {
         const path = () => { ctx.beginPath(); ctx.moveTo(P0[0], P0[1]); ctx.quadraticCurveTo(C1[0], C1[1], P1[0], P1[1]); ctx.quadraticCurveTo(C2[0], C2[1], P2[0], P2[1]); };
         ctx.lineCap = 'round'; path(); ctx.strokeStyle = '#3f2d12'; ctx.lineWidth = 8.5; ctx.stroke(); path(); ctx.strokeStyle = '#fff1a8'; ctx.lineWidth = 6; ctx.stroke();
         ctx.setLineDash([2.5, 6]); path(); ctx.strokeStyle = '#9c7a3c'; ctx.lineWidth = 6; ctx.stroke(); ctx.setLineDash([]); }
-      hcirc(0, 0, r * 0.95, '#86d39a', '#1f3b2a', 1.5);   // capucha
-      hell(-r * 0.25, r * 0.15, r * 0.62, r * 0.7, 0, '#6fbf83');
+      const [lx, ly] = fqLuz(g); hcirc(0, 0, r * 0.95, dvBola(0, 0, r * 0.95, lx, ly, ['#c4f2cf', '#86d39a', '#4f9464', '#285238']), '#12291b', 1.6);   // capucha
       ctx.strokeStyle = '#1f3b2a'; ctx.lineWidth = 1.6; ctx.beginPath();   // corona dentada alrededor de la capucha
       for (let i = 0; i <= 24; i++) { const a = i / 24 * TAU, rr = r * (i % 2 ? 0.7 : 0.86); i ? ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr) : ctx.moveTo(Math.cos(a) * rr, Math.sin(a) * rr); }
       ctx.stroke(); ctx.fillStyle = '#9aa5a0'; ctx.fillRect(-r * 0.9, -1, r * 0.4, 2); },
@@ -839,7 +838,7 @@ function drawTusk(g) {   // el espíritu Tusk flotando al lado: crece con cada a
 }
 function drawHero(c, x, y, a, o) {
   const H = HEROES[c.hero || c.id], r = c.r, hurt = o.hurtFlash > 0;
-  const g = { c, r, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
+  const g = { c, r, a, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
   const V = vdPose(o), stp = V.S ? vdOnda(V) : Math.sin(V.ph), breath = Math.sin(g.t * 2.6) * (1 - V.m);   // postura del cuerpo (131-vida.js)
   g.V = V; y -= Math.abs(stp) * 1.7 * V.m * (V.S && (V.S.hop || !V.pie) ? 0 : 1 - V.h);   // pequeño rebote en cada paso
   if (o.tend === 2) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); HAND_BUSY = 2; if (c.kind === 'strum') drawGuitar(0, 0, 0, 0); else if (H.weapon) H.weapon(g); HAND_BUSY = 0; ctx.restore(); return; }   // solo el arma, la que se le escapa al caer (158-caida.js)

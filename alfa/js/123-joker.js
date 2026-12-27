@@ -79,16 +79,26 @@ function pzArsene(g, x, y, ang, k, t) {
     g.strokeStyle = `rgb(${PZ_R})`; g.lineWidth = 2.2; g.beginPath(); g.moveTo(-4, 18); g.quadraticCurveTo(-8, 50, -30, 80); g.moveTo(2, 24); g.lineTo(-14, 58); g.stroke();
     g.restore();
   }
-  // cuerpo rojo y negro con las cadenas
-  g.beginPath(); g.ellipse(-4, 0, 20, 24, 0, 0, TAU); g.fillStyle = '#7f1d1d'; g.fill(); g.strokeStyle = '#000'; g.lineWidth = 2; g.stroke();
-  g.fillStyle = '#0b0b0b'; g.beginPath(); g.ellipse(-8, 0, 12, 20, 0, 0, TAU); g.fill();
-  g.strokeStyle = '#9ca3af'; g.lineWidth = 1.5; g.setLineDash([3, 2]); g.beginPath(); g.arc(-4, 0, 22, -1, 1); g.stroke(); g.setLineDash([]);
-  // chistera vista desde arriba: ala ancha, copa y cinta roja
-  hcirc(10, 0, 17, '#0a0a0a', '#000', 2); g.strokeStyle = `rgb(${PZ_R})`; g.lineWidth = 3; efCirc(g, 10, 0, 11); hcirc(10, 0, 9, '#151515');
-  g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(5, -6, 6, 2, -0.5, 0, TAU); g.fill();
-  // ojos amarillos que brillan bajo el ala
-  g.save(); g.globalCompositeOperation = 'lighter'; for (const s of [-1, 1]) g.drawImage(rkGlowSpr('250,204,21'), 24 - 6, s * 6 - 6, 12, 12); g.restore();
-  for (const s of [-1, 1]) hcirc(26, s * 6, 2, '#fde047');
+  // levita de faldones abiertos con el forro rojo, solapas altas, garras y chistera de raso; la luz viene siempre de arriba a la izquierda
+  const cs = Math.cos(ang), sn = Math.sin(ang), lx = -(cs * 0.55 + sn * 0.83), ly = sn * 0.55 - cs * 0.83, w = Math.sin(t * 4) * 3, pol = (P0, c, b, lw) => { g.beginPath(); for (const p of P0) p.length === 2 ? g.lineTo(p[0], p[1]) : g.quadraticCurveTo(p[0], p[1], p[2], p[3]); g.closePath(); if (c) { g.fillStyle = c; g.fill(); } if (b) { g.strokeStyle = b; g.lineWidth = lw || 1.6; g.lineJoin = 'round'; g.stroke(); } };
+  g.save(); g.globalAlpha = 0.4 * k; g.drawImage(cdSoft('0,0,0'), -58, -36, 104, 84); g.restore();
+  for (const q of [-1, 1]) {   // faldones de punta, que ondean
+    pol([[2, q * 4], [-22, q * 4 + w * 0.3], [-58, q * 7 + w], [-49, q * 13 + w], [-54, q * 24 + w * 0.8], [-34, q * 27, -8, q * 23]], '#8e0f1f', '#120307', 2); pol([[2, q * 6], [-22, q * 8 + w * 0.3], [-47, q * 12 + w], [-42, q * 20 + w * 0.8], [-24, q * 23, -6, q * 21]], q * ly < 0 ? '#1b1a22' : '#33323f'); g.strokeStyle = 'rgba(150,150,175,.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(-10, q * 14); g.quadraticCurveTo(-26, q * 15, -43, q * 16 + w); g.stroke();
+  }
+  for (const q of [-1, 1]) {   // brazos: hombrera, manga negra, puño rojo y garra de cuatro uñas
+    g.lineCap = 'round'; g.strokeStyle = '#08070b'; g.lineWidth = 11; g.beginPath(); g.moveTo(-2, q * 21); g.quadraticCurveTo(14, q * 33, 30, q * 25 + w * 0.3); g.stroke(); g.strokeStyle = q * ly < 0 ? '#23222c' : '#444353'; g.lineWidth = 7.5; g.stroke(); g.lineCap = 'butt';
+    for (let i = 0; i < 4; i++) { const a = q * (-0.55 + i * 0.36) - q * 0.25, X = 34, Y = q * 23 + w * 0.3; pol([[X + Math.cos(a - 0.3) * 4, Y + Math.sin(a - 0.3) * 4], [X + Math.cos(a) * 11, Y + Math.sin(a) * 11, X + Math.cos(a - q * 0.3) * 17, Y + Math.sin(a - q * 0.3) * 17], [X + Math.cos(a + 0.3) * 4, Y + Math.sin(a + 0.3) * 4]], '#d8152f', '#26040a', 1.1); }
+    g.beginPath(); g.arc(33, q * 23.5 + w * 0.3, 5.6, 0, TAU); g.fillStyle = dvBola(33, q * 23.5 + w * 0.3, 5.6, lx, ly, ['#ff7a80', '#d8152f', '#8e0f1f', '#4d0610']); g.fill(); g.strokeStyle = '#26040a'; g.lineWidth = 1.3; g.stroke();
+    g.beginPath(); g.ellipse(-3, q * 19, 12, 9, 0, 0, TAU); g.fillStyle = dvBola(-3, q * 19, 12, lx, ly, ['#77758c', '#34323f', '#1b1a22', '#0a090d']); g.fill(); g.strokeStyle = '#050407'; g.lineWidth = 1.7; g.stroke(); g.strokeStyle = '#c99a2e'; g.lineWidth = 1.6; g.beginPath(); g.ellipse(-3, q * 19, 9.4, 6.6, 0, 0.3, 2.8); g.stroke();
+  }
+  g.beginPath(); g.ellipse(-3, 0, 17, 20, 0, 0, TAU); g.fillStyle = dvBola(-3, 0, 20, lx, ly, ['#5d5b70', '#2a2833', '#15141a', '#060508']); g.fill(); g.strokeStyle = '#050407'; g.lineWidth = 1.8; g.stroke();
+  for (const q of [-1, 1]) pol([[-15, q * 2], [-21, q * 17], [-3, q * 15, 14, q * 17], [22, q * 12, 13, q * 6]], q * ly < 0 ? '#a01024' : '#e01c38', '#26040a', 1.5);   // cuello alto, rojo por dentro
+  pol([[14, -4], [27, -7], [24, 0], [27, 7], [14, 4]], '#f3eee6', '#3a2f2a', 1.1);   // chorrera
+  hcirc(6, 0, 18.5, dvBola(6, 0, 18.5, lx, ly, ['#6b697d', '#2b2933', '#141318', '#060508']), '#050407', 1.9); g.save(); g.globalAlpha = 0.6 * k; g.strokeStyle = '#c99a2e'; g.lineWidth = 1.1; efCirc(g, 6, 0, 16.4); g.restore();   // ala
+  const tx = 6 + lx * 2.6, ty = ly * 2.6; hcirc(6 - lx * 0.8, -ly * 0.8, 12.2, 'rgba(0,0,0,.55)'); hcirc(6, 0, 11.8, '#e01c38', '#26040a', 1.4); hcirc(tx, ty, 10.6, dvBola(tx, ty, 10.6, lx, ly, ['#a3a1b8', '#3c3a48', '#1e1d25', '#0b0a0e']), '#050407', 1.2);   // cinta roja y copa, adelantada hacia la luz
+  g.save(); g.globalAlpha = 0.4 * k; g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(tx + lx * 5, ty + ly * 5, 4.6, 1.7, Math.atan2(lx, -ly), 0, TAU); g.fill(); g.restore();
+  for (const q of [-1, 1]) { pol([[19.5, q * 9.6], [28.5, q * 7], [30.5, q * 2.6], [21.5, q * 3.6]], '#ffb02e', '#2a0d02', 1.1); pol([[22, q * 7.8], [28, q * 6], [29, q * 3.6], [23.4, q * 4.6]], '#fff3a6'); }   // antifaz de ojos encendidos
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.55 + 0.25 * Math.sin(t * 9)) * k; for (const q of [-1, 1]) g.drawImage(rkGlowSpr('250,190,21'), 26 - 10, q * 5.5 - 10, 20, 20); g.restore();
   g.restore();
 }
 
