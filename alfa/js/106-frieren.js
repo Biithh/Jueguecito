@@ -227,12 +227,13 @@ aiReg('fr', {
     } else if (k === 'frbeam') {   // Zoltraak concentrado: círculo grande y rayo gordo
       const ux = Math.cos(o.a), uy = Math.sin(o.a), p = rkOut(Math.min(1, f * 5)), L = o.L * p, w = f < 0.2 ? 22 : 22 * (1 - (f - 0.2) / 0.8);
       g.save(); g.translate(x, y); g.rotate(o.a); g.scale(0.35, 1); frCircle(g, 0, 0, 40 * rkBack(Math.min(1, f * 6)), f * 4, 1 - f * 0.7); frCircle(g, -14, 0, 26 * rkBack(Math.min(1, f * 6)), -f * 5, 0.8 * (1 - f), FR_C, true); g.restore();
-      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-      g.globalAlpha = 0.35 * (1 - f); g.strokeStyle = `rgb(${FR_C})`; g.lineWidth = w * 2.2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ux * L, y + uy * L); g.stroke();
-      g.globalAlpha = 0.8 * (1 - f * 0.6); g.strokeStyle = `rgb(${FR_C})`; g.lineWidth = w; g.stroke(); g.globalAlpha = 0.9 * (1 - f * 0.6); g.strokeStyle = '#e0f2fe'; g.lineWidth = w * 0.7; g.stroke();
-      g.globalAlpha = 1 - f; g.strokeStyle = '#ffffff'; g.lineWidth = w * 0.4; g.stroke();
-      Fulgor.beam(x,y,o.a,L,w,1-f,'#55ccff','frieren');
-      if (L>0)       for (let i = 0; i < 4; i++) { const d = ((game.t * 900 + i * 140) % L); efZarpa(g, x + ux * d, y + uy * d, w * 0.8, o.a - 1.35, o.a + 1.35, 3 + w * 0.12, '#bfe9ff', 0.8 * (1 - f)); }   // anillos que corren por el rayo
+      g.save(); g.translate(x, y); g.rotate(o.a); const al = 1 - f, T = game.t, low = OPT.fx === 'bajo', pun = Math.min(L * 0.4, 120), N = low ? 14 : 36;   // la misma lanza de maná del disparo básico, en grande: filo violeta que tiembla, corazón blanco y dos hilos que la trenzan
+      const F = (k, sd) => { g.beginPath(); const h = u => { const X = L * u; return w * k * Math.min(1, 0.45 + X / 46) * (X > L - pun ? Math.pow((L - X) / pun, 0.62) : 1) * (1 + 0.13 * Math.sin(X * 0.045 - T * 46 + sd) + 0.07 * Math.sin(X * 0.11 - T * 71)); }; for (let i = 0; i <= N; i++) g.lineTo(L * i / N, -h(i / N)); for (let i = N; i >= 0; i--) g.lineTo(L * i / N, h(i / N)); g.closePath(); g.fill(); };
+      if (L > 8) { g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.16 * al; g.fillStyle = '#5c48be'; F(1.35, 2); g.globalAlpha = 0.62 * al; F(0.82, 0); g.globalAlpha = al; g.fillStyle = '#b9b2ff'; F(0.6, 1); g.fillStyle = '#ffffff'; F(0.36, 3);
+        g.lineCap = 'round'; for (const q of [-1, 1]) for (const [c, z, A] of [['#5c48be', 3.4, 0.7], ['#efeaff', 1.6, 1]]) { g.globalAlpha = A * al; g.strokeStyle = c; g.lineWidth = z; g.beginPath(); for (let i = 0; i <= N; i++) { const X = L * 0.97 * i / N; g.lineTo(X, q * Math.sin(X * 0.042 - T * 24) * w * Math.min(1, X / 60) * (X > L - pun ? (L - X) / pun : 1)); } g.stroke(); } }
+      g.restore();
+      g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; Fulgor.beam(x,y,o.a,L,w,(1-f)*0.45,'#a99cff','frieren');
+      if (L>0)       for (let i = 0; i < 4; i++) { const d = ((game.t * 900 + i * 140) % L); efZarpa(g, x + ux * d, y + uy * d, w * 1.1, o.a - 1.35, o.a + 1.35, 3 + w * 0.12, '#8d7dea', 0.8 * (1 - f)); }   // anillos que corren por el rayo
     }
   },
 });
