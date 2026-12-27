@@ -1462,11 +1462,23 @@ function efInvisible(g, o, cx, cy) {   // manos de sombra: brotan de su espalda,
   if (!low) for (let i = 0; i < 9; i++) { const w = (o.t * 0.9 + i / 9) % 1, a = srnd(i, 5871) * TAU + w, d = 18 + 46 * w; efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 13 + 12 * w, w, '#2c1150', 0.6 * v * Math.sin(Math.PI * w), i); }
   g.restore();
 }
-function efEmpuje(g, o, cx, cy) {   // empujón invisible: el suelo se hunde bajo quien lo da y un frente de aire arrastra polvo y grava hasta el borde
+function efEmpuje(g, o, cx, cy) {   // empujón de la Fuerza, a ras de suelo: las losas se hunden bajo quien lo da y un frente de aire arrastra polvo hasta el borde (lo que tiembla por encima, en efEmpujeAire)
   const u = o.t / o.life, x = o.x - cx, y = o.y - cy, e = 1 - (1 - Math.min(1, u * 1.5)) ** 3, R = o.R * e, v = 1 - u, low = OPT.fx === 'bajo'; if (x < -o.R - 80 || y < -o.R - 80 || x > VW + o.R + 80 || y > VH + o.R + 80) return;
-  g.save(); efGrietaDe({ c: { id: 'tirano' } }, g, x, y, o.R * 0.5, Math.min(1, v * 2.4), o.sd, Math.min(1, u * 9)); const N = low ? 12 : 30, G = g.createRadialGradient(x, y, R * 0.55, x, y, R + 10); G.addColorStop(0, 'rgba(20,6,10,0)'); G.addColorStop(0.72, `rgba(20,6,10,${0.42 * v})`); G.addColorStop(0.9, `rgba(${o.col},${0.6 * v})`); G.addColorStop(0.97, `rgba(255,236,232,${0.85 * v})`); G.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = G; g.beginPath(); g.arc(x, y, R + 10, 0, TAU); g.fill();
-  for (let i = 0; i < N; i++) { const a = i * TAU / N + srnd(i, 5701 + o.sd) * 0.2, d = R * (0.86 + 0.16 * srnd(i, 5702)); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, o.R * (0.1 + 0.11 * u) * (0.7 + 0.6 * srnd(i, 5703)), u, null, 0.75 * v * Math.min(1, u * 8), i + o.sd); }
-  g.globalCompositeOperation = 'lighter'; for (let i = 0; i < N; i++) { const a = i * TAU / N + srnd(i, 5704 + o.sd) * 0.2, r1 = R * (0.98 - 0.2 * srnd(i, 5705)), r0 = r1 * (0.45 + 0.35 * u), w = 3.2 * v, c = Math.cos(a), s = Math.sin(a), m = r1 * 0.94; g.globalAlpha = 0.75 * v; g.fillStyle = i % 3 ? `rgb(${o.col})` : '#ffeae6'; g.beginPath(); g.moveTo(x + c * r0, y + s * r0); g.lineTo(x + c * m - s * w, y + s * m + c * w); g.lineTo(x + c * r1, y + s * r1); g.lineTo(x + c * m + s * w, y + s * m - c * w); g.fill(); }
+  g.save(); efGrietaDe({ c: { id: 'tirano' } }, g, x, y, o.R * 0.5, Math.min(1, v * 2.4), o.sd, Math.min(1, u * 9)); g.globalAlpha = 0.5 * v; g.drawImage(cdSoft('14,6,12'), x - R * 1.1, y - R * 1.1, R * 2.2, R * 2.2);
+  for (let i = 0, N = low ? 14 : 34; i < N; i++) { const a = i * TAU / N + srnd(i, 5701 + o.sd) * 0.3, d = R * (0.74 + 0.26 * srnd(i, 5702)); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, o.R * (0.1 + 0.13 * u) * (0.6 + 0.8 * srnd(i, 5703)), u, null, 0.62 * v * Math.min(1, u * 8), i + o.sd); }
+  g.restore();
+}
+let efLenteC = null; function efLente(g, x, y, R, w, k) {   // aire comprimido: un anillo (radio R, ancho w) por el que se ve doblado lo que hay debajo, como a través de un cristal grueso; k = cuánto se dobla
+  const c = g.canvas, M = g.getTransform(); if (!c || M.b || M.c || R < 12 || M.a <= 0) return; const B = R + 4, q = Math.min(1.5, M.a), N = Math.ceil(B * 2 * q), n = Math.max(6, Math.min(30, Math.round(w * q / 2)));
+  if (!efLenteC) efLenteC = document.createElement('canvas'); const L = efLenteC, S = Math.ceil(N / 256) * 256; if (L.width < S) L.width = L.height = S; const l = L.getContext('2d'); l.globalCompositeOperation = 'copy';   // el fondo se copia una sola vez
+  try { l.drawImage(c, (x - B) * M.a + M.e, (y - B) * M.d + M.f, B * 2 * M.a, B * 2 * M.d, 0, 0, N, N); } catch (e) { return; }
+  for (let i = 0; i < n; i++) { const r1 = R - w * i / n, r0 = Math.max(0, R - w * (i + 1) / n), s = B * (1 + k * Math.sin(Math.PI * (i + 0.5) / n) ** 2); g.save(); g.beginPath(); g.arc(x, y, r1 + 0.4, 0, TAU); g.arc(x, y, r0, 0, TAU, true); g.clip(); g.drawImage(L, 0, 0, N, N, x - s, y - s, s * 2, s * 2); g.restore(); }
+}
+function efEmpujeAire(g, o, x, y) {   // la onda dobla el aire a su paso y las piedras que flotaban alrededor salen despedidas
+  const u = o.t / o.life, e = 1 - (1 - Math.min(1, u * 1.5)) ** 3, R = o.R * e, v = 1 - u, low = OPT.fx === 'bajo'; g.save();
+  if (!low) { efLente(g, x, y, R, Math.min(R * 0.6, 62), 0.13 * v); efLente(g, x, y, R * 0.62, Math.min(R * 0.3, 26), 0.07 * v); }
+  const G = g.createRadialGradient(x, y, Math.max(0, R - 60), x, y, R + 5); G.addColorStop(0, 'rgba(18,8,16,0)'); G.addColorStop(0.6, `rgba(18,8,16,${0.3 * v})`); G.addColorStop(0.86, `rgba(${o.col},${0.16 * v})`); G.addColorStop(0.95, `rgba(255,240,236,${0.42 * v})`); G.addColorStop(1, 'rgba(255,240,236,0)'); g.fillStyle = G; g.beginPath(); g.arc(x, y, R + 5, 0, TAU); g.fill();
+  for (let i = 0, N = low ? 7 : 16; i < N; i++) { const a = i * TAU / N + srnd(i, 5711 + o.sd) * 0.5, q = 0.55 + 0.5 * srnd(i, 5712), d = 34 + o.R * 1.05 * q * e, h = 26 * Math.sin(Math.PI * Math.min(1, u * 1.35)) * q, X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; efPua(g, X - Math.cos(a) * 34 * v * (1 - e * 0.5), Y - h - Math.sin(a) * 34 * v * (1 - e * 0.5), X, Y - h); efPiedra(g, X, Y - h, 4 + 7 * srnd(i, 5713), i + o.sd, a + u * 7 * (i & 1 ? 1 : -1), Math.min(1, v * 3)); }
   g.restore();
 }
 function efRafaga(g, x, y, a, L, u, col) {   // salto instantáneo: la cola del rastro corre hasta alcanzar al que ha saltado; tres capas afiladas y hebras de aire

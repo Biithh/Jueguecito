@@ -622,3 +622,4 @@ aiReg('zc', {
     g.restore();
   }
 });
+aiReg('em', { air(o, f, x, y, g) { if (o.k === 'empuje') { g.strokeStyle = 'rgba(235,225,220,.5)'; g.lineWidth = 3; efEmpujeAire(g, o, x, y); } } });   // Empuje de la Fuerza (Vader)

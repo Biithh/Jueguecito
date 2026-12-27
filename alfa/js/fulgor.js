@@ -464,7 +464,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    for(let i=0;i<4;i++)ribbon(i*PI/2+f,d*.975,1.16,7*(1-f),c,o*.71,-d*.06)
  }
  // Motivos en coordenadas de mundo. f es el tiempo local normalizado de la capa.
- const tonos=new Map(),TONO_UL={todoroki:'fuego',capitan:'fuego'};
+ const tonos=new Map(),TONO_UL={todoroki:'fuego',capitan:'fuego',espartano:'fuego'};
  function tonoLL(col){   // qué llama le toca a un color (los tonos de EF_LL)
    let v=tonos.get(col);if(v)return v;const [r,g,b]=efRGB(col).split(',').map(Number),M=max(r,g,b),m=min(r,g,b),d=M-m;
    if(d<46)v='fantasma';else{const H=(M===r?((g-b)/d+6)%6:M===g?(b-r)/d+2:(r-g)/d+4)*60;v=H<14||H>348?'sangre':H<66?'fuego':H<165?'verde':H<252?'azul':H<298?'morado':'rosa'}

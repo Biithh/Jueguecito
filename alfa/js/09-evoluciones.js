@@ -127,7 +127,7 @@ const EVO = {
   pilota: { sec: ['Matriz de defensa', 7, '2 s sin recibir daño: un cono rosa delante de ti se come las balas enemigas.', () => dvMatrix()],
     ab: ['Micromisiles', 'Los propulsores sueltan 8 micromisiles.', () => H.volley(8, 30, '#f472b6', 'missile', 1.2, 500, { homing: 5, boom: { r: 50, k: 0.5 }, life: 2 })],
     ult: ['¡A por todas!', 'La autodestrucción suelta además una onda enorme que aturde.', () => H.nova(320, 200, '#f472b6', 1)] },
-  tirano: { sec: ['Empuje de la Fuerza', 6, 'Empujas lejísimos a todos los que tienes alrededor.', () => { H.nova(220, 40, '#ef4444', 0.8, 260); rfx({ k: 'empuje', x: P.x, y: P.y, R: 225, life: 0.75, col: '255,96,84', sd: Math.floor(Math.abs(P.x + P.y)) % 90 }); }],
+  tirano: { sec: ['Empuje de la Fuerza', 6, 'Empujas lejísimos a todos los que tienes alrededor.', () => { H.nova(220, 40, '#ef4444', 0.8, 260); rings.pop(); rfx({ k: 'empuje', x: P.x, y: P.y, R: 225, life: 0.75, col: '255,96,84', sd: Math.floor(Math.abs(P.x + P.y)) % 90 }); }],
     ab: ['Estrangulamiento', 'La espada giratoria deja a todos los cercanos ahogándose 1,5 s.', () => H.stun(250, 1.5, '#ef4444')],
     ult: ['Relámpagos de la Fuerza', 'El agarre oscuro suelta 8 relámpagos.', () => H.bolts(8, 80)] },
   paragon: { sec: ['Soplido helado', 7, 'Soplas y congelas a todos en la zona donde apuntas.', () => { H.zone(H.aim(250), 160, 20, 4, '#bae6fd', 2); zones[zones.length - 1].fx = 'pgfrost'; }],
