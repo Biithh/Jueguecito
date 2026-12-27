@@ -33,7 +33,7 @@ const efTn = new Map(); function efTono(col) {   // el blanco puro no tiene volu
   let v = efTn.get(col); if (v) return v; const [r, g, b] = efRGB(col).split(',').map(Number); v = Math.min(r, g, b) > 205 ? '#9fb2e2' : col; efTn.set(col, v); if (efTn.size > 200) efTn.clear(); return v;
 }
 const efPl = new Map(); function efPiel(col) {   // tono de manos y mangas modeladas: los blancos se quedan blancos (la hoja ya trae su sombra)
-  let v = efPl.get(col); if (v) return v; v = efTono(col) === col ? col : '#f3f4fa'; efPl.set(col, v); if (efPl.size > 200) efPl.clear(); return v;
+  let v = efPl.get(col); if (v) return v; v = col === '#1c1917' ? '#45414c' : efTono(col) === col ? col : '#f3f4fa'; efPl.set(col, v); if (efPl.size > 200) efPl.clear(); return v;
 }
 const efCal = new Map(); function efCalido(col) {   // ¿es un color de fuego? Entonces arde de verdad; si no, estalla en energía de su color
   let v = efCal.get(col); if (v !== undefined) return v; const g = ftTest; g.fillStyle = '#000'; g.fillStyle = col; const s = g.fillStyle; let r = 0, q = 0, b = 0; if (s[0] === '#') { r = parseInt(s.slice(1, 3), 16); q = parseInt(s.slice(3, 5), 16); b = parseInt(s.slice(5, 7), 16); } else [r, q, b] = s.match(/[\d.]+/g).map(Number);

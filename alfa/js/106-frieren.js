@@ -25,16 +25,10 @@ function frFlowerSpr(v) {   // flor pre-dibujada (3 giros) para no rehacer 12 tr
 }
 // ---------------------------------------------------------------- ficha
 function frHeroBack(g) {
-  const r = g.r, t = g.t, mv = g.o && g.o.moving ? 1 : 0.35;
+  const r = g.r;
   for (const s of [-1, 1]) {   // dos coletas blancas atadas a los lados que se mecen por detrás
-    const sw = Math.sin(t * (mv > 0.5 ? 11 : 2.2) + s * 1.3) * 0.16 * mv;
-    ctx.save(); ctx.translate(-r * 0.3, s * r * 0.7); ctx.rotate(sw); ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-r * 0.9, s * r * 0.05, -r * 1.65, s * r * 0.4);
-    ctx.strokeStyle = '#7d859a'; ctx.lineWidth = r * 0.66; ctx.stroke(); ctx.strokeStyle = '#e8ecf4'; ctx.lineWidth = r * 0.5; ctx.stroke();
-    ctx.strokeStyle = 'rgba(160,168,190,.8)'; ctx.lineWidth = r * 0.12; ctx.beginPath(); ctx.moveTo(-r * 0.3, s * r * 0.1); ctx.quadraticCurveTo(-r * 1, s * r * 0.17, -r * 1.6, s * r * 0.5); ctx.stroke();   // sombra del mechón
-    ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = r * 0.09; ctx.beginPath(); ctx.moveTo(-r * 0.3, -s * r * 0.08); ctx.quadraticCurveTo(-r * 0.95, -s * r * 0.02, -r * 1.5, s * r * 0.25); ctx.stroke();   // brillo
-    ctx.fillStyle = '#3f2a1e'; ctx.beginPath(); ctx.ellipse(-r * 0.2, s * r * 0.02, r * 0.1, r * 0.3, 0, 0, TAU); ctx.fill();   // lazo oscuro
-    ctx.restore();
+    fnCola(g, -r * 0.35, s * r * 0.68, -r * 1.2, s * r * 0.72, -r * 2.15, s * r * 1.2, r * 0.92, ['#eef1f8', '#a9b3cb', '#ffffff', '#4b5163'], s);
+    ctx.save(); ctx.translate(-r * 0.5, s * r * 0.7); ctx.rotate(s * -0.06); hrect(-r * 0.09, -r * 0.3, r * 0.18, r * 0.6, '#3f2a1e', '#1c100a', 1, 2); hrect(-r * 0.05, -r * 0.24, r * 0.05, r * 0.4, '#7a5640'); ctx.restore();   // lazo oscuro
   }
   ctx.beginPath(); ctx.moveTo(r * 0.3, -r * 1.05); ctx.quadraticCurveTo(-r * 1.15, -r * 1.25, -r * 1.25, 0); ctx.quadraticCurveTo(-r * 1.15, r * 1.25, r * 0.3, r * 1.05); ctx.closePath();   // capa blanca
   ctx.fillStyle = '#f1f3f8'; ctx.fill(); ctx.strokeStyle = '#7b8194'; ctx.lineWidth = 1.4; ctx.stroke();

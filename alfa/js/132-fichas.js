@@ -109,6 +109,20 @@ function fnCinta(g, x0, y0, a, L, w, C, sd = 0) {   // C = [color, sombra, conto
     ctx.globalAlpha = 0.5; ctx.strokeStyle = C[1]; ctx.lineWidth = 0.9; ctx.beginPath(); for (let k = 0; k <= N; k++) ctx.lineTo(M[k][0] * 0.62 + D[k][0] * 0.38, M[k][1] * 0.62 + D[k][1] * 0.38); ctx.stroke(); }
   ctx.restore();
 }
+// Coleta larga: nace en (x0, y0), se curva por (x1, y1) y acaba en punta en (x2, y2); mechas de dos caras, brillo y puntas sueltas. C = [color, sombra, brillo, contorno]
+function fnCola(g, x0, y0, x1, y1, x2, y2, w, C, sd = 0) {
+  const low = OPT.fx === 'bajo', N = low ? 6 : 10, mv = g.o && g.o.moving ? 1 : 0.4, L = Math.hypot(x2 - x0, y2 - y0), M = [], n = [], T = fnTonos(C), [lx, ly] = fqLuz(g);
+  for (let k = 0; k <= N; k++) { const q = k / N, p = 1 - q, o = Math.sin(g.t * (2.2 + 4 * mv) + sd * 1.7 - q * 2.8) * L * 0.07 * mv * q ** 1.4; M.push([p * p * x0 + 2 * p * q * x1 + q * q * x2, p * p * y0 + 2 * p * q * y1 + q * q * y2 + o]); }
+  for (let k = 0; k <= N; k++) { const a = M[Math.max(0, k - 1)], b = M[Math.min(N, k + 1)], h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; n.push([-(b[1] - a[1]) / h, (b[0] - a[0]) / h]); }
+  const an = q => w * (0.3 + 0.26 * Math.sin(Math.PI * Math.min(1, q * 1.3) ** 0.75)) * (1 - q ** 2.6), pt = (k, v) => [M[k][0] + n[k][0] * v * an(k / N), M[k][1] + n[k][1] * v * an(k / N)], banda = (v0, v1, fin) => { ctx.beginPath(); for (let k = 0; k <= fin; k++) ctx.lineTo(...pt(k, v0)); for (let k = fin; k >= 0; k--) ctx.lineTo(...pt(k, v1 * (1 - 0.5 * (k / fin) ** 3) + v0 * 0.5 * (k / fin) ** 3)); ctx.closePath(); };
+  ctx.save(); ctx.lineJoin = 'round'; const e = M[N], s0 = n[N], pun = v => { const a = pt(N - 4, v * 0.95), b = pt(N - 2, v), k = v > 0 ? 0.3 : 0.12, q = [e[0] - (e[0] - M[N - 2][0]) * k + s0[0] * v * w * 0.2, e[1] - (e[1] - M[N - 2][1]) * k + s0[1] * v * w * 0.2]; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.quadraticCurveTo(b[0] + s0[0] * v * w * 0.05, b[1] + s0[1] * v * w * 0.05, q[0], q[1]); ctx.quadraticCurveTo(...pt(N - 2, v * 0.7), ...pt(N - 3, v * 0.4)); ctx.closePath(); };   // mechón suelto a cada lado de la punta
+  ctx.strokeStyle = C[3]; ctx.lineWidth = 2.6; for (const v of [-1, 1]) { pun(v); ctx.stroke(); } banda(-1, 1, N); ctx.stroke();   // contorno común, por debajo
+  ctx.fillStyle = C[0]; for (const v of [-1, 1]) { pun(v); ctx.fill(); } banda(-1, 1, N); ctx.fill();
+  const luz = n[3][0] * lx + n[3][1] * ly > 0 ? 1 : -1, B = low ? 3 : 6;
+  for (let i = 0; i < B; i++) { const v0 = -1 + 2 * i / B, v1 = v0 + 2 / B, k = (v0 + v1) / 2 * luz; ctx.globalAlpha = 0.85; ctx.fillStyle = T[clamp(Math.round(2.4 + k * 2.4 + (i % 2 ? 0.6 : -0.6)), 0, 5)]; banda(v0, v1, N - (i % 2)); ctx.fill(); }
+  if (!low) { ctx.lineCap = 'round'; ctx.globalAlpha = 0.45; ctx.strokeStyle = C[1]; ctx.lineWidth = 0.8; for (const v of [-0.62, -0.2, 0.28, 0.68]) { ctx.beginPath(); for (let k = 1; k <= N - 1; k++) ctx.lineTo(...pt(k, v * (1 - 0.35 * k / N))); ctx.stroke(); } ctx.globalAlpha = 0.8; ctx.strokeStyle = C[2]; ctx.lineWidth = 1.3; ctx.beginPath(); for (let k = 2; k <= 5; k++) ctx.lineTo(...pt(k, 0.5 * luz)); ctx.stroke(); }
+  ctx.restore();
+}
 // capa con pliegues y borde que ondea. K = { len, w, col, dark, light, line, tip: 'liso' | 'roto', paint(L, W) }
 function fnCape(g, K) {
   const r = g.r, V = g.V || VD_0, t = g.t, L = r * K.len * (1 + 0.1 * (V.run || 0)), W = r * K.w, N = 10, amp = r * (0.05 + 0.09 * (V.run || 0)), pts = [];

@@ -641,12 +641,9 @@ Object.assign(HEROES, {
     top(g) { const r = g.r; hcirc(-r * 0.1, 0, r * 0.85, '#f8fafc', '#94a3b8', 1); for (const s2 of [-1, 1]) { hpoly([[0, 0], [-r * 1.4, s2 * r * 1.1], [-r * 0.4, s2 * r * 0.1]], s2 < 0 ? '#ef4444' : '#2563eb', '#111', 1); hcirc(-r * 1.4, s2 * r * 1.1, 3.5, '#facc15', '#a16207', 1); } },
     face(g) { const r = g.r; heyes(r, g.o, '#111', 1.8, 0.5, 0.3); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(r * 0.5, 0, r * 0.35, -1, 1); ctx.stroke(); } },
   miku: { head: SKIN.claro, suit: '#64748b', line: '#0f766e', fist: SKIN.claro,   // coletas larguísimas turquesa con lazos, cascos con micro
-    back(g) { const r = g.r, mv = g.o.moving ? 1 : 0.5;
-      for (const s2 of [-1, 1]) { const w = Math.sin(g.t * 5 + s2) * 3.5 * mv, w2 = Math.sin(g.t * 5 - 1 + s2) * 6 * mv, bx = -r * 0.25, by = s2 * r * 0.62;
-        ctx.beginPath(); ctx.moveTo(bx, by - s2 * r * 0.2); ctx.quadraticCurveTo(-r * 1.3, s2 * (r * 0.75 + w), -r * 2.9, s2 * (r * 1.45 + w2)); ctx.quadraticCurveTo(-r * 1.5, s2 * (r * 1.95 + w), bx, by + s2 * r * 0.32); ctx.closePath();
-        ctx.fillStyle = '#2dd4bf'; ctx.fill(); ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 1.2; ctx.stroke();
-        ctx.strokeStyle = 'rgba(15,118,110,.6)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(bx - 2, by); ctx.quadraticCurveTo(-r * 1.4, s2 * (r * 1.3 + w), -r * 2.6, s2 * (r * 1.45 + w2)); ctx.stroke();
-        ctx.strokeStyle = 'rgba(204,251,241,.55)'; ctx.beginPath(); ctx.moveTo(bx - 2, by - s2 * 2); ctx.quadraticCurveTo(-r * 1.2, s2 * (r * 0.8 + w), -r * 2.2, s2 * (r * 1.1 + w2 * 0.8)); ctx.stroke();
+    back(g) { const r = g.r;
+      for (const s2 of [-1, 1]) { const bx = -r * 0.25, by = s2 * r * 0.72;
+        fnCola(g, bx, by, -r * 1.35, s2 * r * 1.0, -r * 2.9, s2 * r * 1.5, r * 0.92, ['#2fd0c0', '#14897f', '#ccfbf1', '#07403b'], s2);
         hrect(bx - 3, by - 4, 6, 8, '#111827', '#f472b6', 1.2, 1.5); } },   // lazos negros con borde rosa
     weapon(g) { ctx.save(); ctx.translate(8, g.r * 0.75); hrect(0, -2, 20, 4, '#f0fdf4', '#86efac', 0.8, 2); hpoly([[20, -2], [27, -5], [27, 5], [20, 2]], '#22c55e'); ctx.restore();
       for (const s2 of [-1, 1]) hrect(-1, s2 * g.r * 0.92 - 3.5, 7, 7, '#111827', '#2dd4bf', 1, 2);   // manguitos negros con borde turquesa
@@ -1475,7 +1472,7 @@ function drawGem(g, cx, cy) {
 }
 // puño visto desde arriba: palma, cuatro nudillos delante y el pulgar
 function drawFist(x, y, ang, sz, col) {
-  if (col === '#78716d' && artGet('fx-golem')) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); goPieza(2, 0, 0, sz * 1.9); ctx.restore(); return; }   // los puños del Gólem son de piedra
+  if ((col === '#78716d' || col === '#1c1917' && sz > 14) && artGet('fx-golem')) { ctx.save(); ctx.translate(x, y); ctx.rotate(ang); if (col === '#78716d') goPieza(2, 0, 0, sz * 1.9); else { const R = sz * 3.8; ctx.drawImage(efEstHoja('punocole', 256, (q, H) => { const im = artGet('fx-golem'), n = im.naturalHeight; q.filter = 'hue-rotate(218deg)'; q.drawImage(im, n * 2, 0, n, n, -H, -H, H * 2, H * 2); q.filter = 'none'; q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(150,92,30,.26)'; q.fillRect(-H, -H, H * 2, H * 2); }), -R, -R, R * 2, R * 2); } ctx.restore(); return; }   // los puños del Gólem son de piedra, y los de Cole cuando golpea con la tierra
   { const T = efHoja('fx-puno', efPiel(col), 208, 208); if (T) { const s = sz * 1.5; ctx.save(); ctx.translate(x, y); if (OPT.fx !== 'bajo') { const a0 = ctx.globalAlpha; ctx.globalAlpha = a0 * 0.4; ctx.drawImage(cdSoft('0,0,0'), -s * 1.1 + sz * 0.15, -s * 1.1 + sz * 0.3, s * 2.2, s * 2.2); ctx.globalAlpha = a0; } ctx.rotate(ang); ctx.imageSmoothingQuality = 'high'; const F = efEstHoja('puno' + efPiel(col) + (sz > 26 ? 'G' : 'P'), 256, (q, H) => { const N = efHoja('fx-puno', shadeColor(efPiel(col), -0.82), 208, 208), h = H * 0.88, w = H * (sz > 26 ? 0.028 : 0.066); q.imageSmoothingQuality = 'high'; if (N) for (let i = 0; i < 12; i++) q.drawImage(N, -h + Math.cos(i * TAU / 12) * w, -h + Math.sin(i * TAU / 12) * w, h * 2, h * 2); q.drawImage(T, -h, -h, h * 2, h * 2); }), k = s / 0.88; ctx.drawImage(F, -k, -k, k * 2, k * 2); ctx.restore(); return; } }   // puño modelado (arte/enseres.py)
   ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
   const dk = shadeColor(col, -0.45), lt = shadeColor(col, 0.25);

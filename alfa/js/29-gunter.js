@@ -6,7 +6,7 @@
 const GU_GLASS = ['#bbf7d0', '#86efac', '#4ade80', '#dcfce7'], GU_GRN = '134,239,172', GU_VIO = '192,132,252', GU_GOLD = '250,204,21';
 
 function guShards(x, y, n, a0, spread) { if (OPT.fx === 'bajo') n = Math.ceil(n / 2); for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = rand(90, 230); rfx({ k: 'gushard', x, y, z: rand(4, 14), vz: rand(120, 300), g: 900, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.5, life: rand(0.6, 1.0), rot: Math.random() * TAU, vr: rand(-16, 16), col: GU_GLASS[i % 4], s: rand(5, 9) }); } }
-function guDrops(x, y, n, a0, spread, sp) { for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = (sp || 160) * rand(0.5, 1.2); rfx({ k: 'gudrop', x, y, z: 6, vz: rand(60, 180), g: 700, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.3, life: rand(0.4, 0.7) }); } }
+function guDrops(x, y, n, a0, spread, sp, ice) { for (let i = 0; i < n; i++) { const a = a0 === undefined ? Math.random() * TAU : a0 + rand(-spread, spread), v = (sp || 160) * rand(0.5, 1.2); rfx({ k: 'gudrop', x, y, z: 6, vz: rand(60, 180), g: 700, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.3, life: rand(0.4, 0.7), ice }); } }
 
 // ---------------------------------------------------------------- 1) BOTELLAS: el cristal estalla
 function guBottleHit(b, e) {
@@ -33,6 +33,13 @@ function drawGuEgg(z, cx, cy) {
 // ---------------------------------------------------------------- 3) DESLIZARSE de barriga
 function guPista(g, o, cx, cy) {   // pista de hielo pulido: orilla escarchada irregular, hielo azul, dos surcos blancos y reflejos que corren
   const x = o.x1 - cx, y = o.y1 - cy, L = Math.hypot(o.x2 - o.x1, o.y2 - o.y1), a = Math.atan2(o.y2 - o.y1, o.x2 - o.x1), al = Math.min(1, (1 - o.t / o.life) * 1.8), n = Math.max(4, Math.round(L / 9)); if (L < 6) return;
+  const im = artGet('fx-pista'); if (im) {   // modelada (arte/pista.py): las dos puntas tal cual y en medio lo que haga falta
+    const K = 3.6, h = 192 / K, W = L + 16, ca = Math.min(W / 2, 40), B = Math.min(1440 - 70 - ca * K, (W - ca * 0.5) * K); g.save(); g.translate(x, y); g.rotate(a); g.translate(-8, 0); g.globalAlpha = al; g.imageSmoothingQuality = 'high';
+    const X = W - ca, f = ca * 0.5, n6 = 8; g.drawImage(im, 0, 0, B, 192, 0, -h / 2, X + 0.5, h);   // cuerpo seguido desde la punta de atrás
+    for (let i = 0; i < n6; i++) { const u = f * i / n6; g.globalAlpha = al * (i + 1) / n6; g.drawImage(im, 1440 - ca * K + u * K - f * K, 0, f * K / n6 + 1, 192, X - f + u, -h / 2, f / n6 + 0.3, h); }   // y la de delante, fundida para que no se note el corte
+    g.globalAlpha = al; g.drawImage(im, 1440 - ca * K, 0, ca * K, 192, X, -h / 2, ca, h);
+    if (OPT.fx !== 'bajo') { g.globalCompositeOperation = 'screen'; for (let i = 0; i < L / 60; i++) { const u = 14 + (i * 60 + 24 * srnd(i, 6203)) % L; g.globalAlpha = al * 0.55 * Math.max(0, Math.sin(game.t * 3 + i * 1.7)); g.save(); g.transform(1, 0, -0.7, 1, u, 0); g.drawImage(cdSoft('235,250,255'), -9, -20, 18, 40); g.restore(); } }
+    g.restore(); return; }
   const borde = (w, k) => { const p = new Path2D(); for (const s of [1, -1]) for (let j = 0; j <= n; j++) { const i = s > 0 ? j : n - j, u = i / n, e = Math.min(1, Math.sqrt(Math.min(u * L, (1 - u) * L) / 15) + 0.05); p.lineTo(u * L, s * e * (w + k * (srnd(i, s > 0 ? 6201 : 6202) - 0.5))); } p.closePath(); return p; };
   g.save(); g.translate(x, y); g.rotate(a); g.globalAlpha = 0.3 * al; g.fillStyle = '#062338'; g.save(); g.translate(1, 3); g.fill(borde(18, 7)); g.restore(); g.globalAlpha = 0.8 * al; g.fillStyle = '#e6f6ff'; g.fill(borde(17, 8)); g.globalAlpha = 0.85 * al; g.fillStyle = '#6db8df'; const P2 = borde(13, 3); g.fill(P2);
   g.clip(P2); g.globalAlpha = 0.5 * al; g.fillStyle = '#3f8fbf'; g.fill(borde(7, 4)); g.strokeStyle = '#ffffff'; for (const s of [-1, 1]) { g.globalAlpha = 0.75 * al; g.lineWidth = 1.5; g.beginPath(); for (let i = 0; i <= n; i++) g.lineTo(i / n * L, s * (6 + 0.8 * Math.sin(i * 1.3 + s))); g.stroke(); }
@@ -42,12 +49,12 @@ function guPista(g, o, cx, cy) {   // pista de hielo pulido: orilla escarchada i
 function guSlideFx(Q, cx, cy) {
   const dt = game.t - Q.guSlide; if (!(dt >= 0 && dt < 0.9)) return;
   const st = Q._gu || (Q._gu = {}), active = !!Q.dash;
-  if (st.slide !== Q.guSlide) { st.slide = Q.guSlide; st.last = null; st.pista = null; guDrops(Q.x, Q.y, 8, undefined, 0, 120); rkRing(Q.x, Q.y, 8, 50, 0.3, 4, '186,230,253', 0); }
+  if (st.slide !== Q.guSlide) { st.slide = Q.guSlide; st.last = null; st.pista = null; guDrops(Q.x, Q.y, 8, undefined, 0, 120, 1); rkRing(Q.x, Q.y, 8, 50, 0.3, 4, '186,230,253', 0); }
   if (active) {
     const a = Math.atan2(Q.dash.vy, Q.dash.vx);
     if (!st.pista) st.pista = kfx({ k: 'guslick', x: Q.x, y: Q.y, x1: Q.x, y1: Q.y, x2: Q.x, y2: Q.y, life: 2.4 }); else { st.pista.x2 = Q.x; st.pista.y2 = Q.y; st.pista.t = 0; }
     if (!st.last || game.t - st.lt > 0.03) { st.last = [Q.x, Q.y]; st.lt = game.t; }
-    if (Math.random() < 0.7) for (const k of [-1, 1]) guDrops(Q.x - Math.sin(a) * k * 12, Q.y + Math.cos(a) * k * 12, 1, a + Math.PI + k * 1.2, 0.3, 140);
+    if (Math.random() < 0.7) for (const k of [-1, 1]) guDrops(Q.x - Math.sin(a) * k * 12, Q.y + Math.cos(a) * k * 12, 1, a + Math.PI + k * 1.2, 0.3, 140, 1);
     for (const e of enemies) { if (e.dead || e._guS === Q.guSlide) continue; if ((e.x - Q.x) ** 2 + (e.y - Q.y) ** 2 < (Q.r + e.r + 8) ** 2) { e._guS = Q.guSlide; jkPow(e.x, e.y, 24, 0.22); avStars(e.x, e.y, 3, 120); } }
     const g = ctx, x = Q.x - cx, y = Q.y - cy; g.strokeStyle = 'rgba(255,255,255,.6)'; g.lineWidth = 2; g.lineCap = 'round';
     for (let i = 0; i < 4; i++) { const off = (i - 1.5) * 8, bx = x - Math.cos(a) * (22 + i * 5) - Math.sin(a) * off, by = y - Math.sin(a) * (22 + i * 5) + Math.cos(a) * off; g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - Math.cos(a) * 24, by - Math.sin(a) * 24); g.stroke(); }
@@ -121,7 +128,7 @@ function drawGunterAir(cx, cy) {
     const x = o.x - cx, y = o.y - cy - o.z, a = Math.min(1, (1 - f) * 4);
     if (o.z > 2) { g.globalAlpha = 0.25 * a; g.fillStyle = '#000'; g.beginPath(); g.ellipse(o.x - cx, o.y - cy, 3, 1.5, 0, 0, TAU); g.fill(); }
     g.globalAlpha = a;
-    if (o.k === 'gudrop') { lgGota(g, x, y, 2.6, o.vx, (o.vy || 0) - (o.vz || 0), '#4ade80', 1); continue; }
+    if (o.k === 'gudrop') { lgGota(g, x, y, 2.6, o.vx, (o.vy || 0) - (o.vz || 0), o.ice ? '#c9ecff' : '#4ade80', 1); continue; }
     g.save(); g.translate(x, y); g.rotate(o.rot);
     if (o.k === 'gushard') { g.fillStyle = o.col; g.strokeStyle = '#14532d'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(o.s, 0); g.lineTo(-o.s * 0.6, -o.s * 0.35); g.lineTo(-o.s * 0.4, o.s * 0.4); g.closePath(); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(-1, -1, 2, 1); }
     else { g.fillStyle = '#fef3c7'; g.strokeStyle = '#78350f'; g.lineWidth = 1; g.beginPath(); g.moveTo(5, 0); g.lineTo(0, -4); g.lineTo(-4, -1); g.lineTo(-2, 4); g.closePath(); g.fill(); g.stroke(); }
