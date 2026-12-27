@@ -39,10 +39,11 @@ function rkGlow(x, y, r, life, rgb) {   // los fogonazos grandes que nacen en el
   let n = 0; if (r > 60) for (const o of RFX) if (o.k === 'glow' && o.r > 60 && o.t < o.life * 0.6 && Math.abs(o.x - x) < 70 && Math.abs(o.y - y) < 70) n++; return rfx({ k: 'glow', x, y, r, life, rgb, al: (r > 60 ? 0.85 / (1 + n * 0.8) : 1) * (r > 60 && rkPalido(rgb) ? 0.42 : 1) });
 }
 const rkHexM = new Map(), rkTono = c => { let h = rkHexM.get(c); if (!h) { h = c[0] === '#' ? c : '#' + c.split(',').slice(0, 3).map(v => Math.max(0, Math.min(255, Math.round(+v / 24) * 24)).toString(16).padStart(2, '0')).join(''); if (rkHexM.size > 300) rkHexM.clear(); h = efTono(h); rkHexM.set(c, h); } return h; };   // «r,g,b» → «#rrggbb», redondeado para compartir hojas teñidas
-const rkHD = new Map();
+const rkHD = new Map(), rkAmbar = new Set();   // rkAmbar: los amarillos; sobre nieve o arena no llevan cuerpo (mezclados con el azul de la nieve salen marrones): ahí solo son luz
 function rkHondo(rgb) {   // el mismo tono, más saturado y algo más oscuro («r,g,b»); null si es casi blanco o gris
-  let h = rkHD.get(rgb); if (h !== undefined) return h; const v = String(rgb).split(',').slice(0, 3).map(Number), M = Math.max(...v), m = Math.min(...v), s = M ? (M - m) / M : 0;
-  if (s < 0.16 || M < 60) h = null; else { const s2 = Math.min(1, s * 1.5 + 0.2), M2 = M * 0.88; h = v.map(q => Math.round(M2 * (1 - s2 * (M - q) / (M - m)))).join(','); } rkHD.set(rgb, h); return h;
+  let h = rkHD.get(rgb); if (h !== undefined) return h && rkAmbar.has(rgb) && efClaro() ? null : h; const v = String(rgb).split(',').slice(0, 3).map(Number), M = Math.max(...v), m = Math.min(...v), s = M ? (M - m) / M : 0;
+  if (s < 0.16 || M < 60) h = null; else { const s2 = Math.min(1, s * 1.5 + 0.2), M2 = M * 0.88; let w = v.map(q => Math.round(M2 * (1 - s2 * (M - q) / (M - m)))); if (w[2] < w[0] * 0.6 && w[1] > w[0] * 0.62 && w[0] > w[1] * 0.8) { w = [252, Math.round(150 + 24 * clamp(w[1] / w[0] - 0.62, 0, 0.4) / 0.4), 22]; rkAmbar.add(rgb); }   // el amarillo oscurecido es mostaza: su tono hondo es el ámbar
+    h = w.join(','); } rkHD.set(rgb, h); return h && rkAmbar.has(rgb) && efClaro() ? null : h;
 }
 function rkCuerpo(rgb) { return rkSpr('gc' + rgb, 128, (g, S) => { const c = S / 2, q = g.createRadialGradient(c, c, 0, c, c, c); for (const [f, a] of [[0, 0.8], [0.25, 0.86], [0.45, 0.62], [0.68, 0.26], [0.86, 0.07], [1, 0]]) q.addColorStop(f, `rgba(${rgb},${a})`); g.fillStyle = q; g.fillRect(0, 0, S, S); }); }
 const rkPalido = rgb => Math.min(...String(rgb).split(',').slice(0, 3).map(Number)) > 195;   // casi blanco: en grande y sumando luz quema la imagen
