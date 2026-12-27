@@ -9,7 +9,7 @@ function moveSpeed() {
 function cortaMov(Q) {
   const plan = Q.projPlan || Q.projRun; if (plan) for (const z of zones) if (z.type === 'pframe' && z.plan && (z.o === Q || !z.o)) { z.plan = false; z.life = z.t + 0.2; }
   Q.jump = Q.zip = Q.web = Q.tunnel = Q.projPlan = Q.projRun = Q.dash = Q.rush = null;
-  Q.svx = Q.svy = 0; Q.sgFly = 0; Q.bkUlt = 0; Q.storm = 0; Q.stormLast = null; Q.pzHook = 0; Q.bmFF = 0; Q._suelta = false; Q._sl = undefined; Q._slT = undefined;
+  Q.svx = Q.svy = 0; Q.sgFly = 0; Q.bkUlt = 0; Q.storm = 0; Q.stormLast = null; Q.pzHook = 0; Q.bmFF = 0; Q._suelta = false; Q._sl = undefined; Q._slT = undefined; Q._okx = undefined;
   Q._vj = (Q._vj || 0) + 1;   // los saltos que estaban a punto de llegar comparan este número y no se hacen
 }
 // velocidad extra según el estado del personaje

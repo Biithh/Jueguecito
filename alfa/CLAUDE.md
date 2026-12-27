@@ -34,6 +34,9 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 ## Mapas y movimiento
 - Lo que parece un hueco se puede cruzar con radio 16 y 26. Un adorno pequeño no frena.
 - Antes de quitar un objeto: ajustar su colisión, moverlo o hacerlo apartable. Quitar es el último recurso.
+- Choques (`js/163-choques.js`): lo que empuje al jugador con velocidad usa `mueveCuerpo(o, dx, dy)`; un parpadeo pregunta antes a
+  `chqRecula`; para poner algo en el mapa, `sitioLibre(x, y, r)`. Los saltos con `P.jump`, `P.zip`… se asientan solos al caer.
+  Pruebas: `node alfa/pruebas/choques.js --mapa <mapa>` y `plantel.js`.
 - Los datos de colisión salen de `alfa/arte/`: se corrige el guion, no el archivo generado.
 
 ## Lo que no se toca sin motivo

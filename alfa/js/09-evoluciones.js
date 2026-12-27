@@ -36,14 +36,14 @@ const H = {
   },
   dash(dist, dmg, col) {
     const t = H.aim(dist), sx = P.x, sy = P.y; let tx = t.x, ty = t.y; const dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1;
-    for (let k = 0; k < 30 && obstacleAt(tx, ty); k++) { tx -= dx / d * 14; ty -= dy / d * 14; }
+    { const q = chqRecula(P, tx, ty); tx = q.x; ty = q.y; }
     if (dmg) for (const e of enemies) { if (e.dead) continue; const f = clamp(((e.x - sx) * dx + (e.y - sy) * dy) / (d * d), 0, 1), px = sx + dx * f, py = sy + dy * f; if (d2(e.x, e.y, px, py) < (40 + e.r) ** 2) damageEnemy(e, dmg * P.wDmg); }
     slashes.push({ x: sx, y: sy, ang: Math.atan2(ty - sy, tx - sx), arc: 0, range: Math.hypot(tx - sx, ty - sy), t: 0, life: 0.34, style: 'raf', color: col });
     P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); P.hurtCd = Math.max(P.hurtCd || 0, 0.4); sfx('dash');
   },
   tele(dist, col) {   // desaparece y reaparece donde apuntas (sin cruzar paredes ni obstáculos)
     const t = H.aim(dist), sx = P.x, sy = P.y; let tx = t.x, ty = t.y; const dx = tx - sx, dy = ty - sy, d = Math.hypot(dx, dy) || 1;
-    for (let k = 0; k < 40 && (obstacleAt(tx, ty) || losBlocked(sx, sy, tx, ty)); k++) { tx -= dx / d * 12; ty -= dy / d * 12; }
+    { const q = chqRecula(P, tx, ty, true); tx = q.x; ty = q.y; }
     burst(sx, sy, col, 22, 240, 5); rings.push({ x: sx, y: sy, r: P.r * 2.4, max: 0, t: 0, life: 0.3, color: col });
     P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); pushOutWalls(P);
     burst(P.x, P.y, col, 22, 240, 5); P.hurtCd = Math.max(P.hurtCd || 0, 0.3); sfx('dash');
@@ -1180,7 +1180,7 @@ function clapSwap(tx, ty) {
 function swapWith(e) {
   const ox = P.x, oy = P.y;
   P.x = clamp(e.x, P.r, WORLD.w - P.r); P.y = clamp(e.y, P.r, WORLD.h - P.r);
-  if (e.type !== 'jefe') { e.x = ox; e.y = oy; stun(e, 1); }
+  if (e.type !== 'jefe') { e.x = ox; e.y = oy; e._okx = undefined; stun(e, 1); }
   pushOutSolids(P);
   aoMarkClap(P, ox, oy); aoMarkSwap(P, ox, oy);   // Boogie Woogie: lo dibuja 93-todo.js
   for (const o of enemies) if (!o.dead && o !== e && d2(o.x, o.y, P.x, P.y) < 110 * 110) stun(o, 0.6);

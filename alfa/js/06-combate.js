@@ -477,7 +477,7 @@ function abilityBody() {
     P.entenBoost = 5 + (P.entenLong || 0); sfx('magic');   // los peces los dibuja 92-enten.js
   } else if (id === 'glacial') {   // clon de hielo y salto atrás
     zones.push({ type: 'iceclone', x: P.x, y: P.y, r: 22, t: 0, life: 5, ang: P.angle, got: [] });
-    const a = P.angle + Math.PI; let tx = P.x + Math.cos(a) * 200, ty = P.y + Math.sin(a) * 200; for (let k = 0; k < 20 && obstacleAt(tx, ty); k++) { tx -= Math.cos(a) * 10; ty -= Math.sin(a) * 10; }
+    const a = P.angle + Math.PI; const { x: tx, y: ty } = chqRecula(P, P.x + Math.cos(a) * 200, P.y + Math.sin(a) * 200);
     for (let k = 0; k < 10; k++) { const f = k / 10; particles.push({ x: P.x + (tx - P.x) * f, y: P.y + (ty - P.y) * f, vx: 0, vy: 0, t: 0, life: 0.4, color: '#bae6fd', size: 5 }); }
     P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); P.heat = 0; P.overheat = false; sfx('frost');
   } else if (id === 'ingeniero') {   // construir el siguiente edificio
@@ -499,7 +499,7 @@ function abilityBody() {
   } else if (id === 'angel') {   // ángel de la guarda
     const T = beamTarget(P), sx = P.x, sy = P.y; let tx, ty;
     if (T && T !== P) { const dx = T.x - sx, dy = T.y - sy, d = Math.hypot(dx, dy) || 1, k = Math.max(0, d - 40) / d; tx = sx + dx * k; ty = sy + dy * k; }
-    else { const t = H.aim(330); tx = t.x; ty = t.y; for (let k = 0; k < 30 && obstacleAt(tx, ty); k++) { tx -= (tx - sx) / 10; ty -= (ty - sy) / 10; } }
+    else { const t = H.aim(330); const q = chqRecula(P, t.x, t.y); tx = q.x; ty = q.y; }
     P.x = clamp(tx, P.r, WORLD.w - P.r); P.y = clamp(ty, P.r, WORLD.h - P.r); P.hurtCd = Math.max(P.hurtCd || 0, 0.4); if (P.gaShield) H.shield(1);
     agFly(sx, sy, P.x, P.y); sfx('dash');   // estela dorada con plumas (65-angel.js)
   } else if (id === 'medico') {   // sierra de huesos

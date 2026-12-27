@@ -359,23 +359,6 @@ function genRooms() {
   }
 }
 function roomAt(x, y) { if (!mapRooms) return null; for (const r of mapRooms) if (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) return r; return null; }
-// empuja algo fuera de los obstáculos sólidos (rocas grandes y troncos)
-function pushOutSolids(o) {
-  if (mapWalls.length) pushOutWalls(o);
-  if (o.c && blockList.length) for (const b of blockList) {   // los jugadores chocan con los bloques del mundo
-    if (!b.world) continue;
-    const ox = o.x - b.x, oy = o.y - b.y, lim = 20 + o.r;
-    if (Math.abs(ox) >= lim || Math.abs(oy) >= lim) continue;
-    if (lim - Math.abs(ox) < lim - Math.abs(oy)) o.x = b.x + Math.sign(ox || 1) * lim; else o.y = b.y + Math.sign(oy || 1) * lim;
-  }
-  for (const s of solids) {
-    const dx = o.x - s.x, dy = o.y - s.y, min = s.solid + o.r, dd = dx * dx + dy * dy;
-    if (dd < min * min) {
-      const d = Math.sqrt(dd) || 1, ux = dx / d, uy = dy / d, pen = Math.min(4, min - d); o.x = s.x + ux * min; o.y = s.y + uy * min;
-      if (o.c && o.moving && o._mdx !== undefined) { const h = -(ux * o._mdx + uy * o._mdy); if (h > 0.9) { if (o._slT === undefined || Math.abs(game.t - o._slT) > 0.25) o._sl = (-uy * o._mdx + ux * o._mdy) >= 0 ? 1 : -1; o._slT = game.t; const t = o._sl; o.x -= uy * t * pen * 0.9; o.y += ux * t * pen * 0.9; } }   // de frente contra un tronco: resbala por un lado en vez de quedarse clavado
-    }
-  }
-}
 function genProps() {
   setWorldSize();
   props = []; mapWalls = []; mapRooms = null; mapDoors = []; baseWalls = [];

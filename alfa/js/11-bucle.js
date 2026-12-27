@@ -147,6 +147,7 @@ function update(dt) {
   updateEffects(dt);
 
   fusionTick(dt);
+  for (const Q of players) if (!Q.dead && !Q.flight && Q._okx !== undefined && (Math.abs(Q.x - Q._okx) > 0.01 || Math.abs(Q.y - Q._oky) > 0.01)) pushOutSolids(Q, true);   // lo que lo ha movido después de andar (cubierta que se inclina, imanes, saltos cortos) tampoco lo mete en nada
   for (const Q of players) if (!Q.dead && Q.hp <= 0) playerDown(Q);
   if (game.mode === 'hielo') dhTick(dt);   // modo incremental del Reino Helado (130-deshielo.js)
   if (state === 'playing' && game.wantLevel && players.some(q => q.pendingUps > 0 && !q.dash)) openLevelUp();   // las mejoras se guardan: se abren con V
@@ -564,7 +565,7 @@ function enemyStep(e, dt) {
         later(1.1, () => { hurtPlayers(Q => d2(Q.x, Q.y, x, y) < (85 + Q.r) ** 2, dmg); rings.push({ x, y, r: 0, max: 85, t: 0, life: 0.35, color: '#f97316' }); burst(x, y, '#f97316', 14, 220, 4); game.shake = Math.max(game.shake, 5); sfx('boom'); }); } }
     else if (ty === 'saltador' && T) {
       if (e.jump) { const j = e.jump; j.t += dt; const f = Math.min(1, j.t / 0.7); e.x = j.sx + (j.tx - j.sx) * f; e.y = j.sy + (j.ty - j.sy) * f; e.air = 1; e.hop = Math.sin(f * Math.PI);
-        if (f >= 1) { e.jump = null; e.air = 0; e.hop = 0; hurtPlayers(Q => d2(Q.x, Q.y, e.x, e.y) < (70 + Q.r) ** 2, e.dmg); rings.push({ x: e.x, y: e.y, r: 0, max: 70, t: 0, life: 0.3, color: '#4ade80' }); burst(e.x, e.y, '#86efac', 8, 160, 3); }
+        if (f >= 1) { e.jump = null; e._okx = undefined; e.air = 0; e.hop = 0; hurtPlayers(Q => d2(Q.x, Q.y, e.x, e.y) < (70 + Q.r) ** 2, e.dmg); rings.push({ x: e.x, y: e.y, r: 0, max: 70, t: 0, life: 0.3, color: '#4ade80' }); burst(e.x, e.y, '#86efac', 8, 160, 3); }
         return; }
       e.jT = (e.jT === undefined ? rand(1.5, 3) : e.jT) - dt; const d = Math.hypot(T.x - e.x, T.y - e.y);
       if (e.jT <= 0 && d < 420 && d > 90) { e.jT = 3.2; e.jump = { t: 0, sx: e.x, sy: e.y, tx: T.x, ty: T.y }; markers.push({ x: T.x, y: T.y, t: 0, life: 0.7, r: 70, color: '#4ade80', coin: false }); }
@@ -764,6 +765,7 @@ function separate() {
       }
     }
     e.x = clamp(e.x, e.r, WORLD.w - e.r); e.y = clamp(e.y, e.r, WORLD.h - e.r);
+    if (e._okx !== undefined && !e.air && e.type !== 'murcielago' && e.type !== 'fantasma' && Math.abs(e.x - e._okx) + Math.abs(e.y - e._oky) > 0.3) pushOutSolids(e);   // la horda no mete a nadie dentro de un muro
   }
 }
 

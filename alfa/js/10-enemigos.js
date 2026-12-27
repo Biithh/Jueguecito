@@ -258,8 +258,9 @@ function spawnPortal() {
     if (want.length && Math.random() < (players.some(q => synHas(q, 'inevitable')) ? 0.85 : 0.65)) to = want[Math.floor(Math.random() * want.length)];
   }
   game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
-  const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2) || bajoCopa(x, y, 50);
+  const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2) || bajoCopa(x, y, 50) || !chqSale(x, y, Q.r);
   for (let k = 0; k < 40 && blockedAt(game.portal.x, game.portal.y); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
+  if (blockedAt(game.portal.x, game.portal.y)) { const q = sitioLibre(game.portal.x, game.portal.y, Math.max(40, Q.r)); if (q) { game.portal.x = q.x; game.portal.y = q.y; } }
   banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
   sfx('magic');
 }
@@ -273,7 +274,7 @@ function travelTo(to) {
   players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); Q.wet = 0; cortaMov(Q); });   // el frenado del terreno se queda en el mapa de antes
   for (const al of allies) { al.x = WORLD.w / 2 + rand(-60, 60); al.y = WORLD.h / 2 + rand(-60, 60); }
   for (const mn of minions) { mn.x = WORLD.w / 2 + rand(-60, 60); mn.y = WORLD.h / 2 + rand(-60, 60); }
-  if (ftOn()) ftInicio(); updateCam();
+  if (ftOn()) ftInicio(); for (const Q of players) if (!Q.dead) chqAsienta(Q); updateCam();
   for (const Q of players) if (Q.view) { Q.view.x = Q.x - Q.view.w / 2; Q.view.y = Q.y - Q.view.h / 2; }
   game.flash = 0.5; game.shake = 10;
   rings.push({ x: WORLD.w / 2, y: WORLD.h / 2, r: 0, max: 260, t: 0, life: 0.7, color: '#e9d5ff' });
@@ -342,6 +343,7 @@ function revivePlayer(Q) {
   Q.hp = Math.max(1, Math.round(Q.maxHp * 0.6));
   Q.x = clamp(mate.x + rand(-50, 50), Q.r, WORLD.w - Q.r); Q.y = clamp(mate.y + rand(-50, 50), Q.r, WORLD.h - Q.r);
   if (game.arena) keepInArena(Q, game.arena);
+  chqAsienta(Q);
   Q.hurtCd = 2; Q.shield = Math.max(Q.shield, 2);
   if (Q.c.id === 'pilota' && !Q.mechOn) Q.r = 13;
   rings.push({ x: Q.x, y: Q.y, r: 0, max: 90, t: 0, life: 0.5, color: Q.c.color });
@@ -709,6 +711,7 @@ function spawnItemNear(kindKey, x, y) {
     x = clamp(P.x + Math.cos(a) * r, 60, WORLD.w - 60);
     y = clamp(P.y + Math.sin(a) * r, 60, WORLD.h - 60);
   }
+  const q = sitioLibre(x, y, P.r); if (q && Math.hypot(q.x - x, q.y - y) > P.r + 10) { x = q.x; y = q.y; }   // que se pueda recoger
   items.push({ key, x, y, t: 0, life: key === 'comida' ? 12 : 35, bob: Math.random() * 6 });
 }
 
