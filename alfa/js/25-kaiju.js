@@ -45,8 +45,8 @@ function drawKfx(cx, cy, layer) {
     } else if (layer === 0 && o.k === 'crack') {   // grietas radiales (coletazo y explosión)
       const x = o.x - cx, y = o.y - cy, grow = rkOut(Math.min(1, o.t / 0.2));
       const gr = !(o.r0 > o.r1 * 0.3) && !zones.some(z => z.type === 'cracks' && Math.abs(z.x - o.x) + Math.abs(z.y - o.y) < 40) && efGrieta(g, x, y, Math.min(o.r1, 190), Math.min(1, (1 - f) * 2.2), o.c[0][0], Math.min(1, o.t / 0.2));   // losas levantadas en el centro
-      if (!gr || o.hot) o.c.forEach((c, i) => { if (gr && o.c.length > 10 && i % 2) return; const P = [[x + Math.cos(c[0]) * o.r0, y + Math.sin(c[0]) * o.r0]]; for (const s of c[1]) { const d = o.r0 + (o.r1 - o.r0) * s[0] * grow; P.push([x + Math.cos(c[0] + s[1]) * d, y + Math.sin(c[0] + s[1]) * d]); }
-        const sd = i * 7 + Math.round(c[0] * 50); efFisura(g, efQuiebra(P, sd), clamp((o.r1 - o.r0) * 0.05, 3, 8), Math.min(1, (1 - f) * 1.8) * (gr ? 0.6 : 0.9), sd, o.hot, Math.max(0, 1 - f * 1.6)); });
+      g.save(); efSinMuros(g, x, y, o.r1); if (!gr || o.hot) o.c.forEach((c, i) => { if (gr && o.c.length > 10 && i % 2) return; const P = [[x + Math.cos(c[0]) * o.r0, y + Math.sin(c[0]) * o.r0]]; for (const s of c[1]) { const d = o.r0 + (o.r1 - o.r0) * s[0] * grow; P.push([x + Math.cos(c[0] + s[1]) * d, y + Math.sin(c[0] + s[1]) * d]); }
+        const sd = i * 7 + Math.round(c[0] * 50); efFisura(g, efQuiebra(P, sd), clamp((o.r1 - o.r0) * 0.05, 3, 8), Math.min(1, (1 - f) * 1.8) * (gr ? 0.6 : 0.9), sd, o.hot, Math.max(0, 1 - f * 1.6)); }); g.restore();
     } else if (layer === 0 && o.k === 'crater') {   // cráter quemado de la explosión
       const x = o.x - cx, y = o.y - cy, a = Math.min(1, o.t / 0.3) * (1 - Math.max(0, (f - 0.6) / 0.4));
       g.globalAlpha = 0.75 * a; g.drawImage(rkSpr('kjcrater', 256, (q, S) => { const gr = q.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S / 2); gr.addColorStop(0, 'rgba(8,5,4,.95)'); gr.addColorStop(0.45, 'rgba(28,18,12,.75)'); gr.addColorStop(0.8, 'rgba(40,30,22,.3)'); gr.addColorStop(1, 'rgba(40,30,22,0)'); q.fillStyle = gr; q.fillRect(0, 0, S, S); }), x - o.r, y - o.r, o.r * 2, o.r * 2);

@@ -150,10 +150,10 @@ function efBooms(g, cx, cy) {   // bolas de fuego o de energía: duran más que 
 }
 let efCT = null;   // cámara del suelo en este fotograma: para saber en qué sitio del mapa cae cada grieta
 function efSinMuros(g, x, y, R) {   // recorta el dibujo para que el suelo roto no se pinte sobre tejados, muros ni rocas; x, y en pantalla. Devuelve si recortó algo
-  if (!efCT || efCT.g !== g || game.lobby) return false; const M = g.getTransform(), T = efCT.M; if (Math.abs(M.e - T.e) > 0.5 || Math.abs(M.f - T.f) > 0.5 || Math.abs(M.a - T.a) > 1e-3 || Math.abs(M.b) > 1e-3) return false;
-  const wx = x + efCT.cx, wy = y + efCT.cy, L = [], v = new Set(); for (const w of mapWalls) if (!w.nocol && w.x < wx + R && w.x + w.w > wx - R && w.y < wy + R && w.y + w.h > wy - R) L.push(w);
+  if (!efCT || efCT.g !== g || game.lobby) return false; const M = g.getTransform(), T = efCT.M; if (Math.abs(M.a - T.a) > 1e-3 || Math.abs(M.b) > 1e-3) return false;
+  const cx = efCT.cx + (M.e - T.e) / T.a, cy = efCT.cy + (M.f - T.f) / T.d, wx = x + cx, wy = y + cy, L = [], v = new Set(); for (const w of mapWalls) if (!w.nocol && w.x < wx + R && w.x + w.w > wx - R && w.y < wy + R && w.y + w.h > wy - R) L.push(w);
   for (let i = Math.floor((wx - R) / SG); i <= Math.floor((wx + R) / SG); i++) for (let j = Math.floor((wy - R) / SG); j <= Math.floor((wy + R) / SG); j++) for (const o of solidGrid.get(i * 4096 + j) || []) if (!o.low && !v.has(o) && o.solid > 15 && Math.hypot(o.x - wx, o.y - wy) < R + o.solid) { v.add(o); L.push(o); }
-  if (!L.length || L.length > 24) return false; for (const o of L) { g.beginPath(); g.rect(x - R - 40, y - R - 40, R * 2 + 80, R * 2 + 80); if (o.solid) g.arc(o.x - efCT.cx, o.y - efCT.cy, o.solid * 0.92, 0, TAU); else g.rect(o.x - efCT.cx, o.y - efCT.cy, o.w, o.h); g.clip('evenodd'); } return true;
+  if (!L.length || L.length > 24) return false; for (const o of L) { g.beginPath(); g.rect(x - R - 40, y - R - 40, R * 2 + 80, R * 2 + 80); if (o.solid) g.arc(o.x - cx, o.y - cy, o.solid * 0.92, 0, TAU); else g.rect(o.x - cx, o.y - cy, o.w, o.h); g.clip('evenodd'); } return true;
 }
 function efSuelo(g, cx, cy) {
   efCT = { g, cx, cy, M: g.getTransform() };   // y además: quemadura que deja cada explosión y se borra en unos segundos
@@ -1822,13 +1822,13 @@ function topoSismo(cx, cy) {   // Terremoto del Topo: cada sacudida raja el suel
     const q = Q.quake; if (q && q.t > 0) { const n = Math.floor((4 - q.t) / 0.5); if (Q._tsN !== n) { Q._tsN = n; (Q._ts = Q._ts || []).push({ x: Q.x, y: Q.y, t: game.t, n }); if (Q._ts.length > 16) Q._ts.shift(); } } else Q._tsN = -1;
     if (!Q._ts) continue; const dura = s => s.n ? 4 : 7.6; Q._ts = Q._ts.filter(s => game.t - s.t < dura(s) && game.t >= s.t); const R = 300; g.save();
     for (const s of Q._ts) {   // grietas: la primera es la grande; las demás la amplían por otro lado
-      const e = game.t - s.t, x = s.x - cx, y = s.y - cy, al = Math.min(1, (dura(s) - e) * 0.9); if (!cdSee(s.x, s.y, R)) continue;
+      const e = game.t - s.t, x = s.x - cx, y = s.y - cy, al = Math.min(1, (dura(s) - e) * 0.9); if (!cdSee(s.x, s.y, R)) continue; g.save(); efSinMuros(g, x, y, R * 1.1);
       if (!s.n) efCrater(g, x, y, 1.15 * Math.min(1, e * 8), 0.7 * al); g.globalAlpha = 1; const m = s.n ? (low ? 2 : 3) : low ? 4 : 7;
       const raja = (q, i, m, L) => { const a = i * TAU / m + q.n * 1.27 + 0.4 * srnd(i, 3301 + q.n), P0 = []; for (let k = 0; k <= 7; k++) { const d = 26 + (L - 26) * k / 7, o = (srnd(i * 9 + k, 3303 + q.n) - 0.5) * 46 * Math.sin(Math.PI * k / 7); P0.push([q.x - cx + Math.cos(a) * d - Math.sin(a) * o, q.y - cy + Math.sin(a) * d + Math.cos(a) * o]); } return P0; }, largo = (q, i) => R * (0.72 + 0.26 * srnd(i, 3302 + q.n)), z = Q._ts.filter(q => !q.n && q.t <= s.t).pop();
       if (s.n && z && Math.hypot(s.x - z.x, s.y - z.y) < 50) {   // sin moverse del sitio, cada sacudida ramifica las grietas grandes en vez de cruzarlas con otras iguales
         for (let i = 0; i < (low ? 2 : 4); i++) { const h = (i * 2 + s.n * 3) % (low ? 4 : 7), T = raja(z, h, low ? 4 : 7, largo(z, h)), k = 2 + Math.floor(4 * srnd(i, 3307 + s.n)), a = Math.atan2(T[k + 1][1] - T[k][1], T[k + 1][0] - T[k][0]) + ((i + s.n) % 2 ? 1 : -1) * (0.55 + 0.45 * srnd(i, 3308 + s.n)), L = (60 + 70 * srnd(i, 3309 + s.n)) * Math.min(1, e * 5); if (L < 12) continue;
           efFalla(g, efQuiebra([T[k], [T[k][0] + Math.cos(a) * L * 0.45, T[k][1] + Math.sin(a) * L * 0.45], [T[k][0] + Math.cos(a + 0.22) * L, T[k][1] + Math.sin(a + 0.22) * L]], i + s.n * 5, 0.3), 9, al * 0.9, i + s.n * 3); }
-      } else for (let i = 0; i < m; i++) { const L = largo(s, i) * Math.min(1, e * 5); if (L > 60) efFalla(g, raja(s, i, m, L), s.n ? 13 : 22, al * (s.n ? 0.75 : 0.95), i + s.n * 3); }
+      } else for (let i = 0; i < m; i++) { const L = largo(s, i) * Math.min(1, e * 5); if (L > 60) efFalla(g, raja(s, i, m, L), s.n ? 13 : 22, al * (s.n ? 0.75 : 0.95), i + s.n * 3); } g.restore();
     }
     for (const s of Q._ts) {   // la ola: tierra que se levanta y piedras que saltan a su paso
       const e = game.t - s.t, f = e / 0.62; if (f >= 1 || !cdSee(s.x, s.y, R)) continue; const x = s.x - cx, y = s.y - cy, r = R * (1 - (1 - f) ** 2), k = Math.min(1, (1 - f) * 2.4), n = low ? 12 : 30;

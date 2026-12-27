@@ -3098,6 +3098,7 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Alfa, vehículos de habilidad** (`arte/vehiculos.py`, ahora 1536×512): el avión de Copilot es un reactor con planchas, flaps y turbinas, con la franja de colores pegada a la curva del fuselaje; carrito de golf y bomba con cantos redondeados. Copilot y Grok pierden los hexágonos.
 - **Alfa, Camping**: nenúfares con nervios y borde ondulado en el lago y, junto a la playa, un plano del campamento (lago, pinos, senderos, tiendas y «estás aquí») donde había un tablero que parecía un arenero.
 - **Alfa, Sanctum**: huertos nuevos (trigal con siega y gavillas, girasoles, coles, calabazas y flores en franjas), abejas y brisa; diez cestos y obstáculos pequeños nuevos que chocan.
+- **Alfa, grietas**: las del Topo, Deku, Reinhardt, Hulk y demás se recortan contra casas, puestos y rocas (`efSinMuros` vale también con el lienzo trasladado).
 - **Alfa, Supermercado**: entrada nueva (medallón, filas en las cajas, máquinas de bolas, cohete, fotomatón, taquillas, reciclaje, cestas; `entrada_()` en `arte/super.py`). Obstáculos nuevos: esas máquinas y muebles.
 - **Alfa, Tren**: huellas de los viajeros en los nueve coches (`rastros()` en `arte/tren.py`), gramófono que gira con notas, gato que duerme y sombra del tren con su silueta (`trSombra`). La foto va recortada a `caja` (1080×3912, RGBA).
 - **Alfa, clones de Naruto** (`zcPuf`, `162-alardes.js`): nube de humo al aparecer y al deshacerse cada clon. Solo dibujo.

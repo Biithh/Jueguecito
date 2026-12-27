@@ -535,7 +535,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        j=x;z=y
      }break;
    case 'E': // fisuras ramificadas y fragmentos expulsados
-     ctx.globalCompositeOperation='source-over';
+     ctx.globalCompositeOperation='source-over';ctx.save();efSinMuros(ctx,0,0,v*1.12);
      for(let i=0;i<n;i++){
        if(n>9&&i%2)continue;   // con tantas se tapaban unas a otras
        at(0,0,i*T/n+k);l=v*(.72+seed(i+k)*.4);
@@ -544,7 +544,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        ctx.translate(l*.83,-m);ctx.rotate(i+f*5);w=r*.055*(1-f*.65);
        if(artGet('fx-cantos'))cantos.push([ctx.getTransform(),w*(1.1+.7*seed(i+k+4))*sat(o*3.2),i+k,i*2.1+f*4]);else{path([-w,w,-w*.5,-w,w*1.3,-w*.35,w*.7,w]);fill('#201824',o);pen(c,1.5,o)}ctx.restore()
      }
-     ctx.globalCompositeOperation='lighter';break;
+     ctx.restore();ctx.globalCompositeOperation='lighter';break;
    case 'F': // pétalos girando y flores de cinco hojas
      for(let i=0;i<(few?12:26);i++){
        b=i*2.4+theta*.57;l=v*(.28+seed(i+k));x=cos(b)*l;y=sin(b)*l-f*f*45;
