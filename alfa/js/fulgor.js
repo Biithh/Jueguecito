@@ -106,9 +106,9 @@ subaru T O OY
 enten R U RX
 claude D S SI
 chatgpt N P MU
-grok P X PH
+grok P X PS
 gemini D F SD
-copilot P A HU
+copilot P A SU
 perplexity H M HS
 metaai D K OP
 duo F P BV
