@@ -3083,3 +3083,4 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Alfa, rayos y ondas sobre nieve y arena** (solo se ve): en los suelos claros (`efClaro()` en `150-efectos.js`) los rayos de Thor, Jay y compañía llevan cuerpo de color y canto hondo, y las ondas pálidas se pintan con su tono más oscuro; antes casi no se veían.
 - **Alfa, Frieren** (solo se ve): el «Zoltraak concentrado» es ahora la misma lanza de maná de su disparo básico en grande (filo violeta que tiembla, corazón blanco e hilos trenzados) y no una línea recta celeste.
 - **Alfa, Sonic** (solo se ve): la estela del Spin dash y de la carrera se pinta de azul también sobre nieve y arena, donde solo quedaba una raya negra.
+- **Alfa, Doctor Strange** (solo se ve): el Látigo eldritch es una correa trenzada que se afila, con sellos ensartados; sus círculos son naranjas (antes morados) y los de la ulti, verdes.

@@ -163,12 +163,13 @@ function hcCastFx(Q, cx, cy) {
     if (o.k === 'hclash') {   // el látigo eldritch: una cinta naranja de la mano a la punta que ondula y se apaga
       if (o.b && bullets.includes(o.b)) { o.ex = o.b.x; o.ey = o.b.y; } else o.b = null;
       const f = o.t / o.life, dx = o.ex - o.x0, dy = o.ey - o.y0, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, amp = Math.min(16, L * 0.06) * (1 - f * 0.5);
-      g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; g.lineJoin = 'round';
-      for (const [w, col, al] of [[24, HC_OR, 0.2], [11, HC_OR, 0.7], [5, HC_GOLD, 0.95], [2, '255,250,232', 1]]) {
-        g.strokeStyle = `rgba(${col},${al * (1 - f * f)})`; g.lineWidth = w * (1 - f * 0.75); g.beginPath();
-        for (let i = 0; i <= 24; i++) { const q = i / 24, wv = Math.sin(q * 11 - o.t * 26 + o.sd) * amp * Math.sin(q * Math.PI); g.lineTo(o.x0 + dx * q + nx * wv - cx, o.y0 + dy * q + ny * wv - cy); }
-        g.stroke();
-      }
+      const low = OPT.fx === 'bajo', N = low ? 16 : 34, al = 1 - f * f, P = q => { const wv = Math.sin(q * 11 - o.t * 26 + o.sd) * amp * Math.sin(q * Math.PI) + Math.sin(q * 27 - o.t * 40) * amp * 0.25 * q; return [o.x0 + dx * q + nx * wv - cx, o.y0 + dy * q + ny * wv - cy]; };
+      const W = q => (7.5 - 5.6 * q) * (1 - f * 0.55), tira = k => { g.beginPath(); for (let i = 0; i <= N; i++) { const q = i / N, p = P(q), w = W(q) * k; g.lineTo(p[0] + nx * w, p[1] + ny * w); } for (let i = N; i >= 0; i--) { const q = i / N, p = P(q), w = W(q) * k; g.lineTo(p[0] - nx * w, p[1] - ny * w); } g.closePath(); g.fill(); };
+      g.save(); g.lineCap = 'round'; g.lineJoin = 'round';   // correa que se afila hacia la punta, trenzada con dos hilos de oro y con sellos ensartados
+      g.fillStyle = '#7c2d12'; g.globalAlpha = 0.2 * al; tira(2.3); g.globalAlpha = 0.8 * al; tira(1.28); g.globalAlpha = al; g.fillStyle = '#f97316'; tira(0.92); g.fillStyle = '#fde68a'; tira(0.3);
+      const vu = L / 26; for (const s of [0, Math.PI]) { g.strokeStyle = s ? '#fff3c4' : '#fbbf24'; g.lineWidth = 1.5; g.globalAlpha = 0.95 * al; g.beginPath(); const M = Math.min(90, Math.ceil(vu * 6)); for (let i = 0; i <= M; i++) { const q = i / M, p = P(q), w = Math.sin(q * vu * TAU * 0.5 - o.t * 18 + s) * W(q) * 1.15; g.lineTo(p[0] + nx * w, p[1] + ny * w); } g.stroke(); }
+      if (!low && L > 80) for (const q of [0.28, 0.6]) { const p = P(q); g.save(); g.translate(p[0], p[1]); g.rotate(Math.atan2(dy, dx)); g.scale(0.42, 1); hcMandala(0, 0, (15 - 6 * q) * Math.min(1, o.t * 9), o.t * 9 + q * 5, HC_OR, al); g.restore(); }
+      g.globalCompositeOperation = 'lighter'; const Z = P(1); g.globalAlpha = 0.8 * al; g.drawImage(rkGlowSpr(HC_OR), Z[0] - 16, Z[1] - 16, 32, 32);
       g.restore(); continue;
     }
     if (o.k !== 'hccast') continue;
