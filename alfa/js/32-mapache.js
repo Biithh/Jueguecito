@@ -31,16 +31,18 @@ function mpDeathFx(Q, cx, cy) {
     const ex = Q.x + Math.cos(a) * R * 0.6, ey = Q.y + Math.sin(a) * R * 0.6;
     rkGlow(ex, ey, 110, 0.3, MP_OR); rkGlow(Q.x + Math.cos(a) * 30, Q.y + Math.sin(a) * 30, 60, 0.2, '255,255,255');
     for (let i = 0; i < 3; i++) rkRing(Q.x, Q.y, 20 + i * 10, R * (1 + i * 0.2), 0.35 + i * 0.1, 7 - i * 2, i ? MP_OR : '255,255,255', 0);
-    kfx({ k: 'scar', x: Q.x, y: Q.y, ang: a, arc: 0.9, R: R * 1.1, life: 1.6, rgb: MP_OR }); kjCracks(ex, ey, 10, 80, 7, 1.4, MP_OR);
+    kjCracks(ex, ey, 10, 80, 7, 1.4, MP_OR);
     for (let i = 0; i < 8; i++) rkChunk(ex, ey, a + rand(-0.7, 0.7), rand(160, 320), '#78716c');
-    for (let i = 0; i < 6; i++) kjDust(ex + rand(-30, 30), ey + rand(-30, 30), 24, 0.8, Math.cos(a) * 160, Math.sin(a) * 160);
-    jkPow(ex, ey, 46, 0.3); rfx({ k: 'mpword', x: ex, y: ey - 30, life: 0.8, w: '¡PUÑETAZO!', rot: rand(-0.2, 0.2), big: true }); game.shake = Math.max(game.shake, 9);
+    for (let i = 0; i < 4; i++) kjDust(ex + rand(-46, 46), ey + (i % 2 ? 1 : -1) * rand(48, 70), 20, 0.8, Math.cos(a) * 160, Math.sin(a) * 160);
+    jkPow(ex, ey, 46, 0.3); rfx({ k: 'mpword', x: ex, y: ey - 116, life: 0.8, w: '¡PUÑETAZO!', rot: rand(-0.2, 0.2), big: true }); game.shake = Math.max(game.shake, 9);
   }
   if (st.d) {   // el puño gigante translúcido que sale disparado y se desvanece
-    const dt = game.t - st.d.t0; if (dt > 0.4) { st.d = null; return; }
-    const p = rkOut(dt / 0.25), a = st.d.a, d = 20 + st.d.R * 0.75 * p, fx = x + Math.cos(a) * d, fy = y + Math.sin(a) * d, al = 1 - dt / 0.4, sz = 24 + 30 * p;
-    g.globalAlpha = al * 0.9; g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 2.5; for (const k of [-1, 0, 1]) { efPua(g, fx - Math.cos(a) * 60 - Math.sin(a) * k * sz * 0.6, fy - Math.sin(a) * 60 + Math.cos(a) * k * sz * 0.6, fx - Math.cos(a) * sz - Math.sin(a) * k * sz * 0.6, fy - Math.sin(a) * sz + Math.cos(a) * k * sz * 0.6); }
-    drawFist(fx, fy, a, sz, '#a16207'); g.globalAlpha = 1;
+    const dt = game.t - st.d.t0, V = 0.62; if (dt > V) { st.d = null; return; }
+    const p = rkOut(Math.min(1, dt / 0.2)), a = st.d.a, d = 20 + st.d.R * 0.72 * p, ca = Math.cos(a), sa = Math.sin(a), fx = x + ca * d, fy = y + sa * d, al = clamp((V - dt) / 0.24, 0, 1), golpe = dt > 0.16 ? Math.exp(-(dt - 0.16) * 9) : 0, sz = (30 + 32 * p) * (1 + 0.16 * golpe), low = OPT.fx === 'bajo', na = [-sa, ca];
+    g.lineCap = 'round'; for (const [w, c, o] of [[1, '#fb923c', 0.42], [0.62, '#ffd9a0', 0.55], [0.26, '#ffffff', 0.7]]) { g.globalAlpha = al * al * o; g.fillStyle = c; efPuaR(g, x + ca * 12, y + sa * 12, fx - ca * sz * 0.5, fy - sa * sz * 0.5, sz * 0.86 * w); }   // la estela del brazo
+    for (let i = 0, n = low ? 3 : 7; i < n; i++) { const u = (i + 0.5) / n, w = (srnd(i, 3341) - 0.5) * sz * 1.5 * u; efBocanada(g, x + ca * d * u * 0.92 + na[0] * w, y + sa * d * u * 0.92 + na[1] * w, (12 + 20 * u) * (0.7 + dt), clamp(dt / V + 0.1, 0, 0.98), null, 0.6 * al, i); }
+    if (golpe > 0.05) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = golpe * al; g.fillStyle = '#ffe7b8'; for (let i = 0; i < (low ? 5 : 9); i++) { const b = a + (i / (low ? 4 : 8) - 0.5) * 2.5, L = sz * (1.7 + 0.9 * srnd(i, 3342)) * (1.4 - golpe * 0.4); efPuaR(g, fx + Math.cos(b) * L, fy + Math.sin(b) * L, fx + Math.cos(b) * sz * 0.8, fy + Math.sin(b) * sz * 0.8, 5); } g.restore(); }   // astillas de luz al chocar
+    g.globalAlpha = al; drawFist(fx, fy, a, sz, '#a16207'); g.globalAlpha = 1;
   }
 }
 
