@@ -456,6 +456,13 @@ def fnoise(X, Y, s, sd=0, o=4):   # ruido suave −1…1 a varias escalas
         x, y = np.asarray(X)*s*2**k+17.3*k+sd, np.asarray(Y)*s*2**k+9.1*k-sd; i, j = np.floor(x).astype(int), np.floor(y).astype(int); u, v = x-i, y-j; u, v = u*u*(3-2*u), v*v*(3-2*v); g = lambda a_, b_: G[a_ & 255, b_ & 255]
         T = T+a*(g(i, j)*(1-u)*(1-v)+g(i+1, j)*u*(1-v)+g(i, j+1)*(1-u)*v+g(i+1, j+1)*u*v); tot += a; a *= .5
     return T/tot*1.6
+def gnoise(X, Y, s, sd=0, o=4):   # como fnoise pero de gradiente y con cada octava girada: para recortar manchas por umbral sin que salgan escalones ni bordes rectos
+    r = np.random.default_rng(5000+sd); A = r.uniform(0, 2*math.pi, (256, 256)); GX, GY = np.cos(A), np.sin(A); T = 0; a = 1; tot = 0; X, Y = np.asarray(X, float), np.asarray(Y, float)
+    for k in range(o):
+        c, d = math.cos(.6+k*1.1), math.sin(.6+k*1.1); x, y = (X*c-Y*d)*s*2**k+17.3*k+sd, (X*d+Y*c)*s*2**k+9.1*k-sd; i, j = np.floor(x).astype(int), np.floor(y).astype(int); u, v = x-i, y-j; p, q = u*u*u*(u*(u*6-15)+10), v*v*v*(v*(v*6-15)+10)
+        g = lambda a_, b_: GX[(i+a_) & 255, (j+b_) & 255]*(u-a_)+GY[(i+a_) & 255, (j+b_) & 255]*(v-b_)
+        T = T+a*(g(0, 0)*(1-p)*(1-q)+g(1, 0)*p*(1-q)+g(0, 1)*(1-p)*q+g(1, 1)*p*q); tot += a; a *= .5
+    return T/tot*2.3
 def lava(name='lava', scale=1.6, k=7, crust='#2a0c08', hot='#ff7a18', core='#ffe08a', mid='#a8240c'):
     if name in MATS: return MATS[name]
     m = bpy.data.materials.new(name); m.use_nodes = True; n = m.node_tree.nodes; L = m.node_tree.links; b = n['Principled BSDF']; geo = n.new('ShaderNodeNewGeometry'); warp = n.new('ShaderNodeTexNoise'); warp.inputs['Scale'].default_value = .9; warp.inputs['Detail'].default_value = 4; L.new(geo.outputs['Position'], warp.inputs['Vector']); ad = n.new('ShaderNodeVectorMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = (1.3, 1.3, .5); L.new(warp.outputs['Color'], ad.inputs[0]); L.new(geo.outputs['Position'], ad.inputs[2])

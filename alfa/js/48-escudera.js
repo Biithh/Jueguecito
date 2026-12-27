@@ -75,12 +75,13 @@ function brRallyFx(Q, cx, cy, lay) {
 }
 
 // ---------------------------------------------------------------- capas
-function brHealArea(z, cx, cy) {   // al pegar: el círculo donde cura «Inspiración» (radio real, 300)
-  const g = ctx, f = z.t / z.life, x = z.x - cx, y = z.y - cy, R = z.r, k = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85;
-  g.globalAlpha = 0.1 * k; g.fillStyle = `rgb(${BR_HEAL})`; efVelo(g, x, y, R);
-  g.globalAlpha = 0.75 * k; g.strokeStyle = `rgb(${BR_GOLD})`; g.lineWidth = 3; efAlcance(g, x, y, R);
-  g.globalAlpha = 0.5 * k; g.strokeStyle = `rgb(${BR_HEAL})`; g.lineWidth = 2; efCirc(g, x, y, R * (0.2 + 0.8 * rkOut(f)));   // onda que se expande hasta el borde
-  g.globalAlpha = 1;
+function brHealArea(z, cx, cy) {   // al pegar: el alcance donde cura «Inspiración» (radio real, 300): una onda cálida y, al borde, un corro de pétalos de luz con cruces entre medias
+  const g = ctx, f = z.t / z.life, x = z.x - cx, y = z.y - cy, R = z.r, k = f < 0.15 ? f / 0.15 : 1 - (f - 0.15) / 0.85, oro = `rgb(${BR_GOLD})`, sana = `rgb(${BR_HEAL})`;
+  const co = efEstHoja('brinsp', 640, (q, H) => { const r = H * 0.93, N = 12; for (let i = 0; i < N; i++) { const a = i * TAU / N, d = 0.185;
+    for (const [w, c, al] of [[0.034, '#5a3204', 0.35], [0.024, oro, 0.95], [0.009, '#fffbe8', 1]]) { q.globalAlpha = al; q.fillStyle = c; q.beginPath(); for (let j = 0; j <= 16; j++) { const u = j / 16, b = a - d + 2 * d * u, h = H * w * Math.sin(Math.PI * u); q.lineTo(Math.cos(b) * (r + h), Math.sin(b) * (r + h)); } for (let j = 16; j >= 0; j--) { const u = j / 16, b = a - d + 2 * d * u, h = H * w * 0.7 * Math.sin(Math.PI * u); q.lineTo(Math.cos(b) * (r - h), Math.sin(b) * (r - h)); } q.fill(); }
+    q.save(); q.rotate(a + TAU / N / 2); q.translate(r, 0); q.globalAlpha = 1; for (const [e, l, c] of [[H * 0.024, H * 0.036, '#0c4a24'], [H * 0.015, H * 0.028, sana]]) { q.fillStyle = c; q.fillRect(-l, -e / 2, l * 2, e); q.fillRect(-e / 2, -l, e, l * 2); } q.restore(); } });
+  g.globalAlpha = 0.09 * k; g.fillStyle = sana; efVelo(g, x, y, R); g.globalAlpha = 1; efOnda(g, x, y, R * (0.25 + 0.72 * rkOut(f)), f, '#ffd36a', 0.55 * k, OPT.fx === 'bajo', 'escudera');
+  g.save(); g.translate(x, y); g.rotate(z.t * 0.35); g.globalAlpha = 0.8 * k; const S = R / 0.93 * (0.94 + 0.06 * rkOut(Math.min(1, f * 3))); g.drawImage(co, -S, -S, S * 2, S * 2); g.restore(); g.globalAlpha = 1;
 }
 function drawBrGround(cx, cy) { for (const z of zones) if (z.type === 'healpulse') brHealArea(z, cx, cy); for (const Q of players) if (!Q.dead && Q.c.id === 'escudera') { brRallyFx(Q, cx, cy, 0); brBashFx(Q, cx, cy); } }
 function drawBrAir(cx, cy) {

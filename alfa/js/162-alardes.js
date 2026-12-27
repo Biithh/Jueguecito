@@ -54,10 +54,15 @@ aiReg('tz', {
   },
 });
 
-function alRato(g, x, y, r, k, col, al, low) {   // cuánto le queda a una mejora: arco de luz que se va cerrando bajo los pies, con la punta encendida
-  if (k <= 0 || al <= 0) return; const a0 = -Math.PI / 2, a1 = a0 + TAU * k; g.save(); g.lineCap = 'round'; g.globalAlpha = 0.34 * al; g.strokeStyle = '#060a18'; g.lineWidth = 7; g.beginPath(); g.arc(x, y, r, 0, TAU); g.stroke();
-  g.globalAlpha = al; g.strokeStyle = col; g.lineWidth = 4.4; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke(); g.globalAlpha = al * 0.85; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, r, a0, a1); g.stroke();
-  if (!low) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.drawImage(cdSoft('255,255,255'), x + Math.cos(a1) * r - 9, y + Math.sin(a1) * r - 9, 18, 18); } g.restore();
+function alRato(g, x, y, r, k, col, al, low) {   // cuánto le queda a una mejora: corona de cuentas talladas que se apagan una a una, con la que toca encendida
+  if (k <= 0 || al <= 0) return; const N = 28, S = 48, cu = efEstHoja('cuenta' + col, S, (q, H) => {   // rombo con cuatro facetas y halo
+    const a = H * 0.74, b = H * 0.4, F = (P, c) => { q.fillStyle = c; q.beginPath(); for (const p of P) q.lineTo(p[0], p[1]); q.closePath(); q.fill(); }; q.shadowColor = col; q.shadowBlur = H * 0.42; F([[a * 1.12, 0], [0, b * 1.25], [-a * 1.12, 0], [0, -b * 1.25]], shade(col, -0.62)); q.shadowBlur = 0;
+    F([[-a, 0], [0, -b], [0, 0]], shade(col, 0.62)); F([[0, -b], [a, 0], [0, 0]], shade(col, 0.22)); F([[a, 0], [0, b], [0, 0]], shade(col, -0.3)); F([[0, b], [-a, 0], [0, 0]], col); F([[-a * 0.5, -b * 0.1], [-a * 0.1, -b * 0.62], [a * 0.06, -b * 0.5], [-a * 0.2, -b * 0.06]], 'rgba(255,255,255,.85)'); });
+  const v = k * N, n = Math.ceil(v); g.save(); g.translate(x, y);
+  for (let i = 0; i < N; i++) { const a = -Math.PI / 2 + (i + 0.5) * TAU / N, gr = i % 7 === 3 ? 1.3 : 1, viva = i < n, ult = i === n - 1, u = ult ? v - (n - 1) : 1, z = r * 0.155 * gr * (viva ? 0.55 + 0.45 * u : 0.4) * (ult ? 1 + 0.25 * Math.sin(game.t * 16) : 1); g.save(); g.rotate(a); g.translate(r + (ult ? (1 - u) * 5 : 0), 0); g.rotate(Math.PI / 2);
+    if (viva) { g.globalAlpha = al * (ult ? 0.4 + 0.6 * u : 1); g.drawImage(cu, -z, -z, z * 2, z * 2); if (ult && !low) { g.globalCompositeOperation = 'lighter'; g.drawImage(cdSoft('255,255,255'), -z * 1.1, -z * 1.1, z * 2.2, z * 2.2); } }
+    else { g.globalAlpha = al * 0.4; g.fillStyle = '#060a18'; g.beginPath(); g.ellipse(0, 0, z * 0.7, z * 0.38, 0, 0, TAU); g.fill(); } g.restore(); }
+  g.restore();
 }
 // ---------------------------------------------------------------- Capitán América
 function cgSello() {   // el escudo hecho de luz: aros cepillados y la estrella con sus facetas

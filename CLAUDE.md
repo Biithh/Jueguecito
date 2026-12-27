@@ -603,6 +603,8 @@ No hay *build*. `index.html` carga **scripts clásicos** que comparten el **ámb
   - **Puertas temporales**: `python puertas.py salida.png 2 48` → `fx-puertas.webp` (5×2 celdas de 190×230, una por época, en el orden de `LG_MARCO` de `160-llegadas.js`).
   - **Orillas nevadas**: `ventisquero(...)` en `agencia.py` hace la cornisa redondeada y la pared de hielo; mejor que apilar losas recortadas.
   - **Calidad baja**: `BAJA_UL` en `fulgor.js` lista las ultis que conservan su dibujo, en versión ligera, cuando los efectos están en bajo.
+  - **Firma propia de una ulti**: `EF_FRENTE_DE[id] = (g, x, y, R, u, t, al, sd, few, ang) => …` (antes de `efFrente`) manda sobre el frente común; `few` = calidad reducida.
+  - **Recortar manchas en Blender** (tundra, nieve, charcos por umbral): `gnoise`, no `fnoise` (saca escalones). Para rehacer una pieza sin mover el resto del mapa, `quieto(fn, n, k)` de `arte/agencia.py`.
   - **Frente de fuego de las ultis**: `efFrente` con la tabla `EF_FRENTE[id]` = [inclinación, brazos, cuánto sobresalen, cuerpo del aro]. Es lo único de `fulgor.js` que también se dibuja en calidad baja. `TONO_UL` fija el tono de la ulti e `IC_TONO` el color de un icono.
   - **Piezas nuevas sin mover las demás**: en `arte/ciudad.py`, el decorador `_quieto` guarda y restaura el azar; así se añadieron `cancha` y `solario` sin cambiar el resto de la ciudad.
   - **Hojas de piezas y copas**: `ftPreload` (146-fotos) las pide al entrar en el mapa según `FT_HOJA`; `copaAl` por mapa aclara las copas que tapan el juego.

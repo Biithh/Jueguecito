@@ -27,7 +27,12 @@ function drawBatSmoke(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, R = z.r, endT = z.life - z.t;
   if (!z._sb) { z._sb = true; rkGlow(z.x, z.y, 90, 0.2, '255,255,255'); rkRing(z.x, z.y, 10, R * 1.1, 0.35, 6, SB_BLUE, 0); sbBats(z.x, z.y, 14, 260, 1.3); game.shake = Math.max(game.shake, 3); }
   const grow = rkOut(Math.min(1, t / 0.4)), fade = Math.min(1, endT / 0.8), spread = 1 + (1 - fade) * 0.35, N = OPT.fx === 'bajo' ? 10 : 16;
-  for (let i = 0; i < N; i++) {   // bocanadas que se arremolinan despacio (capa de abajo más oscura, arriba más clara)
+  const HA = efHoja('fx-humo', '#4a5676', 512, 256), HB = efHoja('fx-humo', '#8b98b8', 512, 256);
+  if (HA && HB) {   // humo con volumen: base oscura azulada y crestas claras; al irse sube y se abre
+    const n = OPT.fx === 'bajo' ? 7 : 16; g.globalAlpha = 0.45 * fade * grow; g.drawImage(cdSoft('6,9,18'), x - R * 1.1, y - R * 1.1, R * 2.2, R * 2.2);
+    for (let i = 0; i < n; i++) { const j = (i * 7) % n, c = 0.74 * Math.sqrt((j + 0.3) / n), a = j * 2.4 + t * 0.22 + 0.25 * Math.sin(t * 0.9 + i), d = R * c * grow * spread, s = R * (0.66 - 0.2 * c) * (0.55 + 0.45 * grow) * spread * (1 + 0.05 * Math.sin(t * 1.7 + i)), ab = i < n * 0.6;
+      g.globalAlpha = (ab ? 1 : 0.8) * fade; efCuadro(g, ab ? HA : HB, 128, i % 3, x + Math.cos(a) * d, y + Math.sin(a) * d - (1 - fade) * 20, s, i * 1.3 + t * 0.14, i % 2 ? 1 : -1); }
+  } else for (let i = 0; i < N; i++) {   // bocanadas que se arremolinan despacio (capa de abajo más oscura, arriba más clara)
     const a = srnd(i, 1) * TAU + t * (0.25 + srnd(i, 2) * 0.3) * (i % 2 ? 1 : -1), d = R * (0.15 + 0.6 * srnd(i, 3)) * grow * spread, s = R * (0.4 + 0.25 * srnd(i, 4)) * (0.6 + 0.4 * grow);
     g.globalAlpha = (0.8 + 0.2 * Math.sin(t * 0.8 + i)) * fade; g.drawImage(sbSmokeSpr(), x + Math.cos(a) * d - s, y + Math.sin(a) * d - s - (1 - fade) * 20, s * 2, s * 2);
   }

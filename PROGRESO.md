@@ -43,6 +43,13 @@ Reglas y método: `CLAUDE.md` → «Reglas de calidad visual del juego». Refere
 ## 25-12-2026: la beta pasa a ser el juego principal y se actualiza sola
 - La raíz carga el juego de `beta/`. Programa de Windows con actualización desde el menú (probado con Electron en Linux y un servidor que falla a propósito; en Windows, sin probar). Release única preparada en `herramientas/exe/release.yml`; falta que el usuario la active desde la web.
 
+## Alfa · Rondas 37 y 38 del evaluador: notas 9,80 y 9,81, y la lista de la 38 corregida (27-12-2026)
+- **Mapas**: montañas y lagos de Ooo con estratos, nieve en placas y ventisquero; colegio con retratos de magos dormidos que abren los ojos, círculo de tiza con velas y mesa de estudio; Laberinto con la moqueta rasgada donde cambia de sala (`lbJunta`), penumbra difuminada (`lbSombra`) y sillas nuevas; toldos del Coliseo cosidos, con faldón y ribete, y emperador con laurel; casas de nácar de Namek y espuma al vadear (`efVado`, en vez de la marca de «ralentizado»); charcos y café del Súper; mercado y grafiti de Ciudad; leña de la Nieve.
+- **Época glacial**: mamut lanudo nuevo dentro de un bloque de hielo tallado (con grietas, burbujas y nieve en las esquinas), ventisquero de una pieza y manchas de tundra sin escalones (`gnoise`).
+- **Personajes**: el reloj de Ben 10 es una esfera de metal y cristal; el mono lanza con brazos de verdad, por turnos; Spider-Man, Deadpool, el Chef y otros giran el hombro que lanza (`VD_HOM`); ultis con firma propia de Escopetera, Chainsaw Man y Doom Slayer (`EF_FRENTE_DE`); letras de Mordecai; bocadillo de Sans; rosa de Steven, yunques de Bugs y martillo de Linterna Verde modelados.
+- **Jefe y pantallas**: el fuego del Dragón es un chorro (antes parecían escamas); el cartel de fase no tapa al jefe; bestiario con retratos grandes al mismo tamaño y fondo que contrasta; el final de partida en vertical ya no deja asomar filas bajo los botones; Gachapón con el precio en rojo cuando no llega.
+- **Sin probar**: gráfica y móvil reales, sonido de oído y conexión real.
+
 ## Alfa · Ronda 36 del evaluador: nota 9,79 y su lista en marcha (27-12-2026)
 - **Explosiones de energía nuevas**: hebras de luz que se abren y se vacían por dentro, en vez de humo teñido que parecía un arbusto. Se ve a quién le das.
 - **Ocho ondas de choque distintas** según el poder del personaje (luz, hielo, polvareda, cuerda que vibra, casillas digitales, tinta, pinceladas de aire, arcos eléctricos); antes casi todos compartían la misma.
