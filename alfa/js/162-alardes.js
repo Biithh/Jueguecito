@@ -595,3 +595,13 @@ aiReg('zd', {
     g.restore();
   }
 });
+// ---- las bolas gigantes de las ultis que topan con un tronco o una pared: se aplastan y se deshacen en lenguas que rebotan (sin daño: eso no cambia)
+function zrRompe(b) { const a = Math.atan2(b.vy, b.vx); rfx({ k: 'zrrompe', x: b.x + Math.cos(a) * b.r * 0.3, y: b.y + Math.sin(a) * b.r * 0.3, a, R: b.r, tn: b.style === 'hadou' ? (b.color === '#a855f7' ? 'morado' : 'azul') : b.style === 'sphere' ? 'morado' : 'oro', col: b.color, life: 0.75 }); game.shake = Math.max(game.shake, 6); }
+aiReg('zr', {
+  air(o, f, x, y, g) {
+    const u = clamp(o.t / o.life, 0, 1), e = easeOut(u), R = o.R, N = OPT.fx === 'bajo' ? 7 : 13, v = 1 - u * u; g.save(); g.translate(x, y);
+    if (u < 0.4) { const q = u / 0.4; g.save(); g.rotate(o.a); g.scale(1 - 0.75 * q, 1 + 0.55 * q); efBola(g, 0, 0, R * (1 - 0.35 * q), o.col, 1 - q * q, o.t * 9, 3); g.restore(); }   // se aplasta contra el obstáculo
+    for (let i = 0; i < N; i++) { const s = (i + 0.5) / N * 2 - 1 + 0.12 * (srnd(i, 6701) - 0.5), a = o.a + Math.PI + s * 1.95, d = R * (0.25 + e * (1.1 + 1.1 * srnd(i, 6702))), k = R * (1.15 + 0.9 * srnd(i, 6703)) * (0.55 + 0.45 * Math.min(1, u * 6)) * (1 - 0.55 * u); efLengua(g, o.tn, Math.cos(a) * d, Math.sin(a) * d, k, a, clamp(u * 0.9 + 0.1 * srnd(i, 6704), 0, 0.99), 0.95 * v, i % 2); }
+    g.restore();
+  }
+});
