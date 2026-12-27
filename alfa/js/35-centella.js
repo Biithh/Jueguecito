@@ -56,8 +56,8 @@ function drawSonicTornado(z, cx, cy) {
 function drawCentellaGround(cx, cy) { for (const Q of players) { if (Q.dead || Q.c.id !== 'centella') continue; ctMoveFx(Q); ctChargeFx(Q, cx, cy); } }
 function ctCinta(g, L, cx, cy) {   // la estela de la bola: una sola cinta azul que se afila y se apaga hacia la cola
   const P = [[L[0].x0 - cx, L[0].y0 - cy, Math.max(0, 1 - L[0].t / L[0].life - 0.07), L[0].r]]; for (const o of L) P.push([o.x - cx, o.y - cy, 1 - o.t / o.life, o.r]);
-  const A = P[0], Z = P[P.length - 1]; if (Math.abs(A[0] - Z[0]) + Math.abs(A[1] - Z[1]) < 2) return; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1;
-  for (const [k, c, al] of [[1.25, CT_BLUE, 0.42], [0.72, '96,165,250', 0.6], [0.26, '236,246,255', 0.8]]) {
+  const A = P[0], Z = P[P.length - 1]; if (Math.abs(A[0] - Z[0]) + Math.abs(A[1] - Z[1]) < 2) return; const cl = efClaro(); g.globalCompositeOperation = cl ? 'source-over' : 'lighter'; g.globalAlpha = 1;   // en nieve y arena la luz sumada desaparece: ahí la cinta va pintada
+  for (const [k, c, al] of cl ? [[1.25, '29,78,216', 0.5], [0.8, '59,130,246', 0.95], [0.26, '236,246,255', 1]] : [[1.25, CT_BLUE, 0.42], [0.72, '96,165,250', 0.6], [0.26, '236,246,255', 0.8]]) {
     const G = g.createLinearGradient(A[0], A[1], Z[0], Z[1]); G.addColorStop(0, `rgba(${c},0)`); G.addColorStop(0.5, `rgba(${c},${al * 0.4 * Z[2]})`); G.addColorStop(1, `rgba(${c},${al * Z[2]})`); g.fillStyle = G; g.beginPath(); const at = (i, q) => { const p = P[i], a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], d = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, w = p[3] * 0.92 * p[2] * k * q; g.lineTo(p[0] - (b[1] - a[1]) / d * w, p[1] + (b[0] - a[0]) / d * w); };
     for (let i = 0; i < P.length; i++) at(i, 1); for (let i = P.length - 1; i >= 0; i--) at(i, -1); g.closePath(); g.fill();
   }
