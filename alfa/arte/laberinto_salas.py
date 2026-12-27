@@ -44,7 +44,11 @@ def suelos(out):
         return np.where(((i == 4) & (np.abs(np.hypot(u-120, v-92)-17) < 3))[:, None], C*.5, C)
     fib(2, ofi, 230000); en = lambda i, j, f: grupo(f, i*208+104, j*208+104)
     en(2, 2, lambda: [B(cloth()).add(tr(cbox(17, 23, .6, .1), RNG.uniform(-74, 74), RNG.uniform(-74, 74), 2+k*.3, rot=RNG.uniform(0, 6)), '#f2f0e6') for k in range(7)])
-    en(4, 2, lambda: (B(pint()).add(tr(cbox(34, 34, 3, 1), -40, 36, .5), '#c8ccd0'), [B(pint()).add(tr(cyl(5, 1, 14, .3), -40+s*8, 36, 3.5), '#3a4046') for s in (-1, 1)]))
+    def regleta():   # registro de suelo abierto: tapa a un lado, cuatro tomas en hilera y un enchufe negro con su cable, que se va bajo la moqueta
+        B(metal()).add(tr(cbox(58, 30, 1.6, 1), -30, 34, .6), '#9aa2a8'); B(pint()).add(tr(cbox(51, 23, .8, .5), -30, 34, 1.7), '#3a4248')
+        for k in range(4): x = -30+(k-1.5)*12.4; B(pint()).add(tr(cbox(10.4, 17, 1.2, .8), x, 34, 2.2), '#e4e4dc'); [B(pint()).add(tr(cbox(1.5, 4.6, .4, .1), x+q*2.3, 31.6, 3.3), '#1c1f22') for q in (-1, 1)]; B(pint(), True).add(tr(cyl(1.2, .4, 10, .05), x, 38, 3.3), '#1c1f22')
+        B(metal()).add(tr(cbox(56, 28, 1.4, .9), -34, -2, .6, rot=.13), '#b4bcc2'); [B(metal()).add(tr(cbox(12, 3, .8, .4), -34, -2+q, 1.9, rot=.13), '#7e878e') for q in (-6,)]; B(pint()).add(tr(cbox(8.4, 11, 7, 2), -23.8, 33.5, 3), '#22252a'); B(cloth(), True).add(tube(cur([(-23.8, 38, 6), (-20, 58, 3), (8, 66, 2.6), (30, 48, 2.6), (58, 60, 2.4), (74, 40, 1.6), (78, 34, -2)]), 1.8, 8), '#26292e')
+    en(4, 2, regleta)
     # 3 · fiesta: moqueta violeta de recreativos, con confeti de formas
     slab(sbox(-6, 624, 1046, 838), -3, -1.3, '#2a1740', soil()); COL = [lin(c) for c in ('#ff5fa2', '#ffd23f', '#3fd6d0', '#ff8a3c', '#9be24a', '#7aa8ff')]; base = np.array(lin('#4a2a74')); F = []
     for i in range(5):

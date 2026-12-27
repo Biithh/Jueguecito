@@ -15,7 +15,12 @@ def moqueta(out):
     papel = lambda: B(cloth()).add(tr(cbox(17, 23, .6, .1), RNG.uniform(-70, 70), RNG.uniform(-70, 70), RNG.uniform(2, 6), rot=RNG.uniform(0, 6)), pick(['#f0ead2', '#e4dcc0'], .05))
     en(4, lambda: [papel() for _ in range(6)]); en(11, lambda: [papel() for _ in range(3)]); en(7, lambda: (B(pint()).add(tr(cbox(60, 60, 4, .8), -20, 14, 2, rot=.3), '#d8d2bc'), [B(pint()).add(tr(prism([(0, 0), (RNG.uniform(6, 16), 3), (5, RNG.uniform(6, 14))], 0, 3, .5), RNG.uniform(-64, 60), RNG.uniform(-60, 60), 2, rot=RNG.uniform(0, 6)), '#c8c2ac') for _ in range(9)])); en(12, lambda: [B(cloth(), True).add(tube(cur([(-90, -20, 4), (-30, 24, 4), (30, -20, 4), (80, 40, 4)]), 2, 8), '#2a2620')])
     shoot(out, 0, 0, 1040, 624, 1.4, 32)
-def silla(c='#2f6a58'): [B(pint(), True).add(tube([(0, 0, 8), (*(math.cos(a)*17, math.sin(a)*17), 3)], 2.6, 7), '#2a2a2c') for a in np.arange(5)*TAU/5]; B(metal(), True).add(tr(cyl(3.4, 16, 12, 1), 0, 0, 6), '#8a8a8a'); B(leaf()).add(tr(cbox(32, 32, 9, 6), 0, 0, 20), c); B(leaf()).add(tr(cbox(10, 30, 32, 3), -17, 0, 22), mix(c, '#000000', .2))
+def silla(c='#2f6a58'):   # silla de oficina: estrella cromada con ruedas, asiento cosido, brazos y respaldo curvo
+    o = mix(c, '#000000', .28); cl = mix(c, '#ffffff', .1)
+    for a in np.arange(5)*TAU/5+.3: B(metal(), True).add(tube([(0, 0, 9), (math.cos(a)*20.5, math.sin(a)*20.5, 5)], 2.2, 8, 1.5), '#aab0b6'); [el(math.cos(a)*22+q*math.sin(a)*1.6, math.sin(a)*22-q*math.cos(a)*1.6, 3, 2.6, 2.6, 3, '#1c1d20', gloss()) for q in (-1, 1)]
+    B(metal(), True).add(tr(cyl(3.4, 16, 14, .6), 0, 0, 6), '#8a9096'); B(leaf()).add(tr(cbox(27, 28, 7, 3.4), 2, 0, 20), c); B(leaf()).add(tr(cbox(21, 21.5, 2.4, 1.2), 2.4, 0, 26.2), cl); [B(cloth(), True).add(tube([(-7, q, 28.8), (11.6, q, 28.8)], .45, 5), o) for q in (-3.6, 3.6)]
+    for q in (-1, 1): B(pint(), True).add(tube(cur([(-9, q*14, 22), (-8, q*18, 28), (-6, q*18, 36)]), 1.5, 7), '#2a2b2e'); B(leaf()).add(tr(cbox(17, 5, 3.4, 1.6), 0, q*17.6, 36), '#2f3034')
+    V = [(-11.5-4.5*math.cos(t*1.35), 14.5*math.sin(t*1.2)/math.sin(1.2)) for t in np.linspace(-1, 1, 15)]; r = LineString(V).buffer(3.4); slab(r, 24, 50, c, leaf(), 1.6); slab(LineString(V[2:-2]).buffer(1.3), 50, 50.8, cl, leaf(), .3)
 def piezas(out):
     PT, PP, RO = '#e6dab0', '#dcb83c', '#6a4f1c'
     def tabique(x, y, w, d):   # remate de escayola con el papel pintado asomando a los lados y su rodapié
