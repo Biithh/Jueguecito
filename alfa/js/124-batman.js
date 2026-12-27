@@ -71,9 +71,9 @@ function bmFlow() {
     if (!best) break; used.add(best); seq.push(best); cx = best.x; cy = best.y;
   }
   if (!seq.length) { addText(P.x, P.y - 40, 'Nadie cerca', '#a5b4fc', 13, true, 0.6); P.abCd = 0.5; return; }
-  P.bmFF = seq.length * 0.15 + 0.35; P.hurtCd = Math.max(P.hurtCd || 0, P.bmFF + 0.2);
+  const vj = P._vj; P.bmFF = seq.length * 0.15 + 0.35; P.hurtCd = Math.max(P.hurtCd || 0, P.bmFF + 0.2);
   seq.forEach((e, i) => later(i * 0.15, () => withPlayer(Q, () => {
-    if (e.dead) return;
+    if (e.dead || P._vj !== vj) return;
     const sx = P.x, sy = P.y, d = Math.hypot(e.x - sx, e.y - sy) || 1, ux = (e.x - sx) / d, uy = (e.y - sy) / d;
     rfx({ k: 'bmghost', o: P, x: sx, y: sy, a: Math.atan2(uy, ux), life: 0.4 });
     P.x = e.x - ux * (e.r + P.r + 2); P.y = e.y - uy * (e.r + P.r + 2); pushOutWalls(P); P.angle = Math.atan2(uy, ux);

@@ -65,7 +65,15 @@ function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu()
   $('menuTitle').style.touchAction = 'manipulation';
   $('menuTitle').addEventListener('pointerup', () => { const now = performance.now(); taps = taps.filter(t => now - t < 5000); taps.push(now);
     if (taps.length >= 7) { taps = []; askDevPassword(); } else if (taps.length >= 4) $('bestText').textContent = `…${7 - taps.length}`; }); }
-function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); }
+function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); teclasVuelven(); }
+// teclas que de verdad están pulsadas: al cerrar un panel, quitar la pausa o empezar otra partida se sigue andando sin tener que volver a pulsar
+const fisicas = new Set();
+function teclasVuelven() { for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']) if (fisicas.has(c)) keys.add(c); if (joy.on) joyKeys(); }
+function sueltaTodo() {   // la ventana pierde el foco: ya no llegarán los «soltar», así que se da todo por soltado
+  closeEmoteWheel(false); toolWheel = null; keys.clear(); fisicas.clear(); mouse.down = false; joy.id = null; joy.on = false; joyKeys();
+  for (const el of document.querySelectorAll('#touchUI .tb.down')) el.classList.remove('down');
+  if (!me) return; me.qHeld = 0; if (state === 'netguest') guestEv('abUp'); else withPlayer(me, releaseAbility);
+}
 function lobbyPanelKey(e, num) {
   if (e.code === 'Escape') { closePanel(); return; }
   if (lobbyPanel === 'menu') {
@@ -588,7 +596,7 @@ function fichaHtml(id) {   // ficha del personaje en la pausa y al final: retrat
 function cuentaHasta(el, v, fmt, ms = 900) {   // las cifras del final suben hasta su valor
   const t0 = performance.now(), paso = now => { const u = Math.min(1, (now - t0) / ms); el.textContent = fmt(v * (1 - Math.pow(1 - u, 3))); if (u < 1 && el.isConnected) requestAnimationFrame(paso); }; paso(t0);
 }
-function resumeGame() { if (state !== 'paused') return; state = 'playing'; showOverlay(null); }
+function resumeGame() { if (state !== 'paused') return; state = 'playing'; showOverlay(null); teclasVuelven(); }
 function showGameOver(quit) {
   state = 'gameover';
   $('overTitle').textContent = quit ? 'Has salido de la partida' : 'Has caído'; const G = !quit && P.golpe, gk = G && (G.k.startsWith('jefe:') || ETYPES[G.k]) ? G.k : null;
@@ -659,6 +667,7 @@ $('btnMenu').addEventListener('click', goMenu);
 
 // =============================================================== controles
 window.addEventListener('keydown', e => {
+  fisicas.add(e.code);
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') { SFX.muted = !SFX.muted; store('asedio_mute', SFX.muted ? '1' : '0'); }
   const num = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Digit6: 5, Digit7: 6, Digit8: 7, Digit9: 8, Digit0: 9,
@@ -708,7 +717,7 @@ function ultSwitch() {   // mantener Q: cambia entre la ulti original y la segun
   addText(P.x, P.y - 52, 'Ulti: ' + nm, '#e9d5ff', 17, true, 1.1); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#c084fc' }); sfx('reload');
 }
 window.addEventListener('keyup', e => {
-  keys.delete(e.code);
+  keys.delete(e.code); fisicas.delete(e.code);
   if (e.code === 'KeyQ' && state === 'playing' && P && P.qHeld) { const held = performance.now() - P.qHeld; P.qHeld = 0; if (held > 350) ultSwitch(); else useUlt(); }
   if (e.code === 'KeyF') { closeEmoteWheel(true); return; }
   if (e.code === 'KeyC' && toolWheel) { const tw = toolWheel, i = toolSel(); toolWheel = null; if (performance.now() - tw.t0 > 230 && i >= 0) pickSilkTool(i); else if (state === 'netguest') guestEv('sec'); else useSecond(); return; }
@@ -747,8 +756,8 @@ cv.addEventListener('mousedown', e => {
 });
 window.addEventListener('mouseup', e => { if (e.button === 0 || (!(e.buttons & 1) && !(P && P.autoAim))) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });
 window.addEventListener('contextmenu', e => { if (e.target === cv || state === 'playing') e.preventDefault(); });   // sin menú del navegador mientras juegas (se comía el «soltar» del clic izquierdo)
-window.addEventListener('blur', () => { closeEmoteWheel(false); toolWheel = null; keys.clear(); mouse.down = false; if (!netOn()) pauseGame(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && !netOn()) pauseGame(); });
+window.addEventListener('blur', () => { sueltaTodo(); if (!netOn()) pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; sueltaTodo(); if (!netOn()) pauseGame(); });
 
 // =============================================================== utilidades de juego
 let camAlza = 0;

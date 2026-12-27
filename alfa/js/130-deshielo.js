@@ -1310,7 +1310,7 @@ function dhCard(title, html, btns, cls) {
   for (const [txt, fn, cl] of btns) { const e = document.createElement('button'); e.className = 'btn' + (cl ? ' ' + cl : ''); e.textContent = txt; e.addEventListener('click', fn); b.appendChild(e); }
   c.classList.add('show'); conMas(c.querySelector('.dh-p')); mouse.down = false; keys.clear(); DHX.atk = false; if (state === 'playing') state = 'dhpause';
 }
-function dhCardClose() { const c = $('dhCard'); if (c) c.classList.remove('show'); if (DHX.on && state === 'dhpause') { state = 'playing'; keys.clear(); mouse.down = false; } }
+function dhCardClose() { const c = $('dhCard'); if (c) c.classList.remove('show'); if (DHX.on && state === 'dhpause') { state = 'playing'; keys.clear(); mouse.down = false; teclasVuelven(); } }
 function dhCardOpen() { const c = $('dhCard'); return !!(c && c.classList.contains('show')); }
 function dhWorldStrip() {   // los cinco reinos: liberados, el actual y los que faltan
   return `<div class="dh-worlds">${DH_WORLDS.map((W, i) => { const st = i < DHS.world || (i === DHS.world && DHS.done) ? 'ok' : i === DHS.world ? 'cur' : 'lock';

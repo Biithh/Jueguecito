@@ -270,7 +270,7 @@ function travelTo(to) {
   enemies = []; ebullets = []; hazards = []; gems = []; items = []; walls = new OA(); markers = new OA();
   zones = zones.filter(z => z.follow);   // las zonas que te siguen (auras) viajan contigo
   mapExtras(); game.evT = undefined;
-  players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); Q.wet = 0; });   // el frenado del terreno se queda en el mapa de antes
+  players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); Q.wet = 0; cortaMov(Q); });   // el frenado del terreno se queda en el mapa de antes
   for (const al of allies) { al.x = WORLD.w / 2 + rand(-60, 60); al.y = WORLD.h / 2 + rand(-60, 60); }
   for (const mn of minions) { mn.x = WORLD.w / 2 + rand(-60, 60); mn.y = WORLD.h / 2 + rand(-60, 60); }
   if (ftOn()) ftInicio(); updateCam();
@@ -320,6 +320,7 @@ function playerDown(Q) {
     P.breath = null; P.solo = null; P.dash = null; P.ultBuff = null; P.rush = null; P.spinCharge = null; P.ghost = null; P.inkBeam = null;
     if (P.kiCharge && P === me) kiChargeSound(false);
     P.flight = null; P.forgeHold = null; P.windup = null; P.kiCharge = null; P.slotSpin = null; P.submerged = false; P.diveHold = false; P.fireBreath = null; P.spinSaw = null;
+    cortaMov(P); P.inhale = P.building = false; P.mechDrop = null; P.domCast = P.pose = P.animLock = P.qHeld = 0; P.anim = null; P.wet = 0;
     for (const a of allies) if (a.o === P) a.dead = true;
     for (const mn of minions) if (mn.o === P) mn.dead = true;
     burst(P.x, P.y, P.c.color, 40, 300, 4);

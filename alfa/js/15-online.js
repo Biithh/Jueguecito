@@ -607,7 +607,7 @@ function netApply(sn) {
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
 function canPredict() {
   return !me.dead && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && me.c.id === 'forjadora')
-    && !me.mechDrop && !me.jump && !me.zip && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
+    && !me.mechDrop && !me.jump && !me.zip && !me.projRun && !(me.sgFly > 0) && !(me.bkUlt > 0) && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
 }
 function guestReconcile(sx, sy, ak, ap) {
   net.srvX = sx; net.srvY = sy;

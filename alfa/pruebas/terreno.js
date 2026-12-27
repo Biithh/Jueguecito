@@ -26,7 +26,7 @@ const med = L => { L = L.slice().sort((a, b) => a - b); return L[L.length >> 1];
   comprueba('cubos: hay líquidos', L.length > 0, `${L.length} (${L.filter(q => q.lava).length} de lava)`);
   const cub = await p.evaluate(() => { const a = __asedio, P = a.P, R = window.render; window.render = () => {}; const o = []; const T = s => a.tick(s);
     P.x = 1600; P.y = 1600; T(0.1); const base = a.withPlayer(P, moveSpeed);
-    for (const q of a.game.liquids.slice(0, 12)) { P.hp = P.maxHp = 1e6; P.x = q.x; P.y = q.y; T(1 / 60); if (Math.hypot(P.x - q.x, P.y - q.y) > q.r * 0.7) continue; const den = a.withPlayer(P, moveSpeed), hp = P.hp; T(1.1); const d = hp - P.hp; let ok = 0; P.x = 1600; P.y = 1600; T(0.3); o.push({ lava: q.lava, den: den / base, d, fuera: a.withPlayer(P, moveSpeed) / base }); }
+    for (const q of [...a.game.liquids.filter(q => q.lava), ...a.game.liquids.filter(q => !q.lava).slice(0, 8)]) { P.hp = P.maxHp = 1e6; P.x = q.x; P.y = q.y; T(1 / 60); if (Math.hypot(P.x - q.x, P.y - q.y) > q.r * 0.7) continue; const den = a.withPlayer(P, moveSpeed), hp = P.hp; T(1.1); const d = hp - P.hp; let ok = 0; P.x = 1600; P.y = 1600; T(0.3); o.push({ lava: q.lava, den: den / base, d, fuera: a.withPlayer(P, moveSpeed) / base }); }
     window.render = R; return o; });
   for (const c of cub) comprueba(`cubos: ${c.lava ? 'lava' : 'agua'}`, c.fuera === 1 && (c.lava ? c.d > 0 && c.den === 1 : Math.abs(c.den - 0.6) < 0.001), JSON.stringify(c));
   // viajes: entrar mojado en un mapa seco
@@ -44,5 +44,12 @@ const med = L => { L = L.slice().sort((a, b) => a - b); return L[L.length >> 1];
     moja(); P.y = 1855; A.game.liquids = []; A.tick(0.1); const m = P.wet; A.tick(0.3); o.medio = m; o.fin = P.wet; window.render = R; return o; });
   comprueba('namek: con el tiempo parado también se seca en tierra', est.moja > 0 && est.parado === 0, JSON.stringify(est));
   comprueba('namek: se descuenta una sola vez por paso', Math.abs(est.medio - 0.15) < 0.02, est.medio.toFixed(3));
+  // cadencias distintas y un fotograma lento: el frenado dura lo mismo
+  for (const hz of [30, 60, 144]) { await partida(p, 'escopetera', 'namek');
+    const t = await p.evaluate(hz => { const A = __asedio, P = A.P, R = window.render; window.render = () => {}; const paso = () => frame(lastT + 1000 / hz, true); P.x = 1320; P.y = 2050; for (let i = 0; i < hz / 5; i++) paso(); P.x = 1320; P.y = 1855; const t0 = A.game.t; let n = 0; while (P.wet > 0 && n++ < 500) paso(); window.render = R; return A.game.t - t0; }, hz);
+    comprueba(`namek a ${hz} fotogramas: se seca a tiempo`, t > 0.2 && t < 0.25 + 2 / hz, t.toFixed(3)); }
+  await partida(p, 'escopetera', 'namek');
+  const len = await p.evaluate(() => { const A = __asedio, P = A.P, R = window.render; window.render = () => {}; P.x = 1320; P.y = 2050; A.tick(0.1); P.y = 1855; for (let i = 0; i < 7; i++) frame(lastT + 700, true); window.render = R; return P.wet; });
+  comprueba('namek: tras fotogramas de 0,7 s también se seca', !len, len);
   await acaba(e);
 })().catch(e => { console.error(e); process.exit(2); });

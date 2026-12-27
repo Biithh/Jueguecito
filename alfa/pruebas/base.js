@@ -14,7 +14,7 @@ function sirve() {
 }
 async function abre(o = {}) {
   const srv = await sirve(), url = `http://127.0.0.1:${srv.address().port}/alfa/index.html`;
-  const nav = await chromium.launch({ headless: !arg('ver', false), args: ['--mute-audio'] });
+  const nav = await chromium.launch({ headless: !arg('ver', false), args: ['--mute-audio', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
   const movil = o.movil || arg('movil', false);
   const ctx = await nav.newContext(movil ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: o.w || 1280, height: o.h || 720 } });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());
@@ -57,7 +57,34 @@ async function anda(p, teclas, seg, o = {}) {
   return r;
 }
 const pon = (p, x, y) => p.evaluate(([x, y]) => { const P = window.__asedio.P; P.x = x; P.y = y; }, [x, y]);
+// PeerJS de mentira entre dos páginas del mismo navegador (sin internet), con retraso y pérdidas en el canal rápido
+function falsoPeer({ retraso, perdida }) {
+  const bus = new BroadcastChannel('asedio-pruebas'), idn = () => Math.random().toString(36).slice(2);
+  const envia = m => setTimeout(() => bus.postMessage(m), retraso);
+  class Conn { constructor(peer, id, otro, o) { Object.assign(this, { peer: otro, yo: peer.id, id, metadata: o.metadata, rapido: o.reliable === false, open: false, f: {} }); peer.con.set(id, this); }
+    on(k, f) { (this.f[k] || (this.f[k] = [])).push(f); } da(k, v) { for (const f of this.f[k] || []) f(v); }
+    send(d) { if (this.rapido && Math.random() < perdida) return; envia({ a: this.peer, de: this.yo, t: 'data', id: this.id, d }); }
+    close() { if (!this.open) return; this.open = false; envia({ a: this.peer, de: this.yo, t: 'close', id: this.id }); this.da('close'); } }
+  window.Peer = class { constructor(id) { this.id = id || idn(); this.con = new Map(); this.f = {}; bus.addEventListener('message', this.oye = e => { const m = e.data; if (m.a !== this.id) return; let c = this.con.get(m.id);
+      if (m.t === 'pide') { c = new Conn(this, m.id, m.de, m.o); for (const f of this.f.connection || []) f(c); envia({ a: m.de, de: this.id, t: 'abre', id: m.id }); setTimeout(() => { c.open = true; c.da('open'); }, 0); }
+      else if (!c) return; else if (m.t === 'abre') { c.open = true; c.da('open'); } else if (m.t === 'data') c.da('data', m.d); else if (m.t === 'close') { c.open = false; c.da('close'); } });
+      setTimeout(() => { for (const f of this.f.open || []) f(this.id); }, 5); }
+    on(k, f) { (this.f[k] || (this.f[k] = [])).push(f); }
+    connect(otro, o) { const id = idn(), c = new Conn(this, id, otro, o); envia({ a: otro, de: this.id, t: 'pide', id, o: { metadata: o.metadata, reliable: o.reliable } }); return c; }
+    destroy() { for (const c of this.con.values()) c.close(); bus.removeEventListener('message', this.oye); } };
+}
+// anfitrión e invitado en la misma partida; el reloj va en tiempo real
+async function pareja(e, idA, idB, mapa, o = {}) {
+  await e.ctx.addInitScript(falsoPeer, { retraso: o.retraso || 0, perdida: o.perdida || 0 });
+  const A = await e.pagina(), B = await e.pagina();
+  await A.evaluate(() => netHost()); await A.waitForFunction(() => net.role === 'host' && net.peer);
+  const code = await A.evaluate(() => net.code); await partida(A, idA, mapa, { vivo: true });
+  await B.evaluate(c => { $('joinCode').value = c; netJoin(); }, code); await B.waitForFunction(() => net.conn && net.conn.open);
+  if (await B.evaluate(id => { const i = __asedio.chars.indexOf(id); if (state !== 'netguest') guestJoin(i); return i; }, idB) < 0) throw new Error('No existe ' + idB);
+  await A.waitForFunction(() => __asedio.players.length === 2); await B.waitForFunction(() => !game.waiting && me._snap);
+  return { A, B };
+}
 let fallos = 0;
 function comprueba(nombre, ok, dato) { if (!ok) fallos++; console.log(`${ok ? '  bien ' : '  FALLA'} ${nombre}${dato === undefined ? '' : ' · ' + dato}`); return ok; }
 const acaba = async e => { if (e.errores.length) { fallos++; console.log('  errores de consola:', [...new Set(e.errores)].slice(0, 5)); } await e.cierra(); console.log(fallos ? `${fallos} fallos` : 'Todo bien'); process.exit(fallos ? 1 : 0); };
-module.exports = { abre, partida, anda, pon, comprueba, acaba, arg, RAIZ };
+module.exports = { abre, partida, pareja, anda, pon, comprueba, acaba, arg, RAIZ };

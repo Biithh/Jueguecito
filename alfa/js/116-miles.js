@@ -79,9 +79,10 @@ function mrChain(e0, n, dmg, R) {   // la electricidad salta de mob en mob
 
 // ================================================================ Puñetazo veneno (clic derecho)
 function mrPunch() {
-  const a = P.angle, D = 150, steps = 6, Q = P; P.mrPT = 0.32; P._mrA = a;
+  const a = P.angle, D = 150, steps = 6, Q = P, vj = P._vj; P.mrPT = 0.32; P._mrA = a;
   rfx({ k: 'mrcharge', x: P.x, y: P.y, life: 0.15 }); sfx('dash');
   for (let i = 1; i <= steps; i++) later(i * 0.022, () => withPlayer(Q, () => {
+    if (P._vj !== vj) return;
     const nx = P.x + Math.cos(a) * D / steps, ny = P.y + Math.sin(a) * D / steps; if (obstacleAt(nx, ny)) return;
     rfx({ k: 'mrghost', o: P, x: P.x, y: P.y, a, life: 0.28, i });
     P.x = nx; P.y = ny; pushOutWalls(P);

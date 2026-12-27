@@ -158,7 +158,7 @@ function newGame(idx, lobby, inspect) {
   else if (tuto) tutoEnd();   // al entrar en batalla el tutorial se da por hecho
   if (!lobby && !inspect) startMode(daily);
   if (inspect) achFlag('inspector');
-  keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false;
+  keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false; teclasVuelven();
   mapExtras();
   updateCam();
   showOverlay(null);

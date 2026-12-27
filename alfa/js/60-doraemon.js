@@ -26,11 +26,12 @@ function drAirHit(b, e) {   // ¡pum! onda de aire, polvo y rayitas de viento
 
 // ---------------------------------------------------------------- Puerta mágica (habilidad)
 function drDoor() {
-  const t = H.aim(380), x0 = P.x, y0 = P.y, Q = P;
+  const t = H.aim(380), x0 = P.x, y0 = P.y, Q = P, vj = P._vj;
   zones.push({ type: 'drdoor', x: x0, y: y0, r: 30, t: 0, life: 0.8, a: P.angle, out: false });
   zones.push({ type: 'drdoor', x: t.x, y: t.y, r: 30, t: 0, life: 1.0, a: P.angle, out: true });
   sfx('magic');
   later(0.25, () => {   // cruza: aparece en la otra puerta y los mobs de alrededor salen despedidos
+    if (P._vj !== vj) return;
     P.x = clamp(t.x, P.r, WORLD.w - P.r); P.y = clamp(t.y, P.r, WORLD.h - P.r); if (game.arena) keepInArena(P, game.arena); pushOutSolids(P);
     for (const e of enemies) { if (e.dead) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d > 130 + e.r) continue; damageEnemy(e, 35 * P.wDmg); if (e.type !== 'jefe') { e.x += dx / d * 90; e.y += dy / d * 90; } stun(e, 0.4); }
     rkRing(P.x, P.y, 10, 140, 0.35, 6, DR_W, 0); rkGlow(P.x, P.y, 110, 0.3, DR_P); game.shake = Math.max(game.shake, 5);

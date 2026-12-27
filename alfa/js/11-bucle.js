@@ -159,6 +159,7 @@ function updatePlayer(dt, prevT) {
     if (P.respawnT <= 0) revivePlayer(P);
     return;
   }
+  if (P._suelta) { P._suelta = false; releaseAbility(); }
   // movimiento
   let mx = 0, my = 0;
   const k = c => keys.has(c) || tappedKeys.has(c);

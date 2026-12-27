@@ -152,9 +152,10 @@ function pzPersona() {
 function pzAmbush() {
   const list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 380 * 380 && Math.abs(angDiff(Math.atan2(e.y - P.y, e.x - P.x), P.angle)) < 0.7).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y));
   const e = list[0]; if (!e) { addText(P.x, P.y - 40, 'Sin objetivo', '#fca5a5', 13, true, 0.6); P.secCd = 0.5; return; }
-  const Q = P, sx = P.x, sy = P.y; P.pzHook = 0.3; P.pzHX = e.x; P.pzHY = e.y; P.hurtCd = Math.max(P.hurtCd || 0, 0.6);
+  const Q = P, vj = P._vj, sx = P.x, sy = P.y; P.pzHook = 0.3; P.pzHX = e.x; P.pzHY = e.y; P.hurtCd = Math.max(P.hurtCd || 0, 0.6);
   sfx('throw');
   later(0.2, () => withPlayer(Q, () => {
+    if (P._vj !== vj) return;
     const d = Math.hypot(e.x - sx, e.y - sy) || 1, ux = (e.x - sx) / d, uy = (e.y - sy) / d;
     P.x = e.x - ux * (e.r + P.r + 4); P.y = e.y - uy * (e.r + P.r + 4); pushOutWalls(P); P.angle = Math.atan2(uy, ux);
     if (!e.dead) { onHit(e, 95 * P.wDmg, ux, uy, 30); stun(e, 1); }
