@@ -20,3 +20,6 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 - **Cómo queda** (`js/163-choques.js`): contactos del más hondo al menos, recorrido a trocitos desde el último sitio bueno, y zonas del mapa por las que cabe cada radio. Enemigos incluidos: con 150 en pantalla, 26 estaban dentro de algo en Cristal y ahora ninguno.
 - **Coste** (150 enemigos, sin dibujar): de 3,1 a 0,2 ms por fotograma en Bosque, de 4,2 a 0,2 en Cristal, de 5,5 a 0,1 en Ooo.
 - **Pruebas**: `choques.js` y `plantel.js` (los 138 personajes con clic derecho, C y ulti en Cristal: 1242 usos). En el Barco, la cubierta que se inclina sigue empujando un poco al que se apoya en una esquina.
+
+### Repaso independiente del control
+- El agente `movilidad` probó 96 casos en agua y hielo, los 138 personajes con pausa, foco, viaje y caída, 135 toques de móvil y 24 casos en cooperativo con 120 ms y 10 % de pérdidas: no se rompe. Encontró que Tron reaparecía montado en la moto y se iba solo unas 750 unidades; ya no (`P.cycle = 0` al caer).

@@ -321,7 +321,7 @@ function playerDown(Q) {
     P.breath = null; P.solo = null; P.dash = null; P.ultBuff = null; P.rush = null; P.spinCharge = null; P.ghost = null; P.inkBeam = null;
     if (P.kiCharge && P === me) kiChargeSound(false);
     P.flight = null; P.forgeHold = null; P.windup = null; P.kiCharge = null; P.slotSpin = null; P.submerged = false; P.diveHold = false; P.fireBreath = null; P.spinSaw = null;
-    cortaMov(P); P.inhale = P.building = false; P.mechDrop = null; P.domCast = P.pose = P.animLock = P.qHeld = 0; P.anim = null; P.wet = 0;
+    cortaMov(P); P.inhale = P.building = false; P.mechDrop = null; P.domCast = P.pose = P.animLock = P.qHeld = 0; P.anim = null; P.wet = 0; P.cycle = 0;
     for (const a of allies) if (a.o === P) a.dead = true;
     for (const mn of minions) if (mn.o === P) mn.dead = true;
     burst(P.x, P.y, P.c.color, 40, 300, 4);
