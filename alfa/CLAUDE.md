@@ -49,3 +49,5 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
   va debajo y no cabe en el recuadro que se esculpe (el bastón), `sinVo` = no pasa por `voFicha`. Ayudas en `js/164-umbrarca.js`: `acPieza`, `acCinta`
   (tira doblada sobre una curva), `acGesto`, y `acPon`/`acMueve`/`acPose`/`acLee` para acompañantes temporales (rumbo y golpe viajan en `z.hp`).
   Personaje nuevo sin entrada en `PRICES` = abierto y fuera del gachapón. Pruebas: `nuevos.js`, `red-nuevos.js` y `equilibrio.js`.
+- Pasos de los mapas: `empaquetar.py` lima solo los choques que no dejan pasar al personaje grande (`ensancha`; retoques a mano en `AFINA`). Tras tocar un
+  mapa, `node alfa/pruebas/mapas.js --mapa <mapa> [--foto carpeta]` tiene que decir que el grande llega a todas las zonas.

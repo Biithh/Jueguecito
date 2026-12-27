@@ -92,6 +92,7 @@ function chqMapa(r) {
   for (const s of solids) { const R = s.solid + r; marca(s.x - R, s.y - R, s.x + R, s.y + R, (x, y) => (x - s.x) ** 2 + (y - s.y) ** 2 < R * R); }
   for (const w of mapWalls) if (!w.nocol && !w.door && !fuera.includes(w)) { const R = r; marca(w.x - R, w.y - R, w.x + w.w + R, w.y + w.h + R, (x, y) => (x - clamp(x, w.x, w.x + w.w)) ** 2 + (y - clamp(y, w.y, w.y + w.h)) ** 2 < R * R); }
   const e = Math.ceil((r - 4) / C); for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (i < e || j < e || i >= W - e || j >= H - e) Z[j * W + i] = -1;
+  if (curBiome === 'tren' || curBiome === 'barco') for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (!onPlatform(i * C + 4, j * C + 4, 0)) Z[j * W + i] = -1;   // lo de fuera de los vagones o de la cubierta no es suelo
   let n = 0, gr = 0, mas = 0; const cola = new Int32Array(W * H);
   for (let k = 0; k < Z.length; k++) { if (Z[k]) continue; n++; let a = 0, b = 0; cola[b++] = k; Z[k] = n;
     while (a < b) { const q = cola[a++], i = q % W; if (i && !Z[q - 1]) { Z[q - 1] = n; cola[b++] = q - 1; } if (i < W - 1 && !Z[q + 1]) { Z[q + 1] = n; cola[b++] = q + 1; } if (q >= W && !Z[q - W]) { Z[q - W] = n; cola[b++] = q - W; } if (q + W < Z.length && !Z[q + W]) { Z[q + W] = n; cola[b++] = q + W; } }
@@ -110,7 +111,7 @@ function sitioLibre(x, y, r, jug = true) {   // el sitio válido más cercano a 
   return null;
 }
 function chqAsienta(o) {
-  const jug = !!o.c, x = o.x, y = o.y;
+  const jug = !!o.c, x = o.x, y = o.y; if (jug && !onPlatform(x, y, 0) && !game.arena) o._cayo = true;   // ha caído fuera del tren o de la cubierta: `platformUpdate` le cobra el golpe
   if (chqSaca(o, jug) < 0 || Math.hypot(o.x - x, o.y - y) > 40 || (jug && !(chqSale(o.x, o.y, o.r) && onPlatform(o.x, o.y, 0)))) { const q = sitioLibre(x, y, o.r, jug); if (q) { o.x = q.x; o.y = q.y; } }
   o._okx = o.x; o._oky = o.y;
 }

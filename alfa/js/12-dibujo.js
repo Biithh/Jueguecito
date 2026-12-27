@@ -722,14 +722,16 @@ function platformUpdate(dt) {
   for (const e of enemies) if (!e.dead && !onPlatform(e.x, e.y, e.r * 0.5)) { const q = toPlatform(e, e.r * 0.5); e.x = q.x; e.y = q.y; }   // los enemigos suben a bordo
   for (const it of items) if (!onPlatform(it.x, it.y, 20)) { const q = toPlatform(it, 30); it.x = q.x; it.y = q.y; }
   if (game.portal && !onPlatform(game.portal.x, game.portal.y, 60)) { const q = toPlatform(game.portal, 80); game.portal.x = q.x; game.portal.y = q.y; }
+  const cae = () => { P.fallT = 0.6; if (P.hurtCd <= 0 && !invulnerable()) { hurt(6 + game.wave); addText(P.x, P.y - 40, curBiome === 'tren' ? '¡Las vías!' : '¡Al agua!', '#fca5a5', 14, true, 0.7); } };
   for (const Q of players) {
+    if (Q._cayo) { Q._cayo = false; if (!Q.dead) withPlayer(Q, cae); }
     if (Q.dead || onPlatform(Q.x, Q.y, 0)) { Q.fallT = 0; continue; }
     withPlayer(Q, () => {
       if (P.flight || P.flyF > 0 || P.jump) return;
       const q = toPlatform(P, 10), dx = q.x - P.x, dy = q.y - P.y, d = Math.hypot(dx, dy) || 1;
       P.x += dx / d * Math.min(d, 260 * dt); P.y += dy / d * Math.min(d, 260 * dt);
       P.fallT = (P.fallT || 0) - dt;
-      if (P.fallT <= 0) { P.fallT = 0.6; if (P.hurtCd <= 0 && !invulnerable()) { hurt(6 + game.wave); addText(P.x, P.y - 40, curBiome === 'tren' ? '¡Las vías!' : '¡Al agua!', '#fca5a5', 14, true, 0.7); } }
+      if (P.fallT <= 0) cae();
     });
   }
 }

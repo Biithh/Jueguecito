@@ -35,3 +35,13 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 - **Esperar o gastar**: guardar la C del Maestro hasta seis sombras hizo un 5-10 % más de daño que soltarla siempre; con el jefe delante y pocas bajas conviene lo contrario. El Rey sin saltar nunca aguanta el tipo (30 000-45 000), pero tarda más con el jefe.
 - **Rareza propuesta**: Maestro, **Legendario** (hay que leer el campo y guardar cargas); Rey, **Legendario** (cinco formas completas). No se ha tocado la economía.
 - **Sin comprobar**: sensaciones de jugadores reales, móvil físico y dos casas distintas.
+
+## Prioridad 4 · Mapas (27-12-2026)
+### Primera pasada: que cualquier tamaño llegue a todas partes
+- **Qué se nota**: un personaje grande (Gólem, Godzilla…) ya entra en el sur de Cristal, en la orilla de lava de Ooo, en el invernadero de la Estación, en los corrales del Claro y en todo el Laberinto. En Cristal, las setas pequeñas se pisan y sueltan esporas de luz.
+- **Qué fallaba** (`pruebas/mapas.js`, plano de cada mapa con radios 16 y 26): el grande no llegaba al 9 % de Cristal, al 8 % de Ooo ni, según el azar, hasta al 16 % del Laberinto. Los dos puntos candidatos del encargo se confirman: (609,2509) y (2103,2999).
+- **Cómo se ha arreglado**: `ensancha` en `arte/empaquetar.py` lima el choque de lo que estrecha un paso (13 unidades como mucho y casi siempre menos de 9) y nunca mueve ni quita nada; se aplica solo al empaquetar. Las zonas grandes con todas las entradas justas tienen ahora una de 76 o más. En el Laberinto, `muAbre` cuenta con el personaje grande y los muebles se apartan 60 de las paredes.
+- **Sin choque ahora**: las setas pequeñas de Cristal (`setita` en `arte/cristal.py`) y la punta de la cola del esqueleto de Ooo. El dibujo sigue igual.
+- **Quedan a propósito** rincones de menos de 12 000 unidades² donde el grande no entra (detrás de los rayos X de la Estación, el jardín de plantas carnívoras del Pantano, el callejón del coche de Ciudad…). No sale nada dentro.
+- **Regresión corregida**: desde la prioridad 2, en el Tren los parpadeos e impulsos de muchos personajes no avanzaban y gastaban la recarga. También se quedaba fuera quien saltaba a las vías: ahora vuelve a bordo con su golpe de «¡Las vías!». Lo encontró el agente `movilidad` y lo vigila `choques.js --parte alcance` en los 25 mapas.
+

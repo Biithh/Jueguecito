@@ -1,6 +1,7 @@
 'use strict';
 // Colisiones comunes: andar contra todo, embestidas y parpadeos, apariciones y arena del jefe, con radios 16, 24 y 26.
 // node alfa/pruebas/choques.js [--mapa cristal] [--parte andar|saltos|sitios|esquinas] [--n 60]
+// Con --parte alcance se mira en todos los mapas que un parpadeo y un impulso avanzan, y que un salto fuera del Tren o del Barco devuelve a bordo.
 // En el Barco la cubierta se inclina y empuja: ahí no se miran los tirones ni la vibración.
 const { abre, partida, comprueba, acaba, arg } = require('./base');
 const MAPAS = arg('mapa', '') ? arg('mapa').split(',') : ['bosque', 'cristal', 'ooo'], PARTE = arg('parte', ''), N = +arg('n', 60);
@@ -25,7 +26,16 @@ const dentro = () => {   // herramientas dentro de la página: referencia por b�
 };
 (async () => {
   const e = await abre(), p = e.p; await p.evaluate(dentro);
-  for (const mapa of MAPAS) for (const [id, r] of [['escopetera', 16], ['golem', 24], ['escopetera', 26]]) {
+  if (!PARTE || PARTE === 'alcance') for (const mapa of await p.evaluate(() => MAP_KEYS)) {
+    await partida(p, 'escopetera', mapa, { semilla: 7 });
+    const q = await p.evaluate(() => { window.render = () => {}; __asedio.tick(0.1); T.quieto(); const x0 = P.x, y0 = P.y, o = { sale: chqSale(x0, y0, P.r), max: 0, preso: 0, donde: '' };
+      for (let k = 0; k < 8; k++) { const a = k * TAU / 8, q = chqRecula(P, x0 + Math.cos(a) * 250, y0 + Math.sin(a) * 250); o.max = Math.max(o.max, Math.hypot(q.x - x0, q.y - y0)); }
+      if (curBiome === 'tren' || curBiome === 'barco') { const R = T.azar(3); for (const r of [16, 24, 26]) for (let i = 0; i < 40; i++) { P.r = r; const s = sitioLibre(x0 + (R() - 0.5) * 600, y0 + (R() - 0.5) * 2200, r); if (!s) continue; const a = R() * TAU; P.x = s.x; P.y = s.y; P._okx = undefined; P.jump = { t: 0.3, total: 0.3, sx: s.x, sy: s.y, tx: clamp(s.x + Math.cos(a) * 420, r, WORLD.w - r), ty: clamp(s.y + Math.sin(a) * 420, r, WORLD.h - r) };
+        for (let n = 0; n < 60; n++) { frame(lastT + 1000 / 60, true); T.quieto(); } const b = toPlatform(P, 0); if (Math.hypot(b.x - P.x, b.y - P.y) > 12 || !chqSale(P.x, P.y, r) || T.hunde(P.x, P.y, r) > 0.6) { o.preso++; o.donde = `r${r} ${s.x | 0},${s.y | 0} → ${P.x | 0},${P.y | 0} a bordo ${onPlatform(P.x, P.y, 0)}, salida ${chqSale(P.x, P.y, r)}, hundido ${T.hunde(P.x, P.y, r).toFixed(1)}`; } } }
+      return o; });
+    comprueba(`${mapa}: desde el inicio un parpadeo avanza`, q.sale && q.max > 120, `${Math.round(q.max)}`); if (mapa === 'tren' || mapa === 'barco') comprueba(`${mapa}: un salto hacia fuera acaba a bordo`, !q.preso, `${q.preso} ${q.donde}`);
+  }
+  if (PARTE !== 'alcance') for (const mapa of MAPAS) for (const [id, r] of [['escopetera', 16], ['golem', 24], ['escopetera', 26]]) {
     await partida(p, id, mapa, { semilla: 7 }); await p.evaluate(r => { window.render = () => {}; P.r = r; T.M = T.mapa(r); T.quieto(); }, r); const et = `${mapa} r${r}`;
     if (!PARTE || PARTE === 'andar') {
       const q = await p.evaluate(({ N, r }) => { const R = T.azar(11), o = { hunde: 0, hx: '', salto: 0, sx: '', vibra: 0, vx: '', fuera: 0, fx: '' }, D = ['KeyW', 'KeyD', 'KeyS', 'KeyA'];

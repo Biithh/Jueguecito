@@ -711,7 +711,7 @@ function spawnItemNear(kindKey, x, y) {
     x = clamp(P.x + Math.cos(a) * r, 60, WORLD.w - 60);
     y = clamp(P.y + Math.sin(a) * r, 60, WORLD.h - 60);
   }
-  const q = sitioLibre(x, y, P.r); if (q && Math.hypot(q.x - x, q.y - y) > P.r + 10) { x = q.x; y = q.y; }   // que se pueda recoger
+  const q = sitioLibre(x, y, P.r); if (q) { x = q.x; y = q.y; }   // que se pueda recoger
   items.push({ key, x, y, t: 0, life: key === 'comida' ? 12 : 35, bob: Math.random() * 6 });
 }
 

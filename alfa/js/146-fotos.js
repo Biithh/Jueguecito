@@ -515,9 +515,19 @@ function ftWalker(g, name, sx, sy, sw, W, t, k, bob = 1, seed = 0) { const [x, y
   const AJO = [[[480, 860], [560, 990], [720, 960], [860, 1000]], [[820, 520], [930, 600], [900, 660], [960, 520]], [[330, 1180], [300, 1290], [330, 1440], [400, 1560]], [[560, 1740], [545, 1860], [490, 1960], [380, 2070]]];
   const LUZ = [['176,108,255', '90,230,255'], ['255,122,200', '176,108,255'], ['90,255,176', '90,230,255']];
   const CAPU = [[2960, 290, '176,120,255', 44], [3006, 335, '110,225,255', 30], [2923, 350, '255,140,210', 33], [2899, 281, '120,255,180', 27], [2937, 222, '110,225,255', 33], [3008, 246, '255,200,110', 30]], ALDE = [[1225, 2217, 0.4], [1425, 2178, 1.7], [1470, 2345, 3.1], [1279, 2416, 4.4]], ENA = [[2, 23, [[1276, 2262], [1340, 2230], [1400, 2290], [1340, 2350]]], [1, 25, [[1500, 2250], [1590, 2290], [1690, 2310]]], [1, 21, [[2060, 2400], [2100, 2470], [2100, 2530], [2030, 2620]]]];   // rincones: capullos, tejados de la aldea y sus vecinos
+  const PIS = new Map();   // setas pequeñas: se pasa por encima y sueltan esporas de luz (cada pantalla las suyas)
+  function pisaSetas(g, t, low) {
+    const L = FT_DATA.cristal.setas; if (!L) return;
+    for (const [i, [x, y, r]] of L.entries()) { if (!cdSee(x, y, 60)) continue; const p = PIS.get(i); if (p !== undefined && t >= p && t - p < 0.9) continue; for (const Q of players) if (!Q.dead && Q.moving && (Q.x - x) ** 2 + (Q.y - y) ** 2 < (Q.r + r * 0.5) ** 2) { PIS.set(i, t); break; } }
+    if (!PIS.size) return; g.save(); g.globalCompositeOperation = 'lighter';
+    for (const [i, p] of PIS) { const f = (t - p) / 1.5; if (f < 0 || f >= 1) { PIS.delete(i); continue; } const [x, y, r] = L[i]; if (!cdSee(x, y, 60)) continue; const c = cdSoft(['120,235,255', '196,160,255', '255,150,220'][i % 3]), R = r * (2 + f * 1.6);
+      g.globalAlpha = 0.75 * (1 - f) ** 2; g.drawImage(c, x - R, y - R, R * 2, R * 2); for (let k = 0, n = low ? 4 : 9; k < n; k++) { const a = k * 2.4 + i, d = r * 0.6 + (14 + srnd(i * 9 + k, 1061) * 26) * (1 - (1 - f) ** 2), z = (4.4 + srnd(i + k * 7, 1062) * 5) * (1 - f * 0.5); g.globalAlpha = 0.95 * Math.sin(Math.PI * Math.min(1, f * 1.15 + 0.12)); g.drawImage(c, x + Math.cos(a + f) * d - z, y + Math.sin(a + f) * d - f * 12 - z, z * 2, z * 2); } }
+    g.restore();
+  }
   FT.cristal = {
     ini: [1600, 1705], bg: '#231f33', copa: { h: [HOJA, s => [650 + s * 260, 130]], g: [HOJA, s => [130 + s * 260, 130]] },
     ground(g, t, low) {
+      pisaSetas(g, t, low);
       ENA.forEach(([k, v, P], i) => W(g, k, ftWalk(P, t + i * 9, v), t, 0.42, 1, i + 3));
       if (cdSee(1856, 2334, 90)) { const f = (t * 1.1) % 1, c = f > 0.82; W(g, 1, [1832, 2370, -0.9 + (c ? 0.16 : -0.1 * f), false], t, 0.44); if (c && !low) { g.save(); g.globalCompositeOperation = 'lighter'; const q = (f - 0.82) / 0.18; for (let i = 0; i < 7; i++) { const a = i * 0.9 + Math.floor(t * 1.1), d = 6 + q * 26; g.globalAlpha = 1 - q; g.drawImage(cdSoft('255,205,130'), 1858 + Math.cos(a) * d - 4, 2330 + Math.sin(a) * d * 0.7 - q * 10 - 4, 8, 8); } g.restore(); g.globalAlpha = 1; } }   // martillazos en el yunque
       if (cdSee(1980, 3010, 200)) { g.save(); g.globalCompositeOperation = 'lighter'; const u = (t * 0.16) % 1; for (let i = 0; i < 14; i++) { const a = i * TAU / 14 + 0.22, d = Math.abs(((i / 14 - u + 1.5) % 1) - 0.5) * 14, k = Math.max(0, 1 - d / 2.4); if (k <= 0) continue; g.globalAlpha = 0.6 * k; g.drawImage(cdSoft('110,240,255'), 1980 + Math.cos(a) * 66 - 21, 3010 + Math.sin(a) * 66 - 21, 42, 42); } g.globalAlpha = 0.24 + 0.12 * Math.sin(t * 1.4); g.drawImage(cdSoft('110,240,255'), 1920, 2950, 120, 120); g.restore(); g.globalAlpha = 1; }   // las runas se encienden en corro
