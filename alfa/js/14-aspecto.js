@@ -3143,7 +3143,7 @@ function drawHud() {
   ctx.textAlign = 'center';
   if (game.lobby) drawLobbyHud(); else if (game.inspect) drawInspectHud(); else if (dhm) dhHud(); else {
   const est = hudEst(), tw = est ? 230 : 260, tx = est ? VW - 14 - tw / 2 : VW / 2;
-  const vj = !est && game.boss && !game.boss.dead ? HUD_FASE.a : 1; ctx.save(); ctx.globalAlpha = vj < 0.98 ? vj * 0.7 : 1; panel(tx - tw / 2, 18, tw, 60); ctx.restore();   // el jefe asoma por detrás: también el reloj deja ver
+  const vj = !est && game.boss && !game.boss.dead ? HUD_FASE.a : 1; ctx.save(); ctx.globalAlpha = 0.58 + 0.42 * vj; panel(tx - tw / 2, 18, tw, 60); ctx.restore();   // el jefe asoma por detrás: también el reloj deja ver
   const con = (tx2, y2, m) => { if (vj < 0.98) { ctx.save(); ctx.lineJoin = 'round'; ctx.lineWidth = 3.6; ctx.strokeStyle = 'rgba(12,8,24,.9)'; ctx.strokeText(tx2, tx, y2, m); ctx.restore(); } ctx.fillText(tx2, tx, y2, m); };
   ctx.fillStyle = '#fff'; ctx.font = 'bold 22px Segoe UI, sans-serif';
   con(fmtTime(game.t), 44);

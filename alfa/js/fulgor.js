@@ -14,7 +14,7 @@ centella N K NW
 caballerito Y OE IX
 espina J U JI
 chef W U FD
-forjadora G H VE
+forjadora G S VE
 titan E K KE
 jardinero M F FV
 cazador J I HY
@@ -35,7 +35,7 @@ mercenario X E DW
 velocista P A TP
 paladin H K EV
 tahur Z D ZG
-pilota K H HW
+pilota K B HW
 mancha R W RU
 tirano I W OY
 lobo W X D
@@ -45,7 +45,7 @@ paragon U C KL
 aracnido J JW JN
 psiquico N O AVN
 embaucador M K SV
-cibernetico P H PA
+cibernetico P A PA
 visor X U UX
 triplet W K DW
 cientifico ON K NP
@@ -77,7 +77,7 @@ perrito U E EW
 gema F F RW
 arrendajo K U MW
 mapache AX K MA
-omni H C SO
+omni S C SO
 garras I K IX
 rayo K K KU
 esponja X R RN
@@ -86,7 +86,7 @@ furia L U LK
 sonrisa Y D O
 aura V U VU
 tusk Q N QN
-gyro N H UN
+gyro N Q UN
 blaster K A KP
 proyector P Z ZT
 impostor O Y PA
@@ -96,11 +96,11 @@ angel L D LV
 medico I X HW
 ingeniero K W HP
 ritmo M U MW
-escudera H K LW
+escudera S K LW
 bola N K HE
 estrella I W DS
 golem E K EV
-mechakaiju H I UA
+mechakaiju A I UA
 glacial C I CN
 subaru T O OY
 enten R U RX
@@ -108,9 +108,9 @@ claude D S SI
 chatgpt N P MU
 grok P X PH
 gemini D F SD
-copilot P H HU
+copilot P A HU
 perplexity H M HS
-metaai D H OP
+metaai D K OP
 duo F P BV
 vegeta W U AU
 mecamaru A X VA
@@ -131,7 +131,7 @@ dio I V TO
 josuke K U EW
 doraemon O P OD
 aang U N RUN
-frieren H U FS
+frieren F U FS
 gambito I Z ZX
 shangchi O Y YU
 genji I X IU

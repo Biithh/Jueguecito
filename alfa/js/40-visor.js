@@ -6,7 +6,7 @@
 const VS_RED = '239,68,68', VS_PINK = '254,202,202';
 function vsVisorFlash(Q, k) { rfx({ k: 'vsflash', x: Q.x, y: Q.y, life: 0.12 + k * 0.1, a: Q.angle, s: 1 + k, Q }); }
 function vsImpact(x, y, a, big) {   // golpe de fuerza: onda, polvo empujado en la dirección del rayo, chispas y escombros
-  rkGlow(x, y, big ? 70 : 40, 0.15, VS_RED); rkRing(x, y, 6, big ? 70 : 40, 0.25, big ? 6 : 4, VS_PINK, 0);
+  rkGlow(x, y, big ? 70 : 40, 0.15, VS_RED); rfx({ k: 'vsgolpe', x, y, life: big ? 0.34 : 0.24, a, R: big ? 74 : 44 });
   for (let i = 0; i < (big ? 4 : 2); i++) kjDust(x, y, big ? 20 : 12, 0.5, Math.cos(a + rand(-0.6, 0.6)) * 160, Math.sin(a + rand(-0.6, 0.6)) * 160);
   rkSparks(x, y, big ? 6 : 3, 280, VS_RED, a, 0.7); if (big) rkChunk(x, y, a + rand(-0.5, 0.5), 200, '#57534e');
 }
@@ -57,7 +57,12 @@ function drawVisorAir(cx, cy) {
   for (const o of RFX) {
     const f = o.t / o.life;
     if (o.k === 'vsflash' && o.Q) { const Q = o.Q, ex = Q.x - cx + Math.cos(Q.angle) * Q.r * 0.6, ey = Q.y - cy + Math.sin(Q.angle) * Q.r * 0.6; g.save(); g.translate(ex, ey); g.rotate(Q.angle + Math.PI / 2); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = `rgb(${VS_PINK})`; g.fillRect(-18 * o.s, -1.5, 36 * o.s, 3); g.drawImage(rkGlowSpr(VS_RED), -16, -16, 32, 32); g.restore(); g.globalCompositeOperation = 'source-over'; }
-    else if (o.k === 'vspath') { g.globalAlpha = 0.6 * (1 - f); g.strokeStyle = `rgb(${VS_PINK})`; for (let i = 1; i < o.pts.length; i++) efHilo(g, o.pts[i - 1][0] - cx, o.pts[i - 1][1] - cy, o.pts[i][0] - cx, o.pts[i][1] - cy, 2); }
+    else if (o.k === 'vsgolpe') {   // el rayo golpea: abanico de esquirlas de luz lanzado hacia donde iba, nada de aros
+      const x = o.x - cx, y = o.y - cy, n = OPT.fx === 'bajo' ? 5 : 11, v = 1 - (1 - f) ** 2.6, cl = efClaro(), k = Math.round(o.x * 3 + o.y); g.save(); g.translate(x, y); g.rotate(o.a); if (!cl) g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < n; i++) { const q = srnd(i + k, 4411), b = (i / (n - 1) - 0.5) * 2, A = b * 1.15 + (i % 4 === 3 ? Math.PI : 0), m = 1 - Math.abs(b) * 0.5, d = o.R * (0.12 + 0.7 * v * m * (0.6 + 0.4 * q)), l = o.R * (0.2 + 0.55 * q) * m * (1 - f * 0.7), w = o.R * 0.05 * (0.5 + q) * (1 - f); for (const [c, z, al] of [[cl ? '#c81e2c' : `rgb(${VS_RED})`, 1.6, 0.85], ['#fff1f2', 0.6, 1]]) { g.globalAlpha = al * (1 - f * f); g.fillStyle = c; g.save(); g.rotate(A); g.beginPath(); g.moveTo(d, 0); g.quadraticCurveTo(d + l * 0.72, -w * z, d + l, 0); g.quadraticCurveTo(d + l * 0.72, w * z, d, 0); g.fill(); g.restore(); } }
+      g.restore(); g.globalAlpha = 1; }
+    else if (o.k === 'vspath') {   // el rayo rebotando: tramo a tramo, con alma blanca y canto rojo que se afina
+      const cl = efClaro(), N = o.pts.length - 1, u = o.t / (N * 0.025 + 0.02); g.save(); g.lineCap = g.lineJoin = 'round'; if (!cl) g.globalCompositeOperation = 'lighter'; for (const [c, w, al] of [[cl ? '#c81e2c' : `rgb(${VS_RED})`, 11, 0.4], [cl ? '#ef3340' : `rgb(${VS_RED})`, 6, 0.8], ['#ffe0e0', 2.2, 1]]) { g.globalAlpha = al * (1 - f * f); g.strokeStyle = c; g.lineWidth = Math.max(0.6, w * (1 - f)); g.beginPath(); g.moveTo(o.pts[0][0] - cx, o.pts[0][1] - cy); for (let i = 1; i <= N; i++) { const z = Math.min(1, u * N - i + 1); if (z <= 0) break; const p = o.pts[i - 1], q = o.pts[i]; g.lineTo(p[0] + (q[0] - p[0]) * z - cx, p[1] + (q[1] - p[1]) * z - cy); } g.stroke(); } g.restore(); }
     else if (o.k === 'vsangle') { const x = o.x - cx, y = o.y - cy; let d = o.a1 - o.a0; d = Math.atan2(Math.sin(d), Math.cos(d)); g.globalAlpha = 0.85 * (1 - f); g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, 18, o.a0, o.a0 + d * Math.min(1, f * 4), d < 0); g.stroke(); g.font = '700 9px Segoe UI, sans-serif'; g.textAlign = 'center'; g.fillStyle = `rgb(${VS_PINK})`; g.fillText(Math.round(Math.abs(d) * 180 / Math.PI) + '°', x + Math.cos(o.a0 + d / 2) * 28, y + Math.sin(o.a0 + d / 2) * 28 + 3); }
   }
   g.globalAlpha = 1;
