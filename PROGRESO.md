@@ -3078,3 +3078,4 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Alfa, Opciones**: tres grupos con icono (Sonido, Imagen y Partida) en dos columnas. En el móvil apaisado «Volver» y «Cerrar» ya no se van al desplazar (también en Logros, Sinergias y Mejoras).
 - **Alfa, Gachapón**: el canje es un álbum de cromos con el color de la rareza, el precio en una chapa y una barra de lo que falta; los nombres largos encogen en vez de aplastarse.
 - **Alfa, D.Va** (solo se ve): el MEKA tiembla, traga luz y suelta chispazos antes de estallar, y sus pedazos se quedan unos segundos por el suelo (`dvResto`).
+- **Alfa, Tracer** (solo se ve): al Rebobinar desanda de espaldas el camino real de sus últimos tres segundos, con las flechas de rebobinar y la luz cerrándose al llegar (`rwViaje` en `162-alardes.js`).

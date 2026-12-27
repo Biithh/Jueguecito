@@ -505,3 +505,36 @@ function gyBola(g, x, y, R, a, oro) {
   if (oro) { g.save(); g.rotate(a); const c = efEstHoja('gycala', 220, gyCalavera), z = R * 0.8; g.drawImage(c, -z, -z, z * 2, z * 2); g.restore(); }
   g.drawImage(luz, -R, -R, R * 2, R * 2); g.restore(); g.globalAlpha = 1; return true;
 }
+// ---------------------------------------------------------------- Tracer: Rebobinar. Se la ve desandar, a toda velocidad y de espaldas, el camino que hizo de verdad en los últimos tres segundos
+function rwViaje(h) {   // antes de moverla: guarda el camino (del presente al pasado) para dibujarlo
+  const L = P.hist, n = L.length, pts = [Math.round(P.x - h.x), Math.round(P.y - h.y)]; for (let i = n - 1; i >= 0; i -= 2) pts.push(Math.round(L[i].x - h.x), Math.round(L[i].y - h.y)); pts.push(0, 0);
+  rfx({ k: 'rwcamino', x: h.x, y: h.y, pts, q: P, life: 1.15 });
+}
+function rwCurva(o) {   // el camino, repartido por igual, con el rumbo de cada punto
+  if (o._C) return o._C; const p = o.pts, S = [[p[0], p[1]]]; for (let i = 2; i < p.length; i += 2) if (Math.hypot(p[i] - S[S.length - 1][0], p[i + 1] - S[S.length - 1][1]) > 9) S.push([p[i], p[i + 1]]);
+  const C = [], N = S.length; let D = 0; if (N < 2) return o._C = { C, D };
+  for (let i = 0; i < N - 1; i++) { const a = S[Math.max(0, i - 1)], b = S[i], c = S[i + 1], d = S[Math.min(N - 1, i + 2)], m = Math.max(2, Math.ceil(Math.hypot(c[0] - b[0], c[1] - b[1]) / 9)); for (let k = 0; k < m; k++) { const t = k / m, q = j => 0.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t * t * t); C.push([q(0), q(1), 0, 0]); } }
+  C.push([S[N - 1][0], S[N - 1][1], 0, 0]); for (let i = 0; i < C.length; i++) { const a = C[Math.max(0, i - 1)], b = C[Math.min(C.length - 1, i + 1)]; C[i][2] = Math.atan2(b[1] - a[1], b[0] - a[0]); if (i) D += Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1]); C[i][3] = D; } return o._C = { C, D };
+}
+function rwCinta(g, C, i0, i1, w, col, al) {   // pincelada de luz por el camino: se afila hacia el pasado y hacia la cola
+  if (i1 - i0 < 2) return; const A = [], B = []; for (let i = i0; i <= i1; i++) { const s = (i - i0) / (i1 - i0), k = w * Math.pow(Math.sin(Math.PI * (0.06 + 0.88 * s)), 0.8) * (0.8 + 0.35 * srnd(i, 6401)), n = C[i][2] + Math.PI / 2; A.push([C[i][0] + Math.cos(n) * k, C[i][1] + Math.sin(n) * k]); B.push([C[i][0] - Math.cos(n) * k, C[i][1] - Math.sin(n) * k]); }
+  g.globalAlpha = al; g.fillStyle = col; g.beginPath(); for (const q of A) g.lineTo(q[0], q[1]); for (let i = B.length - 1; i >= 0; i--) g.lineTo(B[i][0], B[i][1]); g.fill();
+}
+aiReg('rw', {
+  air(o, f, x, y, g) {
+    const { C, D } = rwCurva(o), low = OPT.fx === 'bajo', id = o.q && o.q.c || 'velocista'; g.save(); g.translate(x, y);
+    const T = 0.42, u = Math.min(1, o.t / T), ce = easeOut(u), fin = clamp((o.t - T) / (o.life - T), 0, 1), n = C.length - 1;
+    if (D > 30) {
+      const i1 = Math.round(ce * n), i0 = Math.round(Math.max(0, (o.t - 0.12) / 0.75) * n * 0.98), v = 1 - fin * fin;
+      rwCinta(g, C, i0, i1, 15, 'rgb(20,120,215)', 0.3 * v); rwCinta(g, C, i0, i1, 8, 'rgb(74,196,255)', 0.62 * v); rwCinta(g, C, i0, i1, 2.6, '#f2fcff', 0.95 * v);
+      const paso = 40, m = Math.floor(D / paso); g.strokeStyle = '#d9f6ff'; g.lineCap = 'round'; g.lineJoin = 'round';   // las dos flechas de «rebobinar», sembradas por el camino
+      for (let k = 1; k <= m; k++) { const i = C.findIndex(q => q[3] >= k * paso - 12); if (i < i0 || i > i1) continue; const q = C[i], b = clamp((i1 - i) / n * 5, 0, 1) * v * clamp((i - i0) / n * 8, 0, 1); g.save(); g.translate(q[0], q[1]); g.rotate(q[2]); g.globalAlpha = 0.9 * b; g.lineWidth = 2.6; for (const e of [-4, 4]) { g.beginPath(); g.moveTo(e - 4, -9); g.quadraticCurveTo(e + 2, -3.5, e + 3.4, 0); g.quadraticCurveTo(e + 2, 3.5, e - 4, 9); g.stroke(); } g.restore(); }
+      const G = low ? 3 : 6; for (let k = G; k >= 0; k--) { const i = Math.round(clamp(easeOut(clamp((o.t - k * 0.055) / T, 0, 1)), 0, 1) * n); if (u >= 1 && i >= n) continue; const q = C[i]; bzGhost(g, q[0], q[1], q[2] + Math.PI, 1, (k ? 0.5 * (1 - k / (G + 1)) : 0.95) * v, '96,205,255', id); }   // de espaldas a su marcha: vuelve hacia atrás
+    } else for (let k = 0; k < 3; k++) { const a = -o.t * 9 + k * TAU / 3, r = 34 * (1 - u) + 2; if (u < 1) bzGhost(g, Math.cos(a) * r, Math.sin(a) * r, a, 1, 0.7 * (1 - u * 0.5), '96,205,255', id); }
+    if (u > 0.75) {   // al llegar, el tiempo se cierra sobre ella: las chispas entran en vez de salir
+      const w = clamp((o.t - T * 0.75) / 0.6, 0, 1), k = Math.sin(w * Math.PI); g.globalAlpha = 0.8 * k; g.drawImage(cdSoft('120,215,255'), -58, -58, 116, 116); g.fillStyle = '#eafaff';
+      for (let i = 0; i < (low ? 8 : 20); i++) { const a = i * TAU / (low ? 8 : 20) + srnd(i, 6402) * 0.5 - w * 1.4, d = 14 + (1 - w) * (40 + 46 * srnd(i, 6403)), l = 9 + 20 * (1 - w); g.save(); g.rotate(a); g.globalAlpha = 0.95 * k; g.beginPath(); g.moveTo(d, 0); g.quadraticCurveTo(d + 3, 2, d + l, 0.3); g.quadraticCurveTo(d + 3, -2, d, 0); g.fill(); g.restore(); }
+    }
+    g.restore();
+  }
+});
