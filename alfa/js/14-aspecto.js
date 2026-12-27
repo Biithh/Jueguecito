@@ -916,14 +916,15 @@ const SI = { k: 0, t: -1, hum: 0, a: null, b: null, c: null, d: null, on: 0 }, S
 function siMide() {   // 0 = se ve de sobra; 1 = rodeado del todo
   if (SI.t === game.t) return SI.k; const dt = clamp(game.t - SI.t, 0, 0.1); SI.t = game.t; SI.on = 0; if (game.lobby || P.dead) return SI.k = 0;
   let n = 0; for (const e of enemies) if (!e.dead) { const d = Math.hypot(e.x - P.x, e.y - P.y) - e.r; if (d < 95) n += e.r > 30 ? 2 : 1; }
-  SI.hum = 0; for (const E of efB) { const u = (game.t - E.t0) / 0.7; if (u >= 0 && u < 1 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 0.95) SI.hum = 1; }
-  const q = Math.max(clamp((n - 2) / 4, 0, 1), SI.hum); return SI.k += (q - SI.k) * (1 - Math.exp(-dt * (q > SI.k ? 9 : 3)));
+  SI.hum = SI.luz = 0; for (const E of efB) { const u = (game.t - E.t0) / 0.7; if (u >= 0 && u < 1 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 0.95) { SI.hum = 1; if (E.R > 130) SI.luz = Math.max(SI.luz, 0.92 * clamp((0.62 - u) / 0.3, 0, 1)); } }   // luz: con un estallido grande encima, el propio héroe se repasa entero, no solo su filo
+  const q = Math.max(clamp((n - 2) / 4, 0, 1), SI.hum); if (SI.luz) return SI.k = Math.max(SI.k, 0.8); return SI.k += (q - SI.k) * (1 - Math.exp(-dt * (q > SI.k ? 9 : 3)));
 }
 function siContorno(c, AV, x, y) {
   const q = OPT.fx === 'bajo' ? 1 : 1.5, N = Math.ceil(SI_L * q), o = AV[3], z = o.scale || 1; if (z > 1.5) return;   // de gigante no hace falta
   if (!SI.a || SI.a.width !== N) for (const k of 'abcd') { SI[k] = document.createElement('canvas'); SI[k].width = SI[k].height = N; }
   const A = SI.a.getContext('2d'), B = SI.b.getContext('2d'), H = SI_L / 2; A.setTransform(1, 0, 0, 1, 0, 0); A.globalCompositeOperation = 'source-over'; A.globalAlpha = 1; A.clearRect(0, 0, N, N); A.setTransform(q, 0, 0, q, 0, 0);
   withCtx(A, () => { ctx.save(); try { drawAvatar(c, H + AV[0] - x, H + AV[1] - y, AV[2], Object.assign({}, o, { sinSombra: true })); } catch (e) { } ctx.restore(); });
+  if (SI.hum) { if (!SI.e || SI.e.width !== N) { SI.e = document.createElement('canvas'); SI.e.width = SI.e.height = N; } const E = SI.e.getContext('2d'); E.clearRect(0, 0, N, N); E.drawImage(SI.a, 0, 0); }
   A.setTransform(1, 0, 0, 1, 0, 0); A.globalAlpha = 1; A.globalCompositeOperation = 'source-in'; A.fillStyle = '#fffbe9'; A.fillRect(0, 0, N, N);
   const C = SI.c.getContext('2d'), D = SI.d.getContext('2d'), ro = (G, im, r, n, a0) => { for (let i = 0; i < n; i++) G.drawImage(im, Math.cos(a0 + i * TAU / n) * r * q, Math.sin(a0 + i * TAU / n) * r * q); };
   C.clearRect(0, 0, N, N); ro(C, SI.a, 1.85, 4, 0); D.clearRect(0, 0, N, N); ro(D, SI.c, 1.85, 4, TAU / 8);   // se ensancha en dos pasos cortos y el borde de fuera parte de lo ya ensanchado: 15 copias en vez de 24
@@ -931,7 +932,7 @@ function siContorno(c, AV, x, y) {
   ctx.save(); ctx.globalAlpha *= SI.k * 0.7; ctx.drawImage(cdSoft('6,8,18'), x - 58, y - 56, 116, 116); ctx.globalAlpha = Math.min(1, SI.k) * 0.95; ctx.drawImage(SI.b, x - H, y - H, SI_L, SI_L); ctx.restore();
 }
 function siEncima(cx, cy) {   // el humo pinta después: el contorno se repasa por encima
-  if (!SI.on || !SI.hum || me.dead) return; ctx.save(); ctx.globalAlpha = SI.k * 0.8; ctx.drawImage(SI.b, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); ctx.restore();
+  if (!SI.on || !SI.hum || me.dead) return; ctx.save(); if (SI.luz > 0 && SI.e) { ctx.globalAlpha = SI.luz; ctx.drawImage(SI.e, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); } ctx.globalAlpha = SI.k * 0.8; ctx.drawImage(SI.b, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); ctx.restore();
 }
 function drawAvatar(c, x, y, a, o) {
   o = o || {};

@@ -42,14 +42,14 @@ def faraon_talla(st):
     cc = piedra('#edc994', '#cda068'); pin = lambda c, m: cc*(1-m[..., None])+lin(c)*m[..., None]
     for q in (-1, 1):
         d = np.abs(Y+122+7*np.exp(-((X-q*24)/13)**2)-.13*(q*X-24)); cc = pin('#2c5a70', b_(d, 2.6-.045*(q*X-10))*sm((q*X-7)/3)*(1-sm((q*X-40)/4))*.92)
-        o = ojo(q)**.5; ray = b_(np.abs(Y+105-.12*(q*X-36)), 2.1-.06*(q*X-34))*sm((q*X-32)/3)*(1-sm((q*X-52)/4)); cc = pin('#2b2f38', np.maximum(b_(o, 1.1, .1)*(.25+.75*sm((-108.5-Y)/3)), ray*.85)*.8); cc = pin('#d3bf98', b_(o, .93, .12)); cc = pin('#46606a', b_(np.hypot(X-q*21.4, Y+109.2), 5.4)*b_(o, .93, .12)); cc = pin('#161d26', b_(np.hypot(X-q*21.4, Y+109.2), 2.9)*b_(o, .93, .12))
+        o = ojo(q)**.5; ray = b_(np.abs(Y+103.5-.3*(q*X-34)), np.clip(3.2-.17*(q*X-33), .3, 3.2))*sm((q*X-33)/3)*(1-sm((q*X-47)/4)); cc = pin('#2f7f9c', b_(((X-q*22)/17.5)**2+((Y+115.5+.0135*(X-q*22)**2)/5.2)**2, 1, .3)*.75); cc = pin('#2a4c58', np.maximum(b_(o, 1.13, .1)*sm((-109.5-Y)/2.4), ray)); cc = pin('#d3bf98', b_(o, .93, .12)); cc = pin('#46606a', b_(np.hypot(X-q*21.4, Y+109.2), 5.4)*b_(o, .93, .12)); cc = pin('#161d26', b_(np.hypot(X-q*21.4, Y+109.2), 2.9)*b_(o, .93, .12))
     cc = pin('#b8745a', b_(np.abs(Y+72.4), 5.2-.018*X**2)*.8); G['cara'] = (CA, cc)
     for q in (-1, 1): G['oreja%d' % q] = (ell(q*50, -103, 9, 19, 58, 16, q*.12)-5*np.exp(-(((X-q*50)/3.6)**2+((Y+103)/11)**2)), piedra('#e6c08a', '#c4965c'))
     # diadema con cobra
     b = np.abs(Y+148-.0062*X**2*1.6); G['diadema'] = (np.where((b < 6.5) & (np.abs(X) < 49), 84-.011*X**2+5*np.clip(1-(b/6.5)**2, 0, 1)**.5, FON), mezcla('#ffd46a', '#b8862a', np.clip(.5+.5*np.sin(X*.8), 0, 1)*.5))
     G['cobra'] = (np.maximum(ell(0, -166, 13, 17, 80, 20), tubo([(0, -178, 92), (0, -158, 98), (0, -148, 94)], [5, 6, 5])), np.where((ell(0, -166, 8, 11, 80, 21) > FON)[..., None], cp('#c4513a'), cp('#f0c04a')))
     # barba trenzada
-    v = (Y+50)/62; G['barba'] = (np.where((v > 0) & (v < 1) & (np.abs(X) < 9.5+2.5*v), 74+9*np.sqrt(np.clip(1-(X/(9.5+2.5*v))**2, 0, 1))+2.2*np.cos(v*TAU*6+np.abs(X)*.5), FON), mezcla('#2f86a6', '#e8b84a', sm((np.cos(v*TAU*6+np.abs(X)*.5)-.1)/.3)))
+    v = (Y+50)/56; an_ = np.where(v < .86, 10.5+4.5*np.clip(v, 0, 1)**1.3, 14.8*np.sqrt(np.clip(1-((v-.86)/.14)**2, 0, 1))); G['barba'] = (np.where((v > 0) & (v < 1) & (np.abs(X) < an_), 74+22*np.clip(v, 0, 1)**1.6+11*np.sqrt(np.clip(1-(X/np.maximum(an_, .1))**2, 0, 1))+2.6*np.cos(v*TAU*7+np.abs(np.sin(X*.42))*2.6), FON), mezcla('#b89a6c', '#8a6f4a', sm(.5+.9*np.cos(v*TAU*7+np.abs(np.sin(X*.42))*2.6))))   # barba postiza trenzada en la misma piedra: ancha, redonda por abajo y curvada hacia fuera (de colores parecía una corbata)
     # antebrazos cruzados con brazaletes y puños que agarran los cetros
     for q, z in ((1, 44), (-1, 60)):
         P = [(q*152, 98, z-22), (q*66, 76, z), (-q*22, 48, z+4)]; A = tubo(P, [28, 23, 17]); u = np.array([-q*88., -28.]); u /= np.linalg.norm(u); w = (X-(-q*8))*u[0]+(Y-52)*u[1]; br = (w > -26) & (w < 2) & (A > FON); fr = np.abs(w+12) < 6; G['brazo%d' % q] = (np.where(br, A+3.5-1.2*(np.abs(w+12) > 11), A), np.where(br[..., None], np.where(fr[..., None], cp('#2f86a6'), cp('#e8b84a')), piedra('#dfb67f', '#bd8b54')))

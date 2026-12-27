@@ -201,8 +201,14 @@ def lenadores():   # campamento de leñadores: tienda de pieles, troncos apilado
                 if f > 1 and RNG.random() < .5: B(corteza(), True).add(tr(tr(cyl(3.6, 13, 8, .8), tilt=('X', .5)), X_, q0+RNG.uniform(-30, 30), Z_+r_-3), '#6b4a30')
         for q in (-1, 1):
             for h in (-36, 36): B(wood(), True).add(tr(lathe([(5, -4), (5, 62), (4, 70), (.3, 74)], 9), q*69, h, 0), '#a5794c')
-            B(cloth(), True).add(tube([(-70, q*36, 30), (-46, q*36, 62), (-15, q*36, 95), (15, q*36, 95), (46, q*36, 62), (70, q*36, 30)], 2.4, 7), '#d9c08c')
-        monton(-3, -26, 17, 88, .34); monton(4, 14, 13, 90, .34); monton(-38, 30, 12, 60, .3); monton(40, -8, 13, 60, .3)
+            pass
+        for f, n in enumerate((6, 5, 4, 3, 2)):   # nieve posada a lo largo de cada tronco, más cuanto más arriba: con bolas y sogas parecía una balsa
+            for i in range(n):
+                X_ = (i-(n-1)/2)*21.4; Z_ = 10+f*17.6
+                if 0 < i < n-1 and f < 3: continue
+                for _ in range(2 if f > 2 else 1):
+                    L_ = RNG.uniform(20, 34)*(1.35 if f > 2 else .8); B(NV(), True).add(tr((ball(1, 18)[0]*np.array([RNG.uniform(7.5, 9.6), L_, RNG.uniform(4, 5.6)]), ball(1, 18)[1]), X_+RNG.uniform(-1.5, 1.5), RNG.uniform(-34, 34), Z_+9.4, rot=RNG.uniform(-.05, .05)), '#f4f8fd')
+        B(NV(), True).add(tr((ball(1, 26)[0]*np.array([19, 40, 7]), ball(1, 26)[1]), 0, -8, 91), '#f7fafe')
     for a, b, ro, n_ in [(-160, 78, .25, 472), (150, 96, 1.35, 480)]: e0, e1 = RNG.getstate(), NR.bit_generator.state; grupo(pila, x+a, y+b, gz(x+a, y+b)-2, ro); RNG.setstate(e0); NR.bit_generator.state = e1; [RNG.getrandbits(32) for _ in range(n_)]; solcaja(x+a, y+b, 134, 124, ro)   # (gasta el mismo azar que antes)
     for a, b, r in [(-40, 118, 19), (34, 140, 15), (86, 28, 17), (-190, -20, 14)]: toc_(x+a, y+b, r)
     X, Y = x-40, y+118; z = gz(X, Y)+14; B(wood(), True).add(tube([(X+2, Y, z+3), (X+34, Y-12, z+24)], 2.4, 8), '#c99b60'); B(metal()).add(tr(prism(Polygon([(-8, -5), (8, -8), (8, 8), (-8, 4)]), -2, 2, .6), X+2, Y, z+4, rot=-.36), '#b9c3cf')

@@ -612,7 +612,8 @@ def oe_suelo():
         n = (.5+.5*fnoise(X, Y, .006, 172, 3))[..., None]; k = sm(.5+1.2*fnoise(X, Y, .03, 173, 3))[..., None]; c = lin('#b5764a')*(1-n)+lin('#cf9660')*n; c = c*(1-k*.3)+lin('#9c6440')*k*.3   # campo: tierra roja
         a = oe_calle(X, Y)[..., None]; r = sm(.5+1.5*fnoise(X*2.4, Y*.34, .016, 174, 3))[..., None]; b = lin('#c8996a')*(1-r)+lin('#d9b384')*r; m = sm((fnoise(X, Y, .0085, 175, 3)-.22)/.2)[..., None]; b = b*(1-m*.42)+lin('#a87748')*m*.42   # calle: polvo claro peinado por las ruedas y manchas pisadas
         o = np.clip(1-np.abs(a-.4)/.4, 0, 1)*.34; c = c*(1-a)+b*a; return c*(1-o)+lin('#8f5c38')*o
-    suelo(cf, 4); T = sbox(0, 0, 1600, 1600); fuera = T.difference(unary_union([sbox(368, -10, 1232, 1610), sbox(-10, 716, 1610, 900)]+M.CAM)); casas = unary_union([sbox(C-s*560-96, y-d/2-10, C-s*560+96, y+d/2+10) for s, y, d in OEC]); R = fuera.difference(casas).difference(unary_union([circle(x, y, r) for x, y, r in ((1512, 1296, 50), (1512, 1370, 34), (82, 170, 66), (84, 432, 52), (1512, 440, 50), (1512, 200, 44), (1510, 1070, 40))]))
+    suelo(cf, 4); T = sbox(0, 0, 1600, 1600); q = np.arange(0, 1600, 10.); X, Y = np.meshgrid(q+5, q+5); m = (np.abs(X-C) > 446+44*fnoise(X, Y, .014, 177, 3)) & (np.abs(Y-C-8) > 108+40*fnoise(X, Y, .014, 178, 3)); fuera = shapely.union_all(shapely.box(X[m]-5, Y[m]-5, X[m]+5, Y[m]+5)).difference(unary_union([sbox(368, -10, 1232, 1610), sbox(-10, 716, 1610, 900)]+M.CAM)).buffer(-5).buffer(5)   # el campo entra y sale de la calle: antes la hierba se cortaba a escuadra
+    fuera = fuera; casas = unary_union([sbox(C-s*560-96, y-d/2-10, C-s*560+96, y+d/2+10) for s, y, d in OEC]); R = fuera.difference(casas).difference(unary_union([circle(x, y, r) for x, y, r in ((1512, 1296, 50), (1512, 1370, 34), (82, 170, 66), (84, 432, 52), (1512, 440, 50), (1512, 200, 44), (1510, 1070, 40))]))
     q = np.arange(0, 1600, 10.); X, Y = np.meshgrid(q+5, q+5); m = fnoise(X, Y, .0085, 176, 3) > .02; H = shapely.union_all(shapely.box(X[m]-5, Y[m]-5, X[m]+5, Y[m]+5)).intersection(R)
     briznas(H, .026, ('#a07c34', '#d8b456', '#ecd488'), (9, 21), 2.6); briznas(R.difference(H), .003, ('#a8904a', '#c8b068', '#8a7a3a'), (8, 16), 2.4)
     X, Y = pts_in(H, 260); matas(X, Y, 13, ['#7d8f5a', '#93a56c', '#a8b684'], ['#c89ae0', '#e8d060', '#f0f0e0'], 9, 5, .9)   # salvia
@@ -658,7 +659,22 @@ def oe_todo():
     for x, y in ((560, 640), (1040, 640), (560, 980), (1040, 980), (640, 130), (960, 1490)): poste(x, y, 66, rgb='255,180,90')
     for x, y, h in ((60, 60, 80), (70, 940, 74), (1540, 60, 86), (1530, 560, 70), (60, 1500, 84), (1540, 1500, 76), (720, 1440, 66), (150, 620, 70), (260, 900, 60)): libre_(x, y, 16) and oe_cactus(x, y, h)
     rocas([(x, y, RNG.uniform(10, 24)) for x, y in ((40, 330), (1560, 330), (40, 640), (1200, 40), (880, 60), (700, 1540))], ['#a8683f', '#b8784a', '#935832'])
-    x, y = 640, 1250; B(mat('hueso', .5, noise=.12, nscale=4, bump=.2, ao=.6), True).add(tr((ball(1, 14)[0]*np.array([17, 11, 8]), ball(1, 14)[1]), x, y, 7, rot=1.2), '#eadfc4'); [B(mat('hueso', .5), True).add(tube(cur([(x-6, y+s*8-4, 10), (x-14, y+s*26-6, 12), (x-2, y+s*34-4, 18)]), 3, 8, .6), '#eadfc4') for s in (-1, 1)]
+    oe_testuz(640, 1250, 1.2)
+def oe_testuz(x, y, a, s=1.15):   # calavera de res pelada por el sol: frente ancha, cuencas hondas, hocico que se afina con sus fosas y cuernos de punta oscura
+    hu = mat('hueso', .55, noise=.16, nscale=5, bump=.35, bscale=16, ao=.7); ne = soil(); z = float(gz(x, y))
+    U = [0, .08, .2, .32, .42, .52, .64, .78, .9, 1]; W_ = np.interp(np.linspace(0, 1, 34), U, [6, 11.5, 13, 14.6, 11.4, 8.4, 7.2, 6.8, 6.6, 3]); H_ = np.interp(np.linspace(0, 1, 34), U, [5, 9, 11.5, 11.5, 10.5, 9.5, 8.2, 6.8, 5.4, 2.6])
+    def en():
+        V, F, m = [], [], 20
+        for i, (w, h) in enumerate(zip(W_, H_)):
+            u = i/33; X = -20+u*54
+            for j in range(m): b = j*TAU/m; V.append((X, math.copysign(abs(math.cos(b))**.8, math.cos(b))*w, 4+math.sin(b)*h*(1 if math.sin(b) > 0 else .4)))
+        F = [[i*m+j, i*m+(j+1) % m, (i+1)*m+(j+1) % m, (i+1)*m+j] for i in range(33) for j in range(m)]; B(hu, True).add((np.array(V), F), '#e6d9ba')
+        for q in (-1, 1):
+            B(ne, True).add(tr((ball(1, 16)[0]*np.array([5, 4.2, 4]), ball(1, 16)[1]), -2, q*10.4, 10.6, rot=q*.35), '#3a2a1c'); B(hu, True).add(tr(torus(5, .9, 20, 7), -2, q*10.3, 10.6), '#dccdaa')   # cuencas con su reborde
+            B(ne, True).add(tr((ball(1, 12)[0]*np.array([5.2, 1.7, 2]), ball(1, 12)[1]), 25, q*2.7, 10, rot=q*.12), '#4a3624')   # fosas del hocico
+            B(hu, True).add(tube(cur([(-15, q*9, 9), (-18, q*17, 11), (-17, q*27, 13)]), 5, 12, 4.2), '#cdbb92'); B(hu, True).add(tube(cur([(-17, q*25, 13), (-12, q*36, 17), (0, q*42, 23), (12, q*40, 29)]), 4.3, 12, .5), '#7a6244')   # nacimiento y cuerno
+        B(ne).add(tube([(-13, 0, 15.3), (-6, 1, 15.6), (3, -.6, 14.9), (10, .8, 13.4)], .5, 5), '#8a7452')   # sutura de la frente
+    grupo(en, x, y, z-1, a, s)
 def oe_vida():   # lo que hace pueblo: aceras de tabla, trastiendas, letreros con dibujo, chimeneas y el duelo pintado en el polvo
     wd = wood(); hi = metal(); T = ['#a07848', '#8f6838', '#b08852', '#99703f']
     for s, L in ((1, [(78, 512), (1000, 1448)]), (-1, [(112, 542), (992, 1438)])):   # acera corrida de tablones
@@ -733,7 +749,7 @@ def oe_polvo():   # lo que pasa en mitad de la calle: pasarelas de tablones sobr
             if k < .3: a = x+w/2+RNG.uniform(-6, 6); drape(irreg(affinity.scale(circle(a, y+RNG.uniform(-22, 22), RNG.uniform(7, 14)), 1.3, .7), -3, 3, n+int(yc), 9, 3), lambda X, Y: M.hf(X, Y)+5.5, .25, '#b98a58', so, 6)   # barro que dejan las botas
             x += w+2.4
     P = irreg(unary_union([affinity.scale(circle(728, 512, 40), 1.25, .7), affinity.scale(circle(690, 540, 26), 1.3, .7)]), -4, 6, 91, 18, 6); drape(P.buffer(17), M.hf, .5, '#8f623c', so, 8); drape(P.buffer(8), M.hf, .7, '#75492b', so, 8)   # el agua que rebosa del pozo
-    pool(P, max(g_(728, 512), g_(690, 540))+1.1, water('charcopozo', '#4a4634', '#8f7a54', '#e8d8b4', scale=3, wave=.12), 16, 4); poza(P.buffer(-4), 'agua')
+    pool(P, max(g_(728, 512), g_(690, 540))+1.1, water('charcopozo', '#1f5a6c', '#6fb0b4', '#f2fbff', scale=3, wave=.12), 16, 4); poza(P.buffer(-4), 'agua')
     for q in range(9):   # huellas de cascos que van a beber
         t = q/8; x, y = 560+t*112, 640-t*82+(9 if q % 2 else -9); a = math.atan2(-82, 112); H = LineString([pol(a+b, 7.4, x, y) for b in np.linspace(-2.45, 2.45, 13)]).buffer(2); drape(H, M.hf, .55, '#8f5f3a', so, 5)
     hx, hy = 852, 1226   # partida de herraduras: dos cuadros de arena con su estaca
@@ -910,7 +926,7 @@ SHI = [([(1000, 985), (1060, 1060), (1110, 1130)], 26), ([(600, 1010), (520, 106
 CHI = unary_union([suave(LineString(q)).buffer(w) for q, w in SHI]); SENH = unary_union([suave(LineString(q)) for q, w in SHI])
 CLH = [(1180, 1200, 150), (1290, 330, 200), (330, 1190, 262), (C, C, 250)]
 def tundra(X, Y):   # 0 nieve … 1 suelo pelado: el viento barre las lomas; ni en el reloj, el lago ni las sendas
-    X, Y = np.asarray(X, float), np.asarray(Y, float); n = sm((fnoise(X, Y, .0056, 91, 3)+.13*fnoise(X, Y, .035, 92, 2)-.21)/.1); n = n*sm((shapely.distance(CHI, shapely.points(X, Y))-4)/22)
+    X, Y = np.asarray(X, float), np.asarray(Y, float); n = sm((fnoise(X, Y, .0056, 91, 3)+.24*fnoise(X, Y, .03, 92, 3)+.13*fnoise(X, Y, .09, 97, 2)-.23)/.15); n = n*sm((shapely.distance(CHI, shapely.points(X, Y))-4)/22)
     for x, y, q in CLH: n = n*sm((np.hypot(X-x, Y-y)-q)/34)
     return n
 def hi_suelo():
@@ -962,8 +978,8 @@ def iglu(x, y, r, a):
         for k in range(6):
             t0, t1 = k/6*math.pi/2, (k+1)/6*math.pi/2; n = max(5, int(18*math.cos(t0))); R0, R1, z0, z1 = r*math.cos(t0), r*math.cos(t1), r*.86*math.sin(t0), r*.86*math.sin(t1)
             for i in range(n):
-                b0, b1 = (i+(k % 2)*.5+.04)*TAU/n, (i+1+(k % 2)*.5-.04)*TAU/n; P_ = [(R0*math.cos(b), R0*math.sin(b), z0) for b in (b0, (b0+b1)/2, b1)]+[(R1*.99*math.cos(b), R1*.99*math.sin(b), z1) for b in (b1, (b0+b1)/2, b0)]; V = np.array(P_+[(u*.8, v*.8, w*.8) for u, v, w in P_]); B(NV()).add((V, [[0, 1, 4, 5], [1, 2, 3, 4], [2, 8, 9, 3], [0, 5, 11, 6], [5, 4, 10, 11], [4, 3, 9, 10], [0, 6, 7, 1], [1, 7, 8, 2]]), pick(['#eef5fd', '#dce9f6', '#f8fbff'], .015))
-        B(soil(), True).add((ball(1, 20, True)[0]*np.array([r*.86, r*.86, r*.72]), ball(1, 20, True)[1]), '#c8dcf0')
+                b0, b1 = (i+(k % 2)*.5+.018)*TAU/n, (i+1+(k % 2)*.5-.018)*TAU/n; P_ = [(R0*math.cos(b), R0*math.sin(b), z0) for b in (b0, (b0+b1)/2, b1)]+[(R1*.99*math.cos(b), R1*.99*math.sin(b), z1) for b in (b1, (b0+b1)/2, b0)]; V = np.array(P_+[(u*.8, v*.8, w*.8) for u, v, w in P_]); B(NV()).add((V, [[0, 1, 4, 5], [1, 2, 3, 4], [2, 8, 9, 3], [0, 5, 11, 6], [5, 4, 10, 11], [4, 3, 9, 10], [0, 6, 7, 1], [1, 7, 8, 2]]), pick(['#eef5fd', '#dce9f6', '#f8fbff'], .015))
+        B(soil(), True).add((ball(1, 20, True)[0]*np.array([r*.975, r*.975, r*.838]), ball(1, 20, True)[1]), '#d3e4f4')
         for k in range(4): B(NV(), True).add(tr(tr(torus(r*.36, 8, 20, 8), tilt=('Y', math.pi/2)), r*.94+k*13, 0, 5), pick(['#eef5fd', '#dce9f6'], .01))
         B(glow(2.4), True).add(tr(tr(cyl(r*.3, 1, 20, .2), tilt=('Y', math.pi/2)), r*.96+46, 0, 6), '#ffb45a')
     grupo(en, x, y, gz(x, y)-3, a); sol(x, y, r); [sol(*rot2(x, y, a, r+q, 0), 26) for q in (14, 36)]; p = rot2(x, y, a, r+78, 0); luz(*p, 110, '255,180,95', .25); lamp(*p, gz(*p)+30, '#ffa94a', 2)

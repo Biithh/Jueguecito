@@ -141,11 +141,10 @@ def espiral():   # la colina que se enrosca sobre sí misma
     for i in range(0, n-6, 1):   # mechones de hierba a lo largo de la cresta y camino de lajas
         px, py, pz = P_[i]; t = i/(n-1); R = (62*(1-t)**.75+13)*.7*pu(t); a = 1.2+t*TAU*2.15
         for _ in range(46): u = RNG.uniform(-1, 1); q = (px+math.cos(a)*u*R*1.3, py+math.sin(a)*u*R*1.2, pz+math.sqrt(max(0, 1-(u*.92)**2))*R-2); h = RNG.uniform(6, 12); w_ = RNG.uniform(0, 6.3); q = (q[0]+RNG.uniform(-5, 5), q[1]+RNG.uniform(-5, 5), q[2]); B(leaf(), True).add((np.array([(q[0]-2*math.cos(w_), q[1]-2*math.sin(w_), q[2]), (q[0]+2*math.cos(w_), q[1]+2*math.sin(w_), q[2]), (q[0]+RNG.uniform(-9, 9), q[1]+RNG.uniform(-9, 9), q[2]+h)]), [[0, 1, 2]]), pick(['#4f7a5f', '#7dab72', '#3d6a5f', '#93b87a'], .1))
-        if i % 2 == 0 and i > 2:   # senda de lajas gastadas, cada una de su forma y a dos bandas, medio comidas por la hierba
-            RNG.uniform(-.08, .08); c_ = pick(['#8f8aa0', '#7c7890', '#a09ab0']); k_ = 1-t*.52; r_ = random.Random(i)
-            for s_ in (-1, 1):
-                if r_.random() < .16: continue
-                o, w = s_*(9.5+r_.uniform(-2, 2))*k_, r_.uniform(10, 13.4)*k_; b = r_.uniform(-3.5, 3.5)*k_; g_ = shapely.affinity.rotate(shapely.affinity.scale(Polygon([(math.cos(q_)*w*u_, math.sin(q_)*w*u_) for q_, u_ in [((j+r_.uniform(-.25, .25))*TAU/7, r_.uniform(.84, 1.16)) for j in range(7)]]), 1, .74), r_.uniform(-24, 24)); B(stone()).add(tr(prism(g_, 0, 4.6, 1.5), px+math.cos(a)*o-math.sin(a)*b, py+math.sin(a)*o+math.cos(a)*b, pz+math.sqrt(max(.2, 1-(o/(R*1.4))**2))*R-3.4, rot=a), c_*r_.uniform(.82, 1.12))
+        if i % 2 == 0 and i > 2:   # escalera de losas anchas que sube por el lomo: cada peldaño, una piedra gastada con musgo en los cantos
+            RNG.uniform(-.08, .08); c_ = pick(['#8f8aa0', '#7c7890', '#a09ab0']); k_ = 1-t*.5; r_ = random.Random(i); w, h = r_.uniform(21, 25)*k_, r_.uniform(8.4, 9.6)*max(.62, 1-t*.7)
+            g_ = Polygon([(math.copysign(abs(math.cos(q_))**.45, math.cos(q_))*w*r_.uniform(.93, 1.05), math.copysign(abs(math.sin(q_))**.6, math.sin(q_))*h*r_.uniform(.9, 1.08)) for q_ in [(j+.5)*TAU/12 for j in range(12)]]); B(stone()).add(tr(prism(g_, -4, 6.2, 2.2), px, py, pz+R-3.2, rot=a+r_.uniform(-.06, .06)), c_*r_.uniform(.86, 1.1))
+            for s_ in (-1, 1): B(leaf(), True).add(tr((ball(1, 10)[0]*np.array([r_.uniform(3, 5.4)*k_, r_.uniform(4, 7)*k_, 2.2]), ball(1, 10)[1]), px+math.cos(a)*s_*w*.95, py+math.sin(a)*s_*w*.95, pz+R*.93-1.5, rot=a), r_.choice(['#5f8a5a', '#7dab72']))
         if i % 14 == 7: calabaza(px+math.cos(a)*R*1.05, py+math.sin(a)*R, 8.4*(1-t*.3), False, 0, False, pz+R*.45)
     px, py, pz = P_[-1]; seco_top = [(px, py, pz+6), (px+20, py-20, pz+44), (px+52, py-22, pz+62), (px+64, py+6, pz+58), (px+44, py+18, pz+52)]; B(wood(), True).add(tubo(seco_top, 9, 10, 3), '#3f2f47'); calabaza(px+44, py+24, 15, True, 0, False, pz+22); lamp(px+44, py+44, pz+40, '#ff9a3a', 7, 6); luz(px+44, py+30, 150, '255,150,60', .25)
     sol(x, y, 176); [sol(x+math.cos(a)*(178), y+math.sin(a)*(170), 52) for a in np.linspace(0, TAU, 17)[:-1]]; sol(P_[0][0], P_[0][1], 60)

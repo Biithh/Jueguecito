@@ -273,7 +273,14 @@ def totems():   # cuatro tótems de animales alrededor del fuego, con tambores y
         grupo(tot, X, Y, z-2, t+math.pi, .92); sol(X, Y, 25)
     for t, c in ((0, '#d8433f'), (1.571, '#e0a03a'), (3.1416, '#3f9c94')): X, Y = x+math.cos(t)*62, y+math.sin(t)*62; B(wood(), True).add(tr(lathe([(10, 0), (13, 10), (11, 20)], 20), X, Y, z), c); B(cloth(), True).add(tr(cyl(11.4, 1.6, 20, .4), X, Y, z+19.6), '#f3e6cc'); [cl([(X+math.cos(a)*11, Y+math.sin(a)*11, z+19), (X+math.cos(a+.3)*12.6, Y+math.sin(a+.3)*12.6, z+9)], .8, '#fff4e0', cloth()) for a in np.arange(0, 6.2, .63)]; sol(X, Y, 11)
     [rug(shapely.affinity.rotate(sbox(X-22, Y-15, X+22, Y+15), math.degrees(q)), z+3, c, '#f3e6cc', 4, 3) for X, Y, q, c in ((x-66, y+66, -.8, '#c0453a'), (x+66, y+66, .8, '#3f78a8'), (x, y-82, 0, '#8a5aa8'))]; [poste(x+a, y+b, 60) for a, b in ((-168, 10), (168, -28))]
-def rincones(): hidroavion(); curandera(); orquesta(); tortugota(); carnivoras(); setas(); totems()
+def orlas():   # la charca del norte tenía cuatro esquinas: lenguas de tierra con helechos, cantos y un tronco hundido le dan forma
+    seed(2033)
+    for i, (x, y, a, b, r) in enumerate(((1842, 98, 40, 26, .7), (1694, 226, 38, 24, .75), (1838, 220, 34, 22, -.6), (1700, 96, 26, 18, -.7), (1746, 82, 25, 13, .15), (1806, 236, 24, 12, -.2))):
+        q = irreg(shapely.affinity.rotate(shapely.affinity.scale(Point(0, 0).buffer(1), a, b), r, use_radians=True), -6, 7, 60+i, 16, 5); q = shapely.affinity.translate(q, x, y); z = gz(x, y)
+        slab(q, Z_AG-3, Z_AG+5.5, '#5c6436', soil(), 3); h0 = M.hf; M.hf = lambda X, Y: np.full(np.shape(X), Z_AG+5.); briznas(q.buffer(-2), .16, ('#4f5f2a', '#7f8a3a', '#b0a850'), (8, 17), 2.6); helecho(x+(6 if i % 2 else -6), y, 24, nv=7); X, Y = pts_in(q.buffer(3), 7); rocas([(u, v, RNG.uniform(4, 9)) for u, v in zip(X, Y)], ['#6f7a68', '#8a9480', '#566052'], False); M.hf = h0
+    c_ = mat('tronco_o', .9, noise=.3, nscale=5, bump=.8, bscale=20, ao=.6); P_ = [(1772, 236, 1), (1748, 214, 6), (1734, 190, 4), (1726, 170, -2)]; B(c_, True).add(tube(cur(P_), 9, 12, 5), '#5a4632'); 
+    for _ in range(26): t = RNG.random()**1.4; u, v, w = np.array(P_[0])*(1-t)+np.array(P_[2])*t; q = RNG.uniform(2.2, 5); B(leaf(), True).add(tr((ball(1, 9)[0]*np.array([q*1.3, q, 2.2]), ball(1, 9)[1]), u+RNG.gauss(0, 3), v+RNG.gauss(0, 3), w+7.4, rot=RNG.uniform(0, 3)), pick(['#6f9a3a', '#84ae48', '#5f8a34'], .08))   # musgo
+def rincones(): hidroavion(); curandera(); orquesta(); tortugota(); carnivoras(); setas(); totems(); orlas()
 def caminos(): [camino(CAL[k], 72, ['#a08a5c', '#93805a', '#b09a6a', '#86744c'] if k in 'n s' else PIE, 4, z=2, Lx=32, falta=.2, borde=['#6c7a68', '#7a6f50'], kk=.12, sep=40, fuera=unary_union(PAS)) for k in CAL]
 def arboles():
     g = aguas.g; pr = unary_union([Point(a, b).buffer(r*.93) for a, b, r in SITIOS]+[ORO.buffer(66), g.buffer(20), sbox(1500, 1040, 1700, 1300)]); reg = sbox(50, 50, 3150, 3150).difference(pr)
