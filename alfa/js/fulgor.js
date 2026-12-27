@@ -302,6 +302,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    if(id==='subaru'&&s>0)return ['#6a2bb8','#c79bff'];   // Shamak y la mano invisible son sombra, no fuego
    if(id==='caos'&&s===2)return ['#f0241c','#ffb04a'];   // el Estallido del caos es rojo
    if(id==='madeline'&&s===2)return ['#7a2ff0','#c79aff'];   // la ulti es de Badeline: violeta
+   if(id==='madeline'&&s===1)return ['#ff8a2c','#ffd9a0'];   // la C es la pluma dorada
    if(id==='infinito'&&s>0)return s===1?['#ff183d','#ff8d8a']:['#7936fd','#54bfff'];
    if(id==='vegeta'&&s===2||id==='gohan'&&s===0)return ['#ffa408','#fffc7e'];
    if(id==='todoroki'&&s===1||id==='espartano'&&s>0)return ['#ff4a17','#ffd344'];

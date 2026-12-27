@@ -3022,6 +3022,8 @@ Vistas en capturas la habilidad y la C de los 138, y rehecho el dibujo de las m�
 - **Cristal**: siete rincones: aldea de geodas, forja, órgano de cristal con grada, gólem dormido, capullos en su tela, círculo de runas y jardín de arena.
 - **Halloween**: siete rincones: galeón fantasma con su capitán, círculo de invocación, banquete de fantasmas, laboratorio con relámpagos, reloj caído que anda hacia atrás, carromato de la vidente y calabazar.
 - **Desierto**: siete rincones: cohete estrellado con su campamento, globo a medio hinchar, mosaico enterrado, excavación con sarcófago y obelisco, salinas de colores, observatorio y torres de rocío con huerto.
+- **Nieve**: siete rincones: pista de patinar con patinadores, guerra de bolas entre dos fuertes, iglús, espada de un gigante, invernadero, mamut en el hielo y tobogán en espiral.
+- **Habilidades retocadas** (solo se ve; no cambia nada del equilibrio): la Pluma de Madeline da alas de oro que baten mientras dura, el parry de Cuphead enseña con naipes rosas que sigue activo, la merienda de Finn está modelada, el yoyó bomba se ve y la sonrisa de oro ya no tiene el borde a esquinas.
 - **Detalles**: charcos medievales con ondas, ruinas carbonizadas en el Reino de Fuego y bomba del Lich más ligera.
 - **Se nota al jugar**: los objetos nuevos chocan y las sendas quitan algún árbol, así que cambia un poco la cobertura en el Bosque y el Jurásico.
 

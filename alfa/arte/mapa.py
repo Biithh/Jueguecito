@@ -114,6 +114,12 @@ def casa(x, y, w, d, rot=0, tejado=('#c8553d', '#b84a36', '#d66a4a', '#a84032'),
         if chimenea: s = 1 if w >= d else 0; cx, cy = (w*.3, d*.18) if s else (w*.18, d*.3); B(stone()).add(tr(cbox(15, 15, z+h+12, 2), cx, cy), '#a78f7c'); B(stone()).add(tr(cbox(19, 19, 5, 1.5), cx, cy, z+h+12), '#8d7868'); B(soil()).add(tr(cbox(9, 9, 1, .2), cx, cy, z+h+17), '#1c1512')
     grupo(en, x, y, gz(x, y), rot); solcaja(x, y, w+4, d+4, rot)
 def viento(x0, y0, z0, x1, y1): B(cloth(), True).add(tube([(x0, y0, z0), ((x0+x1)/2, (y0+y1)/2, z0*.42), (x1, y1, 1)], .8, 4), '#d8cbb0'); B(wood()).add(tr(cyl(2.3, 7, 6, .6), x1, y1, -1), '#6b4526')   # cuerda tensa y su estaca
+def poza_(e, z, c, sd, q0=.35):   # agua de una poza: pálida en la orilla, viva en medio y honda en el centro, con vetas que la rizan
+    m = mat('agua_t', .12, noise=.1, nscale=6, bump=.35, bscale=26, coat=1, ao=0); C0 = e.centroid; P_ = [e.exterior.interpolate(i/64, normalized=True).coords[0] for i in range(64)]; V, C_ = [], []; pal = [lin('#f4fff8'), mix(lin(c), lin('#ffffff'), .5), lin(c), mix(lin(c), lin('#0c2a4a'), .28), mix(lin(c), lin('#0c2a4a'), .55)]
+    for k in range(15):
+        t = 1-k/14
+        for i, (a, b) in enumerate(P_): X, Y = C0.x+(a-C0.x)*t, C0.y+(b-C0.y)*t; V.append((X, Y, z)); q = min(3.999, max(0, (1-t)*6.2+q0+.9*fnoise(np.array([X]), np.array([Y]), .05, 40+sd, 2)[0])); j = int(q); g = 1+.28*math.sin((X+Y)*.16+4*fnoise(np.array([X]), np.array([Y]), .03, 60+sd, 2)[0])**6; C_.append((pal[j]*(1-(q-j))+pal[j+1]*(q-j))*g)
+    B(m, True).add((np.array(V), [[k*64+i, k*64+(i+1) % 64, (k+1)*64+(i+1) % 64, (k+1)*64+i] for k in range(14) for i in range(64)]), np.array(C_))
 def malla(f, nu, nv, col, m=None, dos=True):   # paño: f(u, v) → punto; con dos caras para que no salga negro del revés
     V = [f(i/nu, j/nv) for i in range(nu+1) for j in range(nv+1)]; F = [[a, a+1, a+nv+2, a+nv+1] for i in range(nu) for j in range(nv) for a in [i*(nv+1)+j]]; p, q, r = (np.array(V[k]) for k in F[len(F)//2][:3]); F = F if np.cross(q-p, r-q)[2] > 0 else [f_[::-1] for f_ in F]; B(m or cloth(), True).add((np.array(V, float), F), col)
 def t_lisa(w, d, h, c1, c2):   # a dos aguas, de lona lisa: faldón de refuerzo, remiendos y la boca abierta con las hojas recogidas

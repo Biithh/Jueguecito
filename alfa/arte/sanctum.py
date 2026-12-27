@@ -213,12 +213,6 @@ def portal():   # portal en ruinas: arco de piedra tumbado con runas vivas, colu
     for a, h in ((-.9, 62), (.75, 20), (2.5, 44), (3.6, 30)): X, Y = pr(a, 132, x, y); [B(stone(), True).add(tr(cyl(18-(j % 2), 14, 14, 2), X+RNG.uniform(-1, 1), Y, j*13), pick(PI2)) for j in range(max(1, h//13))]; B(stone()).add(tr(cbox(44, 44, 7, 2), X, Y, -2, rot=a), pick(PI2)); sol(X, Y, 21); matas(np.array([X+16]), np.array([Y+14]), 13, ['#2f6f6a', '#4fa39a', '#7fd6c4'], k=11)
     X, Y = pr(.2, 118, x, y); B(stone(), True).add(tr(tr(cyl(16, 70, 14, 2), tilt=('X', 1.571)), X, Y+30, 15, rot=.4), pick(PI2)); solcaja(X, Y, 34, 76, .4)
     [el(*pr(RNG.uniform(0, 6.3), RNG.uniform(64, 128), x, y), 6, RNG.uniform(8, 17), RNG.uniform(7, 12), 4, pick(['#3f7f5a', '#5f9a5a', '#7a6aa6']), leaf(), RNG.uniform(0, 3), 12) for _ in range(22)]; luz(x, y, 170, '120,255,225', .28); DATA['portal'] = [x, y]
-def poza_(e, z, c, sd):   # agua de una poza: pálida en la orilla, viva en medio y honda en el centro, con vetas que la rizan
-    m = mat('agua_t', .12, noise=.1, nscale=6, bump=.35, bscale=26, coat=1, ao=0); C0 = e.centroid; P_ = [e.exterior.interpolate(i/64, normalized=True).coords[0] for i in range(64)]; V, C_ = [], []; pal = [lin('#f4fff8'), mix(lin(c), lin('#ffffff'), .5), lin(c), mix(lin(c), lin('#0c2a4a'), .28), mix(lin(c), lin('#0c2a4a'), .55)]
-    for k in range(15):
-        t = 1-k/14
-        for i, (a, b) in enumerate(P_): X, Y = C0.x+(a-C0.x)*t, C0.y+(b-C0.y)*t; V.append((X, Y, z)); q = min(3.999, max(0, (1-t)*6.2+.35+.9*fnoise(np.array([X]), np.array([Y]), .05, 40+sd, 2)[0])); j = int(q); g = 1+.28*math.sin((X+Y)*.16+4*fnoise(np.array([X]), np.array([Y]), .03, 60+sd, 2)[0])**6; C_.append((pal[j]*(1-(q-j))+pal[j+1]*(q-j))*g)
-    B(m, True).add((np.array(V), [[k*64+i, k*64+(i+1) % 64, (k+1)*64+(i+1) % 64, (k+1)*64+i] for k in range(14) for i in range(64)]), np.array(C_))
 def termas():   # termas en terrazas: ocho pozas de colores con borde de travertino, toallas, faroles y un puentecillo
     seed(4006); x, y = TER; tv = mat('travertino', .75, noise=.24, nscale=5, bump=.6, bscale=18, ao=.7); DATA['termas'] = []
     for k, (a, b, w, h, c) in enumerate(((0, -14, 56, 26, '#3fd8e0'), (-84, -52, 38, 17, '#5fa8ff'), (82, -58, 42, 15, '#b07aff'), (-86, 46, 40, 10, '#ff8fc8'), (78, 50, 44, 11, '#ffc05a'), (-4, 82, 42, 9, '#6fe08a'), (4, -112, 34, 12, '#ff8a7a'))):

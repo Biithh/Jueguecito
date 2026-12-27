@@ -58,8 +58,9 @@ function drawMadelineGround(cx, cy) {
     const ready = !(Q.abCd > 0);
     if (ready && Q._mlUsed) { rkGlow(Q.x - Math.cos(Q.angle) * 10, Q.y - Math.sin(Q.angle) * 10, 30, 0.25, '248,113,113'); for (let k = 0; k < 5; k++) rfx({ k: 'mltw', x: Q.x + rand(-14, 14), y: Q.y + rand(-14, 14), life: 0.5 }); }   // recupera el impulso
     Q._mlUsed = !ready;
-    if (Q.bSpd > 0 && Q.evoSec && Math.random() < 0.6) rfx({ k: 'mlfeather', x: Q.x + rand(-8, 8), y: Q.y + rand(-8, 8), life: 0.5 });   // pluma: estela dorada
+    if (Q.bSpd > 0 && Q.evoSec && Math.random() < 0.2 && Math.abs(Q.x - (Q._mlx || 0)) + Math.abs(Q.y - (Q._mly || 0)) > 1) rfx({ k: 'mlfeather', x: Q.x + rand(-12, 12), y: Q.y + rand(-12, 12), life: 0.9 });   // pluma: estela dorada
   }
+  for (const Q of players) if (Q.c.id === 'madeline' && !Q.dead && Q.bSpd > 0 && Q.evoSec) { mlVuelo(ctx, Q, Q.x - cx, Q.y - cy, true); Q._mlx = Q.x; Q._mly = Q.y; }
   mlBadeSuelo(cx, cy);
 }
 const ML_COLA = new Map(), ML_ROTO = 0.52;   // melena de cada Badeline (por jugador) e instante en que estalla el espejo
@@ -108,10 +109,31 @@ function mlCinta(g, o, x0, y0, x1, y1, f) {   // la melena dibuja el recorrido: 
   for (let i = 0, m = low ? 5 : 12; i < m; i++) { const u = srnd(i, 8101), s = srnd(i, 8102) < 0.5 ? -1 : 1, d = s * (10 + 26 * rkOut(f) * srnd(i, 8103)), r = (3 + 4 * srnd(i, 8104)) * (1 - f * 0.6), X = x0 + ux * L * u - uy * d, Y = y0 + uy * L * u + ux * d, a = srnd(i, 8105) * 3 + f * 3; g.globalAlpha = al; for (const [w, k] of [[2.6, h], [1.3, '#ffffff']]) { g.strokeStyle = k; g.lineWidth = w; g.beginPath(); for (let j = 0; j < 3; j++) { const b = a + j * Math.PI / 3; g.moveTo(X - Math.cos(b) * r, Y - Math.sin(b) * r); g.lineTo(X + Math.cos(b) * r, Y + Math.sin(b) * r); } g.stroke(); } }
   g.restore();
 }
+let mlPl = null;
+function mlPluma(g, x, y, L, rot, al, suma) {   // pluma dorada de largo L: raquis claro, barbas que se abren y dos cortes del viento
+  if (!mlPl) {
+    mlPl = document.createElement('canvas'); mlPl.width = 192; mlPl.height = 64; const q = mlPl.getContext('2d'); q.translate(6, 32); q.lineJoin = q.lineCap = 'round';
+    const an = u => 21 * Math.pow(Math.sin(Math.PI * Math.min(1, Math.max(0, (u - 0.16) / 0.84) ** 0.72)), 0.75) * (Math.abs(u - 0.5) < 0.012 || Math.abs(u - 0.74) < 0.01 ? 0.45 : 1), eje = u => 5 * Math.sin(u * 2.6);
+    const borde = () => { q.beginPath(); q.moveTo(0, 0); for (let i = 0; i <= 60; i++) { const u = i / 60; q.lineTo(u * 178, eje(u) - an(u)); } for (let i = 60; i >= 0; i--) { const u = i / 60; q.lineTo(u * 178, eje(u) + an(u) * 0.8); } q.closePath(); };
+    borde(); const G = q.createLinearGradient(0, 0, 178, 0); G.addColorStop(0, '#fff6d8'); G.addColorStop(0.45, '#ffd65c'); G.addColorStop(1, '#ff9a3c'); q.strokeStyle = '#8a4310'; q.lineWidth = 5; q.stroke(); q.fillStyle = G; q.fill(); q.save(); borde(); q.clip();
+    for (let i = 0; i < 46; i++) { const u = 0.14 + i / 52, X = u * 178, Y = eje(u); for (const l of [-1, 1]) { q.strokeStyle = i % 2 ? 'rgba(255,250,225,.6)' : 'rgba(168,84,18,.4)'; q.lineWidth = 1.3; q.beginPath(); q.moveTo(X, Y); q.quadraticCurveTo(X + 9, Y + l * 9, X + 19, Y + l * 23); q.stroke(); } }
+    q.restore(); q.strokeStyle = '#fffdf0'; q.lineWidth = 2.6; q.beginPath(); for (let i = 0; i <= 30; i++) { const u = i / 32; q[i ? 'lineTo' : 'moveTo'](u * 178, eje(u)); } q.stroke();
+  }
+  g.save(); g.globalAlpha = al; if (suma) g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.rotate(rot); g.drawImage(mlPl, -L / 2, -L / 6, L, L / 3); g.restore();
+}
+function mlVuelo(g, Q, x, y, suelo) {   // mientras dura la pluma: dos alas de oro que baten, luz a los pies y tres plumas que la rodean por delante y por detrás
+  const t = game.t, low = OPT.fx === 'bajo', q = Q.bSpd, sale = clamp((3.75 - q) / 0.35, 0, 1), va = Math.min(1, q / 0.4), al = va * (q < 1 ? 0.6 + 0.4 * Math.sin(t * 22) : 1), b = Math.sin(t * 9), a = Q.angle || 0;
+  if (suelo) {
+  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 * al; const r = 44 + 4 * b; g.drawImage(cdSoft('255,190,70'), x - r, y - r, r * 2, r * 2); g.restore();
+  g.save(); g.translate(x, y); g.rotate(a); for (const l of [-1, 1]) { g.save(); g.translate(-6, l * 10); g.rotate(l * (0.22 + 0.2 * b)); efAla(g, 0, 0, l, 0.34 * rkBack(sale) * (1 - 0.06 * b), 1 - 0.4 * Math.max(0, b), '#ffd9a0', al * sale, '#ff8a2c'); g.restore(); } g.restore();
+    return;
+  }
+  for (let i = 0; i < (low ? 2 : 3); i++) { const c = t * 4.2 + i * TAU / 3, d = 40 + 4 * Math.sin(t * 3 + i * 2), X = x + Math.cos(c) * d, Y = y + Math.sin(c) * d; if (!low) for (let k = 3; k > 0; k--) mlPluma(g, x + Math.cos(c - k * 0.17) * d, y + Math.sin(c - k * 0.17) * d, 24, c - k * 0.17 - Math.PI / 2 - 0.5, 0.16 * al, true); mlPluma(g, X, Y, 26 * (0.9 + 0.1 * Math.cos(t * 7 + i)), c - Math.PI / 2 - 0.5, al); }
+}
 function drawMadelineAir(cx, cy) {
   const g = ctx;
   mlBadeAire(cx, cy);
-  for (const Q of players) if (Q.c.id === 'madeline' && !Q.dead && Q.bSpd > 0 && Q.evoSec) { const x = Q.x - cx, y = Q.y - cy, r = 34 + 4 * Math.sin(game.t * 12); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr('250,204,21'), x - r, y - r, r * 2, r * 2); g.translate(x, y); g.rotate(game.t * 3); g.fillStyle = '#fef08a'; g.globalAlpha = 0.7; g.beginPath(); for (let k = 0; k < 10; k++) { const rr = k % 2 ? 9 : 22, a = k * Math.PI / 5; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.closePath(); g.fill(); g.restore(); }   // pluma: estrella dorada
+  for (const Q of players) if (Q.c.id === 'madeline' && !Q.dead && Q.bSpd > 0 && Q.evoSec) mlVuelo(g, Q, Q.x - cx, Q.y - cy);
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 108) continue;   // solo las 'ml…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
@@ -120,7 +142,7 @@ function drawMadelineAir(cx, cy) {
     else if (o.k === 'mlstreak') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#e0f2fe'; g.lineCap = 'round'; const ax = o.x2 - o.x, ay = o.y2 - o.y, L = Math.hypot(ax, ay) || 1; for (const s of [-1, 0, 1]) { g.lineWidth = s ? 1.5 : 3; const ox = -ay / L * s * 9, oy = ax / L * s * 9; efPua(g, x + ox, y + oy, o.x2 - cx + ox, o.y2 - cy + oy); } g.restore(); }
     else if (o.k === 'mldust') { const s = o.s * (0.6 + f); g.save(); g.globalAlpha = 0.5 * (1 - f); efVol(g, null, x - s, y - s, s * 2, s * 2); g.restore(); }
     else if (o.k === 'mltw') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(f * Math.PI); g.fillStyle = '#fecaca'; gmTwinkle(g, x, y - f * 8, 3.5); g.restore(); }
-    else if (o.k === 'mlfeather') { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * (1 - f); g.drawImage(rkGlowSpr('250,204,21'), x - 10, y - 10, 20, 20); g.restore(); }
+    else if (o.k === 'mlfeather') { const v = srnd(Math.floor(o.x * 7 + o.y * 3), 861); mlPluma(g, x + Math.sin(f * 6 + v * 9) * 7, y + f * 12, 17 * (1 - 0.4 * f), v * TAU + f * 4 * (v > 0.5 ? 1 : -1), 0.9 * (1 - f * f)); }
     else if (o.k === 'mlshard') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = o.dark ? '#581c87' : '#4ade80'; g.beginPath(); g.moveTo(4, 0); g.lineTo(0, -2.5); g.lineTo(-3, 0); g.lineTo(0, 2.5); g.closePath(); g.fill(); g.strokeStyle = o.dark ? '#c084fc' : '#dcfce7'; g.lineWidth = 0.6; g.stroke(); g.restore(); }
   }
   g.globalAlpha = 1;

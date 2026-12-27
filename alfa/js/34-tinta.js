@@ -62,8 +62,16 @@ function tnCarta(k) {   // naipe de tinta de cada disparo (k -1: el dorso): pape
 }
 
 // ---------------------------------------------------------------- 3) PARRY (rosa)
+function tnRosa(g, Q, x, y, dt) {   // mientras el parry pega más fuerte: naipes rosas que dan vueltas a su alrededor volteándose, con su sombra
+  const t = game.t, n = OPT.fx === 'bajo' ? 3 : 5, sale = rkBack(Math.min(1, dt / 0.35)), va = Math.min(1, (4 - dt) / 0.35), al = va * (dt > 3.1 ? 0.65 + 0.35 * Math.sin(t * 20) : 1);
+  const cara = (n0, d) => efEstHoja(n0, 96, (q, H) => { q.lineJoin = 'round'; q.beginPath(); q.roundRect(-H * 0.56, -H * 0.82, H * 1.12, H * 1.64, H * 0.2); const G = q.createLinearGradient(-H, -H, H, H); G.addColorStop(0, '#ffc4e2'); G.addColorStop(0.5, '#ff6fb5'); G.addColorStop(1, '#d42c80'); q.fillStyle = G; q.fill(); q.strokeStyle = '#1a0d14'; q.lineWidth = H * 0.13; q.stroke(); q.strokeStyle = '#fff0f8'; q.lineWidth = H * 0.05; q.beginPath(); q.roundRect(-H * 0.42, -H * 0.68, H * 0.84, H * 1.36, H * 0.12); q.stroke(); q.fillStyle = '#fff6fb'; q.beginPath(); d(q, H); q.closePath(); q.fill(); });
+  const A = cara('tnA', (q, H) => { q.moveTo(0, H * 0.4); q.bezierCurveTo(-H * 0.62, -H * 0.06, -H * 0.28, -H * 0.52, 0, -H * 0.16); q.bezierCurveTo(H * 0.28, -H * 0.52, H * 0.62, -H * 0.06, 0, H * 0.4); }), B = cara('tnB', (q, H) => { for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; q[i ? 'lineTo' : 'moveTo'](Math.sin(a) * H * 0.3, -Math.cos(a) * H * 0.46); } });
+  g.save(); g.globalAlpha = 0.45 * al; const r = 50; g.drawImage(cdSoft('255,90,170'), x - r, y - r, r * 2, r * 2);
+  for (let i = 0; i < n; i++) { const c = t * 2.6 + i * TAU / n, d = 43 * sale + 3 * Math.sin(t * 4 + i * 2), v = Math.cos(t * 5 + i * 1.3), X = x + Math.cos(c) * d, Y = y + Math.sin(c) * d, k = 13 * sale; g.globalAlpha = 0.4 * al; g.drawImage(cdSoft('0,0,0'), X - 11 + 3, Y - 9 + 6, 22, 20); g.globalAlpha = al; g.save(); g.translate(X, Y); g.rotate(c + Math.PI / 2 + 0.2 * Math.sin(t * 3 + i)); g.scale(Math.max(0.12, Math.abs(v)), 1); g.drawImage(v > 0 ? A : B, -k, -k, k * 2, k * 2); g.restore(); }
+  g.restore(); g.globalAlpha = 1;
+}
 function tnParryFx(Q, cx, cy) {
-  const st = Q._tn || (Q._tn = {}), dt = game.t - Q.tnParry; if (!(dt >= 0 && dt < 1)) return;
+  const st = Q._tn || (Q._tn = {}), dt = game.t - Q.tnParry; if (dt >= 0 && dt < 4 && Q.bDmg > 0) tnRosa(ctx, Q, Q.x - cx, Q.y - cy, dt); if (!(dt >= 0 && dt < 1)) return;
   if (st.parry !== Q.tnParry) { st.parry = Q.tnParry; rkGlow(Q.x, Q.y, 90, 0.25, TN_PINK); rkGlow(Q.x, Q.y, 40, 0.12, '255,255,255'); rkRing(Q.x, Q.y, 10, 90, 0.35, 8, TN_PINK, 0); for (let i = 0; i < 8; i++) rfx({ k: 'avstar', x: Q.x, y: Q.y, z: 10, vz: rand(140, 220), g: 500, vx: Math.cos(i / 8 * TAU) * 150, vy: Math.sin(i / 8 * TAU) * 150, drag: 0.4, life: 0.8, rot: 0, vr: 6, s: 6 }); game.shake = Math.max(game.shake, 4); }
   const g = ctx, x = Q.x - cx, y = Q.y - cy, k = 1 - dt;
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6 * k; g.drawImage(rkGlowSpr(TN_PINK), x - 34, y - 34, 68, 68); g.globalCompositeOperation = 'source-over';
