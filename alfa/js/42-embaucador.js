@@ -8,6 +8,7 @@ const RG_PINK = '244,114,182', RG_VIO = '192,132,252';
 const RG_TALK = ['bla bla', '¡Confíe en mí!', 'Soy un profesional', '¡Técnica secreta!', 'Relájese…', '¡Sal purificadora!'];
 
 // ---------------------------------------------------------------- sal: puñado de granos cristalinos que brillan
+let rgPurT = 0;   // el «¡Purificado!», uno cada 0,9 s: con el salero abierto se amontonaban
 function rgGrano(g, x, y, r, rot, al) {   // cristal de sal: cubo con su cara iluminada, su cara en sombra y el canto oscuro
   const c = efEstHoja('grano', 48, (q, H) => { const s = H * 0.86, X = s * 0.87, Y = s * 0.5; const cara = (col, p) => { q.fillStyle = col; q.beginPath(); for (const [a, b] of p) q.lineTo(a, b); q.closePath(); q.fill(); }; q.lineJoin = 'round'; q.strokeStyle = '#42546b'; q.lineWidth = 5; q.beginPath(); for (const [a, b] of [[0, -s], [X, -Y], [X, Y], [0, s], [-X, Y], [-X, -Y]]) q.lineTo(a, b); q.closePath(); q.stroke(); cara('#ffffff', [[0, -s], [X, -Y], [0, 0], [-X, -Y]]); cara('#d3e0ee', [[-X, -Y], [0, 0], [0, s], [-X, Y]]); cara('#9fb4cb', [[X, -Y], [0, 0], [0, s], [X, Y]]); });
   g.save(); g.globalAlpha = al; g.translate(x, y); g.rotate(rot); g.drawImage(c, -r, -r, r * 2, r * 2); g.restore();
@@ -24,7 +25,7 @@ function rgSaltHit(b, e) {
   for (let i = 0; i < 4; i++) rfx({ k: 'rgsalt', x: b.x, y: b.y, z: 4, vz: rand(60, 150), g: 650, vx: rand(-90, 90), vy: rand(-90, 90), drag: 0.4, life: 0.55 });
   rfx({ k: 'rgspark', x: b.x, y: b.y, life: 0.16, s: rand(6, 10) });
   if (Math.random() < 0.35) rfx({ k: 'rgsteam', x: e.x + rand(-6, 6), y: e.y, vx: rand(-10, 10), vy: -rand(30, 60), drag: 0.5, life: 0.7, s: rand(6, 10) });   // la sal «quema» al espíritu
-  if (b.saltStun && e.stun > 0 && !e._rgPur) { e._rgPur = 1; later(1, () => { e._rgPur = 0; }); rfx({ k: 'rgword', x: e.x, y: e.y - 24, life: 0.8, w: '¡Purificado!' }); rkRing(e.x, e.y, 6, e.r + 30, 0.3, 3, '255,255,255', 0); rkGlow(e.x, e.y, 46, 0.2, '255,255,255'); for (let i = 0; i < 3; i++) rfx({ k: 'rgsteam', x: e.x + rand(-8, 8), y: e.y, vx: rand(-15, 15), vy: -rand(40, 80), drag: 0.5, life: 0.9, s: rand(8, 13) }); }
+  if (b.saltStun && e.stun > 0 && !e._rgPur) { e._rgPur = 1; later(1, () => { e._rgPur = 0; }); if (game.t - (rgPurT || -9) > 0.9 || game.t < rgPurT) { rgPurT = game.t; rfx({ k: 'rgword', x: e.x, y: e.y - 24, life: 0.8, w: '¡Purificado!' }); } rkRing(e.x, e.y, 6, e.r + 30, 0.3, 3, '255,255,255', 0); rkGlow(e.x, e.y, 46, 0.2, '255,255,255'); for (let i = 0; i < 3; i++) rfx({ k: 'rgsteam', x: e.x + rand(-8, 8), y: e.y, vx: rand(-15, 15), vy: -rand(40, 80), drag: 0.5, life: 0.9, s: rand(8, 13) }); }
 }
 
 // ---------------------------------------------------------------- labia: bocadillo de cómic, onda de carisma, tarjetas a cada mob

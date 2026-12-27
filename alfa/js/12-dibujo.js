@@ -566,7 +566,7 @@ function drawMazeFog(cx, cy) {   // lo que no ves queda en penumbra azulada: se 
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'destination-out'; const N = low ? 6 : 14; g.globalAlpha = 1;   // desenfoque barato: la misma mancha en espiral, cada vez con menos peso
   for (let i = 0; i < N; i++) { const r = 7.5 * Math.sqrt((i + 0.5) / N), a = i * 2.39996; g.globalAlpha = 1 - Math.pow(0.012, 1 / N); g.drawImage(fogCv2, Math.cos(a) * r, Math.sin(a) * r); }
   g.globalAlpha = 1; ctx.imageSmoothingEnabled = true; ctx.drawImage(fogCv, 0, 0, VW, VH);
-  if (muBrillos.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x, y, c, R, f] of muBrillos) { ctx.globalAlpha = 0.17 + 0.03 * Math.sin(f); ctx.drawImage(cdSoft(c), x - cx - R, y - cy - R, R * 2, R * 2); } ctx.restore(); }
+  if (muBrillos.length) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [x, y, c, R, f] of muBrillos) { ctx.globalAlpha = 0.17 + 0.03 * Math.sin(f); ctx.drawImage(cdSoft(c), x - cx - R, y - cy - R, R * 2, R * 2); const r = R * (0.2 + 0.03 * Math.sin(f * 1.7)); ctx.globalAlpha = 0.42 + 0.08 * Math.sin(f * 2.3); ctx.drawImage(cdSoft(c), x - cx - r, y - cy - r * 1.2, r * 2, r * 2); } ctx.restore(); }   // con su núcleo: sin él era un resplandor sin dueño
 }
 function claroEvents(dt) {
   if (game.clProps !== props) { game.clProps = props; game.dayT = 45; game.isNight = false; game.night = 0; game.gateF = 0; }

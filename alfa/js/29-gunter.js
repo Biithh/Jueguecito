@@ -106,9 +106,7 @@ function drawGunterGround(cx, cy) {
   const g = ctx;
   for (const o of KFX) {
     if (o.k === 'gupud') {   // charco verde que brilla y se seca
-      const f = o.t / o.life, x = o.x - cx, y = o.y - cy, r = o.r * rkOut(Math.min(1, o.t / 0.2)); g.globalAlpha = 0.6 * (1 - f);
-      g.fillStyle = '#16a34a'; g.beginPath(); for (let i = 0; i <= 10; i++) { const a = i / 10 * TAU, rr = r * (0.75 + 0.25 * Math.sin(a * 3 + o.seed)); i ? g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7) : g.moveTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr * 0.7); } g.closePath(); g.fill();
-      g.globalAlpha = 0.6 * (1 - f); g.fillStyle = '#dcfce7'; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.2, r * 0.25, r * 0.1, -0.4, 0, TAU); g.fill();
+      const f = o.t / o.life, x = o.x - cx, y = o.y - cy, r = o.r * rkOut(Math.min(1, o.t / 0.2)); efPringue(g, x, y - r * 0.16, r * (0.8 + 0.12 * f), o.seed, 'soda', Math.min(0.92, (1 - f) * 1.7));
     } else if (o.k === 'guslick') {   // estela mojada del deslizamiento, con brillo
       guPista(g, o, cx, cy);
     }
