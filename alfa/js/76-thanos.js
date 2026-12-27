@@ -31,7 +31,12 @@ function thStoneFx(k, m) {
 // ---------------------------------------------------------------- chasquido (ulti)
 function thSnapFx(n) {
   const x = P.x, y = P.y;
-  rkGlow(x, y, 230, 0.45, TH_GOLD); rkGlow(x, y, 330, 0.7, '124,58,237'); rkRing(x, y, 10, Math.max(VW, VH), 1.2, 12, TH_GOLD, 0);
+  if (n < 6) {   // sin las seis gemas no hay chasquido: descarga el puño del guantelete contra el suelo
+    const R = 220 + 60 * n; hkCrater(x, y, 150 + 14 * n, 3.4); kjCracks(x, y, 34, R * 0.86, 9, 2.6); hkRocks(x, y, 18 + 2 * n, 330, undefined, 0, true); hkDust(x, y, 14, 90, 260, 1);
+    for (let i = 0; i < 7; i++) { const a = (i + 0.6 * Math.random()) / 7 * TAU, d = R * rand(0.55, 0.95); later(0.03 * i, () => rkBolt(x, y, x + Math.cos(a) * d, y + Math.sin(a) * d, 0.3, i & 1 ? TH_GOLD : '168,85,247')); }
+    rkGlow(x, y, 190, 0.3, '196,150,255'); }
+  else rkGlow(x, y, 330, 0.7, '124,58,237');
+  rkGlow(x, y, 230, 0.45, TH_GOLD); rkRing(x, y, 10, Math.max(VW, VH), 1.2, 12, TH_GOLD, 0);
   const order = ['poder', 'espacio', 'realidad', 'alma', 'tiempo', 'mente'];
   for (let i = 0; i < 6; i++) if (n > i) rkRing(x, y, 20 + i * 10, 260 + i * 40, 0.7 + i * 0.08, 3, thRgb(STONES[order[i]].col), 0);
   rfx({ k: 'thcorona', x, y, o: P, st: (P.stones || []).slice(), life: 2.2 });

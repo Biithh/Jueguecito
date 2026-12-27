@@ -936,9 +936,9 @@ def hi_suelo():
         p = (1-sm((d-13+5*fnoise(X, Y, .03, 93, 2))/9))[..., None]; c = c*(1-p*.5)+lin('#8fa9c4')*p*.5   # senda pisada
         n = tundra(X, Y); q = sm(.5+.7*fnoise(X, Y, .014, 94, 3))[..., None]; k = sm(.5+1.1*fnoise(X, Y, .05, 95, 2))[..., None]; b = lin('#8f7a5c')*(1-q)+lin('#b0946a')*q; b = b*(1-k*.4)+lin('#8c9460')*k*.4; m = np.clip(1-np.abs(n-.2)/.24, 0, 1)[..., None]*.6; c = c*(1-m)+lin('#93a0b4')*m; n = sm((n-.2)/.4)[..., None]; return c*(1-n)+b*n
     suelo(cf, 4, NV()); q = np.arange(0, 1600, 8.); X, Y = np.meshgrid(q+4, q+4); m = tundra(X, Y) > .62; T = shapely.union_all(shapely.box(X[m]-4, Y[m]-4, X[m]+4, Y[m]+4)); m2 = tundra(X, Y) < .15; N_ = shapely.union_all(shapely.box(X[m2]-4, Y[m2]-4, X[m2]+4, Y[m2]+4))
-    T = T.difference(unary_union(M.hoyos)); briznas(T, .024, ('#a8803e', '#e0b85c', '#f0d488'), (5, 11), 2.2); briznas(T, .007, ('#a8482e', '#d8683a', '#f0904a'), (4, 8), 2.8)   # hierba dorada y sauce enano rojizo
-    X, Y = pts_in(T, 1100); k = fnoise(X, Y, .012, 96, 2) > .2; matas(X[k], Y[k], 9, ['#a85a34', '#7f8a48'], ['#f0ece0', '#e8d24a', '#c8344a'], 7, 5); X, Y = pts_in(T, 700); [B(stone()).add(tr(rock(RNG.uniform(2, 6), .5), x, y, gz(x, y), rot=RNG.uniform(0, 6)), pick(['#8a8f98', '#6f7480', '#a59a8a'], .08)) for x, y in zip(X, Y)]
-    Q = N_.difference(unary_union([circle(x, y, r*.96) for x, y, r in CLH]+[CHI]+M.hoyos)); X, Y = pts_in(Q.intersection(T.buffer(46)), 85); briznas(unary_union([Point(a, b).buffer(9, 5) for a, b in zip(X, Y)]), .05, ('#8a6a3a', '#c8a058', '#e0c884'), (11, 21), 2.1)   # paja que asoma de la nieve
+    T = T.difference(unary_union(M.hoyos)); briznas(T, .024, ('#8f7a50', '#b8a06c', '#d2c294'), (5, 11), 2.2); briznas(T, .007, ('#8a5c46', '#aa7c5c', '#c09a72'), (4, 8), 2.8)   # hierba dorada y sauce enano rojizo
+    X, Y = pts_in(T, 1100); k = fnoise(X, Y, .012, 96, 2) > .2; matas(X[k], Y[k], 9, ['#8c6a4c', '#7f8a5c'], ['#f0ece0', '#e2d6a4', '#b4707a'], 7, 5); X, Y = pts_in(T, 700); [B(stone()).add(tr(rock(RNG.uniform(2, 6), .5), x, y, gz(x, y), rot=RNG.uniform(0, 6)), pick(['#8a8f98', '#6f7480', '#a59a8a'], .08)) for x, y in zip(X, Y)]
+    Q = N_.difference(unary_union([circle(x, y, r*.96) for x, y, r in CLH]+[CHI]+M.hoyos)); X, Y = pts_in(Q.intersection(T.buffer(46)), 85); briznas(unary_union([Point(a, b).buffer(9, 5) for a, b in zip(X, Y)]), .05, ('#86704c', '#b8a070', '#d6c698'), (11, 21), 2.1)   # paja que asoma de la nieve
     X, Y = pts_in(T.buffer(16).difference(T.buffer(-10)).intersection(sbox(10, 10, 1590, 1590)), 150); [B(NV(), True).add(tr((ball(1, 14)[0]*np.array([RNG.uniform(9, 24), RNG.uniform(6, 12), RNG.uniform(1.8, 3.6)]), ball(1, 14)[1]), x, y, gz(x, y)-.6, rot=.61+RNG.uniform(-.4, .4)), '#e6effa') for x, y in zip(X, Y)]   # nieve que se queda agarrada al borde de lo pelado
 def hf_hielo(X, Y):   # nieve peinada por el viento: lomas largas y rizos finos; llana en el lago y en el campamento
     q = np.minimum(np.minimum(sm((np.hypot((X-330)/1.2, (Y-1190)/.9)-205)/90), sm((np.hypot(X-1180, Y-1200)-250)/110)), llano(X, Y)); u, v = X*.82+Y*.57, -X*.57+Y*.82
@@ -1158,8 +1158,52 @@ def de_grava():   # ceniza, cascajo y matojos secos: el suelo no puede ser un co
     Z = sbox(10, 10, 1590, 1590).difference(unary_union([circle(C, C, 246), sbox(0, 640, 1600, 960)]+[circle(x, y, r*.5) for x, y, r in CRA])); X, Y = pts_in(Z, 900)
     for x, y in zip(X, Y): s = RNG.uniform(2, 6.5); B(stone()).add(tr(rock(s, .7), x, y, gz(x, y)+s*.2, rot=RNG.uniform(0, 6)), pick(['#7a6e64', '#8a7d70', '#463e3a', '#94604c'], .06))
     H = [irreg(circle(x, y, q), -14, 18, int(x), 24, 6) for x, y, q in ((250, 540, 70), (900, 480, 60), (1480, 1120, 76), (560, 1240, 84), (960, 1130, 50), (90, 80, 90), (1500, 140, 90), (640, 480, 60))]; briznas(unary_union(H).difference(unary_union([circle(C, C, 250), circle(905, 432, 76), CAN_, JUE]+PAT)), .042, ('#7a6838', '#b09a54', '#d8c47c'), (6, 13), 2.4)
-def de_reloj():   # el gran reloj, partido y hundido, con la esfera agrietada y lava debajo
-    hoyo(circle(C, C, 237)); pool(circle(C, C, 240), -17, lava('lavar', 2.6, 3), 10); ringstones(C, C, 232, 252, 44, -8, 5, ['#5a524c', '#6a6058', '#4a4340'], gap=4); luz(C, C, 260, '255,120,50', .2); P_ = [pol(RNG.uniform(0, TAU), 236*math.sqrt(RNG.random())) for _ in range(34)]+[pol(k*TAU/16, 420) for k in range(16)]; v = Voronoi(P_); cir = circle(C, C, 232)
+class _Nada:
+    def add(self, *a, **k): return self
+def de_reloj():   # el gran reloj partido; la esfera la modela esfera_rota y la de antes solo gasta su azar
+    global B; b = B; B = lambda *a, **k: _Nada()
+    try: de_reloj_()
+    finally: B = b
+    e = RNG.getstate(), NR.bit_generator.state; esfera_rota(); RNG.setstate(e[0]); NR.bit_generator.state = e[1]
+def _w1(x, y, s): return gnoise(x, y, s, 7, 3)
+def raja(P, w0, w1_, R, mas=0):   # grieta mellada de ancho cambiante, de w0 a w1_; `mas` la ensancha por igual (para el tizne)
+    Q = np.array(LineString(P).segmentize(5).coords); x, y = Q[:, 0], Q[:, 1]
+    x, y = x+15*_w1(x, y, .021)+7*_w1(x+90, y, .07)+3*_w1(x, y+300, .19), y+15*_w1(x+500, y, .021)+7*_w1(x, y+700, .07)+3*_w1(x+41, y+33, .19)
+    n = len(x); t = np.linspace(0, 1, n); dx, dy = np.gradient(x), np.gradient(y); d = np.maximum(np.hypot(dx, dy), 1e-6); nx, ny = -dy/d, dx/d; al = lambda a, b: np.array([R.uniform(a, b) for _ in range(n)])
+    k = np.maximum(.35, (w0*(1-t)+w1_*t)*(.55+1.65*np.abs(_w1(x, y, .05))+al(0, .3)))+mas; u, v = k*al(.6, 1.3), k*al(.6, 1.3)
+    return Polygon(list(zip(x+nx*u, y+ny*u))+list(zip(x-nx*v, y-ny*v))[::-1]).buffer(0)
+def esfera_rota():   # grietas de verdad: unas pocas fallas anchas y melladas que se afilan, y el resto pelos; cada trozo se hunde por su cuenta
+    R = random.Random(4); cir = circle(C, C, 236, 160)
+    F = []; pt = lambda a, r: (C+math.cos(a)*r, C+math.sin(a)*r)
+    NUC = pt(.7, 34); A_ = [.25, 1.35, 2.2, 3.35, 4.2, 5.35]   # seis fallas que nacen cerca del eje y llegan al borde, y otra que las cruza en arco
+    for i, a in enumerate(A_):
+        m = [NUC]+[pt(a+.16*math.sin(i*2.3+q*1.9), 34+q*41) for q in range(1, 6)]; F.append(raja(m, R.uniform(2.5, 5), R.uniform(5, 8.5), R))
+        for q in (2, 3, 4):   # ramas
+            s = 1 if (i+q) % 2 else -1; r0 = 34+q*41; b0 = m[q]; F.append(raja([b0, pt(a+s*.26, r0+22), pt(a+s*.46, r0+R.uniform(10, 34))], R.uniform(2.4, 4), .4, R)); R.random() < .7 and F.append(raja([pt(a+s*.26, r0+22), pt(a+s*.33, r0+58)], 1.8, .35, R))
+    arco = lambda a0, a1, r, w: F.append(raja([pt(a0+(a1-a0)*q/6, r+10*math.sin(q*1.7+a0*3)) for q in range(7)], w, w*.7, R))
+    for i in range(6): a0, a1 = A_[i], (A_+[A_[0]+TAU])[i+1]; arco(a0+.0, a1, [118, 74, 132, 96, 80, 124][i], [4.4, 2, 1.4, 4, 1.6, 2.8][i]); arco(a0, a1, [196, 168, 206, 176, 150, 188][i], [1.4, 3.6, 2.2, 1.2, 3.2, 1.6][i])
+    G = unary_union(F).buffer(.01); resto = cir.difference(G); viva = []
+    for p in polys(resto):
+        if p.area < 40: continue
+        if p.area < 900: z, ti = R.uniform(-9, -4), .05
+        else: z, ti = R.uniform(-3.5, 3), .012
+        viva.append((p, z))
+    MA = gold(); MW = wood()
+    for p, z in viva:
+        tono = R.uniform(-.05, .05)
+        for a0, a1, c, m in ((0, 40, '#b8862f', MA), (40, 110, '#8a5a34', MW), (110, 204, '#d8c49a', MW), (204, 236, '#a87a2c', MA)):
+            g = circle(C, C, a1, 80).difference(circle(C, C, a0, 60)) if a0 else circle(C, C, a1)
+            for k in polys(p.intersection(g)):
+                k = k.buffer(-.35).simplify(.25)
+                for q in polys(k) if not k.is_empty else []:
+                    if q.area < 12: continue
+                    q = Polygon(q.exterior); col = np.clip(mix(c, '#2a2420', .22)*(1+tono), 0, 1); d1 = q.intersection(p.buffer(-3.2)); d2 = q.intersection(p.buffer(-1.3)).difference(p.buffer(-3.2))
+                    slab(q.difference(p.buffer(-1.3)), -16, z, '#1c100b', m, 0); slab(d2, -16, z, mix(col, '#4a2413', .72), m, 0); slab(d1, -16, z, col, m, 0)   # el canto, carbonizado
+        [B(MW).add(prism(k, z-1, z+1.6, .5), '#2a1810') for i, a in doce() for k in polys(p.buffer(-1).intersection(shapely.affinity.rotate(sbox(C+136, C-(8 if i % 3 == 0 else 5), C+184, C+(8 if i % 3 == 0 else 5)), math.degrees(a), origin=(C, C)))) if k.area > 6]
+        if p.area > 900:   # ceniza y tizne junto a las grietas
+            for _ in range(int(p.area/900)): q = p.exterior.interpolate(R.random(), normalized=True); B(stone()).add(tr(rock(R.uniform(1.6, 4), .7), q.x+R.uniform(-9, 9), q.y+R.uniform(-9, 9), z, rot=R.uniform(0, 6)), R.choice(['#3a302a', '#5a4a3e', '#2a2220']))
+def de_reloj_():
+    hoyo(circle(C, C, 237)); pool(circle(C, C, 240), -17, lava('lavar', 3.2, 2.1, core='#ffc860'), 10); ringstones(C, C, 232, 252, 44, -8, 5, ['#5a524c', '#6a6058', '#4a4340'], gap=4); luz(C, C, 260, '255,120,50', .2); P_ = [pol(RNG.uniform(0, TAU), 236*math.sqrt(RNG.random())) for _ in range(34)]+[pol(k*TAU/16, 420) for k in range(16)]; v = Voronoi(P_); cir = circle(C, C, 232)
     for r in v.regions:
         if r and -1 not in r:
             for p in polys(Polygon(v.vertices[r]).intersection(cir).buffer(-3.4)):
@@ -1253,7 +1297,11 @@ def de_casas():   # cuatro ruinas distintas. Primero se montan en falso las de a
 def de_todo():
     [de_crater(*c, meteor=i == 0) for i, c in enumerate(CRA)]
     for i in range(7):   # grietas de lava que salen del reloj
-        a = i*TAU/7+.35; P_ = [pol(a+RNG.uniform(-.1, .1), q) for q in range(238, 420+RNG.randint(0, 200), 44)]; g = LineString(P_); K = Polygon([(p.x-math.sin(a)*w, p.y+math.cos(a)*w) for p, w in [(g.interpolate(t, normalized=True), 6*(1-t)+.8) for t in np.linspace(0, 1, 12)]]+[(p.x+math.sin(a)*w, p.y-math.cos(a)*w) for p, w in [(g.interpolate(t, normalized=True), 6*(1-t)+.8) for t in np.linspace(1, 0, 12)]]).buffer(0); drape(K, lambda X, Y: np.maximum(M.hf(X, Y), 5), 1.6, '#ff8a2a', glow(4), 18); luz(*P_[1], 70, '255,120,50', .3)
+        a = i*TAU/7+.35; P_ = [pol(a+RNG.uniform(-.1, .1), q) for q in range(238, 420+RNG.randint(0, 200), 44)]; hz = lambda X, Y: np.maximum(M.hf(X, Y), 5); R_ = random.Random(60+i); Q_ = [pol(a, 226)]+P_[1:]; nu = [Q_]+[[Q_[k], pol(a+s_*.13, 238+44*k+34), pol(a+s_*.2, 238+44*k+66)] for k, s_ in ((1, 1), (2, -1), (3, 1)) if k < len(Q_)]
+        for k, P1 in enumerate(nu):   # tizne, brasa y corazón casi blanco: mellada y afilada, con sus ramas
+            w = 7.5 if k == 0 else 3
+            for m_, f, c, mt, z_ in ((4.5, 1, '#241612', stone(), 1.1), (0, 1, '#f0540f', glow(1.7), 1.7), (0, .42, '#ffc45a', glow(3), 2.2)): R1 = random.Random(60+i*9+k); drape(raja(P1, w*f, .3, R1, m_), hz, z_, c, mt, 18)
+        luz(*P_[1], 70, '255,120,50', .3)
     de_casas()
     for x, y, r, c in ((180, 730, .15, '#c8372c'), (430, 870, -.2, '#3f6a9a'), (1180, 730, 2.9, '#d8a23a'), (1430, 880, .4, '#5a8a5a'), (1080, 560, 1.1, '#a8b0b8'), (560, 1090, 1.9, '#8a4a7a')): de_coche(x, y, r, c)
     for x, y in ((300, 620), (560, 640), (1300, 620), (560, 980), (1060, 990), (1500, 1010), (1020, 1220), (870, 260)):   # bidones ardiendo

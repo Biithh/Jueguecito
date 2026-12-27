@@ -183,7 +183,7 @@ def mercado(i=0, j=1):
     x0, y0 = i*G+R+S, j*G+R+S; L = G-2*(R+S); patio(x0, y0, x0+L, y0+L, ['#6b5560', '#7a6068', '#5e4a56', '#866a70'], 'adoquin', 40); C2 = [('#c9483b', '#f5ead2'), ('#2f7a8a', '#f5ead2'), ('#c98a2e', '#f5ead2'), ('#7a4fa8', '#f5ead2'), ('#4a8a5a', '#f5ead2')]
     for k in range(4): puesto(x0+78+k*112, y0+66, 88, 48, 0, C2[k]); puesto(x0+78+k*112, y0+L-66, 88, 48, math.pi, C2[(k+2) % 5])
     [puesto(x0+60, y0+L/2+q, 84, 46, -math.pi/2, C2[(k+1) % 5]) for k, q in enumerate((-60, 60))]
-    for (a, b), (c_, d), com, n in (((22, 116), (478, 132), 26, 7), ((22, 392), (478, 376), -26, 7), ((118, 236), (452, 262), 20, 5)):   # tres cables que cuelgan en curva, con farolillos de papel de tres tamaños
+    for (a, b), (c_, d), com, n in (((22, 116), (478, 132), 26, 7), ((22, 392), (478, 376), -26, 7)):   # dos cables que cuelgan en curva, con farolillos de papel de tres tamaños
         F_ = lambda t: (x0+a+(c_-a)*t, y0+b+(d-b)*t+com*4*t*(1-t), 78-20*4*t*(1-t)); B(metal(), True).add(tube([F_(t) for t in np.linspace(0, 1, 30)], .7, 5), '#20242e')
         for k in range(n):
             px, py, pz = F_((k+.5)/n); e = (1, .74, .88)[(k+n+int(a)) % 3]; col = ['#ff5a3c', '#ffb43c', '#f2e2b8'][(k*2+int(b)) % 3]; B(glow(1.7), True).add(tr(lathe([(3*e, 0), (7.6*e, 4), (9.4*e, 9), (7.6*e, 14), (3*e, 18)], 20), px, py, pz-20), col)
