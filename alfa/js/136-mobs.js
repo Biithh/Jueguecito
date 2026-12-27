@@ -154,14 +154,17 @@ FO.lacerador = (g, f, s) => {   // babosa enorme con patas y cuchillas de metal
 };
 // ---------------------------------------------------------------- balas enemigas: gota de energía con cola, borde oscuro y núcleo claro (el cuerpo mide lo mismo que golpea)
 const FO_SH = new Map();
-const FO_MAT = { '#d6d3d1': 'roca', '#d97706': 'arena', '#fb923c': 'brasa', '#f97316': 'brasa', '#fdba74': 'brasa', '#c4b5fd': 'alma', '#e9d5ff': 'alma', '#f472b6': 'cuarzo', '#fb7185': 'ojo', '#7dd3fc': 'hielo', '#e879f9': 'gema', '#f0abfc': 'gema', '#bef264': 'baba' };   // de qué está hecha cada bala: va por el color, que es lo que viaja por red
-const FO_BALA = { alma: [0, 3.5], cuarzo: [1, 5], gema: [2, 3.3], ojo: [3, 4.1] };   // celda de fx-balas (arte/balas.py) y tamaño respecto al radio
+const FO_MAT = { '#d6d3d1': 'roca', '#d97706': 'arena', '#fb923c': 'brasa', '#f97316': 'brasa', '#fdba74': 'brasa', '#c4b5fd': 'alma', '#e9d5ff': 'alma', '#60a5fa': 'zafiro', '#fb7185': 'ojo', '#7dd3fc': 'hielo', '#e879f9': 'gema', '#f0abfc': 'gema', '#bef264': 'baba' };   // de qué está hecha cada bala: va por el color, que es lo que viaja por red
+const FO_BALA = { alma: [0, 3.5], zafiro: [1, 5.4], gema: [2, 3.3], ojo: [3, 4.1] };   // celda de fx-balas (arte/balas.py) y tamaño respecto al radio
+let FO_ZAF = null;
+function foZafiro(im) { if (FO_ZAF) return FO_ZAF; const c = document.createElement('canvas'); c.width = c.height = 128; const q = c.getContext('2d'); q.drawImage(im, 128, 0, 128, 128, 0, 0, 128, 128); q.globalCompositeOperation = 'color'; q.fillStyle = '#1f8bff'; q.fillRect(0, 0, 128, 128); q.globalCompositeOperation = 'destination-in'; q.drawImage(im, 128, 0, 128, 128, 0, 0, 128, 128); return FO_ZAF = c; }
 function foBala(m, R, t, id, a) {   // el proyectil modelado, centrado en el origen y mirando a +x; false si su hoja no está
   const g = ctx, FB = FO_BALA[m], fb = FB && artGet('fx-balas');
   if (fb) {   // proyectiles propios de cada jefe
     const z = R * FB[1], q = R * 2.5, low = OPT.fx === 'bajo'; if (m === 'alma' && !low) { efLengua(g, 'fantasma', R * 0.9, 0, R * 5, Math.PI, t * 1.3 + id * 0.3, 0.9, id % 2); }
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 + 0.2 * Math.sin(t * 9 + id); g.drawImage(cdSoft({ alma: '150,90,255', cuarzo: '255,60,160', gema: '220,60,255', ojo: '255,60,60' }[m]), -q, -q, q * 2, q * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 + 0.2 * Math.sin(t * 9 + id); g.drawImage(cdSoft({ alma: '150,90,255', zafiro: '40,120,255', gema: '220,60,255', ojo: '255,60,60' }[m]), -q, -q, q * 2, q * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
     if (m === 'alma') g.rotate(-a + 0.16 * Math.sin(t * 6 + id)); else if (m === 'gema') g.rotate(t * 3 + id); else if (m === 'ojo') g.rotate(0.12 * Math.sin(t * 11 + id));
+    if (m === 'zafiro') { g.save(); g.globalAlpha = 0.6; g.drawImage(cdSoft('4,8,46'), -q * 0.95, -q * 0.7, q * 1.9, q * 1.4); g.restore(); g.drawImage(foZafiro(fb), 0, 0, 128, 128, -z / 2, -z / 2, z, z); return true; }   // la esquirla de la Torre, en azul eléctrico: en rosa parecía un pétalo
     g.drawImage(fb, FB[0] * 128, 0, 128, 128, -z / 2, -z / 2, z, z); return true;
   } if (!artGet('fx-trozos')) return false;
   if (m === 'roca' || m === 'arena') { const q = R * 2.5, k = m === 'arena' ? '255,150,40' : '255,96,70'; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.8 + 0.2 * Math.sin(t * 10 + id); g.drawImage(cdSoft(k), -q, -q, q * 2, q * 2); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.fillStyle = `rgb(${k})`; g.beginPath(); g.arc(0, 0, R * 1.5, 0, TAU); g.fill(); efPiedra(g, 0, 0, R * 1.42, id, t * 5 + id); return true; }
@@ -175,6 +178,7 @@ function foBala(m, R, t, id, a) {   // el proyectil modelado, centrado en el ori
 function foShot(b, x, y) {
   if ((b.color === '#fb923c' || b.color === '#f97316') && efBrasa(ctx, b, x, y)) return;   // aliento y fuego: llamas de verdad
   const mt = FO_MAT[b.color];
+  if (mt === 'zafiro' && game.boss && !game.boss.dead && d2(b.x, b.y, game.boss.x, game.boss.y) < (game.boss.r * 0.8) ** 2) return;   // sale del canto de la Torre: encima le tapaba el ojo
   const k = b.color + '|' + Math.round(b.r) + (mt ? 'm' : ''); let c = FO_SH.get(k);
   if (!c) { if (FO_SH.size > 80) FO_SH.clear(); const R = Math.round(b.r), W = R * 9, H = R * 5; c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.scale(2, 2); g.translate(W - R * 2.5, H / 2); const col = b.color, q = g.createRadialGradient(0, 0, R * 0.6, 0, 0, R * 2.4); q.addColorStop(0, col); q.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = 0.5; g.fillStyle = q; g.fillRect(-R * 2.4, -R * 2.4, R * 4.8, R * 4.8);
     const l = g.createLinearGradient(-R * 5.5, 0, 0, 0); l.addColorStop(0, 'rgba(0,0,0,0)'); l.addColorStop(1, col); g.globalAlpha = 0.75; g.fillStyle = l; g.beginPath(); g.moveTo(0, -R * 0.85); g.quadraticCurveTo(-R * 2.4, -R * 0.55, -R * 5.4, 0); g.quadraticCurveTo(-R * 2.4, R * 0.55, 0, R * 0.85); g.fill(); g.globalAlpha = 1;

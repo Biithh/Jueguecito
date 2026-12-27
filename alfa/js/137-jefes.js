@@ -35,12 +35,19 @@ const BO_3D = { bestia: [2.15, 1.1], ojo: [2.2, 0.42], reina: [2.35, 2.1], colos
 function boPz(g, i, x, y, k, rot) {   // pieza suelta: celdas de 3,6 radios, ocho por fila
   const im = artGet('jefe-piezas'); if (!im) return false; const n = im.naturalWidth / 8, h = 1.8 * k; g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.drawImage(im, (i % 8) * n, (i >> 3) * n, n, n, -h, -h, h * 2, h * 2); g.restore(); return true;
 }
+const BO_FILO = { guardian: '#e9ddff', bestia: '#ffd2a0', ojo: '#ffc4cf', reina: '#e9ffb0', coloso: '#ffc46a', torre: '#d6e0ff', dragon: '#ffcf9a', rey: '#eed8ff', glaciar: '#ffffff' }, boSil = new Map();
+function boFilo(g, im, sx, sy, n, h, col, rot = 0) {   // canto de luz alrededor del jefe: su propia silueta asomando por detrás. Así no se confunde con el mapa, esté donde esté
+  const S = 160, id = im.src + sx + '|' + sy + col; let c = boSil.get(id);
+  if (!c) { if (boSil.size > 60) boSil.clear(); c = document.createElement('canvas'); c.width = c.height = S; const q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(im, sx, sy, n, n, 0, 0, S, S); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, S, S); boSil.set(id, c); }
+  g.save(); if (rot) g.rotate(rot); const m = OPT.fx === 'bajo' ? 4 : 8; for (const [w, o] of m === 4 ? [[0.05, 0.9]] : [[0.1, 0.16], [0.05, 0.9]]) { g.globalAlpha = o; for (let i = 0; i < m; i++) { const a = i * TAU / m; g.drawImage(c, Math.cos(a) * w - h, Math.sin(a) * w - h, h * 2, h * 2); } } g.restore();
+}
 function bo3D(g, k, e, t, p2, look) {
   const D = BO_3D[k]; if (!D && !artGet('jefe-piezas')) return false;
   if (D) {
     const im = artGet('jefe-' + k); if (!im) return false; const n = im.naturalWidth / 12, i = Math.floor((((t * D[1] * (k === 'bestia' && e.st === 'charge' ? 2.6 : 1)) % 1) + 1) % 1 * 12), h = D[0];
     if (k === 'rey') for (let q = 0; q < 6; q++) { const a = t * 1.5 + q * TAU / 6, x = Math.cos(a) * 1.5, y = Math.sin(a) * 1.5; boGlow(g, x, y, 0.42, p2 ? '244,63,94' : '168,85,247'); for (let j = 1; j < 6; j++) { const b = a - j * 0.12; boGlow(g, Math.cos(b) * 1.5, Math.sin(b) * (1.5 + 0.02 * Math.sin(t * 9 + j)), 0.24 - j * 0.03, p2 ? '244,120,150' : '200,150,255', 0.8 - j * 0.13); } foE(g, x, y, 0.1, 0.115, a, foG(g, x - 0.03, y - 0.03, 0.12, '#ffffff', '#f1e6ff', '#b79be0')); for (const d of [-1, 1]) foE(g, x + d * 0.04, y, 0.026, 0.036, 0, '#2a0a4a'); }   // almas en pena
     if (!e._foto && !EF_CLAROS.has(curBiome === 'agencia' ? curEra : curBiome)) boGlow(g, 0.1, 0.1, h * 1.25, p2 ? '255,128,84' : '255,216,160', 0.42);   // lumbre a sus pies: en los suelos oscuros se despega del fondo
+    if (!e._foto) boFilo(g, im, i * n, p2 ? n : 0, n, h, p2 ? '#ffb48a' : BO_FILO[k]);
     g.drawImage(im, i * n, p2 ? n : 0, n, n, -h, -h, h * 2, h * 2);
     if (k === 'ojo') { const fire = e.lz && e.lz.phase === 'fire'; boIris(g, 0, 0, 0.72, look, p2 || fire ? ['#ffd0a0', '#e11d2a', '#4c0510'] : ['#ff9ab0', '#d01848', '#4c0519'], p2); foE(g, -0.22, -0.3, 0.17, 0.1, -0.7, 'rgba(255,255,255,.55)'); if (e.lz) boGlow(g, Math.cos(look) * 0.34, Math.sin(look) * 0.34, fire ? 0.95 : 0.6, '255,90,110', 0.9); const bl = Math.max(0, Math.sin(t * 0.9) * 12 - 11.2); if (bl > 0 && !e.lz) { g.save(); g.beginPath(); g.arc(0, 0, 0.84, 0, TAU); g.clip(); g.rotate(look); g.fillStyle = foG(g, 0, 0, 0.9, '#d42a56', '#a8153c', '#5c0a20'); g.fillRect(-1, -1, 2, bl * 1.1); g.fillRect(-1, 1 - bl * 1.1, 2, bl * 1.1); g.restore(); } }
     else if (k === 'bestia') { if (e.st === 'aim' || e.st === 'charge' || p2) for (const d of [-1, 1]) for (let q = 0; q < 4; q++) { const f = (t * 1.6 + q / 4) % 1; boGlow(g, 1.4 + f * 0.8, d * (0.14 + f * 0.34), 0.12 + f * 0.3, '255,240,225', 0.7 * (1 - f)); } }   // resoplidos
@@ -55,6 +62,7 @@ function bo3D(g, k, e, t, p2, look) {
     for (let q = 0; q < 4; q++) { const a = q * TAU / 4 + t * 0.7, w = 1.62 + 0.05 * Math.sin(t * 3 + q); boGlow(g, Math.cos(a) * w, Math.sin(a) * w, 0.36, p2 ? '244,63,94' : '167,139,250', 0.9); boPz(g, p2 ? 6 : 5, Math.cos(a) * w, Math.sin(a) * w, 0.85, a + Math.PI / 2 + Math.sin(t * 2 + q) * 0.3); } return true;
   }
   if (k === 'torre') {
+    if (!e._foto) { const im = artGet('jefe-piezas'), n = im.naturalWidth / 8, o = p2 ? '#ffd0f6' : BO_FILO.torre, i = p2 ? 9 : 8; g.save(); g.globalAlpha = 0.6; g.drawImage(cdSoft('6,4,30'), -2.4, -2.3, 4.9, 4.9); g.restore(); boFilo(g, im, (i % 8) * n, (i >> 3) * n, n, 1.8, o, e.spin || 0); boFilo(g, im, 7 * n, 0, n, 1.8, o); }   // sombra honda: en los tejados del Sanctum no se despegaba
     const col = p2 ? '232,121,249' : '129,140,248'; boPz(g, 7, 0, 0, 1, 0); for (let q = 0; q < 8; q++) { const a = q * TAU / 8 + 0.2; boGlow(g, Math.cos(a) * 0.665, Math.sin(a) * 0.665, 0.17, col, 0.5 + 0.4 * Math.sin(t * 3 + q * 2)); }
     boPz(g, p2 ? 9 : 8, 0, 0, 1, e.spin || 0); boGlow(g, 0, 0, 0.62 + 0.05 * Math.sin(t * 8), col, 0.45); boIris(g, 0, 0, 0.26, look, p2 ? ['#ffb0f0', '#c026d3', '#3b0845'] : ['#a5b4fc', '#4338ca', '#120c4a']); foE(g, -0.08, -0.1, 0.06, 0.04, -0.7, 'rgba(255,255,255,.7)'); return true;
   }

@@ -654,7 +654,7 @@ const BOSS_AI = {
     if (e.shotT <= 0) {
       e.shotT = p2 ? 0.13 : 0.17;
       const arms = p2 ? 4 : 3;
-      for (let k = 0; k < arms; k++) enemyShot(e.x, e.y, e.spin + k * TAU / arms, 165, 7 * e.dmgScale, 7, '#f472b6');
+      for (let k = 0; k < arms; k++) enemyShot(e.x, e.y, e.spin + k * TAU / arms, 165, 7 * e.dmgScale, 7, '#60a5fa');
       if (Math.random() < 0.3) sfx('bossShot');
     }
     if (e.mortT <= 0) {   // bombardeo: marcas en el suelo que explotan al poco
