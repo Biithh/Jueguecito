@@ -562,8 +562,9 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
      for(const s of few?[1]:[1,-1]){ctx.save();ctx.scale(s,s);let q=L,x0=-L*.7236,y0=-L*.4472;
        for(let i=0;i<n;i++){const k=sat(u*n-i);if(k<=0)break;   // cada cuadrado quita el suyo al rectángulo que queda
          const w=q/F,d=i&3,X=d===2?x0+q-w:x0,Y=d===3?y0+q-w:y0,cxx=d===0||d===3?X+w:X,cyy=d===0||d===1?Y+w:Y,a0=PI+d*PI/2;
-         ctx.globalAlpha=A*.32*k;ctx.lineWidth=1.4;ctx.strokeStyle=h;ctx.strokeRect(X,Y,w,w);
-         for(const [lw,co,al] of [[w*.13+3,c,.3],[w*.05+2.4,c,.95],[w*.02+1.1,'#fffbe6',1]]){ctx.globalAlpha=A*al*(s>0?1:.5);ctx.lineWidth=lw;ctx.strokeStyle=co;ctx.beginPath();ctx.arc(cxx,cyy,w,a0,a0+PI/2*k);ctx.stroke()}
+         // cinta de oro con bulto: sombra debajo, canto oscuro, cuerpo y filo de luz por fuera
+         for(const [m,lw,co,al,dr] of [['source-over',w*.12+4,'#3a1f04',.34,w*.05+3],['lighter',w*.2+5,c,.2,0],['source-over',w*.085+3,'#8a4d08',.95,0],['source-over',w*.06+2,c,1,w*-.008],['source-over',w*.022+.9,'#fff6cf',1,w*-.026-.6]]){ctx.globalCompositeOperation=m;ctx.globalAlpha=A*al*(s>0?1:.62);ctx.lineWidth=lw;ctx.strokeStyle=co;ctx.beginPath();ctx.arc(cxx,cyy,Math.max(.5,w-dr),a0,a0+PI/2*k);ctx.stroke()}ctx.globalCompositeOperation='lighter';
+         if(!few&&s>0&&i<5){const e=a0+PI/2*k*((d+i*.37)%1*.6+.2);star(cxx+cos(e)*w,cyy+sin(e)*w,w*.05+4,'#fff6cf',A*.9)}
          if(d===0)x0+=w;else if(d===1)y0+=w;q=w}
        ctx.restore()}ctx.restore()}break;
    case 'T': // esfera de reloj: el aro y los números quedan quietos, las manecillas corren hacia atrás
@@ -646,6 +647,11 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
        ctx.globalCompositeOperation='source-over';ctx.globalAlpha=o;efNota(ctx,0,0,11,i%2?c:h,i%2===1,sin(f*7+i)*.3);ctx.restore()   // la nota modelada, no un garabato
      }break;
    case 'N':case 'U':case 'R':case 'Y':
+     if(id==='shinobi'){   // el viento del Rasenshuriken: hebras finas de aire cortado que giran a distinta altura, no una hélice pintada
+       const n=few?12:34;ctx.globalCompositeOperation='source-over';for(let i=0;i<n;i++){const q=srnd(i,772),D=v*(.2+.8*Math.sqrt(srnd(i,771))),sp=.5+.9*q,a0=theta*(2.8-1.6*D/v)+i*2.399,w=1.6+D*.03*(.4+q),m=9;
+         ctx.globalAlpha=min(1,o*(.5+.6*q));ctx.fillStyle=i%3===0?'#ffffff':i%3===1?'#cfdcff':'#8fa6ff';ctx.beginPath();
+         for(let u=0;u<=m;u++){const e=a0+sp*u/m,R=D*(1+.07*u/m);ctx.lineTo(cos(e)*R,sin(e)*R)}for(let u=m;u>=0;u--){const e=a0+sp*u/m,R=D*(1+.07*u/m)-w*sin(PI*Math.pow(u/m,.6));ctx.lineTo(cos(e)*R,sin(e)*R)}ctx.fill()}ctx.globalCompositeOperation='lighter';
+       break}
      for(let i=0;i<(kind==='Y'?8:4);i++){
        b=i*T/(kind==='Y'?8:4)+theta*(kind==='Y'?1:2.1);
        if(kind==='Y')ctx.globalCompositeOperation='source-over';

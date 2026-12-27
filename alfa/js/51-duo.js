@@ -141,7 +141,7 @@ function dyRageFx(Q, cx, cy) {
     st.ang = t; game.shake = Math.max(game.shake, 12); game.flash = Math.max(game.flash || 0, 0.25);
     rkGlow(Q.x, Q.y, 260, 0.5, DY_RED); rkRing(Q.x, Q.y, 10, 420, 0.8, 12, DY_RED, 8); rkRing(Q.x, Q.y, 10, 260, 0.55, 6, '255,255,255', 0);
     dyFeathers(Q.x, Q.y, 22, undefined, 0, 320);
-    for (let i = 0; i < 6; i++) { const o = rfx({ k: 'dynotif', x: Q.x, y: Q.y, a: i / 6 * TAU + 0.5, d: rand(150, 220), life: 1.3, txt: DY_NOTIF[i % DY_NOTIF.length], red: true }); o.t = -i * 0.04; }
+    for (let i = 0; i < 6; i++) { const o = rfx({ k: 'dynotif', x: Q.x, y: Q.y, a: -0.42 + i / 5 * (Math.PI + 0.84), d: rand(165, 225), life: 1.3, txt: DY_NOTIF[i % DY_NOTIF.length], red: true }); o.t = -i * 0.04; }
   }
   if (!on) { if (st.ang) st.ang = 0; return; }
   const k = Math.min(1, (t - st.ang) / 0.35) * Math.min(1, Q.angryDuo / 0.5), R = 600;
@@ -152,7 +152,7 @@ function dyRageFx(Q, cx, cy) {
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   if (Math.random() < 0.12) { const fa = Math.random() * TAU; dyFeathers(Q.x + Math.cos(fa) * Q.r, Q.y + Math.sin(fa) * Q.r, 1, fa, 0.3, 160); }
   // la sombra gigante del búho que se cierne detrás de él, con los ojos encendidos (el «Duo que te vigila»)
-  const ba = (Q.angle || 0) + Math.PI, bx = x + Math.cos(ba) * 122, by = y + Math.sin(ba) * 122 - 10, S = 68 * (0.7 + 0.3 * rkBack(k)) + Math.sin(t * 2) * 2;
+  const ba = (Q.angle || 0) + Math.PI, bx = x + Math.cos(ba) * 172, by = y + Math.sin(ba) * 172 - 10, S = 68 * (0.7 + 0.3 * rkBack(k)) + Math.sin(t * 2) * 2;
   dySombra(g, bx, by, S, k, t);
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
