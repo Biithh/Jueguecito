@@ -204,14 +204,36 @@ function drawEtGround(cx, cy) {
       for (let k = 0; k < 2; k++) { const ph = (t * 0.9 + k / 2) % 1; g.strokeStyle = `rgba(${ET_GOLD},${0.28 * (1 - ph)})`; g.beginPath(); g.ellipse(x, y, Q.r + 6 + ph * 40, (Q.r + 6 + ph * 40) * 0.9, 0, 0, TAU); g.stroke(); }
       g.restore();
     }
-    if (Q.mirror > 0) {   // círculo de tinta carmesí con el tiempo que queda
-      const since = Q._etMT !== undefined ? t - Q._etMT : 1, R = (Q.r + 40) * rkOut(Math.min(1, since / 0.4)), left = Math.min(1, Q.mirror / 8);
-      g.save(); g.globalAlpha *= 0.4; g.fillStyle = '#280208'; efVelo(g, x, y, R); g.globalAlpha /= 0.4;
-      g.globalCompositeOperation = 'lighter'; g.strokeStyle = `rgba(${ET_RED},.18)`; g.lineWidth = 6; efCirc(g, x, y, R);
-      g.strokeStyle = `rgba(${ET_RED},.7)`; g.lineWidth = 2.5; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke();
+    if (Q.mirror > 0) {   // el espejo: un estanque de laca carmesí cerrado por un trazo de pincel, con dos peces grandes por debajo
+      const since = Q._etMT !== undefined ? t - Q._etMT : 1, e = rkOut(Math.min(1, since / 0.55)), al = Math.min(1, Q.mirror / 0.5), R = ET_POZA * (0.25 + 0.75 * e), left = Math.min(1, Q.mirror / 8), low = OPT.fx === 'bajo';
+      g.save(); g.globalAlpha = al * Math.min(1, since * 6); g.drawImage(etLaca(), x - R, y - R, R * 2, R * 2);
+      g.save(); g.beginPath(); g.arc(x, y, R * 0.8, 0, TAU); g.clip();
+      for (let k = 0; k < 2; k++) {   // nadan en corro, uno detrás de otro, con su sombra en el fondo
+        const th = -t * 0.95 + k * Math.PI, r = R * (0.56 + 0.05 * Math.sin(t * 1.7 + k * 2)), fx = x + Math.cos(th) * r, fy = y + Math.sin(th) * r, a = th - Math.PI / 2 + 0.12 * Math.sin(t * 3 + k);
+        g.globalAlpha = al * 0.45 * e; g.drawImage(cdSoft('20,0,6'), fx - 34, fy - 18, 74, 60); etFish(g, fx, fy, a, 2.5 * e, t * 0.7 + k * 3, k ? '244,236,226' : '236,44,40', 0.92 * al);
+      }
+      const N = low ? 1 : 3; for (let k = 0; k < N; k++) { const u = (t * 0.42 + k / N) % 1, r = R * (0.16 + 0.62 * u); g.globalAlpha = al * 0.55 * Math.sin(Math.PI * u); g.lineWidth = 2.6 * (1 - u) + 0.6; g.strokeStyle = '#ffb9b0'; g.beginPath(); for (let i = 0; i <= 5; i++) { const a0 = i * TAU / 6 + k * 0.9 + t * 0.2; g.moveTo(x + Math.cos(a0) * r, y + Math.sin(a0) * r); g.arc(x, y, r, a0, a0 + 0.45 + 0.4 * srnd(i + k * 7, 6801)); } g.stroke(); }   // ondas de quien lo pisa
+      if (!low) { const d = ((t * 0.16) % 1) * 3.2 - 1.6; g.globalAlpha = al * 0.16; g.translate(x, y); g.rotate(-0.7); g.fillStyle = '#ffe9e2'; g.fillRect(-R, d * R, R * 2, R * 0.13); g.fillRect(-R, d * R + R * 0.19, R * 2, R * 0.04); }   // brillo que recorre la laca
+      g.restore();
+      g.globalAlpha = al; g.drawImage(etEnso(), x - R * 1.12, y - R * 1.12, R * 2.24, R * 2.24);
+      g.strokeStyle = `rgba(${ET_RED},.9)`; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R * 0.83, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke();   // tiempo que queda
       g.restore();
     }
   }
+}
+const ET_POZA = 118;
+function etLaca() {   // laca roja muy honda: casi negra en medio, encendida hacia el borde
+  return rkSpr('etlaca', 384, (k, S) => {
+    const H = S / 2, G = k.createRadialGradient(H, H * 1.1, 0, H, H, H); G.addColorStop(0, 'rgba(16,1,6,.95)'); G.addColorStop(0.55, 'rgba(44,3,11,.94)'); G.addColorStop(0.78, 'rgba(112,10,20,.92)'); G.addColorStop(0.86, 'rgba(176,22,32,.9)'); G.addColorStop(0.92, 'rgba(90,6,14,.86)'); G.addColorStop(1, 'rgba(60,2,8,0)'); k.fillStyle = G; k.fillRect(0, 0, S, S);
+    k.globalCompositeOperation = 'source-atop'; const L = k.createLinearGradient(0, 0, S, S); L.addColorStop(0.12, 'rgba(255,196,184,.2)'); L.addColorStop(0.34, 'rgba(255,190,180,.04)'); L.addColorStop(0.7, 'rgba(0,0,0,0)'); L.addColorStop(1, 'rgba(10,0,4,.4)'); k.fillStyle = L; k.fillRect(0, 0, S, S);
+  });
+}
+function etEnso() {   // círculo de tinta de una sola pincelada: entra cargada, se seca y deja ver las cerdas
+  return rkSpr('etenso', 512, (k, S) => {
+    const H = S / 2, R0 = S * 0.41; k.lineCap = 'round'; k.strokeStyle = '#0b070d';
+    for (let b = 0; b < 46; b++) { const v = b / 45 - 0.5, seca = 0.45 + 0.55 * srnd(b, 6811), fin = TAU * (0.93 - 0.13 * srnd(b, 6812)), ini = -0.06 * srnd(b, 6813); let pinta = true; k.beginPath(); for (let i = 0; i <= 150; i++) { const f = i / 150, a = -2.2 + ini + f * fin, ancho = S * 0.082 * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, f * 1.35 + 0.12)) ** 0.6) * (1 - 0.35 * f), r = R0 + v * ancho + 1.6 * Math.sin(f * 9 + b), hueco = f > seca && Math.sin(f * 60 * (0.6 + srnd(b, 6814)) + b * 3) > 0.9 - f; if (hueco) { pinta = true; continue; } if (pinta) { k.moveTo(H + Math.cos(a) * r, H + Math.sin(a) * r); pinta = false; } else k.lineTo(H + Math.cos(a) * r, H + Math.sin(a) * r); } k.lineWidth = 1.6 + 2.2 * srnd(b, 6815); k.globalAlpha = 0.9; k.stroke(); }
+    k.fillStyle = '#0b070d'; for (let i = 0; i < 26; i++) { const a = -2.2 + TAU * (0.8 + 0.25 * srnd(i, 6821)), r = R0 * (0.86 + 0.34 * srnd(i, 6822)), z = 1 + 4 * srnd(i, 6823) ** 3; k.beginPath(); k.ellipse(H + Math.cos(a) * r, H + Math.sin(a) * r, z * 1.7, z, a + 1.57, 0, TAU); k.fill(); }
+  });
 }
 function drawEtAir(cx, cy) {
   const g = ctx;
