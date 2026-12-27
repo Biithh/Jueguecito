@@ -49,32 +49,40 @@ function clToolFx(Q, k) {
 function clPlanFx(Q) { rfx({ k: 'clplan', x: Q.x, y: Q.y, o: Q, life: 2.2 }); rkGlow(Q.x, Q.y, 70, 0.25, CL_O); }
 
 // ---------------------------------------------------------------- Pensamiento extendido (ulti)
-const CL_RING_TXT = 'Pensando paso a paso… ¿cuántos enemigos hay? Muchos. El equipo necesita más daño y curarse. Plan: concentrar el fuego, no dejar caer a nadie. ';
 const CL_THOUGHTS = ['Hmm…', 'Pensando…', 'Paso 1', 'Considerando', 'Quizá…', 'Paso 2', 'Comprobando', '¡Ya está!'];
+let clRamaS = null;
+function clRamas() {   // el dibujo entero de las ramas (una sola vez) y dónde cae cada flor, en unidades del mundo
+  if (clRamaS) return clRamaS; const S = 1100, u = S / 735, cv = document.createElement('canvas'), flor = [], L = []; cv.width = cv.height = S; const q = cv.getContext('2d'); q.translate(S / 2, S / 2); q.scale(u, u); q.lineCap = q.lineJoin = 'round'; let n = 0;
+  const rama = (x, y, a, w, largo, niv) => {   // un tramo que serpentea, adelgaza y se parte en dos
+    const P = [[x, y, w]], m = Math.max(4, Math.round(largo / 9)), id = n++, c = (srnd(id, 7001) - 0.5) * 0.09; for (let i = 1; i <= m; i++) { a += c + (srnd(id * 31 + i, 7002) - 0.5) * 0.2; const h = Math.atan2(y, x); a += Math.atan2(Math.sin(h - a), Math.cos(h - a)) * 0.17; x += Math.cos(a) * largo / m; y += Math.sin(a) * largo / m; if (Math.hypot(x, y) > 334) break; P.push([x, y, w * (1 - 0.42 * i / m)]); }
+    L.push(P); const d = Math.hypot(x, y), w1 = P[P.length - 1][2];
+    if (niv > 1 && srnd(id, 7012) < 0.4 && !flor.some(f => Math.hypot(f[0] - x, f[1] - y) < 34)) flor.push([x, y, d, 8 + 4 * srnd(id, 7013), srnd(id, 7014) * TAU]);
+    if (niv < 4 && d < 300 && w1 > 0.8) { const s0 = 0.34 + 0.3 * srnd(id, 7003); rama(x, y, a + s0, w1 * 0.86, largo * (0.72 + 0.3 * srnd(id, 7004)), niv + 1); rama(x, y, a - s0 * (0.7 + 0.5 * srnd(id, 7005)), w1 * 0.8, largo * (0.72 + 0.3 * srnd(id, 7006)), niv + 1); } else if (!flor.some(f => Math.hypot(f[0] - x, f[1] - y) < 27)) flor.push([x, y, d, 13 + 12 * srnd(id, 7008) ** 1.5, srnd(id, 7009) * TAU]);
+  };
+  for (let i = 0; i < 12; i += 1) { const a = i * TAU / 12 + (srnd(i, 7011) - 0.5) * 0.12; rama(Math.cos(a) * 20, Math.sin(a) * 20, a, 7.4 * (0.62 + 0.38 * CL_RAYS[i]), 82 * (0.75 + 0.4 * CL_RAYS[i]), i % 2 ? 2 : 1); }
+  const pasa = (dx, dy, mas, por, col, al) => { q.strokeStyle = col; q.globalAlpha = al; for (const P of L) for (let i = 1; i < P.length; i++) { q.lineWidth = Math.max(0.5, P[i][2] * por + mas); q.beginPath(); q.moveTo(P[i - 1][0] + dx, P[i - 1][1] + dy); q.lineTo(P[i][0] + dx, P[i][1] + dy); q.stroke(); } };
+  q.globalAlpha = 1; const Z = document.createElement('canvas'); Z.width = Z.height = S; pasa(0, 0, 2.6, 1, '#6d2a12', 1); pasa(0, 0, 0, 1, '#d97757', 1); pasa(-0.4, -0.6, 0, 0.42, '#ffd9c2', 1);
+  { const z = Z.getContext('2d'); z.globalAlpha = 0.34; z.filter = 'blur(3px)'; z.drawImage(cv, 5, 8); z.filter = 'none'; z.globalCompositeOperation = 'source-in'; z.globalAlpha = 1; z.fillStyle = '#1c0c06'; z.fillRect(0, 0, S, S); z.globalCompositeOperation = 'source-over'; z.drawImage(cv, 0, 0); }
+  return (clRamaS = { cv: Z, flor });
+}
+const clFlor = () => rkSpr('clflor', 96, (q, S) => {   // el asterisco hecho flor: doce pétalos crema de largo desigual con el corazón terracota
+  const H = S / 2; q.translate(H, H); for (const [mas, col] of [[3.4, '#6d2a12'], [0, '#fff3e6']]) { q.fillStyle = q.strokeStyle = col; q.lineWidth = mas; q.lineJoin = 'round'; for (let i = 0; i < 12; i++) { const L = (H - 5) * (0.72 + 0.28 * CL_RAYS[i]); q.save(); q.rotate(i * TAU / 12); q.beginPath(); q.moveTo(3, -2.4); q.quadraticCurveTo(L * 0.72, -5.2, L, 0); q.quadraticCurveTo(L * 0.72, 5.2, 3, 2.4); q.closePath(); q.fill(); if (mas) q.stroke(); q.restore(); } }
+  const G = q.createRadialGradient(-2, -3, 0, 0, 0, 13); G.addColorStop(0, '#ffb794'); G.addColorStop(0.6, '#d97757'); G.addColorStop(1, '#a8492a'); q.fillStyle = G; q.beginPath(); q.arc(0, 0, 11, 0, TAU); q.fill();
+});
 function clThinkFx(Q, cx, cy) {
   const st = Q._cl || (Q._cl = {}), on = Q.think > 0, g = ctx, t = game.t;
   if (on && !st.on) { st.on = t; st.n = 0; rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.7, R: 330, rot: 0 }); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.5, R: 160, rot: 0.26 }); rkGlow(Q.x, Q.y, 220, 0.5, CL_O); rkRing(Q.x, Q.y, 10, 340, 0.7, 10, CL_O, 6); rkRing(Q.x, Q.y, 10, 220, 0.5, 4, CL_C, 0); game.shake = Math.max(game.shake, 6); }
   if (!on) { if (st.on) { st.on = 0; rkGlow(Q.x, Q.y, 160, 0.35, CL_C); rfx({ k: 'clbloom', x: Q.x, y: Q.y, life: 0.6, R: 140, rot: 0 }); rkRing(Q.x, Q.y, 20, 350, 0.5, 5, CL_O, 0); rfx({ k: 'cldone', x: Q.x, y: Q.y, o: Q, life: 1.4 }); } return; }
   const k = Math.min(1, (t - st.on) / 0.5) * Math.min(1, Q.think / 0.6), x = Q.x - cx, y = Q.y - cy, R = 350;
-  // mandala en el suelo: asterisco gigante que gira despacio (fino, para no tapar a los mobs), borde y texto que se va escribiendo en corro
-  g.globalCompositeOperation = 'lighter';
-  g.globalAlpha = 0.2 * k; clStar(g, x, y, R * 0.8, t * 0.15, `rgb(${CL_O})`, 4);
-  g.globalAlpha = 0.16 * k; clStar(g, x, y, R * 0.42, -t * 0.3, `rgb(${CL_C})`, 2.5);
-  for (let i = 0; i < 12; i++) {   // pulsos de luz que corren por los rayos hacia fuera
-    const a = i * TAU / 12 + t * 0.15, q = (t * 0.9 + i * 0.37) % 1, L = R * 0.8 * CL_RAYS[i] * q, s = 16 * (1 - q) + 6;
-    g.globalAlpha = 0.5 * k * (1 - q); g.drawImage(rkGlowSpr(CL_O), x + Math.cos(a) * L - s, y + Math.sin(a) * L - s, s * 2, s * 2);
+  // el pensamiento crece: ramas que se bifurcan desde sus pies hasta el borde y florecen; el corte redondo que se abre las hace brotar
+  const low = OPT.fx === 'bajo', B = clRamas(), v = R * 1.04 * (1 - (1 - Math.min(1, (t - st.on) / 1.9)) ** 2.2), lat = (t * 2) % 1;
+  g.save(); g.translate(x, y); g.globalAlpha = 0.42 * k; g.drawImage(cdSoft('255,226,204'), -R * 1.1, -R * 1.1, R * 2.2, R * 2.2);
+  g.save(); if (v < R) { g.beginPath(); g.arc(0, 0, v, 0, TAU); g.clip(); } g.globalAlpha = (0.72 + 0.24 * clamp(3.4 - (t - st.on), 0, 1)) * k; g.drawImage(B.cv, -R * 1.05, -R * 1.05, R * 2.1, R * 2.1); g.restore();
+  for (const f of B.flor) {   // cada flor se abre cuando le llega la rama y late al paso de la cura
+    const d = f[2], e = clamp((v - d) / 46, 0, 1); if (e <= 0) continue; const o = Math.max(0, 1 - Math.abs(d / R - lat) * 6), z = f[3] * rkBack(e) * k * (1 + 0.32 * o); if (o > 0.05 && !low) { g.globalAlpha = 0.7 * o * k; g.drawImage(cdSoft('255,214,180'), f[0] - z * 2, f[1] - z * 2, z * 4, z * 4); }
+    g.save(); g.globalAlpha = k; g.translate(f[0], f[1]); g.rotate(f[4] + 0.12 * Math.sin(t * 1.4 + d)); g.drawImage(clFlor(), -z, -z, z * 2, z * 2); g.restore();
   }
-  g.drawImage(rkGlowSpr(CL_O), x - 70, y - 70, 140, 140);
-  g.strokeStyle = `rgba(${CL_O},.7)`; g.lineWidth = 2; g.globalAlpha = 0.55 * k; efCirc(g, x, y, R);
-  g.globalAlpha = 0.3 * k; g.lineWidth = 10; efCirc(g, x, y, R - 5);
-  g.globalCompositeOperation = 'source-over';
-  { // el razonamiento se escribe letra a letra alrededor del borde, como el bloque «Pensando» de la app
-    const txt = CL_RING_TXT, n = Math.min(txt.length, Math.floor((t - st.on) * 26)), rr = R * 0.46, step = 0.058, a0 = -Math.PI / 2 + t * 0.08;
-    g.font = 'italic 700 11px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = `rgba(253,231,216,${0.85 * k})`;
-    for (let i = 0; i < n; i++) { const a = a0 + i * step; g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); g.rotate(a + Math.PI / 2); g.fillText(txt[i], 0, 0); g.restore(); }
-    if (n < txt.length && Math.floor(t * 4) % 2) { const a = a0 + n * step; g.fillStyle = `rgb(${CL_O})`; g.save(); g.translate(x + Math.cos(a) * rr, y + Math.sin(a) * rr); g.rotate(a + Math.PI / 2); g.fillRect(-1, -6, 2.5, 12); g.restore(); }
-    g.textBaseline = 'alphabetic';
-  }
+  g.restore(); g.globalCompositeOperation = 'source-over'; g.strokeStyle = `rgb(${CL_O})`; g.lineWidth = 3; g.globalAlpha = 0.6 * k; efCirc(g, x, y, R); g.globalAlpha = 1;
   g.globalCompositeOperation = 'lighter';
   const pulse = (t * 2) % 1; g.globalAlpha = 0.45 * k * (1 - pulse); g.strokeStyle = `rgb(${CL_C})`; g.lineWidth = 3; efCirc(g, x, y, R * pulse);   // la cura de cada medio segundo
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
