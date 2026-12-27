@@ -299,7 +299,7 @@ function useUlt() {
     later(0.6, () => {
       allies.push({ c, x, y, r: c.r, hp: c.hp * 1.2, maxHp: c.hp * 1.2, t: 20, angle: P.angle, fireCd: 0.3, hurtCd: 0, swing: 1, recoil: 0 });
       rings.push({ x, y, r: 0, max: 90, t: 0, life: 0.5, color: '#c084fc' });
-      addText(x, y - 40, `¡${c.name} se une!`, c.color, 18, true, 1.4);
+      addText(x, y > P.y + 30 && Math.abs(x - P.x) < 160 ? y + 92 : y - 40, `¡${c.name} se une!`, c.color, 18, true, 1.4);
     });
   } else if (id === 'escopetera') {
     P.ultBuff = { id: 'dragon', t: 6 };

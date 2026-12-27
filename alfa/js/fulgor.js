@@ -496,7 +496,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
          efLengua(ctx,tono,cos(b)*w,sin(b)*w,L,b+sin(t*6+i*2)*.16,e.t+f*1.6+i*.31,min(1,o*2.4)*(1-t)**.6,i&1)
        }
        ctx.globalCompositeOperation='lighter';
-       if(!few)for(let i=0;i<(ult?26:14);i++){const u=sat(f*1.35-seed(i+k)*.3);if(u<=0||u>=1)continue;b=ult?i*2.4:a+(seed(i*3+k)-.5)*1.9;w=24+r*(.5+.9*seed(i+3))*(1-(1-u)**2);z=(1.6+2.6*seed(i+8))*(1-u);ctx.globalAlpha=min(1,o*2.4);ctx.fillStyle=i%3?h:'#fff3c4';ctx.beginPath();ctx.arc(cos(b)*w,sin(b)*w-u*10,z,0,T);ctx.fill()}
+       if(!few)for(let i=0;i<(ult?26:14);i++){const u=sat(f*1.35-seed(i+k)*.3);if(u<=0||u>=1)continue;b=ult?i*2.4:a+(seed(i*3+k)-.5)*1.9;w=24+r*(.5+.9*seed(i+3))*(1-(1-u)**2);z=(1.6+2.6*seed(i+8))*(1-u);ctx.globalAlpha=min(1,o*2.4);const X=cos(b)*w,Y=sin(b)*w-u*10,D=b+(seed(i+5)-.5)*.9,l=z*(3.4+4*(1-u)),dx=cos(D),dy=sin(D);for(const[q,c]of[[1,i%3?h:'#ffb340'],[.5,'#fff3c4']]){ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(X+dx*z*1.5*q,Y+dy*z*1.5*q);ctx.quadraticCurveTo(X-dy*z*q*.9,Y+dx*z*q*.9,X-dx*l*q,Y-dy*l*q);ctx.quadraticCurveTo(X+dy*z*q*.9,Y-dx*z*q*.9,X+dx*z*1.5*q,Y+dy*z*1.5*q);ctx.fill()}}
        ctx.restore();break
      }
      for(let i=0;i<(ult?17:10);i++){

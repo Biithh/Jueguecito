@@ -22,15 +22,19 @@ function jnDrawRift(m, x, y, f) {
   g.globalCompositeOperation = 'lighter';
   g.globalAlpha = 0.7 * s; g.drawImage(rkGlowSpr(JN_V), -R * 2.2, -R * 2.2, R * 4.4, R * 4.4);   // resplandor morado
   g.globalAlpha = 0.85 * s; g.strokeStyle = `rgb(${JN_V})`; g.lineWidth = 1.6; g.lineCap = 'round';
-  for (const c of sh.cracks) { g.beginPath(); g.moveTo(c[0][0] * R * 0.8 * s, c[0][1] * R * 0.8 * s); for (const p of c) g.lineTo(p[0] * R * s, p[1] * R * s); g.stroke(); }   // grietas que se extienden por el aire
+  for (const c of sh.cracks) for (let q = 0; q < 2; q++) { g.lineCap = 'round'; g.strokeStyle = q ? '#f4ecff' : `rgb(${JN_V})`; let p0 = [c[0][0] * 0.8, c[0][1] * 0.8]; c.forEach((p, k) => { g.lineWidth = (q ? 1.8 : 5) * (1 - k / c.length); g.globalAlpha = (q ? 0.9 : 0.4) * s; g.beginPath(); g.moveTo(p0[0] * R * s, p0[1] * R * s); g.lineTo(p[0] * R * s, p[1] * R * s); g.stroke(); p0 = p; }); }   // grietas que se afilan por el aire
   g.globalCompositeOperation = 'source-over';
-  g.beginPath(); sh.pts.forEach((p, i) => { const w = 1 + Math.sin(t * 9 + i * 1.7) * 0.04; i ? g.lineTo(p[0] * R * s * w, p[1] * R * s * w) : g.moveTo(p[0] * R * s * w, p[1] * R * s * w); }); g.closePath();
-  const gr = g.createRadialGradient(0, 0, 0, 0, 0, R * s); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, '#e0f2fe'); gr.addColorStop(0.7, '#7dd3fc'); gr.addColorStop(1, '#7c3aed');
-  g.fillStyle = gr; g.globalAlpha = s; g.fill();   // interior de luz
-  g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#f5f3ff'; g.lineWidth = 2.5; g.stroke(); g.strokeStyle = `rgb(${JN_V})`; g.lineWidth = 6; g.globalAlpha = 0.6 * s; g.stroke();   // borde
-  for (const c of sh.cubes) {   // cubitos de realidad rota que flotan y giran
-    const ph = (t * c.sp + c.a) % 1, d = R * (c.d + ph * 0.5) * s, a = c.a + t * 0.3, cxp = Math.cos(a) * d * 0.75, cyp = Math.sin(a) * d;
-    g.save(); g.translate(cxp, cyp); g.rotate(c.rot + t * 2); g.globalAlpha = Math.sin(ph * Math.PI) * s; g.fillStyle = ph < 0.5 ? `rgb(${JN_C})` : `rgb(${JN_V})`; g.fillRect(-c.s / 2, -c.s / 2, c.s, c.s); g.strokeStyle = '#fff'; g.lineWidth = 0.8; g.strokeRect(-c.s / 2, -c.s / 2, c.s, c.s); g.restore();
+  const low = OPT.fx === 'bajo', V = sh.pts.map((p, i) => { const w = 1 + Math.sin(t * 9 + i * 1.7) * 0.04; return [p[0] * R * s * w, p[1] * R * s * w]; }), I = V.map((p, i) => { const k = 0.76 + 0.07 * Math.sin(i * 2.3); return [p[0] * k, p[1] * k]; }), poli = Q => { g.beginPath(); for (const p of Q) g.lineTo(p[0], p[1]); g.closePath(); };
+  poli(I); g.save(); g.clip(); g.globalAlpha = s; const gr = g.createRadialGradient(R * 0.05, -R * 0.08, 0, 0, 0, R * 0.9 * s); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.16, '#c9f4ff'); gr.addColorStop(0.42, '#38a9ee'); gr.addColorStop(0.75, '#3b2fb8'); gr.addColorStop(1, '#160a4a'); g.fillStyle = gr; g.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);   // al otro lado: un túnel de luz que se hunde
+  if (!low) { g.globalCompositeOperation = 'screen'; for (const [z, v, al, c] of [[1.5, 1.5, 0.75, '150,215,255'], [1.0, -2.4, 0.7, '214,170,255'], [0.55, 3.6, 0.9, '255,255,255']]) { const D = R * z * 1.25; g.save(); g.rotate(t * v); g.scale(0.8, 1); g.globalAlpha = al * s; g.drawImage(efEspiral(c, 5), -D, -D, D * 2, D * 2); g.restore(); }
+    for (let i = 0; i < 16; i++) { const q = (t * 0.9 + srnd(i, 8501)) % 1, a = srnd(i, 8502) * TAU + q * 1.4, d = R * 0.95 * q * q; g.globalAlpha = q * s; g.fillStyle = '#ffffff'; const z = 0.6 + q * 1.5; g.beginPath(); g.arc(Math.cos(a) * d * 0.7, Math.sin(a) * d, z, 0, TAU); g.fill(); } }   // estrellas que pasan hacia fuera
+  g.restore(); g.globalAlpha = s; g.lineJoin = 'round';
+  for (let i = 0; i < V.length; i++) { const j = (i + 1) % V.length, l = Math.atan2(V[i][1] + V[j][1], V[i][0] + V[j][0]), k = Math.cos(l + 2.4); g.beginPath(); g.moveTo(V[i][0], V[i][1]); g.lineTo(V[j][0], V[j][1]); g.lineTo(I[j][0], I[j][1]); g.lineTo(I[i][0], I[i][1]); g.closePath(); g.fillStyle = k > 0.45 ? '#ffffff' : k > -0.1 ? '#d9c4ff' : k > -0.6 ? '#a77cf5' : '#6d3fd0'; g.fill(); }   // canto de cristal roto, con sus facetas
+  poli(V); g.strokeStyle = '#2b1266'; g.lineWidth = 1.6; g.stroke(); poli(I); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1; g.stroke();
+  g.globalCompositeOperation = 'lighter'; poli(V); g.strokeStyle = `rgb(${JN_V})`; g.lineWidth = 6; g.globalAlpha = 0.35 * s; g.stroke(); g.globalCompositeOperation = 'source-over';
+  for (const c of sh.cubes) {   // cubitos de realidad rota que flotan y giran, con sus tres caras
+    const ph = (t * c.sp + c.a) % 1, d = R * (c.d + ph * 0.5) * s, a = c.a + t * 0.3, z = c.s * 0.8, C = ph < 0.5 ? ['#e2fbff', '#67d6f7', '#2280c4'] : ['#f3e4ff', '#b98af7', '#6b35c9'];
+    g.save(); g.translate(Math.cos(a) * d * 0.75, Math.sin(a) * d); g.rotate(c.rot + t * 0.8); g.globalAlpha = Math.sin(ph * Math.PI) * s; [[0, -z, z, -z / 2, 0, 0, -z, -z / 2], [-z, -z / 2, 0, 0, 0, z, -z, z / 2], [z, -z / 2, 0, 0, 0, z, z, z / 2]].forEach((q, k) => { g.fillStyle = C[k]; g.beginPath(); for (let i = 0; i < 8; i += 2) g.lineTo(q[i], q[i + 1]); g.closePath(); g.fill(); }); g.restore();
   }
   for (let i = 0; i < 8; i++) { const p = (t * 1.6 + i / 8) % 1, a = i * 0.79 + 0.4, d = R * 1.8 * (1 - p); g.globalAlpha = p * 0.8 * s; g.fillStyle = '#e9d5ff'; g.fillRect(Math.cos(a) * d * 0.75 - 1, Math.sin(a) * d - 1, 2, 2); }   // el aire se mete dentro
   g.restore();
