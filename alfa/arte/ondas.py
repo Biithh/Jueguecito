@@ -1,4 +1,5 @@
 """Frentes de choque con carácter: el aro que se abre alrededor de un golpe, dibujado según de qué está hecho. Todos caben en el mismo hueco que fx-onda (el frente queda a 0,9 del radio de la celda), así que el juego cambia uno por otro sin tocar tamaños ni tiempos.
+pluma (corona de plumas) · sello (aro de conjuro) · alma (zarcillos) · risa (dentadura).
 Hojas fx-onda-<clase>.webp de 4×2 fotogramas de 256, en gris con transparencia: las tiñe efHoja. python -B ondas.py carpeta [clase…]
 luz (pétalos de resplandor) · hielo (corona de esquirlas) · tierra (polvareda con terrones) · son (cuerda que vibra) · dato (casillas que se apagan) · tinta (anillo líquido que salpica) · aire (pinceladas en espiral) · rayo (arcos eléctricos)"""
 import sys; from efectos import *
@@ -13,7 +14,7 @@ def luz(u, g):
     for i in range(n):   # pétalo: nace en el frente, crece hacia dentro y se afila; unos largos y otros cortos
         s = i*TAU/n+g.normal(0, .05); L = (.24+.26*g.random()**1.4)*(1-.5*u)*(1.3 if i % 3 == 0 else 1); w = .135*(1.2-.45*u)*g.uniform(.8, 1.25); d = (a-s+np.pi) % TAU-np.pi; t = np.clip((.9-r)/L, 0, 1); b = w*np.sin(np.pi*np.clip(t*.93+.07, 0, 1)**.55)+1e-4
         m = np.exp(-(d*.85/b)**2*1.6)*(r < .9)*(1-t)**.7; o = np.maximum(o, m*g.uniform(.55, 1)); c = np.maximum(c, linea(d*.85, .006)*(1-t)**1.2*(r < .9))
-    borde = linea(r-.895, .009+.010*(1-u)); puntas = linea(r-.93, .022)*np.clip(np.cos(a*n/2)**2, 0, 1)**3; halo = np.exp(-np.maximum(.9-r, 0)/.12)*(r < .9)*.28
+    borde = linea(r-.895+.012*aro(0, 1.1, u*.3), .007+.008*(1-u))*np.clip(.55+.9*aro(1, .8, u*.4), .08, 1); puntas = linea(r-.93, .022)*np.clip(np.cos(a*n/2)**2, 0, 1)**3; halo = np.exp(-np.maximum(.9-r, 0)/.12)*(r < .9)*.28
     return .72+.28*np.clip(c+borde, 0, 1), np.clip(o*.9+borde+puntas*.55+halo+c*.5, 0, 1)*vida
 def hielo(u, g):
     al = np.zeros_like(r); gr = np.full_like(r, .6); vida = 1-ss(.6, 1, u); e = min(1, .45+u*2.4)
@@ -37,7 +38,7 @@ def dato(u, g):
     t = (.9-R0)/(.30-.12*u); on = (R0 < .9) & (t < 1) & (h > np.clip(t, 0, 1)**.7*.95+ss(.25, 1, u)*.85*h2); s = c*.5*np.where(t < .28, .90, .80-.35*h2)*(1-.35*u); d = np.maximum(np.abs(X-x0), np.abs(Y-y0)); m = np.clip((s-d)*M_/3, 0, 1)*on
     marco = np.clip((d-s+c*.10)*M_/3, 0, 1); k = np.where(t < .28, 1, .75-.45*np.clip(t, 0, 1)); hueco = h2 > .62; return np.where(marco > .5, 1, .55+.4*h), m*k*np.where(hueco & (marco < .5), .28, 1)*(1-ss(.72, 1, u))
 def tinta(u, g):
-    e = .10*(1-u)**.8+.012; b = .868+.020*aro(0, .16, u*.1); d = np.abs(r-b+e*.6)-e*np.maximum(.85+.34*aro(0, .30, u*.15+.4), .5); al = np.clip(-d*M_/4, 0, 1); alt = np.clip(-d/e, 0, 1)
+    e = .066*(1-u)**.8+.011; b = .868+.020*aro(0, .16, u*.1); d = np.abs(r-b+e*.6)-e*np.maximum(.85+.34*aro(0, .30, u*.15+.4), .5); al = np.clip(-d*M_/4, 0, 1); alt = np.clip(-d/e, 0, 1)
     for i in range(34):   # lenguas que se estiran hacia fuera y su gota
         t = i*TAU/34+g.normal(0, .07); L = g.uniform(.02, .115)*min(1, .3+u*1.8); w = g.uniform(.011, .024)*(1-.45*u); R0 = .855; ca, sa = np.cos(t), np.sin(t); p, h = X*ca+Y*sa-R0, -X*sa+Y*ca; q = np.clip(p/L, 0, 1); m = (w*(1-.72*q)-np.hypot(np.maximum(p-L, 0)+np.minimum(p, 0), h)); G = w*.85-np.hypot(p-L-.012*(u > .3), h); m = np.maximum(m, G); al = np.maximum(al, np.clip(m*M_/4, 0, 1)); alt = np.maximum(alt, np.clip(m/w, 0, 1))
     alt = np.sqrt(np.clip(alt*(2-alt), 0, 1)); gy, gx = np.gradient(alt); s = np.clip(.50-(gx+gy)*M_*.010, .22, .8)+.5*np.clip(-(gx+gy)*M_*.022-.30, 0, 1); return np.clip(s, 0, 1), al*(1-ss(.62, 1, u))
@@ -53,9 +54,39 @@ def rayo(u, g):
     for j in range(20):   # ramas hacia fuera y hacia dentro
         t = g.random()*TAU; sg = 1 if g.random() < .4 else -1; L_ = g.uniform(.05, .20)*(1 if sg < 0 else .45); p = (r-.86)*sg; q = np.clip(p/L_, 0, 1); d = ((a-t+np.pi) % TAU-np.pi)*r-np.interp(q, np.linspace(0, 1, 6), np.append(0, np.cumsum(g.normal(0, .026, 5)))); m = linea(d, .0048*(1.1-q))*(p > 0)*(q < 1)*(1-q*.6); nuc = np.maximum(nuc, m); al = np.maximum(al, np.maximum(m, linea(d, .022)*(p > 0)*(q < 1)*.25))
     return .62+.38*nuc, np.clip(al, 0, 1)*vida*(r < .985)
-C = dict(luz=luz, hielo=hielo, tierra=tierra, son=son, dato=dato, tinta=tinta, aire=aire, rayo=rayo)
+def pluma(u, g):   # corona de plumas tumbadas en el sentido del giro, con su raquis y las barbas abiertas
+    al = np.zeros_like(r); gr = np.full_like(r, .7); vida = 1-ss(.6, 1, u); e = min(1, .5+u*2.2)
+    for i in range(30):
+        s = i*TAU/30+g.normal(0, .03); inc = .95+g.normal(0, .10)+u*.25; L = g.uniform(.26, .37)*e*(1-.3*u)*(1.2 if i % 3 == 0 else 1); w = L*.17; R0 = .80; dx, dy = X-np.cos(s)*R0, Y-np.sin(s)*R0; c, n = np.cos(s+inc), np.sin(s+inc)
+        p = (dx*c+dy*n)/L; h = -dx*n+dy*c+.10*L*(p*2)**2; t = np.clip(p+.5, 0, 1); an = w*np.sin(np.pi*np.clip(t, 0, 1)**.62)**.75*(1-.35*t)+.002; corte = np.clip(np.sin(p*L*150+np.abs(h)*95), -1, 1)*.0035; m = np.clip((an+corte-np.abs(h))*M_/3, 0, 1)*(np.abs(p) < .5)
+        raq = linea(h, .0042)*(np.abs(p) < .5); luzp = np.clip(np.where(h > 0, .98, .66)-.18*np.abs(h)/w+.08*np.sin(p*L*150+np.abs(h)*95), 0, 1); k = m > al*.6; gr = np.where(k & (m > .05), np.clip(luzp+raq*.5, 0, 1), gr); al = np.maximum(al*(1-m*.35), m)
+    halo = np.exp(-np.maximum(.86-r, 0)/.10)*(r < .92)*.22; return gr*(al > .02)+(al <= .02)*.95, np.clip(al*.95+halo*(1-u), 0, 1)*vida*(r < .985)
+def sello(u, g):   # aro de conjuro: dos círculos finos con cortes, triángulos girados y glifos entre medias
+    al = np.zeros_like(r); vida = 1-ss(.55, 1, u); gi = u*.9
+    def L_(d, w, k=1): return np.maximum(al, linea(d, w)*k)
+    cor = (np.sin(a*3-gi*4)>-.86); al = L_(r-.89, .0085, 1)*np.where(cor, 1, .05); al = np.maximum(al, linea(r-.71, .0055)*.85*(np.sin(a*5+gi*5) > -.8))
+    for k in range(2):   # estrella de ocho puntas que gira con el conjuro
+        n = 8; b = (a-gi*.6+k*np.pi/n) % (TAU/n)-np.pi/n; d = r*np.cos(b)-.885*np.cos(np.pi/n); al = np.maximum(al, linea(d, .0065)*.8*(r < .885))
+    for i in range(28):   # glifos: palotes, puntos y arquitos
+        t = i*TAU/28+gi*.6; dx, dy = X*np.cos(t)+Y*np.sin(t)-.80, -X*np.sin(t)+Y*np.cos(t); q = i*7 % 4
+        m = linea(np.hypot(dx, dy)-.020, .0055) if q == 0 else np.maximum(linea(dy, .0052)*(np.abs(dx) < .034), linea(dx-.016*(1 if i % 2 else -1), .0052)*(np.abs(dy) < .018)) if q == 1 else np.clip((.0125-np.hypot(dx, dy))*M_/3, 0, 1) if q == 2 else linea(np.abs(dy)-.011, .0048)*(np.abs(dx) < .03); al = np.maximum(al, m*.95)
+    halo = np.exp(-np.abs(r-.80)/.09)*.26*(r < .97); return np.full_like(r, .72)+.28*np.clip(al, 0, 1), np.clip(al+halo, 0, 1)*vida
+def alma(u, g):   # zarcillos de sombra: salen de un borde roto, se enroscan y se afilan
+    al = np.zeros_like(r); gr = np.full_like(r, .55); vida = 1-ss(.62, 1, u); e = min(1, .35+u*2.4)
+    for i in range(34):
+        s = i*TAU/34+g.normal(0, .05); L = g.uniform(.24, .46)*e; rizo = -g.uniform(1.5, 3.4); w0 = g.uniform(.030, .052)*(1-.45*u); x, y, h = np.cos(s)*.70, np.sin(s)*.70, s+1.25
+        for k in range(34):
+            t = k/33; w = w0*(1-t)**.8+.0018; d = np.hypot(X-x, Y-y); m = np.clip((w-d)*M_/2.5, 0, 1); q = m > .05; gr = np.where(q & (m >= al*.5), .42+.50*np.clip(((-(X-x)-(Y-y))/w+1)/2, 0, 1), gr); al = np.maximum(al, m); x += np.cos(h)*L/33; y += np.sin(h)*L/33; h += (rizo*t*(1+t)+.9*(1-t))/33*1.6
+    vel = np.exp(-np.maximum(.80-r, 0)/.13)*(r < .80+.03*aro(1, 1.4, u))*np.clip(.5+.8*aro(0, .8, u*.5), 0, 1)*.42; return gr, np.clip(al+vel*(1-al)*(1-u), 0, 1)*vida*(r < .985)
+def risa(u, g):   # dentadura: colmillos apretados que se cierran hacia dentro y muelas romas entre ellos
+    al = np.zeros_like(r); gr = np.full_like(r, .8); vida = 1-ss(.62, 1, u); n = 36; e = min(1, .4+u*2.4)*(1-.35*u)
+    for i in range(n):
+        s = i*TAU/n; c = i % 4 == 0; L = (.27 if c else .135 if i % 2 else .16)*e*g.uniform(.9, 1.1); w = .0735*(1 if c else .93); p = (.90-r)/L; h = ((a-s+np.pi) % TAU-np.pi)*r; an = w*(np.clip(1-p, 0, 1)**(.85 if c else .32)); m = np.clip((an-np.abs(h))*M_/3, 0, 1)*(p > 0)*(p < 1)
+        lz = np.clip(.97-.42*np.clip(h/np.maximum(an, .004), -1, 1)*.9-.20*np.clip(1-p*3, 0, 1), .3, 1); q = m > al; gr = np.where(q, lz, gr); al = np.maximum(al, m)
+    enc = np.clip((.010-np.abs(r-.903))*M_/3, 0, 1); gr = np.where(enc > .5, .38, gr); return gr, np.clip(np.maximum(al, enc), 0, 1)*vida
+C = dict(luz=luz, hielo=hielo, tierra=tierra, son=son, dato=dato, tinta=tinta, aire=aire, rayo=rayo, pluma=pluma, sello=sello, alma=alma, risa=risa)
 for n in sys.argv[2:] or C:
     L = []
     for f in range(F):
-        G, A_ = C[n]((f+.5)/F, np.random.default_rng(500+(f if n == 'rayo' else 0)+sorted(C).index(n)*20)); A_ = np.clip(A_, 0, 1)*(1-ss(.97, 1, r)); w = reduce(A_); g_ = reduce(np.clip(G, 0, 1)*A_)/np.maximum(w, 1e-4); L.append(np.dstack([np.clip(g_, 0, 1)]*3+[w]))
+        G, A_ = C[n]((f+.5)/F, np.random.default_rng(500+(f if n == 'rayo' else 0)+(sorted('luz hielo tierra son dato tinta aire rayo'.split()).index(n) if n in 'luz hielo tierra son dato tinta aire rayo'.split() else 8+'pluma sello alma risa'.split().index(n))*20)); A_ = np.clip(A_, 0, 1)*(1-ss(.97, 1, r)); w = reduce(A_); g_ = reduce(np.clip(G, 0, 1)*A_)/np.maximum(w, 1e-4); L.append(np.dstack([np.clip(g_, 0, 1)]*3+[w]))
     im = np.concatenate([np.concatenate(L[i*4:i*4+4], 1) for i in (0, 1)], 0); Image.fromarray((im*255+.5).astype(np.uint8), 'RGBA').save(f'{sys.argv[1]}/fx-onda-{n}.webp', quality=84, method=6)
