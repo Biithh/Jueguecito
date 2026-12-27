@@ -2554,7 +2554,7 @@ function render() {
       const h = (1 - f) * 300;
       efGoton(ctx, x, y - h, 13, m.color);
     } else if (m.mechbomb) {
-      asP(m.o || P, () => drawAvatar(CHARS.find(q => q.id === 'pilota'), x, y, m.ang, { t: game.t, mech: true, hurtFlash: Math.floor(m.t * (4 + f * 14)) % 2 }));
+      const tb = Math.pow(f, 2.2) * 3.4, tn = Math.floor(m.t * 40); asP(m.o || P, () => drawAvatar(CHARS.find(q => q.id === 'pilota'), x + (srnd(tn, 7711) - 0.5) * tb, y + (srnd(tn, 7712) - 0.5) * tb, m.ang + (srnd(tn, 7713) - 0.5) * tb * 0.03, { t: game.t, mech: true, hurtFlash: Math.floor(m.t * (4 + f * 14)) % 2 }));
       ctx.font = '900 22px Segoe UI, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.8)';
       const tx = Math.max(0, m.life - m.t).toFixed(1); ctx.strokeText(tx, x, y - 36); ctx.fillStyle = '#fca5a5'; ctx.fillText(tx, x, y - 36);
     }

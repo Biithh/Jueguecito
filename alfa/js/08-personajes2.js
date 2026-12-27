@@ -155,7 +155,7 @@ function mechSelfDestruct() {
   later(2.2, () => {
     explosionAt(mx, my, 650 * P.wDmg, R, '#ec4899');
     rings.push({ x: mx, y: my, r: 0, max: R * 1.3, t: 0, life: 0.7, color: '#fbcfe8' });
-    burst(mx, my, '#f9a8d4', 60, 700, 6); dvBoomFx(mx, my, R);
+    burst(mx, my, '#f9a8d4', 60, 700, 6); dvBoomFx(mx, my, R, ang);
     if (decals.length > 220) decals.shift();
     decals.push({ pj: P.c.id, x: mx, y: my, r: 90, color: '#1c1917', t: 0, rot: 0 });
     game.shake = 24; game.flash = Math.max(game.flash, 0.25);

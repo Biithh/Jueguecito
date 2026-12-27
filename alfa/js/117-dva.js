@@ -139,6 +139,7 @@ function dvDrawMatrix(Q, x, y, a, t) {
 
 // ---------------------------------------------------------------- partículas propias
 aiReg('dv', {
+  ground(o, f, x, y, g) { if (o.k === 'dvres') dvResto(o, x, y, g); },
   air(o, f, x, y, g) {
     if (o.k !== 'dvhex' && o.k !== 'dvnerf' && o.k !== 'dvwarn') return;
     g.save(); dvAir(o, f, x, y, g); g.restore();   // cada efecto deja el lienzo como estaba
@@ -163,7 +164,31 @@ function dvAir(o, f, x, y, g) {
       g.globalAlpha = 0.35 + 0.35 * beat; g.strokeStyle = '#f43f5e'; g.lineWidth = 3; efAlcance(g, x, y, R, 1.4);
       g.globalAlpha = 0.12 + 0.18 * beat; g.drawImage(rkGlowSpr(DV_P), x - o.R * 0.5, y - o.R * 0.5, o.R, o.R);
       g.globalAlpha = 0.6 + 0.4 * beat; dvBunnyG(g, x, y - 40, 2 + beat * 0.6);
+      const u = clamp((o.t - 0.7) / 1.5, 0, 1), low = OPT.fx === 'bajo'; if (u > 0) {   // el núcleo se sobrecarga: traga luz del suelo, revienta por las juntas y salta en chispazos
+        g.save(); g.translate(x, y); const N = 34 + 80 * u * u; g.globalCompositeOperation = 'source-over'; g.globalAlpha = 0.8 * u; g.drawImage(cdSoft(DV_P), -N * 1.3, -N * 1.3, N * 2.6, N * 2.6); g.globalAlpha = u * u; g.drawImage(cdSoft('255,236,247'), -N * 0.7, -N * 0.7, N * 1.4, N * 1.4); efHaces(g, 70 + 170 * u * u, low ? 5 : 11, '255,176,222', DV_W, 0.6 + 1.5 * u, o.t * 0.7);
+        g.fillStyle = '#ffe1f1'; for (let i = 0; i < (low ? 8 : 22); i++) { const q = (srnd(i, 1181) + o.t * (0.9 + 0.8 * srnd(i, 1182))) % 1, a = srnd(i, 1183) * TAU + q * 0.5, d = 30 + (1 - q) * (90 + 110 * srnd(i, 1184)), L = 8 + 26 * q; g.save(); g.rotate(a); g.globalAlpha = u * Math.sin(q * Math.PI) * 0.9; g.beginPath(); g.moveTo(d, -1.7); g.lineTo(d + L, 0); g.lineTo(d, 1.7); g.quadraticCurveTo(d - 3, 0, d, -1.7); g.fill(); g.restore(); }
+        g.restore(); const n = Math.floor(o.t * 15); for (let i = 0; i < (low ? 1 : 1 + Math.floor(u * 3)); i++) { const a = srnd(n + i * 9, 1185) * TAU, b = a + (srnd(n + i * 9, 1186) - 0.5) * 1.6, r1 = 34 + 46 * u * srnd(n + i, 1187); efRelamp(g, x + Math.cos(a) * 17, y + Math.sin(a) * 17, x + Math.cos(b) * r1, y + Math.sin(b) * r1, DV_PL, n + i * 5, 0.9 * u, 2.6); }
+      }
     }
+}
+const DV_TROZOS = [[0, 0.95, 0, 20], [1.0, 2.1, 0, 19], [2.15, 3.3, 0, 21], [3.35, 4.7, 0, 20], [4.75, 6.25, 0, 19], [-0.45, 0.4, 19, 52], [0.45, 1.25, 20, 50], [1.3, 2.3, 18, 48], [2.35, 3.1, 20, 50], [3.15, 3.95, 20, 50], [4.0, 5.0, 18, 48], [5.05, 5.8, 20, 50]];   // cómo se parte el MEKA: [ángulo, ángulo, radio, radio]
+function dvTrozo(i) {   // un pedazo del propio MEKA, con el corte mellado, chamuscado y el metal a la vista
+  return skSpr('dvtrozo' + i, 120, (g, S) => {
+    const M = skSpr('dvmeka', 240, (h, W) => { h.setTransform(1.6, 0, 0, 1.6, W / 2, W / 2); withCtx(h, () => dvDraw(CHARS.find(q => q.id === 'pilota'), 0, 0, 0, { t: 0, mech: true })); });
+    const [a0, a1, r0, r1] = DV_TROZOS[i], am = (a0 + a1) / 2, rm = (r0 * 0.4 + r1 * 0.6) * 0.86, cx = Math.cos(am) * rm * 1.6, cy = Math.sin(am) * rm * 1.6, P2 = [], pt = (a, r) => P2.push([Math.cos(a) * r * 1.6 - cx + S / 2, Math.sin(a) * r * 1.6 - cy + S / 2]);
+    for (let k = 0; k <= 6; k++) pt(a0 + (a1 - a0) * k / 6, r1); for (let k = 5; k > 0; k--) pt(a1 + (srnd(i * 9 + k, 1191) - 0.5) * 0.22, r0 + (r1 - r0) * k / 6); for (let k = 0; k <= 3; k++) pt(a1 + (a0 - a1) * k / 3, r0 + srnd(i * 9 + k, 1192) * 5); for (let k = 1; k < 6; k++) pt(a0 + (srnd(i * 9 + k, 1193) - 0.5) * 0.22, r0 + (r1 - r0) * k / 6);
+    const c = document.createElement('canvas'); c.width = c.height = S; const h = c.getContext('2d'); h.beginPath(); P2.forEach(q => h.lineTo(q[0], q[1])); h.closePath(); h.save(); h.clip(); h.drawImage(M, S / 2 - cx - 120, S / 2 - cy - 120); h.restore();
+    h.globalCompositeOperation = 'source-atop'; h.lineJoin = 'round'; h.beginPath(); P2.slice(7).forEach(q => h.lineTo(q[0], q[1])); h.strokeStyle = 'rgba(24,14,20,.7)'; h.lineWidth = 6; h.stroke(); h.strokeStyle = '#aab4c6'; h.lineWidth = 1.8; h.stroke(); for (let k = 0; k < 5; k++) { const X = S * (0.25 + 0.5 * srnd(i * 5 + k, 1194)), Y = S * (0.25 + 0.5 * srnd(i * 5 + k, 1195)), q = 7 + 9 * srnd(i * 5 + k, 1196); h.globalAlpha = 0.4; h.drawImage(cdSoft('20,12,16'), X - q, Y - q, q * 2, q * 2); h.globalAlpha = 1; }
+    for (const [X, Y] of [[-1.6, 0], [1.6, 0], [0, -1.6], [0, 1.6]]) g.drawImage(c, X, Y); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#1c1218'; g.fillRect(0, 0, S, S); g.globalCompositeOperation = 'source-over'; g.drawImage(c, 0, 0);
+  });
+}
+function dvResto(o, x, y, g) {   // los pedazos salen volando, botan, y se quedan un rato humeando en el suelo
+  const t = o.t, T = 0.55 + 0.25 * srnd(o.i, 1201), u = Math.min(1, t / T), D = o.R * (0.3 + 0.5 * srnd(o.i, 1202)), a = o.a + (DV_TROZOS[o.i][0] + DV_TROZOS[o.i][1]) / 2 + (srnd(o.i, 1203) - 0.5) * 0.5, b = clamp((t - T) / 0.3, 0, 1), d = 14 + D * easeOut(u) * 0.94 + D * 0.06 * b, h = u < 1 ? 80 * Math.sin(u * Math.PI) : b < 1 ? 11 * Math.sin(b * Math.PI) : 0;
+  const X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d, rot = o.a + (1 - Math.pow(1 - (u * 0.85 + b * 0.15), 2)) * (srnd(o.i, 1204) - 0.5) * 11, al = Math.min(1, (o.life - t) / 1.2), S = 128 * (1 + h * 0.004), q = 27 + h * 0.12;
+  if (!cdSee(o.x + X - x, o.y + Y - y, 60)) return;
+  g.globalAlpha = 0.55 * al * (1 - h * 0.006); g.drawImage(cdSoft('0,0,0'), X - q + h * 0.35, Y - q * 0.8 + h * 0.4, q * 2, q * 1.7); g.save(); g.translate(X, Y - h); g.rotate(rot); g.globalAlpha = al; g.drawImage(dvTrozo(o.i), -S / 2, -S / 2, S, S);
+  const cal = Math.max(0, 1 - t / 2.6); if (cal > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75 * cal * al; g.drawImage(rkGlowSpr('255,120,60'), -17, -17, 34, 34); } g.restore();
+  if (OPT.fx !== 'bajo' && o.i % 3 === 0 && u >= 1) { g.globalAlpha = al; ftSmoke(g, X, Y - 4, game.t, '58,50,58', 0.42, o.i * 0.13); }
 }
 function dvBunnyG(g, x, y, s) {   // conejito brillante (para los rótulos)
   g.save(); g.translate(x, y); g.fillStyle = `rgb(${DV_P})`;
@@ -176,11 +201,12 @@ function dvBunnyG(g, x, y, s) {   // conejito brillante (para los rótulos)
 function dvSelfDestructFx(x, y, R) {
   rfx({ k: 'dvnerf', x, y: y - 60, life: 1.6 }); rfx({ k: 'dvwarn', x, y, R, life: 2.2 });
 }
-function dvBoomFx(x, y, R) {
+function dvBoomFx(x, y, R, ang = 0) {
   rkGlow(x, y, R * 0.9, 0.5, DV_P); rkGlow(x, y, R * 0.4, 0.3, DV_W);
   rkRing(x, y, 20, R * 1.2, 0.7, 8, DV_P, 0); rkRing(x, y, 10, R * 0.8, 0.5, 4, DV_PL, 0); rkRing(x, y, 10, R * 1.4, 0.9, 2, DV_W, 0);
   rkSparks(x, y, 30, 700, DV_PL);
   for (let i = 0; i < 10; i++) { const aa = Math.random() * TAU; rkChunk(x, y, aa, rand(200, 420), i % 2 ? '#f8fafc' : '#ec4899'); }
+  if (R > 200) for (let i = 0; i < DV_TROZOS.length; i++) kfx({ k: 'dvres', x, y, i, R, a: ang, life: 6.5 });   // autodestrucción: lo que queda del MEKA
 }
 function dvBoostFx() {   // estela azul de las turbinas
   const a = P.angle, px = -Math.sin(a), py = Math.cos(a);
