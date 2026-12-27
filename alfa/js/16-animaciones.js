@@ -368,7 +368,16 @@ const HELD_STY = new Set(['blade', 'sword', 'claw', 'saber', 'saw', 'spear']);
 function swingCur(s) { const f = s.t / s.life, prog = Math.min(1, f * 2.2), ease = 1 - (1 - prog) * (1 - prog), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2; return s.flip > 0 ? a0 + (a1 - a0) * ease : a1 - (a1 - a0) * ease; }
 function heldSlash(Q) { if (!Q || !HELD_W[Q.c.id] || (Q.c.id === 'mercenario' && Q.mode !== 'katanas')) return null; for (const s of slashes) if (s.follow && s.o === Q && HELD_STY.has(s.style)) return s; return null; }
 // cuánto gira el arma de la mano en este momento del barrido
-function heldSwingRot(Q) { const s = heldSlash(Q); if (!s) return null; const f = s.t / s.life; return { rot: swingCur(s) - s.ang, no: alGrande(Q, s), sc: 1.18 + 0.16 * Math.sin(Math.min(1, f * 1.3) * Math.PI), av: Math.min(15, s.range * 0.14) * Math.sin(Math.min(1, 0.28 + f * 0.72) * Math.PI) }; }   // av: el brazo se estira con el tajo
+function heldSwingRot(Q) {   // av: el brazo se estira con el tajo. Al acabar, el arma se recoge hasta su postura; si llega otro golpe antes, sale de donde estuviera
+  const s = heldSlash(Q), giro = (HELD_GIRO[Q.c.id] || 0) * (Q.swing || 1), t = game.t;
+  if (s) { const f = s.t / s.life; if (Q._hs !== s) { Q._hs = s; Q._h0 = Q._hr !== undefined && t - Q._ht < 0.3 ? Q._hr : null; }
+    const q = Math.min(1, f * 5), fin = swingCur(s) - s.ang - giro, rot = Q._h0 === null ? fin : Q._h0 + (fin - Q._h0) * q; Q._hr = rot; Q._ht = t;
+    return { rot, no: alGrande(Q, s), sc: 1.18 + 0.16 * Math.sin(Math.min(1, f * 1.3) * Math.PI), av: Math.min(15, s.range * 0.14) * Math.sin(Math.min(1, 0.28 + f * 0.72) * Math.PI) }; }
+  if (Q._ht === undefined || t < Q._ht || t - Q._ht > 0.3 || !HELD_W[Q.c.id]) { Q._hr = undefined; return null; }
+  if (Q._hu !== Q._hs) { Q._hu = Q._hs; Q._hf = Q._hr; Q._h1 = Q._ht; }   // recogida: aguanta un instante al final del tajo y vuelve con suavidad
+  const u = clamp((t - Q._h1 - 0.03) / 0.21, 0, 1), k = 1 - u * u * (3 - 2 * u); if (k <= 0) { Q._hr = undefined; Q._ht = undefined; return null; }
+  return Q._hr = Q._hf * k, { rot: Q._hr, no: false, sc: 1 + 0.18 * k, av: 0 };
+}
 // la estela que deja el arma (sin dibujar otra arma distinta)
 function drawHeldTrail(s, x, y, f) {
   const own = s.o || P, col = s.tc || HELD_W[own.c.id] || '#fff', cur = swingCur(s), a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2, from = s.flip > 0 ? a0 : cur, to = s.flip > 0 ? cur : a1;

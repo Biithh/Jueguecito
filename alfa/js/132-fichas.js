@@ -86,11 +86,13 @@ function fnBusy(pl) {
   return 0;
 }
 // brazos con manga y mano; el puño del lado que pega sale disparado con el golpe
+let FN_HS = null;   // tajo en curso: el arma y las manos van giradas y adelantadas, pero el brazo sigue naciendo del hombro
+function fnHombro(x, y) { const h = FN_HS; if (!h) return [x, y]; const c = Math.cos(h.rot), s = Math.sin(h.rot); return [(x * c + y * s - h.av) / h.sc, (y * c - x * s) / h.sc]; }
 function fnArms(g, A) {
   const r = g.r, V = g.V || VD_0, sw = V.pl ? V.tw : g.swing || 1, k = V.pl ? V.k : 0;
   for (const s of A.only ? [A.only] : [-1, 1]) {
     if (HAND_BUSY === 2 || HAND_BUSY === s) continue;
-    const q = A.punch && s === sw ? k : 0, x = r * ((A.x || 0.78) + q * 1.15) - (A.gun ? g.rc * 4 : 0), y = s * r * ((A.y || 0.72) - q * 0.42), x0 = -r * 0.05, y0 = s * r * 0.85, mx = x0 + (x - x0) * 0.55, my = y0 + (y - y0) * 0.55;
+    const q = A.punch && s === sw ? k : 0, x = r * ((A.x || 0.78) + q * 1.15) - (A.gun ? g.rc * 4 : 0), y = s * r * ((A.y || 0.72) - q * 0.42), [x0, y0] = fnHombro(-r * 0.05, s * r * 0.85), mx = x0 + (x - x0) * 0.55, my = y0 + (y - y0) * 0.55;
     ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.lineWidth = r * 0.5; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
     ctx.strokeStyle = A.skin; ctx.lineWidth = r * 0.36; ctx.stroke(); ctx.strokeStyle = A.sleeve; ctx.lineWidth = r * 0.4; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(mx, my); ctx.stroke();
     if (A.cuff) { ctx.strokeStyle = A.cuff; ctx.lineWidth = r * 0.42; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(x0 + (x - x0) * 0.68, y0 + (y - y0) * 0.68); ctx.lineTo(x0 + (x - x0) * 0.86, y0 + (y - y0) * 0.86); ctx.stroke(); }
