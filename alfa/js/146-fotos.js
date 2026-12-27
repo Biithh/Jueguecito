@@ -1010,6 +1010,10 @@ let spCarros = () => {};
       if (cdSee(1600, 3190, 200)) { const near = players.some(P => Math.hypot(P.x - 1600, P.y - 3190) < 170) || CLI.length && Math.sin(t * 0.3) > 0.93; S.door = clamp(S.door + (near ? 0.05 : -0.04), 0, 1); const o = S.door * S.door * (3 - 2 * S.door) * 74; for (const s of [-1, 1]) { const x = 1600 + s * (42 + o); g.globalAlpha = 0.5; g.fillStyle = '#cfeeff'; g.fillRect(x - 40, 3184, 80, 12); g.globalAlpha = 0.9; g.fillStyle = '#ffffff'; g.fillRect(x - 40, 3185, 80, 2.4); g.fillStyle = '#7d8890'; g.fillRect(x - 41, 3183, 3, 14); g.fillRect(x + 38, 3183, 3, 14); } g.globalAlpha = 1; }   // puertas automáticas
     },
     air(g, t, low) {
+      if (!low && cdSee(3120, 3030, 170)) {   // el cohete de monedas ruge y el fotomatón dispara su tira de cuatro fotos
+        g.save(); g.globalCompositeOperation = 'lighter'; const f = 0.75 + 0.25 * Math.sin(t * 17) * Math.sin(t * 7.3); g.globalAlpha = 0.5 * f; g.drawImage(cdSoft('255,170,70'), 3118, 2992, 62, 62); const u = t % 11, k = u < 4.4 ? Math.max(0, 1 - (u % 1.1) / 0.24) : 0; if (k > 0) { g.globalAlpha = 0.85 * k; g.drawImage(cdSoft('235,245,255'), 3010, 3012, 190, 160); } g.restore();
+        if (u < 5) { g.fillStyle = u < 4.4 ? '#ff5a4a' : '#58e08a'; g.globalAlpha = 0.95; g.beginPath(); g.arc(3172, 3056, 3.2, 0, TAU); g.fill(); } g.globalAlpha = 1;
+      }
       for (const [x, y] of [[3132, 520], [3140, 600], [2900, 600], [3040, 960]]) ftSmoke(g, x, y, t * 0.8, '255,252,245', 0.35, x * 0.013 % 1);
       if (low) return;
       for (let i = 0; i < 14; i++) { const c = t * 0.14 + srnd(i, 1701), f = c % 1, x = 2520 + srnd(i, 1702) * 540, y = 235 + f * 60; if (!cdSee(x, y, 60)) continue; const r = 18 + f * 34; g.globalAlpha = 0.2 * Math.sin(Math.PI * f); g.drawImage(cdSoft('225,245,255'), x - r, y - r * 0.7, r * 2, r * 1.4); }   // vaho de los arcones de helado
@@ -1023,11 +1027,11 @@ let spCarros = () => {};
 }
 
 // =============================================================== Shibuya: el cruce con su gentío, tráfico por turnos, pantallas, paso a nivel y tren
+const shIslote = g => { const O = (FT_DATA.barco.orilla || []).find(c => Math.abs(c[0][0] - 2654) < 60 && Math.abs(c[0][1] - 428) < 60); if (!O) return; g.beginPath(); g.rect(2380, 440, 820, 840); g.moveTo(O[0][0], O[0][1]); for (const q of O) g.lineTo(q[0], q[1]); g.closePath(); g.clip('evenodd'); };   // la espuma del remolino rodea el islote del tesoro
 let shTren = () => {};
 {
   const HOJA = 'shibuya-piezas', PE = i => [65 + i * 130, 70], COCHE = i => [530 + i * 140, 230], S = { t: 0, m: null, c: [], k: {} }, CIC = 30;   // ciclo del semáforo: 0-13 cruzan los peatones, 15-27 pasan los coches
   const ESQ = [[1090, 1205], [2110, 1205], [1090, 1995], [2110, 1995], [1600, 1195], [1600, 2005]], esq = (i, n) => { let e = Math.floor(srnd(i * 13 + n * 7, 1801) * 6); if (n > -99 && e === Math.floor(srnd(i * 13 + (n - 1) * 7, 1801) * 6)) e = (e + 1 + i % 4) % 6; return e; };
-const shIslote = g => { const O = (FT_DATA.barco.orilla || []).find(c => Math.abs(c[0][0] - 2654) < 60 && Math.abs(c[0][1] - 428) < 60); if (!O) return; g.beginPath(); g.rect(2380, 440, 820, 840); g.moveTo(O[0][0], O[0][1]); for (const q of O) g.lineTo(q[0], q[1]); g.closePath(); g.clip('evenodd'); };   // la espuma del remolino rodea el islote del tesoro
   const PAS = [[0, 30, [[330, 1350], [940, 1350], [1042, 1325], [1020, 1180], [1020, 560]]], [4, 27, [[2880, 1350], [2260, 1350], [2170, 1180], [2170, 560]]], [1, 29, [[330, 1845], [560, 1845], [960, 1845], [1015, 2300], [1015, 2700], [1005, 2784], [300, 2786]]], [2, 34, [[2940, 1845], [2260, 1845], [2185, 2300], [2185, 2700], [2230, 2784], [2900, 2784]]], [5, 26, [[1175, 560], [1150, 860], [1200, 1160]]], [3, 31, [[2025, 1160], [2050, 860], [2000, 560]]], [6, 33, [[160, 240], [1000, 250], [1560, 235]]], [7, 28, [[1700, 240], [2400, 250], [3060, 235]]], [0, 32, [[70, 640], [80, 1100], [70, 1330]]], [7, 27, [[3130, 1340], [3130, 700]]], [2, 24, [[720, 2010], [720, 2200], [610, 2240], [720, 2190]]], [5, 25, [[1345, 1080], [1600, 1030], [1850, 1080]]], [1, 28, [[1340, 2220], [1330, 2700], [1600, 2680], [1860, 2700], [1860, 2220]]], [6, 30, [[70, 1900], [70, 2700], [110, 2786], [500, 2786]]], [4, 26, [[3130, 1900], [3130, 2700], [3080, 2784], [2600, 2784]]]];
   const gente = (g, i, x, y, a, on, t, k) => { if (!cdSee(x, y, 60)) return; for (const Q of players) { const dx = x - Q.x, dy = y - Q.y, d = Math.hypot(dx, dy) || 1; if (!Q.dead && d < 46) { x = Q.x + dx / d * 46; y = Q.y + dy / d * 46; } } if (y > 1390 && y < 1810) for (const c of S.c) { const px = c.d > 0 ? c.s : 3200 - c.s, dx = x - px, q = (1 - Math.min(1, Math.abs(dx) / 104)); if (q > 0 && Math.abs(y - c.y) < 62) y += ((y < c.y ? c.y - 62 : c.y + 62) - y) * Math.min(1, q * 3); } ftWalker(g, HOJA, ...PE(i), 130, [x, y, a, on], t, 0.56, 1, k); };   // se apartan del jugador
   const cruce = (g, t, low) => { const n = Math.floor(t / CIC), u = t - n * CIC, N = low ? 18 : 46;
@@ -1163,16 +1167,16 @@ const shIslote = g => { const O = (FT_DATA.barco.orilla || []).find(c => Math.ab
   const HOJA = 'tren-piezas', PE = i => [65 + i * 130, 70], V = 640;
   const pas = [[0, 30, [[1600, 640], [1590, 1490], [1612, 2100], [1600, 2700]]], [1, 26, [[1420, 1270], [1420, 1470], [1700, 1480], [1760, 1370], [1600, 1300]]], [6, 40, [[1580, 960], [1620, 1190], [1570, 1190]]], [7, 24, [[1560, 1900], [1650, 2080], [1540, 2110], [1600, 1960]]], [4, 22, [[1600, 2520], [1540, 2600], [1545, 2700], [1660, 2690], [1655, 2560]]]];
   const sen = [[2, 1361, 962, 1], [3, 1361, 1050, -1], [4, 1762, 962, 1], [2, 1838, 1180, -1], [3, 1425, 1636, 0, 0], [4, 1838, 956, 1], [2, 1895, 676, 2, 0], [3, 1450, 2962, 3]];
-  FT.tren = {
-    bg: '#5a5a2c', solo: true,
-    bajo(g, cx, cy, t, low) {
-      const im = artGet('tren-paisaje'), tn = game.tunnel > 0 ? Math.min(1, game.tunnel * 1.6, (6 - game.tunnel) * 1.6) : 0, of = (t * V) % 1600; g.fillStyle = this.bg; g.fillRect(0, 0, VW, VH);
   let somb = null, somI = null;
   const trSombra = g => {   // la sombra del tren sobre el balasto: su propia silueta corrida hacia abajo a la derecha, más floja cuanto más lejos
     const im = ftArt('tren'); if (!im || !im.naturalWidth) return;
     if (somI !== im) { somI = im; const S = document.createElement('canvas'), M = document.createElement('canvas'); S.width = M.width = 100; S.height = M.height = 340; const m = M.getContext('2d'), q = S.getContext('2d'); m.drawImage(im, 0, 0, 90, 326); m.globalCompositeOperation = 'source-in'; m.fillStyle = '#100c1e'; m.fillRect(0, 0, 100, 340); q.globalAlpha = 0.13; for (let i = 0; i < 9; i++) q.drawImage(M, i * 0.95, i * 0.42); somb = S; }
     g.drawImage(somb, 1150, -60, 1000, 3400);
   };
+  FT.tren = {
+    bg: '#5a5a2c', solo: true,
+    bajo(g, cx, cy, t, low) {
+      const im = artGet('tren-paisaje'), tn = game.tunnel > 0 ? Math.min(1, game.tunnel * 1.6, (6 - game.tunnel) * 1.6) : 0, of = (t * V) % 1600; g.fillStyle = this.bg; g.fillRect(0, 0, VW, VH);
       if (im) { const K = im.naturalWidth / 3200, h = im.naturalHeight / K, x0 = Math.max(0, cx), x1 = Math.min(3200, cx + VW); for (let y = Math.floor((cy - of) / h) * h + of; y < cy + VH; y += h) { const a = Math.max(y, cy), b = Math.min(y + h, cy + VH); if (b > a && x1 > x0) g.drawImage(im, x0 * K, (a - y) * K, (x1 - x0) * K, (b - a) * K, x0 - cx, a - cy, x1 - x0, b - a); } }
       g.save(); g.translate(-cx, -cy);
       trSombra(g);
@@ -1191,15 +1195,15 @@ const shIslote = g => { const O = (FT_DATA.barco.orilla || []).find(c => Math.ab
     },
     air(g, t, low) {
       const of = (t * V) % 800;
-      for (let y = Math.floor((cam.y - of) / 800) * 800 + of; y < cam.y + VH + 80; y += 800) for (const s of [-1, 1]) { const x = 1600 + s * 580; if (!cdSee(x, y, 220)) continue; g.globalAlpha = 0.9; g.save(); g.translate(x, y); g.scale(-s, 1); ftPiece(g, HOJA, 145, 200, 220, 60, 85, 0, 1, 0); g.restore(); }   // postes de la catenaria
-      g.globalAlpha = 0.55; g.strokeStyle = '#2c313a'; g.lineWidth = 1.8; for (const s of [-1, 1]) for (const q of [470, 434]) if (cdSee(1600 + s * q, cam.y + VH / 2, VH)) { g.beginPath(); for (let y = cam.y; y <= cam.y + VH + 20; y += 20) g.lineTo(1600 + s * q + 5 * Math.sin((y - of) * Math.PI / 800), y); g.stroke(); } g.globalAlpha = 1;
-      if (cdSee(1600, 300, 700)) for (let k = 0; k < (low ? 10 : 22); k++) {   // penacho de la chimenea, que se abre hacia los lados y se queda atrás
-        const c = t * 0.75 + k / (low ? 10 : 22), f = c % 1, n = Math.floor(c) * 31 + k, r = 18 + f * 92, s = srnd(n, 2021) < 0.5 ? -1 : 1, x = 1600 + s * (f * f * 340 + srnd(n, 2022) * 30), y = 122 + f * 620; efBocanada(g, x, y, r * 0.8, 0.12 + f * 0.8, srnd(n, 2023) < 0.5 ? '#f4f0f6' : '#cec8d8', 0.75 * (1 - f) ** 1.2, n % 17); }
       if (!low && cdSee(1790, 640, 160)) {   // el gramófono del salón, sonando: el disco gira y las notas salen de la bocina
         g.save(); g.translate(1760, 656); g.rotate(t * 4.2); g.globalAlpha = 0.34; g.fillStyle = '#fff'; for (const s of [0, Math.PI]) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 14, s, s + 0.34); g.fill(); } g.restore();
         for (let i = 0; i < 4; i++) { const c = t * 0.3 + i / 4, f = c % 1, n = Math.floor(c) * 4 + i, x = 1800 + 58 * f + 12 * Math.sin(f * 7 + n), y = 670 - 74 * f; g.globalAlpha = 0.9 * Math.sin(Math.PI * f); efNota(g, x, y, 11 + 3 * (n % 2), ['#ffd98a', '#ff9ab8', '#9fd8ff'][n % 3], n % 2 === 0, 0.25 * Math.sin(f * 6 + n)); } g.globalAlpha = 1;
       }
       if (!low && cdSee(1452, 964, 90)) for (let i = 0; i < 2; i++) { const f = (t * 0.24 + i / 2) % 1; g.save(); g.globalAlpha = 0.75 * Math.sin(Math.PI * f); g.translate(1470 + 18 * f + 4 * Math.sin(f * 8), 952 - 40 * f); g.rotate(0.2 * Math.sin(f * 5)); g.font = `900 ${10 + 7 * f}px system-ui, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(30,20,50,.7)'; g.strokeText('z', 0, 0); g.fillStyle = '#fff4dc'; g.fillText('z', 0, 0); g.restore(); }   // el gato de la cesta duerme
+      for (let y = Math.floor((cam.y - of) / 800) * 800 + of; y < cam.y + VH + 80; y += 800) for (const s of [-1, 1]) { const x = 1600 + s * 580; if (!cdSee(x, y, 220)) continue; g.globalAlpha = 0.9; g.save(); g.translate(x, y); g.scale(-s, 1); ftPiece(g, HOJA, 145, 200, 220, 60, 85, 0, 1, 0); g.restore(); }   // postes de la catenaria
+      g.globalAlpha = 0.55; g.strokeStyle = '#2c313a'; g.lineWidth = 1.8; for (const s of [-1, 1]) for (const q of [470, 434]) if (cdSee(1600 + s * q, cam.y + VH / 2, VH)) { g.beginPath(); for (let y = cam.y; y <= cam.y + VH + 20; y += 20) g.lineTo(1600 + s * q + 5 * Math.sin((y - of) * Math.PI / 800), y); g.stroke(); } g.globalAlpha = 1;
+      if (cdSee(1600, 300, 700)) for (let k = 0; k < (low ? 10 : 22); k++) {   // penacho de la chimenea, que se abre hacia los lados y se queda atrás
+        const c = t * 0.75 + k / (low ? 10 : 22), f = c % 1, n = Math.floor(c) * 31 + k, r = 18 + f * 92, s = srnd(n, 2021) < 0.5 ? -1 : 1, x = 1600 + s * (f * f * 340 + srnd(n, 2022) * 30), y = 122 + f * 620; efBocanada(g, x, y, r * 0.8, 0.12 + f * 0.8, srnd(n, 2023) < 0.5 ? '#f4f0f6' : '#cec8d8', 0.75 * (1 - f) ** 1.2, n % 17); }
       if (!low) for (let i = 0; i < 16; i++) { const y = cam.y - 60 + ((srnd(i, 2031) * (VH + 120) + t * (V * 1.15 + i * 14)) % (VH + 120)), n = Math.floor((srnd(i, 2031) * (VH + 120) + t * (V * 1.15 + i * 14)) / (VH + 120)) * 20 + i, x = cam.x + srnd(n, 2032) * VW + Math.sin(t * 5 + i) * 22; if (x > 1240 && x < 1960) continue; efHojilla(g, x, y, 17, i, i % 3, ['#f08a30', '#f8c040', '#dc5442'][i % 3], t * 3, 0.95); }   // hojas de otoño
       g.globalAlpha = 1;
     },
