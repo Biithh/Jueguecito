@@ -576,3 +576,22 @@ aiReg('zp', {
     if (u < 1) { g.save(); g.translate(x, y); g.globalAlpha = 1 - u * u; for (const [w, c] of [[9, 'rgba(47,85,255,.55)'], [3, '#cfdcff']]) { g.lineWidth = w; g.strokeStyle = c; g.setLineDash([26, 10]); g.beginPath(); g.arc(0, 0, r, o.t * 1.4, o.t * 1.4 + TAU); g.stroke(); } g.restore(); }
   }
 });
+// ---- Ulti de Deadpool: revienta como en una viñeta, con su estallido a tinta y su trama de puntos, y las dos katanas se abren en aspa
+const zdPuntas = (R, r, sd) => { const p = new Path2D(); for (let i = 0; i < 26; i++) { const a = (i + 0.35 * (srnd(i, sd) - 0.5)) * TAU / 26, d = i % 2 ? r * (0.9 + 0.2 * srnd(i, sd + 1)) : R * (0.7 + 0.3 * srnd(i, sd + 2)); p.lineTo(Math.cos(a) * d, Math.sin(a) * d); } p.closePath(); return p; };
+const zdVineta = () => rkSpr('zdvineta', 640, (k, S) => {
+  k.translate(S / 2, S / 2); k.scale(S / 200, S / 200); k.lineJoin = 'round';
+  const A = zdPuntas(97, 60, 6601), B = zdPuntas(80, 47, 6611); k.fillStyle = '#0c0b10'; k.fill(A);
+  k.save(); k.scale(0.93, 0.93); const G = k.createRadialGradient(0, 0, 10, 0, 0, 95); G.addColorStop(0, '#e8313a'); G.addColorStop(0.6, '#c4161f'); G.addColorStop(1, '#8d0c14'); k.fillStyle = G; k.fill(A); k.clip(A);
+  k.fillStyle = 'rgba(20,4,8,.62)'; for (let i = -24; i <= 24; i++) for (let j = -24; j <= 24; j++) { const x = (i + (j & 1) / 2) * 4.6, y = j * 4, d = Math.hypot(x, y), r = clamp((d - 42) / 46, 0, 1) * 2.35; if (r > 0.25) { k.beginPath(); k.arc(x, y, r, 0, TAU); k.fill(); } } k.restore();   // la trama engorda hacia las puntas
+  k.save(); k.rotate(0.2); k.fillStyle = '#0c0b10'; k.fill(B); k.scale(0.92, 0.92); k.fillStyle = '#fff4d6'; k.fill(B); k.clip(B); k.fillStyle = 'rgba(245,170,50,.75)'; for (let i = -22; i <= 22; i++) for (let j = -24; j <= 24; j++) { const x = (i + (j & 1) / 2) * 4.2, y = j * 3.6, r = clamp((Math.hypot(x, y) - 24) / 40, 0, 1) * 2; if (r > 0.25) { k.beginPath(); k.arc(x, y, r, 0, TAU); k.fill(); } } k.restore();
+});
+aiReg('zd', {
+  ground(o, f, x, y, g) {
+    const u = clamp(o.t / 0.2, 0, 1), v = clamp((o.life - o.t) / 0.45, 0, 1), z = u < 1 ? 1.12 * (1 - (1 - u) ** 3) : 1 + 0.12 * Math.exp(-(o.t - 0.2) * 9) * Math.cos((o.t - 0.2) * 26), R = 172 * z; g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = v; g.drawImage(zdVineta(), -R, -R, R * 2, R * 2); g.restore();
+  },
+  air(o, f, x, y, g) {
+    const t = o.t, im = dpKatana(), e = easeOut(clamp(t / 0.26, 0, 1)), v = clamp((o.life - t) / 0.3, 0, 1), Q = o.q, q = Q && Q.x !== undefined ? [Q.x - cam.x, Q.y - cam.y] : [x, y]; g.save(); g.translate(q[0], q[1]);
+    for (const s of [-1, 1]) { const a = -Math.PI / 2 + s * (0.72 + 2.5 * (1 - e)), T = 88; g.globalAlpha = v; g.save(); g.rotate(a); g.translate(30, 0); g.scale(1, s); g.drawImage(im, -T, -T, T * 2, T * 2); g.restore(); if (e < 1 || t < 0.42) efTajo(g, 0, 0, 112, a, 1.9, -s, clamp(t / 0.42, 0, 1), '#e4eaf1', 0.9 * v); }
+    g.restore();
+  }
+});
