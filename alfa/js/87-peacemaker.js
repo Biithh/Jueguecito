@@ -48,6 +48,16 @@ function pmWatch(Q) {
   if (Q.pmCallT !== Q._pmCall) { Q._pmCall = Q.pmCallT; if (game.t - Q.pmCallT < 0.3) rfx({ k: 'pmcall', x: Q.x, y: Q.y, Q, life: 1.5, full: 1 }); }
   if (Q.pmBoomT !== Q._pmBoom) { Q._pmBoom = Q.pmBoomT; if (game.t - Q.pmBoomT < 0.3) pmSonicFx(Q, Q.pmBoomR, Q.pmBoomArc, Q.pmBoomA); }
 }
+function pmOndaSpr(arc, sombra) {   // sector de onda hacia +x (512 px, radio 240); con sombra, la misma forma en azul oscuro para que se lea sobre la nieve
+  const todo = arc > 6; return rkSpr('pmonda' + Math.round(arc * 10) + sombra, 512, (g, S) => {
+    const h = arc / 2, cae = u => todo ? 1 : Math.max(0, 1 - Math.abs(u) ** 3.2); g.translate(S / 2, S / 2); g.lineCap = 'round';
+    const hebra = (r, a0, a1, w, col, al) => { const n = Math.max(4, Math.ceil((a1 - a0) * 26)); for (let k = 0; k < n; k++) { const u = (k + 0.5) / n, a = a0 + (a1 - a0) * u, q = al * Math.sin(Math.PI * u) ** 0.6 * cae(a / h); if (q < 0.01) continue; g.globalAlpha = q; g.strokeStyle = col; g.lineWidth = w * (0.4 + 0.6 * Math.sin(Math.PI * u)); g.beginPath(); g.arc(0, 0, r + 1.6 * Math.sin(a * 23 + r), a, a + (a1 - a0) / n * 1.15); g.stroke(); } };
+    const V = g.createRadialGradient(0, 0, 150, 0, 0, 244), c = sombra ? '20,52,92' : '150,212,255'; V.addColorStop(0, `rgba(${c},0)`); V.addColorStop(0.75, `rgba(${c},.2)`); V.addColorStop(0.96, `rgba(${c},.5)`); V.addColorStop(1, `rgba(${c},0)`);
+    const m = Math.ceil(arc * 14); for (let k = 0; k < m; k++) { const a = -h + arc * (k + 0.5) / m; g.globalAlpha = cae(a / h); g.fillStyle = V; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 246, a - arc / m / 2 - 0.002, a + arc / m / 2 + 0.002); g.fill(); }
+    for (let i = 0; i < 46 * Math.max(1, arc / 2); i++) { const z = srnd(i, 8711) ** 2.2, r = 236 - z * 92, L = (0.16 + 0.5 * srnd(i, 8712)) * (1 - z * 0.5), a = -h + srnd(i, 8713) * (arc - (todo ? 0 : L)); hebra(r, a, a + L, 1 + 2.4 * srnd(i, 8714) * (1 - z), sombra ? '#173a63' : i % 3 ? '#ffffff' : '#9fdcff', (0.75 - z * 0.5)); }
+    if (todo) { g.globalAlpha = 1; g.strokeStyle = sombra ? '#17395c' : '#fff'; g.lineWidth = 3.2; g.beginPath(); g.arc(0, 0, 238, 0, TAU); g.stroke(); } else hebra(238, -h, h, 4.6, sombra ? '#17395c' : '#ffffff', 1);
+  });
+}
 function pmSonicFx(Q, range, arc, a) {
   const full = arc > 3, hx = Q.x + Math.cos(a) * 10, hy = Q.y + Math.sin(a) * 10, nW = OPT.fx === 'bajo' ? 2 : 4;
   game.flash = Math.max(game.flash || 0, full ? 0.1 : 0.05);
@@ -155,15 +165,9 @@ function drawPmAir(cx, cy) {
     else if (o.k === 'pmspark') { const s = o.s * (0.5 + f); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff7cc'; g.lineWidth = 1.6; g.beginPath(); for (let i = 0; i < 3; i++) { const a = o.a + Math.PI + (i - 1) * 0.6; g.moveTo(x, y); g.lineTo(x + Math.cos(a) * s, y + Math.sin(a) * s); } g.stroke(); }
     else if (o.k === 'pmbit') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.fillStyle = o.red ? (f < 0.4 ? '#fff' : `rgb(${PM_RED})`) : (f < 0.4 ? '#fff' : `rgb(${PM_GOLD})`); g.fillRect(x - 1.5, y - 1.5, 3, 3); }
     else if (o.k === 'pmglint') { g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - f; g.strokeStyle = '#fff'; g.lineWidth = 2; const s = 10 + 16 * rkOut(f); g.beginPath(); g.moveTo(x - 5 - s, y - 5); g.lineTo(x - 5 + s, y - 5); g.moveTo(x - 5, y - 5 - s); g.lineTo(x - 5, y - 5 + s); g.stroke(); }
-    else if (o.k === 'pmwave') {   // arco de onda sónica: frente blanco, borde azul y aire deformado detrás
-      if (o.t < o.d) continue; const p = rkOut((o.t - o.d) / (o.life - o.d)), r = 20 + (o.range - 20) * p, ff = (o.t - o.d) / (o.life - o.d), al = Math.min(1, ff * 12) * Math.min(1, (1 - ff) * 1.9), a0 = o.a - o.arc / 2, a1 = o.a + o.arc / 2;
-      // muro de aire comprimido: canto blanco, cuerpo azulado que se deshace hacia atrás en jirones y una sombra fina por delante (se ve igual sobre nieve que sobre césped)
-      const gr = (64 - o.i * 9) * (0.5 + 0.7 * p), n = Math.max(14, Math.round(o.arc * 20)), low = OPT.fx === 'bajo', fil = k => o.arc > 6 ? 1 : Math.sin(Math.PI * k) ** 0.5, T = new Path2D(), B = new Path2D();
-      for (let k = 0; k <= n; k++) { const u = k / n, A = a0 + o.arc * u, d = r + (o.arc > 6 ? 5 * Math.sin(A * 9 + o.i * 2) * Math.sin(A * 4 + o.t * 9) : 3 * Math.sin(u * 40 + o.i * 2)); T.lineTo(x + Math.cos(A) * d, y + Math.sin(A) * d); B.lineTo(x + Math.cos(A) * d, y + Math.sin(A) * d); }
-      for (let k = n; k >= 0; k--) { const u = k / n, A = a0 + o.arc * u, d = r - gr * fil(u) * (0.45 + 0.55 * srnd((o.arc > 6 ? k % n : k) + o.i * 31, 8707)); T.lineTo(x + Math.cos(A) * Math.max(6, d), y + Math.sin(A) * Math.max(6, d)); } T.closePath();
-      const G = g.createRadialGradient(x, y, Math.max(4, r - gr), x, y, r + 4); G.addColorStop(0, 'rgba(44,132,240,0)'); G.addColorStop(0.4, 'rgba(52,150,250,.42)'); G.addColorStop(0.8, 'rgba(126,208,255,.88)'); G.addColorStop(0.92, 'rgba(226,246,255,.96)'); G.addColorStop(1, 'rgba(255,255,255,1)');
-      g.globalAlpha = al * (o.i ? 0.72 : 1); g.fillStyle = G; g.fill(T); const li = o.arc > 6 && o.i ? 0.35 : 1; if (o.arc > 6) B.closePath(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = al * 0.55 * li; g.strokeStyle = '#17395c'; g.lineWidth = 8 - o.i; g.stroke(B); g.globalAlpha = al * li; g.strokeStyle = '#ffffff'; g.lineWidth = 4.4 - o.i * 0.7; g.stroke(B);
-      if (!o.i && !low) { g.globalCompositeOperation = 'lighter'; efArco(g, x, y, r, 0.12 + p * 0.7, '#8fd0ff', al * 0.6, o.a, o.arc); }
+    else if (o.k === 'pmwave') {   // frente de aire comprimido: hebras finas que se aprietan contra el canto y se deshilachan hacia atrás y por las puntas
+      if (o.t < o.d) continue; const ff = (o.t - o.d) / (o.life - o.d), p = rkOut(ff), r = 20 + (o.range - 20) * p, al = Math.min(1, ff * 12) * Math.min(1, (1 - ff) * 1.9) * (o.i ? 0.7 : 1), S = r * 2 * 512 / 480;
+      g.save(); g.translate(x, y); g.rotate(o.a); g.globalAlpha = al * 0.5; g.drawImage(pmOndaSpr(o.arc, 1), -S / 2 + 3, -S / 2 + 5, S, S); g.globalAlpha = al; g.drawImage(pmOndaSpr(o.arc, 0), -S / 2, -S / 2, S, S); g.restore();
     } else if (o.k === 'pmclaw') {   // tres arañazos de garra
       const p = Math.min(1, f * 6), al = 1 - Math.max(0, (f - 0.3) / 0.7) ** 1.5; g.save(); g.translate(x, y); g.rotate(o.a);
       for (let i = -1; i <= 1; i++) { const L = (i ? 21 : 27) * p, w = (i ? 3 : 4) * (1 - f * 0.5), y0 = i * 9; for (const [k, c, a] of [[1.7, '#3b0a0f', 0.85], [1, '#fff4e6', 1]]) { g.globalAlpha = al * a; g.fillStyle = c; g.beginPath(); g.moveTo(-27 - k, y0 + i * 2); g.quadraticCurveTo(L * 0.25, y0 + i * 6 - w * k, L + k * 2, y0 + i * 1.5); g.quadraticCurveTo(L * 0.25, y0 + i * 6 + w * k, -27 - k, y0 + i * 2); g.fill(); } }

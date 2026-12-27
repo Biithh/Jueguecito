@@ -163,19 +163,17 @@ function ddCircleSpr() {
   const S = 640, c = document.createElement('canvas'); c.width = c.height = S; const g = c.getContext('2d'), m = S / 2, R = S / 2 - 6;
   g.translate(m, m); g.strokeStyle = `rgb(${DD_GL})`; g.fillStyle = `rgb(${DD_GL})`; g.lineCap = 'round';
   g.lineWidth = 5; efCirc(g, 0, 0, R);
-  g.lineWidth = 2; efCirc(g, 0, 0, R - 14);
-  g.lineWidth = 2.5; efCirc(g, 0, 0, R * 0.62);
-  g.lineWidth = 1.5; efCirc(g, 0, 0, R * 0.58);
+  g.lineWidth = 2; efCirc(g, 0, 0, R - 62);
   for (let i = 0; i < 24; i++) {   // runas entre los dos aros de fuera
     const a = i / 24 * TAU; g.save(); g.rotate(a); g.translate(R - 34, 0); g.rotate(Math.PI / 2); g.lineWidth = 2.2; const h = ddHash(i + 3);
     g.beginPath(); g.moveTo(-6, 8); g.lineTo(-6, -8); if (h < 0.33) { g.moveTo(-6, -8); g.lineTo(6, 0); g.lineTo(-6, 0); } else if (h < 0.66) { g.moveTo(-6, -2); g.lineTo(6, -8); g.moveTo(-6, 4); g.lineTo(6, 8); } else { g.moveTo(-6, 0); g.lineTo(6, -6); g.lineTo(6, 8); }
     g.stroke(); g.restore();
   }
-  for (const rot of [0, Math.PI / 4]) {   // dos cuadrados girados: estrella de ocho puntas
-    g.save(); g.rotate(rot); g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; g.lineTo(Math.cos(a) * R * 0.58, Math.sin(a) * R * 0.58); } g.closePath(); g.stroke(); g.restore();
+  for (const rot of [0, Math.PI / 4]) {   // dos cuadrados girados que llegan hasta la banda de runas: estrella de ocho puntas
+    g.save(); g.rotate(rot); for (const [q, w] of [[R - 62, 3.4], [R - 84, 1.4]]) { g.lineWidth = w; g.beginPath(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; g.lineTo(Math.cos(a) * q, Math.sin(a) * q); } g.closePath(); g.stroke(); } g.restore();
   }
   g.lineWidth = 2; efCirc(g, 0, 0, R * 0.3);
-  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + Math.PI / 8; efCirc(g, Math.cos(a) * R * 0.45, Math.sin(a) * R * 0.45, 7); }
+  for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + Math.PI / 8, q = R * 0.7; g.save(); g.translate(Math.cos(a) * q, Math.sin(a) * q); g.rotate(a); g.beginPath(); g.moveTo(-15, 0); g.lineTo(0, -7); g.lineTo(15, 0); g.lineTo(0, 7); g.closePath(); g.fill(); g.restore(); }   // rombos en las puntas interiores
   // la máscara de Doom en el centro
   g.lineWidth = 3; g.beginPath(); g.moveTo(-34, -40); g.lineTo(34, -40); g.lineTo(38, 10); g.lineTo(20, 42); g.lineTo(-20, 42); g.lineTo(-38, 10); g.closePath(); g.stroke();
   g.fillRect(-26, -16, 18, 6); g.fillRect(8, -16, 18, 6); g.fillRect(-2, -12, 4, 26); g.fillRect(-16, 24, 32, 4);

@@ -121,9 +121,9 @@ function drawMineroAir(cx, cy) {
   g.globalAlpha = 1;
 }
 // ---------------------------------------------------------------- arco y flecha de píxeles
-const MN_FLECHA = ['cb..........h...', 'dccb........hg..', 'mnmnmnmnmnmnmhhg', 'dccb........hg..', 'cb..........h...'], MN_COL = { c: '#f4f4f4', b: '#c9c9c9', d: '#9a9a9a', m: '#8a5a2c', n: '#6d4420', h: '#eef2f6', g: '#aeb8c4' };
+const MN_FLECHA = ['cc.........g....', '.cc........hg...', '..cc.......hhg..', '..dmnmnmnmnhhhg.', '..bb.......hgg..', '.bb........gg...', 'bb.........g....'], MN_COL = { c: '#f4f4f4', b: '#c9c9c9', d: '#9a9a9a', m: '#8a5a2c', n: '#6d4420', h: '#eef2f6', g: '#aeb8c4' };
 function mnFlecha(g, x, y, a, px, t) {   // flecha de bloques: sombra en el suelo, estela de cuadraditos y dibujo con contorno
-  const sp = rkSpr('mnflecha', 72, (q, S) => { const u = 4, X = 4, Y = (S - 20) / 2; for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) MN_FLECHA.forEach((f, j) => [...f].forEach((c, i) => { if (c !== '.') { q.fillStyle = '#1c120a'; q.fillRect(X + i * u + dx * 2, Y + j * u + dy * 2, u, u); } })); MN_FLECHA.forEach((f, j) => [...f].forEach((c, i) => { if (c !== '.') { q.fillStyle = MN_COL[c]; q.fillRect(X + i * u, Y + j * u, u, u); } })); }), L = 18 * px;
+  const sp = rkSpr('mnflecha', 72, (q, S) => { const u = 4, X = 4, Y = (S - 28) / 2; for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) MN_FLECHA.forEach((f, j) => [...f].forEach((c, i) => { if (c !== '.') { q.fillStyle = '#1c120a'; q.fillRect(X + i * u + dx * 2, Y + j * u + dy * 2, u, u); } })); MN_FLECHA.forEach((f, j) => [...f].forEach((c, i) => { if (c !== '.') { q.fillStyle = MN_COL[c]; q.fillRect(X + i * u, Y + j * u, u, u); } })); }), L = 18 * px;
   g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = 0.28; g.translate(x + 5, y + 12); g.rotate(a); g.fillStyle = '#000'; g.fillRect(-L * 0.45, -3, L * 0.9, 6); g.restore();
   g.save(); g.translate(x, y); g.rotate(a); if (OPT.fx !== 'bajo') for (let i = 0; i < 9; i++) { const u = (t * 3 + i / 9) % 1, s = (1 - u) * 9 + 2, d = -L * 0.45 - u * 105; g.globalAlpha = 0.75 * (1 - u); g.fillStyle = ['#fff7cf', '#ffe07a', '#ffffff'][i % 3]; g.fillRect(d - s / 2, Math.round(Math.sin(i * 2.4) * 2) * 4 - s / 2, s, s); }
   g.globalAlpha = 1; g.imageSmoothingEnabled = false; g.drawImage(sp, -L / 2, -L / 2, L, L); g.restore();

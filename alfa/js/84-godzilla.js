@@ -361,6 +361,7 @@ function gzDraw(c, x, y, a, o) {
   const Q = o.pl, s = c.gz || gzOf(Q), form = s === 'shin' ? (Q ? Q.gzForm || 1 : 3) : 0, fire = s === 'mv' && o.red, burn = s === 'm1' && Q && Q.gzBurn > 0;
   const dors = s === 'shin' && Q && Q.gzDorsal > 0, L = GZ_LOOK[s === 'shin' ? 's' + Math.min(3, form) : fire ? 'fire' : s], lit = dors ? 1 : o.lit || 0, t = o.t || 0, ca = Math.cos(a), sa = Math.sin(a), px = -sa, py = ca;
   const tail = s === 'shin' ? gzNoodle(x, y, a, t, Q, true) : kaijuTail(x, y, a, t, o.tailAim), crawl = form === 1, long = crawl ? 1.25 : 1, sh = GZ_SH[s];
+  if (s !== 'shin') kjGira(Q, tail, x, y);
   if (sh && sh.tk !== 1) for (const q of tail) { q.x = tail[0].x + (q.x - tail[0].x) * sh.tk; q.y = tail[0].y + (q.y - tail[0].y) * sh.tk; }   // Última: cola larga que barre
   // cola gruesa que se afina
   ctx.lineCap = 'round';

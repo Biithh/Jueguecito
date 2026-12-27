@@ -6,7 +6,7 @@ const H = {
   near(R) { return nearestEnemy(P.x, P.y, R || 450) || H.aim(R || 300); },
   nova(R, dmg, col, st, kn) {
     coneHit(R, TAU, dmg * P.wDmg, kn === undefined ? 60 : kn, true).forEach(e => { if (st) stun(e, st); });
-    rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: col }); rings.push({ x: P.x, y: P.y, r: 0, max: R * 0.7, t: 0, life: 0.35, color: '#fff' });
+    rings.push({ x: P.x, y: P.y, r: 0, max: R, t: 0, life: 0.45, color: col });
     burst(P.x, P.y, col, 16, 260, 4); game.shake = Math.max(game.shake, 6); sfx('boom');
   },
   boom(p, R, dmg, col) { explosionAt(p.x, p.y, dmg * P.wDmg, R, col); game.shake = Math.max(game.shake, 7); },
@@ -205,7 +205,7 @@ const EVO = {
   garras: { sec: ['Lanzamiento rápido', 7, 'Te lanzan como una bala hacia donde apuntas arrastrando a quien pillas.', () => H.charge(420, 90, '#cbd5e1', { sp: 800 })],
     ab: ['Factor curativo', 'La embestida te cura un 20 %.', () => H.heal(0.2)],
     ult: ['Berserker', 'El frenesí te da además velocidad y cadencia 8 s.', () => { H.buff('Spd', 8); H.buff('Rate', 8); }] },
-  rayo: { sec: ['Derrape', 5, 'Un derrape que golpea a todos alrededor.', () => { H.nova(140, 60, '#ef4444', 0.4); rfx({ k: 'derrape', x: P.x, y: P.y, q: P, a: P.angle, life: 1.5 }); }],
+  rayo: { sec: ['Derrape', 5, 'Un derrape que golpea a todos alrededor.', () => { H.nova(140, 60, '#efe6da', 0.4); rfx({ k: 'derrape', x: P.x, y: P.y, q: P, a: P.angle, life: 1.5 }); }],
     ab: ['¡Kachow!', 'El turbo empieza con un ¡Kachow! que deja quietos a los cercanos.', () => { H.stun(200, 1, '#fde047'); H.say('¡KACHOW!', '#fde047'); }],
     ult: ['Pista de fuego', 'Con la velocidad de campeón dejas fuego a tu alrededor 6 s.', () => H.zone(P, 150, 60, 6, '#f97316', 0, true)] },
   esponja: { sec: ['Pompa gigante', 6, 'Una pompa enorme que va despacio y aplasta todo.', () => H.volley(1, 120, '#bae6fd', 'bubble', 0, 400, { r: 24, hitsLeft: 99 })],

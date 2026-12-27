@@ -79,13 +79,13 @@ arrendajo K U MW
 mapache AX K MA
 omni H C SO
 garras I K IX
-rayo K B KU
+rayo K K KU
 esponja X R RN
 verde E K WE
 furia L U LK
 sonrisa Y D O
 aura V U VU
-tusk O N QN
+tusk Q N QN
 gyro N H UN
 blaster K A KP
 proyector P Z ZT

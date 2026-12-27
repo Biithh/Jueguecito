@@ -141,6 +141,11 @@ function kjBeamFx(Q, b, cx, cy, w, fade, pal) {   // encima del rayo: espiral, d
 }
 
 // ---------------------------------------------------------------- 3) COLETAZO: la cola barre 360° alrededor
+function kjGira(Q, tail, x, y) {   // durante el coletazo la cola de verdad se estira, da la vuelta entera y la punta llega la última
+  if (!Q || Q.kjTail === undefined) return; const dt = game.t - Q.kjTail; if (!(dt >= 0 && dt < 0.62)) return;
+  const p = rkOut(Math.min(1, dt / 0.42)), est = 1 + 0.5 * Math.sin(Math.PI * Math.min(1, dt / 0.62)), n = tail.length - 1, vel = Math.sin(Math.PI * Math.min(1, dt / 0.5));
+  tail.forEach((q, i) => { const u = i / n, a = p * TAU - 0.75 * u * vel, dx = (q.x - x) * est, dy = (q.y - y) * est, c = Math.cos(a), s = Math.sin(a); q.x = x + dx * c - dy * s; q.y = y + dx * s + dy * c; });
+}
 function drawTailSweep(Q, cx, cy) {
   const dt = game.t - Q.kjTail; if (!(dt >= 0 && dt < 0.55)) return;
   const g = ctx, x = Q.x - cx, y = Q.y - cy, R = 150, p = rkOut(Math.min(1, dt / 0.38)), a0 = (Q._kjTailA !== undefined ? Q._kjTailA : Q.angle + Math.PI), cur = a0 + p * TAU, fade = dt < 0.38 ? 1 : 1 - (dt - 0.38) / 0.17;
@@ -153,17 +158,8 @@ function drawTailSweep(Q, cx, cy) {
   }
   // estela del barrido (abanico) y la cola gigante
   g.globalCompositeOperation = 'lighter';
-  const tr = 1.9 * fade; g.globalAlpha = 0.75 * fade;
-  const gr = g.createRadialGradient(x, y, 20, x, y, R); gr.addColorStop(0, `rgba(${KJ_BLUE},0)`); gr.addColorStop(0.7, `rgba(${KJ_BLUE},.25)`); gr.addColorStop(1, `rgba(${KJ_ICE},.55)`);
-  g.fillStyle = gr; g.beginPath(); g.moveTo(x, y); g.arc(x, y, R, cur - tr, cur); g.closePath(); g.fill();
+  for (let k = 0; k < 3; k++) efArco(g, x, y, R * (1 - k * 0.2), 0.1 + p * 0.5, k ? '#8fe9ff' : '#3aa8ff', (0.85 - k * 0.2) * fade, cur - 0.75, 1.5);   // estela del barrido; la cola que gira es la suya (kjGira, en el dibujo del personaje)
   g.globalCompositeOperation = 'source-over';
-  if (dt < 0.5) {
-    const body = Q.c.body || '#475569'; g.lineCap = 'round';
-    for (let i = 0; i < 10; i++) { const q0 = i / 10, q1 = (i + 1) / 10, b0 = cur - 0.25 * q0, b1 = cur - 0.25 * q1, r0 = 18 + (R - 18) * q0, r1 = 18 + (R - 18) * q1;
-      g.globalAlpha = fade; g.strokeStyle = '#0b0b0f'; g.lineWidth = 28 - q0 * 21 + 4; efPua(g, x + Math.cos(b0) * r0, y + Math.sin(b0) * r0, x + Math.cos(b1) * r1, y + Math.sin(b1) * r1);
-      g.strokeStyle = body; g.lineWidth = 28 - q0 * 21; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.18)'; g.lineWidth = (28 - q0 * 21) * 0.35; g.stroke(); }
-    for (let i = 1; i < 8; i++) { const q = i / 9, b = cur - 0.25 * q, r = 18 + (R - 18) * q, s = 9 - q * 6; g.save(); g.translate(x + Math.cos(b) * r, y + Math.sin(b) * r); g.rotate(b + Math.PI / 2); g.fillStyle = '#94a3b8'; g.strokeStyle = '#0b0b0f'; g.lineWidth = 1; g.beginPath(); g.moveTo(s * 1.3, 0); g.lineTo(0, -s); g.lineTo(-s * 0.9, 0); g.lineTo(0, s); g.closePath(); g.fill(); g.stroke(); g.restore(); }
-  }
   g.globalAlpha = 1;
 }
 

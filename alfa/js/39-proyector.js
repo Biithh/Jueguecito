@@ -73,7 +73,6 @@ function drawPjBig(z, cx, cy) {
   if (endT < 0.15 && z._pj === 1) { z._pj = 2; pjShards(z.x, z.y, 18); rkGlow(z.x, z.y, R, 0.25, '255,255,255'); }
   if (endT < 0.12) return;
   const drop = Math.min(1, t / 0.18), zf = (1 - drop) * 140, rot = (1 - drop) * 0.6 + Math.sin(t * 2) * 0.02;
-  ctx.globalAlpha = 0.35 * drop; ctx.fillStyle = '#000'; ctx.fillRect(x - R * 0.8 + 8, y - R * 0.9 + 10, R * 1.6, R * 1.8); ctx.globalAlpha = 1;
   pjPanel(ctx, x, y - zf, R * 1.6, R * 1.8, rot, Math.min(1, endT / 0.3), endT < 0.6 ? 4 : 0);
 }
 

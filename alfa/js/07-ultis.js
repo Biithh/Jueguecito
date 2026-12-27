@@ -406,7 +406,7 @@ function useUlt() {
   } else if (id === 'hechicero') {
     for (const e of enemies) if (!e.dead) e.slow = Math.max(e.slow, 8);
     P.fury = Math.max(P.fury, 8); P.timeStop = 8;
-    rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH), t: 0, life: 1, color: '#e879f9' });
+    rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH), t: 0, life: 1, color: '#4ade80' });
   } else if (id === 'mercenario') {
     heal(P.maxHp); P.fury = Math.max(P.fury, 6); rfx({ k: 'recompone', x: P.x, y: P.y, q: P, life: 1.15, a: rand(0, TAU) });
   } else if (id === 'espadachin') {
@@ -452,7 +452,7 @@ function lightningAt(x, y, base) {
     pts.push({ x: i === steps ? x : px + (x - px) * f + rand(-22, 22), y: py + (y - py) * f });
   }
   bolts.push({ pts, t: 0, life: 0.22 });
-  rings.push({ x, y, r: 0, max: 120, t: 0, life: 0.25, color: '#93c5fd' });
+  rings.push({ x, y, r: 0, max: 120, t: 0, life: 0.25, color: '#93c5fd', _pj: 'tronador' });   // donde cae un rayo, arcos eléctricos
   if (P && P.c && P.c.id === 'tronador') tdStrike(x, y);   // los rayos de Thor caen con más fuerza (82-thor.js)
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (120 + e.r) * (120 + e.r)) damageEnemy(e, base * 1.5);

@@ -71,7 +71,7 @@ function drawHechiceroGround(cx, cy) {
   for (const Q of players) {
     if (Q.c.id !== 'hechicero' && !(Q.timeStop > 0)) continue;
     const on = Q.timeStop > 0 && !Q.dead;
-    if (on && !Q._hcT) { Q._hcT = game.t; rkRing(Q.x, Q.y, 20, Math.max(VW, VH), 1.1, 10, HC_GREEN, 0); rkGlow(Q.x, Q.y, 300, 0.5, HC_GREEN); game.shake = Math.max(game.shake, 8); }
+    if (on && !Q._hcT) { Q._hcT = game.t; rkGlow(Q.x, Q.y, 300, 0.5, HC_GREEN); game.shake = Math.max(game.shake, 8); }
     if (!on && Q._hcT) { Q._hcT = 0; rkRing(Q.x, Q.y, Math.max(VW, VH) * 0.6, 20, 0.6, 6, HC_GREEN, 0); rkGlow(Q.x, Q.y, 160, 0.3, HC_GREEN); }
     if (on) { const age = game.t - Q._hcT, k = Math.min(1, age * 3, Q.timeStop * 1.5); hcEye(Q.x - cx, Q.y - cy, 150 * rkBack(Math.min(1, age / 0.5)), age, 0.55 * k); }
   }

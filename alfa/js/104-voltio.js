@@ -428,8 +428,7 @@ function drawVlAir(cx, cy) {
     } else if (k === 'vlsuck') {   // rayos de energía que se meten en él al empezar la megacarga
       const Q = o.Q, tx = (Q ? Q.x : o.tx) - cx, ty = (Q ? Q.y : o.ty) - cy, p = f * f, hx = x + (tx - x) * p, hy = y + (ty - y) * p, tl = x + (tx - x) * Math.max(0, p - 0.35), tly = y + (ty - y) * Math.max(0, p - 0.35);
       g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, f * 5);
-      g.strokeStyle = `rgba(${o.rgb},.85)`; g.lineWidth = 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(tl, tly); g.lineTo(hx, hy); g.stroke();
-      g.strokeStyle = '#ffffff'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(tl, tly); g.lineTo(hx, hy); g.stroke();
+      g.fillStyle = `rgba(${o.rgb},.85)`; efPuaR(g, tl + (tl - hx) * 0.35, tly + (tly - hy) * 0.35, hx, hy, 3.4); g.fillStyle = '#ffffff'; efPuaR(g, tl, tly, hx, hy, 1.3); g.drawImage(rkGlowSpr(o.rgb), hx - 11, hy - 11, 22, 22); g.fillStyle = '#fff'; g.beginPath(); g.arc(hx, hy, 2.4, 0, TAU); g.fill();   // cometa: la cabeza por delante y la cola en punta
       g.drawImage(rkGlowSpr(o.rgb), hx - 9, hy - 9, 18, 18); g.restore();
     } else if (k === 'vlseg') {   // muescas de la barra que salen volando al acabar
       g.save(); g.translate(x, y); g.rotate(o.a + o.w * o.t); g.globalAlpha = Math.min(1, (1 - f) * 2);
