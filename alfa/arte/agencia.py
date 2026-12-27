@@ -716,6 +716,34 @@ def oe_vida():   # lo que hace pueblo: aceras de tabla, trastiendas, letreros co
 AR = ['#d8b27a', '#c9a066', '#e4c492', '#bd935a']
 SEG = [([(690, 800), (560, 830), (400, 800), (300, 760)], 30), ([(910, 1250), (1040, 1230), (1140, 1130), (1240, 1100)], 30), ([(690, 1240), (590, 1230), (520, 1210)], 26), ([(910, 560), (1040, 600), (1180, 660), (1330, 650)], 30), ([(1330, 650), (1480, 760), (1500, 940), (1440, 1060)], 26), ([(560, 1390), (640, 1330), (690, 1300)], 22)]
 CEG = unary_union([suave(LineString(q)).buffer(w) for q, w in SEG]); EXC = (1255, 800, 300, 176)   # senderos pisados y la cata de los arqueólogos
+def oe_polvo():   # lo que pasa en mitad de la calle: pasarelas de tablones sobre el barro, el charco del pozo, la partida de herraduras y lo que se cae de los carros
+    seed(5601); wd = wood(); so = soil(); hi = metal(); TB = ['#a58055', '#94713f', '#b28d5e', '#8a683f']; g_ = lambda x, y: float(gz(x, y))
+    for x0, x1, yc, f in ((374, 1226, 212, .7), (374, 1226, 1376, 2.1)):
+        ye = lambda x: yc+13*math.sin(x*.0068+f)
+        for d in (-23, 23): L = LineString([(x, ye(x)+d) for x in range(x0, x1, 24)]); drape(L.buffer(4.6), M.hf, 1.1, '#6d4a2c', wd, 12)   # largueros medio hundidos
+        x = x0; n = 0
+        while x < x1:
+            w = RNG.uniform(14.5, 18.5); y = ye(x); n += 1; k = RNG.random(); r = .0885*math.cos(x*.0068+f)+RNG.gauss(0, .022); l = RNG.uniform(62, 72)
+            if n in (17, 31): x += w+2.4; continue   # las que faltan
+            if n in (18, 38): B(wd).add(tr(cbox(w, l*.5, 3.4, .9), x+w/2, y-l*.24, g_(x, y)+1.4, rot=r+.09), pick(TB, .05)); B(wd).add(tr(cbox(w*.9, l*.34, 3, .9), x+w/2+3, y+l*.36, g_(x, y)+.2, rot=r-.35), pick(TB, .05))   # partidas
+            else:
+                B(wd).add(tr(cbox(w, l, 3.6, 1), x+w/2, y+RNG.uniform(-3, 3), g_(x, y)+1.8+RNG.uniform(-.5, .5), rot=r), pick(TB, .06))
+                for d in (-23, 23): B(hi, True).add(tr(ball(1.1, 6), x+w/2+RNG.uniform(-2, 2), y+d, g_(x, y)+5.3), '#4a4038')
+            if k < .3: a = x+w/2+RNG.uniform(-6, 6); drape(irreg(affinity.scale(circle(a, y+RNG.uniform(-22, 22), RNG.uniform(7, 14)), 1.3, .7), -3, 3, n+int(yc), 9, 3), lambda X, Y: M.hf(X, Y)+5.5, .25, '#b98a58', so, 6)   # barro que dejan las botas
+            x += w+2.4
+    P = irreg(unary_union([affinity.scale(circle(728, 512, 40), 1.25, .7), affinity.scale(circle(690, 540, 26), 1.3, .7)]), -4, 6, 91, 18, 6); drape(P.buffer(17), M.hf, .5, '#8f623c', so, 8); drape(P.buffer(8), M.hf, .7, '#75492b', so, 8)   # el agua que rebosa del pozo
+    pool(P, max(g_(728, 512), g_(690, 540))+1.1, water('charcopozo', '#4a4634', '#8f7a54', '#e8d8b4', scale=3, wave=.12), 16, 4); poza(P.buffer(-4), 'agua')
+    for q in range(9):   # huellas de cascos que van a beber
+        t = q/8; x, y = 560+t*112, 640-t*82+(9 if q % 2 else -9); a = math.atan2(-82, 112); H = LineString([pol(a+b, 7.4, x, y) for b in np.linspace(-2.45, 2.45, 13)]).buffer(2); drape(H, M.hf, .55, '#8f5f3a', so, 5)
+    hx, hy = 852, 1226   # partida de herraduras: dos cuadros de arena con su estaca
+    drape(sbox(hx-86, hy-15, hx+86, hy+15), M.hf, .4, '#c99a66', so, 12)
+    for s in (-1, 1):
+        x = hx+s*70; z = g_(x, hy); B(so).add(tr(cbox(50, 50, 2, .5), x, hy, z), '#e2c48e'); [B(wd).add(tr(cbox(*(q), 6, 1.2), x+a, hy+b, z), '#7a5230') for q, a, b in (((60, 6), 0, -28), ((60, 6), 0, 28), ((6, 50), -27, 0), ((6, 50), 27, 0))]; B(hi, True).add(tube([(x, hy, z), (x+2, hy, z+15)], 2.2, 10), '#6a625c')
+        for k in range(4 if s > 0 else 3): a, b, r = (RNG.uniform(-17, 17), RNG.uniform(-17, 17), RNG.uniform(0, TAU)) if k else (0, 0, .6); B(hi, True).add(tube(cur([(*pol(r+u, 7.6, x+a, hy+b), z+3.2+k*.3) for u in np.linspace(-2.4, 2.4, 9)]), 1.7, 7), pick(['#5a5450', '#6f6862', '#4a4644']))
+    RA = lambda x, y, n, sx, sy: [drape(affinity.rotate(sbox(a-RNG.uniform(6, 12), b-.8, a+8, b+.8), RNG.uniform(0, 180)), M.hf, .8, c, leaf(), 12) for a, b, c in [(RNG.gauss(x, sx), RNG.gauss(y, sy), RNG.choice(['#e0b84e', '#c99a34', '#f0d070'])) for _ in range(n)]]
+    RA(640, 250, 40, 34, 22); RA(585, 410, 34, 26, 24)   # paja que se cae del carro
+    for x, y, c in ((938, 1262, '#d8402f'), (956, 1290, '#8ab83a'), (1040, 1296, '#d8402f'), (926, 1300, '#e8573a')): B(gloss(), True).add(tr(ball(6.2, 14), x, y, g_(x, y)+3.4), c); B(wd, True).add(tube([(x, y, g_(x, y)+9), (x+1.5, y-1, g_(x, y)+13)], .8, 5), '#5a3a20')   # y la fruta del otro
+    for x, y, r in ((880, 118, .3), (1064, 424, -.4), (706, 1480, .8)): z = g_(x, y); B(cloth()).add(tr(cbox(24, 31, .8, .2), x, y, z+1, rot=r), '#ecdcb4'); K = lambda a, b, w, d, c: B(cloth()).add(tr(tr(cbox(w, d, .5, .1), a, b, 0), x, y, z+1.8, rot=r), c); K(0, -10.5, 18, 3, '#8a3a24'); K(0, -1, 12, 11, '#c9b184'); K(0, 9, 16, 1.6, '#6a4a30'); K(0, 12.4, 10, 1.4, '#6a4a30')   # carteles que se llevó el viento
 def eg_suelo():
     cer = unary_union([CEG, sbox(680, 40, 920, 1390), sbox(EXC[0]-EXC[2]/2, EXC[1]-EXC[3]/2, EXC[0]+EXC[2]/2, EXC[1]+EXC[3]/2), sbox(1180, 1190, 1440, 1430), circle(C, C, 245)])
     def cf(X, Y, Z):
@@ -945,17 +973,16 @@ def hi_mamut(x, y, r):   # mamut atrapado en un bloque de hielo
     grupo(en, x, y, gz(x, y)-4, r); solcaja(x, y, 290, 140, r, 0)
 def hi_todo():
     L = irreg(shapely.affinity.scale(circle(330, 1190, 190), 1.2, .9), -18, 20, 7); slab(L, -4, .8, '#a9d6ea', hielo_(), .3)
-    for q, c in ((-20, '#8cc4e0'), (-44, '#6eaed4'), (-72, '#5598c6'), (-104, '#4484b6')): slab(irreg(L.buffer(q), -13, 13, 40-q, 30, 5), .4, .8-q*.006, c, hielo_(), .1)   # hielo cada vez más hondo
+    slab(irreg(L.buffer(-3), 0, 1, 40, 30, 5), .3, 1.3, '#6fb3dc', hielo_lago('glacial', '#0f4a72', '#6cbde2', '#eef7ff'), .1)   # placa de hielo: fondo que se adivina, fracturas con su lámina, burbujas y nieve barrida
     for k in range(7):   # peces quietos bajo el hielo
-        x, y = dispersa(L.buffer(-62), 1, 1, 300+k)[0]; a = RNG.uniform(0, TAU); s = RNG.uniform(.6, 1.05); P = lambda Q: Polygon([rot2(x, y, a, u*s, v*s) for u, v in Q]); slab(unary_union([P([(math.cos(b)*20, math.sin(b)*6.4) for b in np.linspace(0, TAU, 26)]), P([(-16, 0), (-30, -8), (-26, 0), (-30, 8)]), P([(4, 0), (-6, -11), (-8, 0), (-6, 11)])]), .8, 1.52, '#2f6c9c', hielo_(), .05)
+        x, y = dispersa(L.buffer(-62), 1, 1, 300+k)[0]; a = RNG.uniform(0, TAU); s = RNG.uniform(.6, 1.05); P = lambda Q: Polygon([rot2(x, y, a, u*s, v*s) for u, v in Q]); slab(unary_union([P([(math.cos(b)*20, math.sin(b)*6.4) for b in np.linspace(0, TAU, 26)]), P([(-16, 0), (-30, -8), (-26, 0), (-30, 8)]), P([(4, 0), (-6, -11), (-8, 0), (-6, 11)])]), 1.2, 1.6, '#1c5a86', hielo_(), .02)
     ventisquero(L.buffer(2), 9, 34, 0, 430)   # nieve amontonada en la orilla, con témpanos levantados y cordones
     for t_ in (90, 300, 380, 640, 700, 1010): p = L.exterior.interpolate(t_); B(NV(), True).add(tr((ball(1, 14)[0]*np.array([RNG.uniform(16, 34), RNG.uniform(7, 12), RNG.uniform(4, 7)]), ball(1, 14)[1]), p.x+RNG.uniform(-4, 4), p.y+RNG.uniform(-4, 4), 4, rot=math.atan2((p.y-1190)*1.7, p.x-330)+math.pi/2), '#f4f9ff')
     for b in (.35, .62, .9, 2.5, 2.85, 4.2, 4.5): p = pol(b, 1); q = L.exterior.interpolate(L.exterior.project(Point(330+p[0]*400, 1190+p[1]*400))); B(hielo_()).add(tr(tr(prism(irreg(Polygon([(-24, -13), (18, -17), (27, 9), (-15, 15)]), -4, 4, int(b*90), 12, 2), 0, 7, 1.4), tilt=('Y', .34)), q.x-p[0]*14, q.y-p[1]*14, 6, rot=b), pick(['#9ccdea', '#7db8e0', '#b8def2'], .04))
-    for k in range(9):   # grietas blancas ramificadas y burbujas atrapadas
+    for k in range(9):   # (las grietas las trae ya el hielo: esto solo gasta el azar de antes)
         p = dispersa(L.buffer(-26), 1, 1, 500+k*7)[0]; a = RNG.uniform(0, TAU); g = []
         for s in range(3): b = a+s*TAU/3+RNG.uniform(-.4, .4); Q = [p]; [Q.append((Q[-1][0]+math.cos(b+RNG.uniform(-.5, .5))*20, Q[-1][1]+math.sin(b+RNG.uniform(-.5, .5))*20)) for _ in range(RNG.randint(2, 5))]; g.append(LineString(Q).buffer(.95))
-        slab(unary_union(g).intersection(L.buffer(-8)), 1, 2.1, '#eaf8ff', hielo_(), .1)
-    for x, y in dispersa(L.buffer(-14), 90, 16, 77): slab(circle(x, y, RNG.uniform(1.4, 4.4), 12), 1, 1.75, '#d4effa', hielo_(), .1)
+    [RNG.uniform(1.4, 4.4) for _ in dispersa(L.buffer(-14), 90, 16, 77)]   # (gasta el mismo azar que las burbujas de antes)
     for x, y in ((280, 1150), (400, 1250)): H = irreg(circle(x, y, 24), -3, 4, int(x)); pool(H, 2.6, water('hoyo', '#062a44', '#1f6a8a', '#bfeaf8'), 26, 4); [B(NV(), True).add(tr((ball(1, 10)[0]*np.array([RNG.uniform(6, 11), RNG.uniform(4, 6), 3]), ball(1, 10)[1]), *pol(k*.52, 29+RNG.uniform(-2, 4), x, y), 2.4, rot=k*.52+math.pi/2), '#e4eef8') for k in range(12)]; DATA['agua'].append([x, y, 17]); B(wood(), True).add(tr(cyl(9, 13, 12, 1), x+44, y+14, 1), '#8a5a34'); sol(x+44, y+14, 10); B(wood(), True).add(tube([(x+40, y+10, 12), (x+6, y, 26)], 1.2, 5), '#5c3a20')
     hi_mamut(1290, 330, .3)
     slab(irreg(circle(1180, 1200, 128), -8, 10, 6), -2, 1.2, '#c9d6e6', NV(), .8); fogata(1180, 1200, 24); atenua(1, .3); [iglu(*pol(a, 210, 1180, 1200), r, a+math.pi) for a, r in ((-.5, 74), (.75, 82), (2.2, 70))]
@@ -1189,7 +1216,7 @@ EPOCAS = {
     'vikinga': (lambda X, Y: onda(10, .004, 54)(X, Y)+9*nevado(X, Y), dict(sun=2.9, elev=40, warm=(1, .86, .72), sky=(.52, .64, .9)), [vi_reloj, vi_todo, vi_fragua, vi_suelo]),
     'medieval': (None, dict(), [me_reloj, me_muralla, me_todo, me_suelo, me_vida]),
     'futuro': (None, dict(sun=1.05, elev=56, warm=(.8, .86, 1), sky=(.4, .5, .9), skyk=.5, soft=6), [fu_reloj, fu_suelo, fu_todo, fu_vida]),
-    'oeste': (onda(7, .005, 64), dict(sun=3.5, elev=42, warm=(1, .82, .6)), [oe_reloj, oe_rodadas, oe_todo, oe_vida, oe_suelo]),
+    'oeste': (onda(7, .005, 64), dict(sun=3.5, elev=42, warm=(1, .82, .6)), [oe_reloj, oe_rodadas, oe_todo, oe_vida, oe_suelo, oe_polvo]),
     'egipto': (onda(8, .005, 74), dict(sun=3.5, elev=46, warm=(1, .86, .66)), [eg_reloj, eg_todo, eg_vida, eg_suelo]),
     'hielo': (hf_hielo, dict(sun=2.5, elev=36, warm=(1, .84, .68), sky=(.46, .6, .95), skyk=.78), [hi_reloj, hi_todo, hi_vida, hi_suelo]),
     'destruccion': (hf_fin, dict(sun=2.9, elev=36, warm=(1, .72, .5), sky=(.62, .5, .54), skyk=.85, soft=4), [de_reloj, de_todo, de_barrio, de_grava, de_suelo, de_brocal]),
