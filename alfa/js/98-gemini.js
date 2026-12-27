@@ -196,8 +196,8 @@ aiReg('gn', {
     } else if (k === 'gnprompt') {   // cajita de «prompt» sobre Gemini
       const Q = o.o, px = (Q ? Q.x - o.x : 0) + x, py = (Q ? Q.y - o.y : 0) + y + 46, sc = rkBack(Math.min(1, f * 5)), al = f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, txt = 'Un plátano que explota'.slice(0, Math.ceil(f * 40));
       g.save(); g.translate(px, py); g.scale(sc, sc); g.globalAlpha = al; g.font = '700 10px Segoe UI, sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle';
-      g.fillStyle = '#0b1020'; aiRR(g, -64, -10, 128, 20, 10); g.fill(); g.strokeStyle = gnGrad(g, 0, 0, 64); g.lineWidth = 1.6; g.stroke();
-      gnStar(g, -54, 0, 5, 0); g.fillStyle = gnGrad(g, -54, 0, 5); g.fill(); g.fillStyle = '#e2e8f0'; g.fillText(txt, -45, 0.5); g.textBaseline = 'alphabetic'; g.restore();
+      g.fillStyle = '#0b1020'; aiRR(g, -72, -11, 144, 22, 11); g.fill(); g.strokeStyle = gnGrad(g, 0, 0, 72); g.lineWidth = 1.6; g.stroke();
+      gnStar(g, -60, 0, 5, 0); g.fillStyle = gnGrad(g, -60, 0, 5); g.fill(); g.fillStyle = '#e2e8f0'; g.fillText(txt, -51, 0.5); g.textBaseline = 'alphabetic'; g.restore();
     } else if (k === 'gnbig') {   // el destello gigante en el centro de la constelación
       const R = 60 + rkOut(f) * 180; for (let i = 0; i < 4; i++) { gnStar(g, x, y, R * (1 - i * 0.17), f * 0.5); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (i ? 0.45 : 1) * (1 - f) ** 1.5; g.strokeStyle = ['#8fb4ff', '#b79bff', '#f0a3c8', '#ffffff'][i]; g.lineWidth = (7 - i * 1.5) * (1 - f) + 0.6; g.stroke(); } if (f < 0.5) gnGema(g, x, y, R * 0.42 * (1 - f), f * 1.4, 1 - f * 2);
     }
