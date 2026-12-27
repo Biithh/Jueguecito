@@ -2,6 +2,7 @@
 (js/146-fotos.js). Isla de mando en el centro, foso de energía con cuatro puentes y ocho sectores: hangar, lanzadera, reactor, invernadero, gran cañón, cantina, taller y sala de cartas.
 Diseño propio. python estrella.py salida.png [escala] [muestras] [caja] · … piezas · … planeta"""
 from mapa import *
+from naval import *
 import gente as ge
 mundo(3200, lambda X, Y: np.zeros(np.shape(X))); M.sol = dict(sun=2.3, elev=42, az=-130, warm=(1, .93, .84), sky=(.42, .52, .86), skyk=.62, soft=2.2)
 C = 1600; CIAN, NAR, ROJ = '#5ae6ff', '#ff9a3a', '#ff4a4a'; NEG = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -16,6 +17,7 @@ def pint(): return mat('pintura', .38, noise=.08, nscale=5, ao=.55, coat=.4)
 def el(x, y, z, a, b, c, col, m=None, rot=0): B(m or pint(), True).add(tr((ball(1, 24)[0]*np.array([a, b, c]), ball(1, 24)[1]), x, y, z, rot=rot), col)
 def neon(P_, c=CIAN, r=2.4, e=5, z=1): B(glow(e), True).add(tube([(*p, z) for p in P_], r, 6), c)
 def neonr(reg, c=CIAN, w=4, e=4, z=0): slab(reg.difference(reg.buffer(-w)), z, z+1.6, c, glow(e), .2)
+REJ_, TUB_ = [], []
 def placas(reg, t, cols, m=None, z=0):   # chapas de tamaños distintos, con junta, remaches y alguna rejilla
     shapely.prepare(reg); x0, y0, x1, y1 = reg.bounds; ya = set()
     for i in range(int(x0//t), int(x1//t)+1):
@@ -23,9 +25,9 @@ def placas(reg, t, cols, m=None, z=0):   # chapas de tamaños distintos, con jun
             if (i, j) in ya: continue
             w, d = RNG.choice([(1, 1), (1, 1), (2, 1), (1, 2), (2, 2)]); w = w if all((i+a, j+b) not in ya for a in range(w) for b in range(d)) else 1; d = d if all((i+a, j+b) not in ya for a in range(w) for b in range(d)) else 1; ya |= {(i+a, j+b) for a in range(w) for b in range(d)}
             q = sbox(i*t+1.2, j*t+1.2, (i+w)*t-1.2, (j+d)*t-1.2); ent = reg.contains(q); q = q if ent else q.intersection(reg); c = pick(cols, .05); h = z+RNG.uniform(-.6, .6)
-            for p in polys(q): p.area > 40 and B(m or acero()).add(prism(p, z-12, h, 1.6), c)
+            for p in polys(q): p.area > 40 and B(m or chapa()).add(prism(p, z-12, h, 1.6), c)
             if ent and RNG.random() < .3: [B(metal(), True).add(tr(cyl(1.7, 1, 8, .3), a, b, h), '#3a4250') for a in (i*t+8, (i+w)*t-8) for b in (j*t+8, (j+d)*t-8)]
-            if ent and RNG.random() < .06: x, y = (i+w/2)*t, (j+d/2)*t; B(soil()).add(tr(cbox(44, 44, .8, .2), x, y, h), '#10141c'); [B(metal()).add(tr(cbox(44, 3, 2, .4), x, y-18+k*7.2, h+.6), '#6c788a') for k in range(6)]
+            if ent and RNG.random() < .06: x, y = (i+w/2)*t, (j+d/2)*t; REJ_.append((x, y)); B(soil()).add(tr(cbox(44, 44, .8, .2), x, y, h), '#10141c'); [B(metal()).add(tr(cbox(44, 3, 2, .4), x, y-18+k*7.2, h+.6), '#6c788a') for k in range(6)]
 def cubierta():
     slab(CUB.difference(FOSO).difference(unary_union(VEN)), -60, -12, '#20252f', acero(), 2); isla = circle(C, C, 540, 160); aro = circle(C, C, 900, 160).difference(circle(C, C, 690, 160)); rest = PISO.difference(circle(C, C, 900, 160)); shapely.prepare(rest)
     placas(PISO.intersection(isla), 62, BLA); placas(PISO.intersection(aro.union(PUE.intersection(circle(C, C, 692))).difference(isla)), 58, OSC); SUE = [['#6f8d9a', '#7e9ba8', '#62808d', '#8aa6b2'], ['#93b0a0', '#a3bfae', '#86a393', '#b0cabb'], ['#a0937e', '#aea18b', '#928570', '#b9ad98'], ['#b0927c', '#bda089', '#a3856f', '#c7ab95'], ['#7b89b0', '#8896bb', '#6e7ca2', '#96a3c6'], ['#a19c8a', '#aea997', '#938e7d', '#bbb6a4'], BLA, AC]   # cada sector, con su chapa: reactor, jardín, cañón, cantina, cartas, hangar, puente y lanzadera
@@ -52,11 +54,9 @@ def cubierta():
     for k in range(8): a = k*TAU/8; x, y = pol(C, C, a, 944); d = ((math.degrees(a)+90) % 360); f = d > 95 and d < 265; words(names[k], x, y, 33, .6, 1, '#ffd98a', NEG, emit=.5); [slab(circle(*pol(x, y, q, 88 if q in (0, math.pi) else 0), 7), 0, 1.4, NAR, glow(2), .2) for q in (0, math.pi)]
 def solmasa_borde():
     n0 = len(DATA['sol']); [solmasa(p, 26) for p in polys(FOSO.buffer(6))]; fuera = sbox(0, 0, 3200, 3200).difference(CUB.buffer(-14)); [solmasa(p, 34) for p in polys(fuera)]; DATA['agua'] += DATA['sol'][n0:]; del DATA['sol'][n0:]
-def consola(x, y, a, w=92, c=CIAN):
-    def en(): B(pint()).add(tr(cbox(34, w, 30, 5), 0, 0), '#c4ccd8'); inclina_y(w, c); [B(glow(3), True).add(tr(cyl(2.4, 1.4, 10, .3), 9, -w/2+10+k*8, 34), pick([ROJ, NAR, '#6aff8a', CIAN])) for k in range(int((w-14)/8))]
-    grupo(en, x, y, 0, a); solcaja(x, y, 36, w+2, a); luz(*pol(x, y, a, 26), 100, '90,220,255', .08)
-def inclina_y(w, c): B(pint()).add(tr(cbox(22, w-8, 5, 1.4), -7, 0, 30), '#39424f'); B(glow(1.3)).add(tr(cbox(17, w-16, 1, .2), -7, 0, 35), mix(c, '#0a2038', .62)); [B(glow(4)).add(tr(cbox(RNG.uniform(4, 12), 2, .6, .1), -7+RNG.uniform(-3, 3), -w/2+16+k*7, 36), c) for k in range(int((w-26)/7))]
-def silla(x, y, a, c='#3a5a9a'): grupo(lambda: (B(metal(), True).add(tr(cyl(4, 14, 12, 1), 0, 0), '#6c788a'), B(pint()).add(tr(cbox(28, 28, 8, 4), 0, 0, 13), c), B(pint()).add(tr(cbox(8, 30, 28, 4), -14, 0, 14), mix(c, '#000000', .2))), x, y, 0, a); sol(x, y, 15)
+def consola(x, y, a, w=92, c=CIAN, casco='#c4ccd8', temas=None):   # el pupitre entero está en naval.py; aquí se gasta el mismo azar de antes para no mover lo demás
+    [pick([ROJ, NAR, '#6aff8a', CIAN]) for k in range(int((w-14)/8))]; [(RNG.uniform(4, 12), RNG.uniform(-3, 3)) for k in range(int((w-26)/7))]; R_ = random.Random(int(x*7+y*13+w)); grupo(lambda: puesto_(w, c, R_, casco, temas), x, y, 0, a); solcaja(*pol(x, y, a, -8), 50, w+2, a); luz(*pol(x, y, a, 26), 100, '90,220,255', .08)
+def silla(x, y, a, c='#3a5a9a'): grupo(lambda: butaca(c, random), x, y, 0, a); sol(x, y, 15)
 def bidon(x, y, c=NAR, r=20): B(pint(), True).add(tr(lathe([(r, 0), (r, 14), (r-2, 16), (r-2, 22), (r, 24), (r, 40), (r-4, 44)], 26), x, y), c); B(metal(), True).add(tr(cyl(r*.4, 4, 16, 1), x, y, 44), '#c8d0da'); B(glow(4), True).add(tr(torus(r*.68, 1.4, 26, 6), x, y, 44.6), CIAN); sol(x, y, r)
 def cajon(x, y, w=64, d=46, a=0, c='#5a7a9a', h=36): grupo(lambda: (B(pint()).add(tr(cbox(w, d, h, 4), 0, 0), c), B(pint()).add(tr(cbox(w-14, d-14, 3, 1), 0, 0, h), mix(c, '#ffffff', .2)), [B(metal()).add(tr(cbox(8, d+2, h+2, 1.4), q*w*.3, 0), '#39424f') for q in (-1, 1)], B(glow(4)).add(tr(cbox(10, 4, 1, .2), 0, d*.2, h+3), CIAN)), x, y, 0, a); solcaja(x, y, w, d, a)
 def mando():
@@ -79,10 +79,10 @@ def hangar():   # noroeste
     def carro(): B(pint()).add(tr(cbox(96, 50, 16, 4), 0, 0, 8), '#e8a83a'); B(pint()).add(tr(cbox(30, 44, 22, 5), 32, 0, 14), '#e8a83a'); B(gloss()).add(tr(cbox(16, 36, 3, 1), 34, 0, 36), '#1a3a5a'); [B(soil(), True).add(tr(tr(cyl(11, 9, 18, 2), tilt=('X', 1.57)), a, b*25+4, 11), '#1a1d24') for a in (-30, 32) for b in (-1, 1)]; [B(metal(), True).add(tube([(-34+k*14, -14, 28), (-34+k*14, 14, 28)], 5, 10), '#c8d0da') for k in range(4)]
     grupo(carro, 780, 960, 0, .8); solcaja(780, 960, 98, 54, .8)
 def puente():   # norte: ventanal panorámico y puestos de pilotaje
-    for k in range(7): x = 1330+k*90; B(acero()).add(tr(cbox(82, 26, 46, 4), x, 78), '#7c8898'); B(glow(.9)).add(tr(cbox(68, 15, 1.4, .3), x, 76, 46), '#1f6a9a'); B(glow(3)).add(tr(cbox(68, 2.4, 2, .3), x, 90, 46), CIAN)
+    for k in range(7): x = 1330+k*90; B(acero()).add(tr(cbox(82, 26, 46, 4), x, 78), '#7c8898'); ventanal(x, 74, 70, 20, 46.4, random.Random(k+3)); B(glow(3)).add(tr(cbox(68, 2.4, 2, .3), x, 90, 46), CIAN)
     wall(1286, 64, 630, 30); slab(rrect(1300, 150, 1900, 470, 40), 0, 10, '#8f9bab', acero(), 3); slab(rrect(1312, 162, 1888, 458, 34), 9, 12, '#39424f', acero(), 1); neonr(rrect(1306, 156, 1894, 464, 36), CIAN, 3, 4, 10)
     for k, x in enumerate((1420, 1600, 1780)): consola(x, 232, math.pi/2, 140, [CIAN, NAR, CIAN][k]); silla(x, 290, -math.pi/2, '#b8542a')
-    silla(1600, 400, -math.pi/2, '#e8b83a'); [B(pint()).add(tr(cbox(44, 14, 26, 4), 1600+s*32, 392, 12), '#c4ccd8') for s in (-1, 1)]; [consola(1600+s*230, 400, math.pi/2+s*1.2, 80, NAR) for s in (-1, 1)]
+    grupo(lambda: butaca('#d9a02e', random, True), 1600, 400, 14, -math.pi/2); sol(1600, 400, 15); [consola(1600+s*230, 400, math.pi/2+s*1.2, 80, NAR) for s in (-1, 1)]
     for s in (-1, 1): B(acero(), True).add(tr(lathe([(44, 0), (44, 12), (30, 20), (30, 26)], 40), 1600+s*380, 330), '#7c8898'); B(glow(3), True).add(tr(cyl(26, 3, 36, .5), 1600+s*380, 330, 26), CIAN); sol(1600+s*380, 330, 44); DATA.setdefault('holo', []).append([1600+s*380, 330])
 def lanzadera():   # noreste: nave de transporte grande con rampa
     X, Y, A = 2330, 870, 2.36; pista(X, Y, 292, 3, CIAN)
@@ -110,7 +110,7 @@ def jardin():   # sureste: invernadero hidropónico con un árbol en su burbuja
     for px, py in ((-24, 72), (96, -72), (-106, -100), (62, 104), (-150, 66)): B(acero(), True).add(tr(cyl(7, 8, 16, 1.6), x+px, y+py, 14), '#8f9bab'); B(glow(5), True).add(tr(ball(6, 14), x+px, y+py, 25), '#b8ffd0')
     for k in range(5):   # bancales con luz rosa
         bx, by = [(2140, 2420), (2140, 2510), (2140, 2600), (2420, 2800), (2560, 2800)][k]; B(pint()).add(tr(cbox(118, 56, 22, 5), bx, by), '#d6dce4'); [bush(bx-40+q*27, by, 15, 20, cols=[('#1f5a3a', '#2f8a4a', '#6ac05a', '#c8f080'), ('#5a1f3a', '#a8325a', '#e0608a', '#ffb0c8')][(k+q) % 2], leafs=4) for q in range(4)]; B(glow(4)).add(tr(cbox(110, 4, 3, .6), bx, by-24, 34), '#ff8af0'); solcaja(bx, by, 118, 56); luz(bx, by, 130, '255,140,240', .05)
-    for px, py in ((2760, 2290), (2300, 2790)): B(acero(), True).add(tr(cyl(42, 60, 36, 6), px, py), '#c4ccd8'); B(glow(1.4), True).add(tr(cyl(30, 2, 36, .5), px, py, 60), '#2f9ac8'); sol(px, py, 42)
+    [depositoagua(px, py, 46, random.Random(int(px))) for px, py in ((2760, 2290), (2300, 2790))]
 def canon():   # sur: el gran cañón de haz apunta al espacio
     x, y = 1600, 2790; [slab(circle(x, y, r, 90), a, b, c, acero(), 2) for r, a, b, c in ((200, 0, 12, '#7c8898'), (180, 11, 15, '#39424f'))]; B(acero(), True).add(tr(lathe([(140, 0), (139, 16), (133, 32), (122, 46), (106, 58), (86, 68), (62, 75), (34, 79), (.4, 80)], 96), x, y, 14), '#aeb8c6'); neonr(circle(x, y, 190, 90), ROJ, 4, 4, 13)
     for s in (-1, 1): B(acero(), True).add(tube([(x+s*40, y-60, 84), (x+s*40, y+120, 88), (x+s*40, y+300, 84)], 21, 20, 15), '#6c788a'); [B(acero(), True).add(tr(tr(torus(22, 5, 30, 8), tilt=('X', 1.57)), x+s*40, y+q, 87), '#e8a83a') for q in (40, 110, 180, 250)]; B(glow(5), True).add(tr(ball(12, 16), x+s*40, y+302, 84), ROJ); solcaja(x+s*40, y+210, 44, 190)
@@ -124,7 +124,7 @@ def cantina():   # suroeste: mesas, barra y literas
 def cartas():   # oeste: sala de cartas estelares
     x, y = 380, 1600; [slab(circle(x, y, r, 90), a, b, c, acero(), 2) for r, a, b, c in ((200, 0, 8, '#7c8898'), (188, 7, 10, '#1a2238'))]; [slab(circle(x, y, r, 80).difference(circle(x, y, r-2, 80)), 10, 11, '#3a6a9a', glow(1.4), .1) for r in (70, 118, 166)]; B(acero(), True).add(tr(lathe([(54, 0), (54, 14), (34, 22), (34, 30)], 40), x, y, 8), '#8f9bab'); B(glow(4), True).add(tr(cyl(29, 3, 36, .5), x, y, 37), CIAN); sol(x, y, 54); DATA.setdefault('holo', []).append([x, y]); luz(x, y, 330, '90,200,255', .1)
     for a in (-2.4, -1.57, 1.57, 2.4): consola(*pol(x, y, a, 262), a+math.pi, 120, CIAN)
-    [consola(118, 1600+q, 0, 150, NAR) for q in (-120, 60, 0)[:1]]; [cajon(640, 1600+s*200, 50, 50, .2, '#5a7a9a') for s in (-1, 1)]
+    consola(112, 1600, 0, 150, NAR); [cajon(640, 1600+s*200, 50, 50, .2, '#5a7a9a') for s in (-1, 1)]
 def detalles():
     seed(44)
     for k in range(16):   # torretas de defensa en el borde y luces de posición
@@ -137,7 +137,7 @@ def detalles():
     P_ = PISO.difference(circle(C, C, 910)).buffer(-30)
     for _ in range(16):   # tuberías del suelo con válvula
         x, y = RNG.uniform(200, 3000), RNG.uniform(200, 3000); L = [(x, y), (x+RNG.choice((-1, 1))*RNG.uniform(60, 140), y)]; L.append((L[1][0], y+RNG.choice((-1, 1))*RNG.uniform(60, 140)))
-        if P_.contains(LineString(L).buffer(20)) and all(LineString(L).distance(Point(a, b)) > r+30 for a, b, r in DATA['sol']): [B(acero(), True).add(tube(cur([(p[0]+q, p[1]+q, 4) for p in L]), 4.4, 10), c) for q, c in ((0, '#c87a3a'), (11, '#5a8ab0'))]
+        if P_.contains(LineString(L).buffer(20)) and all(LineString(L).distance(Point(a, b)) > r+30 for a, b, r in DATA['sol']): [B(acero(), True).add(tube(cur([(p[0]+q, p[1]+q, 4) for p in L]), 4.4, 10), c) for q, c in ((0, '#c87a3a'), (11, '#5a8ab0'))]; TUB_.append(L); [brida((L[i][0]+5.5), (L[i][1]+5.5), 0 if i == 0 else math.pi/2, 11) for i in (0, 2)]
 # ---------------------------------------------------------------- la vida de cada sector (encima de lo anterior, con su propio azar)
 def cab(P_, r=3.4, c='#1c2028', z=0): B(cloth(), True).add(tube(cur([(*p, z+r) for p in P_]), r, 8), c)
 def raya(P_, w=4, c='#e8b83a', z=0): [slab(q, z, z+1.3, c, pint(), .2) for q in polys(LineString(P_).buffer(w, cap_style=2, join_style=2).intersection(PISO.buffer(-34))) if q.area > 20]
@@ -177,11 +177,12 @@ def v_hangar():
         grupo(dep, 158, y, 0, 0); solcaja(158, y, 184, 72)
     cab([(250, 760), (300, 742), (330, 700), (372, 742), (408, 806)], 6, '#39424f'); cab([(250, 890), (316, 928), (366, 960), (402, 946)], 6, '#39424f'); luz(160, 820, 260, '255,120,90', .06)
 def v_puente():
+    tar = rrect(1316, 166, 1884, 454, 32); placas(tar, 48, ['#3b4555', '#414c5d', '#353f4e', '#465265'], z=12.4)   # la tarima, chapa a chapa, con una rosa de rumbos alrededor del capitán
+    [slab(circle(1600, 398, r, 90).difference(circle(1600, 398, r-w, 90)).intersection(tar.buffer(-6)), 12.6, 13.8, c, m_, .1) for m_ in (pint(),) for r, w, c in ((74, 3, '#e8b83a'), (54, 1.6, '#7a90c0'), (100, 1.6, '#5a6c92'))]; [slab(Polygon([pol(1600, 398, a, 72), pol(1600, 398, a+.05, 80), pol(1600, 398, a, 98 if k % 4 else 112), pol(1600, 398, a-.05, 80)]).intersection(tar.buffer(-6)), 12.6, 14, '#e8b83a' if k % 4 == 0 else '#8fa4d0', pint(), .1) for k, a in enumerate(np.arange(16)*TAU/16)]
     for k, s, d in ((5, 1, 60), (6, -1, -60)):   # armarios de ordenadores contra los mamparos, con sus luces y sus cables por el suelo
         for q, t in enumerate((1330, 1440, 1550)):
             x, y, a = mampara(k, t, d)
-            def rack(): B(pint()).add(tr(cbox(92, 44, 70, 4), 0, 0), '#39424f'); B(pint()).add(tr(cbox(82, 34, 2, .6), 0, 0, 70), '#4a5464'); [B(metal()).add(tr(cbox(10, 26, 1.4, .3), -30+p*12, 0, 72), '#1f252e') for p in range(6)]; [B(glow(4), True).add(tr(cyl(1.8, 1, 8, .2), -34+p*7.6, 20 if s > 0 else -20, 71), [CIAN, '#6aff8a', NAR][(p*q+p) % 3]) for p in range(10)]
-            grupo(rack, x, y, 0, a); solcaja(x, y, 92, 44, a)
+            armario(x, y, a if s < 0 else a+math.pi, random.Random(60+k*9+q), 2 if q != 1 else 1)
             e = (1600-s*300, 210+q*70); cab([(x+s*26, y+4), (x*.6+e[0]*.4, y+16+q*8), (x*.25+e[0]*.75, e[1]+12), e], 3.6, [CIAN, '#2f4a8a', '#39424f'][q] if q else '#2f6ac8')
     alfombra(sbox(1532, 474, 1668, 616), '#24386e', '#e8b83a'); slab(star(1600, 545, 40, 16, 8), 3, 4.6, '#e8b83a', cloth(), .3); [(pot(x, 540, 24, None), sol(x, 540, 24)) for x in (1470, 1730)]
     [trazos([(x, 60), (x, 470)], 2.4, '#7a90c0', 14, 12) for x in (1276, 1924)]
@@ -271,8 +272,19 @@ def v_miradores():   # un banco para sentarse a mirar el planeta y un catalejo d
             def ban(): [B(acero()).add(tr(cbox(10, 24, 14, 2), q, 0), '#39424f') for q in (-28, 28)]; [B(wood()).add(tr(cbox(82, 8, 4, 1.2), 0, -10+q*10, 14), pick(['#b9803f', '#a8733a'], .05)) for q in range(3)]
             grupo(ban, bx, by, 0, a+d+math.pi/2); solcaja(bx, by, 82, 30, a+d+math.pi/2)
         bx, by = pol(x, y, a+1.35, 154); grupo(lambda: (B(acero(), True).add(tr(lathe([(15, 0), (15, 5), (5, 9), (5, 44)], 20), 0, 0), '#8f9bab'), B(m_, True).add(tube([(-20, 0, 46), (24, 0, 52)], 8, 18, 11), '#c8482a'), B(gold(), True).add(tube([(22, 0, 51.6), (28, 0, 52.4)], 11.6, 20, 11.6), '#d9a441')), bx, by, 0, math.atan2(y-by, x-bx)) if (m_ := pint()) else None; sol(bx, by, 15)
+def cuna(k): return Polygon([(C, C)]+[pol(C, C, (k-.5+q/6)*TAU/8, 2600) for q in range(7)])
+def v_uso():   # lo que deja la gente que trabaja aquí: suelo con registros, rejas, aceite y roces, y enseres medianos arrimados a los mamparos
+    lib = PISO.difference(circle(C, C, 985, 90)).buffer(-52); no = {0: [circle(2830, 1600, 400)], 1: [circle(2480, 2480, 262)], 2: [sbox(1330, 2560, 1870, 3090)], 3: [circle(728, 2474, 236), circle(240, 2440, 170), circle(975, 2690, 130), sbox(620, 2780, 960, 3130)], 4: [circle(380, 1600, 236), sbox(60, 1230, 660, 1420), sbox(80, 1830, 660, 2060)], 5: [circle(900, 560, 200), circle(560, 896, 200), sbox(50, 640, 430, 1000), sbox(590, 80, 960, 400)], 6: [sbox(1280, 60, 1920, 630)], 7: [sbox(2250, 60, 2610, 420), circle(2330, 870, 330), sbox(2620, 850, 3140, 910)]}; FI = unary_union([Point(*p).buffer(46) for p in REJ_]+[LineString(q).buffer(26) for q in TUB_])
+    MU = [('generador', 0, 1280, -78), ('bobina', 0, 1640, -70), ('carrito', 7, 1640, 70), ('robot', 0, 1180, -130), ('bobina', 1, 1330, -70), ('carrito', 1, 1500, -72), ('generador', 2, 1320, -76), ('bobina', 2, 1460, -70), ('carrito', 2, 1560, -72), ('robot', 3, 1200, -120), ('bobina', 3, 1560, -70), ('armario', 4, 1330, -64), ('armario', 3, 1340, 64), ('carrito', 4, 1500, -72), ('bobina', 5, 1240, -70), ('generador', 4, 1420, 76), ('robot', 6, 1190, 120), ('carrito', 6, 1290, 72), ('bobina', 6, 1620, 72), ('robot', 5, 1180, 130), ('carrito', 2, 1300, 72), ('bobina', 1, 1280, 72)]
+    CO = ['#c8482a', '#2f6ac8', '#4a8a5a', '#d9a02e']
+    for i, (t, k, d0, s) in enumerate(MU):
+        R_ = random.Random(700+i); x, y, a = mampara(k, d0, s)
+        if not cabe(x, y, dict(generador=62, armario=52, carrito=36).get(t, 32), CUB.buffer(-40)): print('no cabe', t, k, d0, s); continue
+        carrito(x, y, a, R_, CO[i % 4]) if t == 'carrito' else generador(x, y, a, R_, ['#e8a83a', '#4a8a5a', '#3a6a9a'][i % 3]) if t == 'generador' else bobina(x, y, R_, CO[(i+1) % 4]) if t == 'bobina' else armario(x, y, a, R_, 2) if t == 'armario' else robot(x, y, R_.uniform(0, 6), R_)
+    for k in range(8): reg = lib.intersection(cuna(k).buffer(-60)).difference(FI); reg = reg.difference(unary_union(no[k])) if no[k] else reg; suelovivo(reg, [8, 6, 6, 6, 7, 9, 5, 8][k], 80+k, c=[CIAN, '#ff9a4a'][k % 2])
+    an = circle(C, C, 872, 90).difference(circle(C, C, 724, 90)).difference(PUE.buffer(10)).difference(FI); suelovivo(an, 7, 99, ['roce', 'aceite', 'roce'], 30)
 def vida():
-    for i, f in enumerate((torretas, v_mando, v_hangar, v_puente, v_nave, v_reactor, v_jardin, v_canon, v_cantina, v_cartas, v_miradores)): seed(2600+i); f()
+    for i, f in enumerate((torretas, v_mando, v_hangar, v_puente, v_nave, v_reactor, v_jardin, v_canon, v_cantina, v_cartas, v_miradores, v_uso)): seed(2600+i); f()
 # ---------------------------------------------------------------- piezas (miran a +x) y planeta
 def piezas(out):
     def trip(c1, c2, casco=None, piel='#e6b48c', pelo='#3a2a1c', extra=None):
