@@ -128,6 +128,16 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 - **Prueba nueva**: `node alfa/pruebas/teclado.js`. Repetidas y bien: `menus.js` 1-2, `entrada.js` 1-2, `red-nuevos.js` 2-3, `nuevos.js`.
 - **Propuesta sin hacer** (es economía): las monedas se calculan con la dificultad elegida al acabar, así que se puede pasar a Difícil justo antes de rendirse. Se arreglaría contando la más baja que se haya usado en la partida.
 
+### Revisión de sonido de los ocho (agente `sonido`) y corrección
+Todo son medidas sobre la mezcla grabada; **falta un oído humano**.
+- El latido de vida baja callaba con «Sonido ambiente» a 0: ya no depende de ese ajuste (5 latidos en 6 s con 60 y con 0).
+- El disparo de los jefes tiene familia propia (`amenaza`), sale por el camino de avisos y se aparta el resto; con seis espectros y eclipse sonó 8 de 8.
+- El acierto lleva un toque corto propio y pesa más en quien golpea fuerte (Escopetera, Gólem, Rockera, Rey): de -36 a -31 dB, junto a básicos de -25. «Habilidad lista», de -36 a -32.
+- **La C de cada uno suena a lo suyo**: cartucho de dragón, bola de fuego, peñasco, jeringón, tarta de nata (antes, una explosión) y el amplificador de la Rockera, que era mudo: cae, se enchufa y pulsa mientras está en el suelo.
+- **Ultis que se callaban a los dos segundos**: cada disparo del Aliento de dragón lleva su llamarada, cada onda del Concierto su acorde y la Supercarga zumba una vez por segundo.
+- **Niveles**: Chef y Médico suben, Gólem y Rockera bajan un poco; la diferencia entre básicos pasa de 21 a 13 dB. La ulti del Chef ya queda por encima de su C.
+- Sin saturación (pico -7,5 dB), sin repeticiones iguales seguidas y sin sonidos dobles. En frío, los de cada personaje se calculan al entrar.
+
 ## Prioridad 7 · Evaluación final
 ### Cambio de regla: las bolas gigantes de las ultis no se pierden contra un poste
 - **Problema** (`pruebas/bolas.js`): las ultis de Naruto, Ryu, Johnny y Gyro acaban en un estallido, pero si la bola tocaba un tronco, un poste o una pared se deshacía sin hacer nada. La ficha de Naruto dice «estalla al final». Es un fallo de ejecución, no de fuerza.

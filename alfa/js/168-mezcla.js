@@ -8,11 +8,11 @@
 const MX = { e: {}, ult: {}, vivos: [], de: 0, cad: 0, cadT: 0, on: true };
 // familia: cuánto se aparta al repetirse, segundos que tarda en olvidarlo, separación mínima, prioridad (0 fondo … 3 peligro) y cuánto varía de tono
 const MX_FAM = {
-  peligro: { k: 0.05, tau: 1, sep: 0.09, p: 3, j: 0.05 }, aviso: { k: 0.25, tau: 1.6, sep: 0.12, p: 2, j: 0 }, menu: { k: 0.12, tau: 0.7, sep: 0.05, p: 1, j: 0 }, musica: { k: 0, tau: 1, sep: 0.03, p: 1, j: 0 },
+  amenaza: { k: 0.08, tau: 1.2, sep: 0.09, p: 2, j: 0.05 }, peligro: { k: 0.05, tau: 1, sep: 0.09, p: 3, j: 0.05 }, aviso: { k: 0.25, tau: 1.6, sep: 0.12, p: 2, j: 0 }, menu: { k: 0.12, tau: 0.7, sep: 0.05, p: 1, j: 0 }, musica: { k: 0, tau: 1, sep: 0.03, p: 1, j: 0 },
   acierto: { k: 0.2, tau: 0.8, sep: 0.055, p: 0, j: 0.09 }, baja: { k: 0.26, tau: 1.1, sep: 0.06, p: 0, j: 0.09 }, recoge: { k: 0.3, tau: 1.2, sep: 0.075, p: 0, j: 0 }, moneda: { k: 0.3, tau: 1.2, sep: 0.09, p: 1, j: 0.02 },
   estalla: { k: 0.22, tau: 1, sep: 0.07, p: 1, j: 0.08 }, basico: { k: 0.055, tau: 1.5, sep: 0.045, p: 0, j: 0.06 }, resto: { k: 0.1, tau: 0.8, sep: 0.045, p: 0, j: 0.05 },
 };
-const MX_DE = {}; for (const [f, l] of Object.entries({ peligro: 'hurt latido umaviso', aviso: 'ready level jackpot', menu: 'ui uiabre uicierra uielige uicartas uientra uiparte uicompra uino card', musica: 'strum strumperfect strummiss bajo0 bajo1 bajo2 bajo3 nota0 nota1 nota2 nota3 nota4 nota5', acierto: 'hit', baja: 'kill', recoge: 'gem', moneda: 'coin pickup', estalla: 'boom meteor metralla' })) for (const n of l.split(' ')) MX_DE[n] = f;
+const MX_DE = {}; for (const [f, l] of Object.entries({ amenaza: 'bossShot', peligro: 'hurt latido', aviso: 'ready level jackpot', menu: 'ui uiabre uicierra uielige uicartas uientra uiparte uicompra uino card', musica: 'strum strumperfect strummiss bajo0 bajo1 bajo2 bajo3 nota0 nota1 nota2 nota3 nota4 nota5 ondac ampgo', acierto: 'hit', baja: 'kill', recoge: 'gem', moneda: 'coin pickup', estalla: 'boom meteor metralla' })) for (const n of l.split(' ')) MX_DE[n] = f;
 const MX_ESC = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 5 / 3, 3 / 2, 5 / 4, 9 / 8];   // las gemas en cadena suben y vuelven a bajar por una escala, no trinan siempre en lo más agudo
 function mxPide(n, propio) {   // decide si suena ahora y cómo: null = se junta con el anterior
   const F = MX_FAM[MX_DE[n] || (propio ? 'basico' : 'resto')], otro = MX.de || (P && me && P !== me && !game.lobby) ? 1 : 0, clave = (MX_DE[n] || n) + (otro ? '·2' : ''), t = SFX.ctx.currentTime, E = MX.e[clave] || (MX.e[clave] = { v: 0, t }), sep = F.sep * (F.p > 1 ? 1 : 1 + Math.min(1.4, 0.16 * E.v));

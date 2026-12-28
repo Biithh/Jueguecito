@@ -12,7 +12,7 @@ const H = {
   boom(p, R, dmg, col) { explosionAt(p.x, p.y, dmg * P.wDmg, R, col); game.shake = Math.max(game.shake, 7); },
   volley(n, dmg, col, style, spread, sp, extra) {
     for (let k = 0; k < n; k++) { const a = P.angle + (n > 1 ? (k / (n - 1) - 0.5) * (spread || 0) : 0); bulletOut(P.x + Math.cos(a) * 20, P.y + Math.sin(a) * 20, a, sp || 800, dmg * P.wDmg, Object.assign({ life: 0.9, hitsLeft: 1, r: 6, color: col, knock: 8, style: style || 'plasma', rot: a }, extra || {})); }
-    P.recoil = 1; sfx('throw');
+    P.recoil = 1; sfx(AU_TIRA[P.c.id] || 'throw');
   },
   ring(n, dmg, col, style, sp, extra) {
     for (let k = 0; k < n; k++) { const a = P.angle + k * TAU / n; bulletOut(P.x + Math.cos(a) * 20, P.y + Math.sin(a) * 20, a, sp || 650, dmg * P.wDmg, Object.assign({ life: 0.9, hitsLeft: 2, r: 6, color: col, knock: 8, style: style || 'plasma', rot: a }, extra || {})); }
@@ -227,7 +227,7 @@ Object.assign(EVO, {
   recluta: { sec: ['Granada', 6, 'Lanzas una granada que explota donde apuntas.', () => H.boom(H.aim(380), 120, 90, '#f97316')], ab: ['Barricada con pinchos', 'Delante de la barricada salen pinchos que dañan.', () => H.zone(H.aim(90), 80, 30, 7, '#a16207')] },
   escopetera: { sec: ['Cartucho de dragón', 7, 'Un disparo de 7 bolas de fuego en abanico que queman.', () => { H.volley(7, 25, '#fb923c', 'fireball', 0.9, 700, { burn: 10 }); { const s = salidaDe(P); rfx({ k: 'kzdrag', x: s ? s.x : P.x + Math.cos(P.angle) * 26, y: s ? s.y : P.y + Math.sin(P.angle) * 26, a: P.angle, life: 0.85 }); } }], ab: ['Salida en llamas', 'La embestida deja fuego donde empiezas.', () => H.zone(P, 90, 40, 3, '#fb923c')] },
   mago: { sec: ['Bola de fuego', 5, 'Una bola de fuego que explota.', () => H.volley(1, 80, '#f97316', 'fireball', 0, 600, { boom: { r: 110, k: 1 }, r: 14 })], ab: ['Tormenta doble', 'La tormenta arcana suelta 4 rayos más.', () => H.bolts(4, 40)] },
-  rockera: { sec: ['Amplificador', 9, 'Dejas un altavoz en el suelo que aturde y daña a los de alrededor 5 s.', () => { H.zone(P, 160, 30, 5, '#f472b6', 0.5); zones[zones.length - 1].fx = 'amp'; }], ab: ['Solo eléctrico', 'El solo suelta rayos a 3 enemigos.', () => H.bolts(3, 35)] },
+  rockera: { sec: ['Amplificador', 9, 'Dejas un altavoz en el suelo que aturde y daña a los de alrededor 5 s.', () => { H.zone(P, 160, 30, 5, '#f472b6', 0.5); zones[zones.length - 1].fx = 'amp'; sfx('ampli'); }], ab: ['Solo eléctrico', 'El solo suelta rayos a 3 enemigos.', () => H.bolts(3, 35)] },
   mono: { sec: ['Piel de plátano', 5, 'Tiras una piel de plátano: los que la pisan resbalan y se quedan quietos.', () => { H.zone(H.aim(300), 60, 0, 6, '#fde047', 2); zones[zones.length - 1].fx = 'dmbanana'; }], ab: ['Dardos dobles', 'El triple dardo suelta 3 dardos más hacia delante.', () => H.volley(3, 15, '#84cc16', 'dmdart', 0.4, 800)] },
   chef: { sec: ['Tarta voladora', 6, 'Lanzas una tarta de nata que explota y deja a los enemigos pringados y lentos.', () => { const t = H.aim(350); cfPieFx(t); later(0.32, () => { cfPieSplat(t.x, t.y); H.boom(t, 100, 50, EF_NATA); H.zone(t, 100, 0, 4, '#fef3c7', 0.8); zones[zones.length - 1].fx = 'cream'; }); }], ab: ['Sartén al rojo', 'El sartenazo quema alrededor.', () => H.nova(110, 20, '#f97316', 0)] },
   forjadora: { sec: ['Jaula de energía', 8, 'Una jaula verde atrapa 2 s a todos los cercanos.', () => { for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (200 + e.r) ** 2) stun(e, 2); P.glCage = { t: game.t, x: P.x, y: P.y }; sfx('magic'); }], ab: ['Puños extra', 'Al crear un objeto también lanzas 2 puños de energía.', () => H.volley(2, 40, '#4ade80', 'fist', 0.4, 650, { hitsLeft: 3, r: 12 })] },
@@ -1667,6 +1667,7 @@ function allyAttack(al, tgt, dist) {
 
 // la onda del concierto final golpea a todo lo que hay en pantalla
 function concertWave() {
+  sfx('ondac');
   const col = FRETS[Math.floor(game.t / beatLen()) % 5];
   rings.push({ x: P.x, y: P.y, r: 0, max: Math.max(VW, VH) * 0.75, t: 0, life: 0.45, color: col });
   for (const e of enemies) if (!e.dead && onScreen(e, 20)) damageEnemy(e, 22 * (1 + Math.min(P.comboCap, P.combo * 0.05)));

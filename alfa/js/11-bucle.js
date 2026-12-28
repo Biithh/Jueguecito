@@ -453,7 +453,7 @@ function updateOwnedZones(dt, Q) {
     if (z.type === 'evoz') {   // zona de una evolución: daña (y frena o inmoviliza) a los que están dentro
       if (z.follow) { z.x = P.x; z.y = P.y; }
       z.tick -= dt;
-      if (z.tick <= 0) { z.tick = 0.25; for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) { if (z.dps > 0) damageEnemy(e, z.dps * 0.25); if (z.slow >= 2) stun(e, 0.3); else if (z.slow > 0) e.slow = Math.max(e.slow || 0, z.slow); } }
+      if (z.tick <= 0) { z.tick = 0.25; if (z.fx === 'amp' && z.t > 0.9 && (z.golpe = (z.golpe | 0) + 1) % 2) sfx('ampgo'); for (const e of enemies) if (!e.dead && d2(e.x, e.y, z.x, z.y) < (z.r + e.r) ** 2) { if (z.dps > 0) damageEnemy(e, z.dps * 0.25); if (z.slow >= 2) stun(e, 0.3); else if (z.slow > 0) e.slow = Math.max(e.slow || 0, z.slow); } }
     }
     if (z.type === 'thole') {   // agujero de Tusk: se arrastra por el suelo hasta un enemigo y lo perfora
       if (!z.tgt || z.tgt.dead) z.tgt = nearestEnemy(z.x, z.y, 500);

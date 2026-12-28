@@ -870,7 +870,7 @@ function healBeamTick(dt) {
     Q.healAcc = (Q.healAcc || 0) + (Q.hp - b); if (Q.healAcc >= 12) { addText(Q.x, Q.y - 30, '+' + Math.round(Q.healAcc), '#4ade80', 13); Q.healAcc = 0; }
   }
   if (P.c.id === 'angel' && P.valk > 0) { P.valk -= dt; if (P.valk <= 0) P.valk = 0; }
-  if (P.c.id === 'medico') { if (P.uber > 0) { const u0 = P.uber; P.uber -= dt; if (u0 > 0 && P.uber <= 0) sfx('ulmedfin'); else if ((u0 > 2 && P.uber <= 2) || (u0 > 1 && P.uber <= 1)) sfx('ulmedtic'); if (P.kritzUber) { P.bDmg = Math.max(P.bDmg || 0, 0.3); if (!self && T) T.bDmg = Math.max(T.bDmg || 0, 0.3); } if (!self && T) T.shield = Math.max(T.shield || 0, Math.min(P.uber, 0.3)); if (P.uber < 0) P.uber = 0; } }
+  if (P.c.id === 'medico') { if (P.uber > 0) { const u0 = P.uber; P.uber -= dt; if (u0 > 0 && P.uber <= 0) sfx('ulmedfin'); else if ((u0 > 2 && P.uber <= 2) || (u0 > 1 && P.uber <= 1)) sfx('ulmedtic'); else if (Math.floor(u0) !== Math.floor(P.uber)) sfx('ulmedpulso'); if (P.kritzUber) { P.bDmg = Math.max(P.bDmg || 0, 0.3); if (!self && T) T.bDmg = Math.max(T.bDmg || 0, 0.3); } if (!self && T) T.shield = Math.max(T.shield || 0, Math.min(P.uber, 0.3)); if (P.uber < 0) P.uber = 0; } }
   if (healed > 0 && !self && !ultLocked(P)) P.ult = Math.min(1, P.ult + healed / (P.c.id === 'medico' ? 700 / (P.uberFast || 1) : 1100) * P.ultMult);
 }
 

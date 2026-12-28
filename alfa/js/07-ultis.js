@@ -442,7 +442,7 @@ function explosionAt(x, y, base, radius, color, quiet) {
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (radius + e.r) * (radius + e.r)) damageEnemy(e, base);
   }
-  if (!quiet) { game.shake = Math.max(game.shake, radius > 110 ? 8 : 3); sfx('boom'); }
+  if (!quiet) { game.shake = Math.max(game.shake, radius > 110 ? 8 : 3); sfx(color === EF_NATA ? 'tarta' : 'boom'); }
 }
 function jagged(x0, y0, x1, y1, n) {   // puntos de un rayo en zigzag entre dos puntos
   return efRayoPts(x0, y0, x1, y1, Math.random() * 90, Math.min(38, Math.hypot(x1 - x0, y1 - y0) * 0.26), n).map(p => ({ x: p[0], y: p[1] }));
