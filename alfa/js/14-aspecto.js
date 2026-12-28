@@ -2210,7 +2210,7 @@ function drawBullet(b, cx, cy) {
     case 'wbshot': drawWbShot(b, x, y); break;   // cañones de la Bola Demoledora (75-bola.js)   // Cañón ultra de Mechamaru (68-mecamaru.js)   // pistola de Ángel (65-angel.js)
     case 'syringe': {   // jeringa: tubo con líquido y aguja
       if (b.r >= 8) { drawMdBigSyringe(b, x, y, a); break; }   // jeringa explosiva (66-medico.js)
-efJeringa(ctx, x, y, a, 34, b); break;
+efRastro(ctx, b, x, y, 48, 4, '150,222,255', '12,40,66'); efJeringa(ctx, x, y, a, 40, b); break;
     }
     case 'silkblade': {   // cuchilla bumerán blanca con hilo
       if (P) efHebra(ctx, P.x - (b.x - x), P.y - (b.y - y), x, y, 1.6, game.t, 0.85);
