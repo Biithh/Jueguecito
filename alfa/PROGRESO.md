@@ -240,3 +240,19 @@ Peces y enemigos rojos de Chihiro, «¡GRAAAH!» de Broly, «30!» de Meta AI y 
   - El invitado antes cobraba siempre ×1; ahora cobra según su dificultad, **con la del anfitrión como tope** (decisión del dueño, 28-12-2026: los enemigos los pone él). El anfitrión la manda en `over` (`df`, la más baja que ha jugado).
   - Si se gastó en torretas más de lo ganado, la cifra final sale «−50» y no «+-50».
   - Prueba: `node alfa/pruebas/monedas.js --parte 1|2|3|4`.
+
+## Ronda extra · Las piezas flojas de los ocho (28-12-2026)
+- **Pedida por el dueño** («Sigue trabajando sin pedir confirmaciones»). Solo aspecto: ni daños, ni recargas, ni alcances.
+- **Qué se nota**
+  - **Médico**: con la Supercarga el cuerpo entero se vuelve de oro, una cruz por segundo restante, un electrocardiograma alrededor y el oro que se rompe al acabar. Las jeringas se clavan y se vacían.
+  - **Rockera**: el rasgueo son cuerdas que salen disparadas hasta donde pega; tres colores en vez de cinco; fuera los aros.
+  - **Escopetera**: fogonazo macizo, perdigones que se ven, tiro que empuja si entran tres plomos; la Embestida lleva cuña de aire, golpe al arrollar, frenazo con surcos y choque contra pared.
+  - **Chef**: el sartenazo empuja el aire hasta su alcance, estalla en cada enemigo tocado, «¡CLANG!» nuevo y olor a comida que llega justo hasta donde cura.
+  - **Mago**: la bola es un cometa de fuego con cola violeta; el sello va por debajo de los enemigos y su canto prende.
+  - **Maestro**: la sombra corre a cada charco, se ven saltar las sombras gastadas y los espectros son más grandes, con cinta y zarpazo legibles.
+  - **Rey**: los pelos salen de la boca, se enroscan y hacen ¡puf!; los dobles son de oro nítido.
+- **Fallo encontrado y arreglado**: los impactos del sartenazo salían del dibujo, con los enemigos ya empujados, y a los del borde no se les veía el golpe aunque recibían el daño.
+- **Notas propias (no de un evaluador independiente)**: Médico ulti 8,5 y básico 8; Rockera 8 (rodeada 7,5); Escopetera básico 8,5 y habilidad 8; Chef 8; Mago 8,5; Maestro 8; Rey 8. **Ninguna llega al 9.**
+- **Pruebas** (todas bien): `bocas.js` (seis personajes), `red-ocho.js` (Escopetera, Chef, Mago, Médico con Rockera), `red-nuevos.js` 1-3, `red.js`, `plantel.js` (1260 usos). Capturas en Nieve, Bosque y Desierto, rodeados y en «bajo».
+- **Coste** (sin tarjeta gráfica, 40 enemigos): los efectos nuevos de la Escopetera, 9 ms de 92 por fotograma. Los demás, dentro del ruido de la medida.
+- **Sin comprobar**: móvil y tarjeta gráfica reales, y las dos pantallas en línea a ojo (solo por datos y errores).

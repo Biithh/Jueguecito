@@ -115,7 +115,7 @@ fpRegistra('escopetera', { hoja: ES, pose: esPose, largo: 2.3, junta: 0.15, sal:
   aire(Q, F, cx, cy) {
     const u = game.t - F.s, S = salidaDe(Q); if (!S) return; const x = S.x - cx, y = S.y - cy, A = Q.anim, cu = A && A.k === 'culata' ? game.t - A.s : 9, dr = Q.permDragon || (Q.ultBuff && Q.ultBuff.id === 'dragon');
     if (F.dr && !dr) F.fin = game.t; F.dr = dr; const fin = game.t - (F.fin ?? -9);
-    if (cu < 0.2) fpFogonazo(x, y, S.a, '255,96,16', cu / 0.2, 120); else if (u < 0.12) fpFogonazo(x, y, S.a, dr ? '255,84,12' : '255,128,20', u / 0.12, dr ? 96 : 86);
+    if (cu < 0.2) gpBoca(x, y, S.a, cu / 0.2, 132, F.n); else if (u < 0.15) { if (dr) fpFogonazo(x, y, S.a, '255,84,12', u / 0.15, 96); else gpBoca(x, y, S.a, u / 0.15, 96, F.n); }
     if (dr && u < 0.42) esSopla(x, y, S.a, u / 0.42, F.n);
     if (u > 0.05 && u < 0.6 && !dr && OPT.fx !== 'bajo') for (let i = 0; i < 2; i++) { const f = clamp((u - 0.05 - i * 0.05) / 0.5, 0, 1); if (f > 0 && f < 1) efBocanada(ctx, x + Math.cos(S.a + (i - 0.5)) * 12 * f, y + Math.sin(S.a + (i - 0.5)) * 12 * f - 12 * f, 8 + 13 * f, f, '#d9d3cb', 0.34 * (1 - f), F.n * 3 + i); }
     if (fin < 1.6) for (let i = 0; i < 5; i++) { const f = (fin * 0.9 + i / 5) % 1, k = Math.min(1, (1.6 - fin) * 1.5); efBocanada(ctx, x + Math.sin(f * 5 + i) * 5, y - 40 * f, 8 + 15 * f, f, '#8b8580', 0.5 * k * Math.sin(Math.PI * f), i); }   // el cañón humea al acabarse el dragón
@@ -343,7 +343,7 @@ function mePose(o, Q, V, F, t) {
   if (Q) { const dt = clamp(t - (F.mt2 === undefined ? t : F.mt2), 0, 0.1); if (F.ag === undefined || F.mt2 > t) { F.ag = ag; F.al = al; } F.mt2 = t; const k = 1 - Math.exp(-(T ? 15 : 12) * dt); F.ag += (ag - F.ag) * k; F.al += (al - F.al) * k; ag = F.ag; al = F.al; }
   const vue = clamp((-ag - 1.9) / 1.2, 0, 1) - clamp((ag - 0.5) / 1.2, 0, 1); K.gi -= 0.34 * vue; const hx = 0.05 + Math.cos(clamp(ag, -2.5, 0.9)) * 1.02 * al, hy = -0.72 + Math.sin(clamp(ag, -2.5, 0.9)) * 0.86 * al - 0.18; let C = [hx, hy, ag]; K.T = T; K.luz += T ? 0.35 : 0;
   // pistola de jeringas: tiembla a cada tiro y va girando el depósito
-  let u = Q ? t - F.s : 9; if (o.preview) u = pt > 2 && pt < 3.6 ? (pt - 2) % 0.111 : 9; if (u < 0.2) { const g = fpGolpe(u, 0.012, 0.1); K.md[0] -= 0.12 * g; K.a -= 0.035 * g * (F.n & 1 ? 1 : -1); K.gi += 0.05 * g; K.em -= 0.03 * g; K.br = g; }
+  let u = Q ? t - F.s : 9; if (o.preview) u = pt > 2 && pt < 3.6 ? (pt - 2) % 0.111 : 9; if (u < 0.2) { const g = fpGolpe(u, 0.012, 0.1); K.md[0] -= 0.24 * g; K.a -= 0.075 * g * (F.n & 1 ? 1 : -0.4); K.gi += 0.11 * g; K.em -= 0.055 * g; K.ca += 0.05 * g; K.br = g; K.bu = u; }
   const rel = Q ? Q.reloading && Q.reloadTotal > 0 ? clamp(1 - Q.reloadT / Q.reloadTotal, 0, 1) : -1 : pt > 3.9 && pt < 5.4 ? (pt - 3.9) / 1.5 : -1, gS = o.preview ? (pt > 5.8 && pt < 6.2 ? (pt - 5.8) / 0.4 : -1) : acGesto(o, 'serrucho'), gU = acGesto(o, 'uber'), gG = acGesto(o, 'gorda');
   let M = null;   // mano izquierda cuando suelta la curadora
   if (rel >= 0 && gS < 0) {   // recarga: deja la curadora colgada, saca el depósito vacío, coge otro del cinturón y lo encaja de una palmada
@@ -363,6 +363,9 @@ const meEmi = K => { const L = (1.8 + 0.5) * ME_C * (K.zc || 1), a = K.cur[2]; r
 function emisorDe(Q) {   // boca de la pistola de curación, en el mundo
   const D = FP.medico; if (!D || Q.c.id !== 'medico' || Q.c.skin || !fpHay(ME)) return null; const V = Q._vd || VD_0, F = fpEstado(Q, V); if (!F) return null; const K = mePose({ pl: Q, t: game.t }, Q, V, F, game.t), [x, y] = meEmi(K), A = Q.angle + (Q._vd && Q._vd.S ? vdGiro(Q._vd) : 0), z = Q.c.r * VIS_SCALE * K.sc, c = Math.cos(A), s = Math.sin(A); return [Q.x + (x * c - y * s) * z, Q.y + (x * s + y * c) * z, A + K.cur[2]];
 }
+function meSoplo(r, p, K) {   // aire comprimido al salir la jeringa: bocanada corta que se abre en abanico y se deshace
+  const g = ctx, f = clamp(K.bu / 0.1, 0, 1), L = r * (0.5 + 1.15 * rkOut(f)), W = r * (0.2 + 0.42 * f), al = (1 - f) ** 0.8; g.save(); g.translate(p[0] * r - r * 0.12, p[1] * r); g.rotate(K.a); for (const [k, w, c, a] of [[1, 1.25, '20,70,110', 0.45], [0.94, 1, '150,222,255', 0.9], [0.62, 0.5, '255,255,255', 1]]) { g.globalAlpha = al * a; for (const e of [-0.42, 0, 0.42]) { const q = L * k * (e ? 0.78 : 1), z = W * w * (e ? 0.62 : 0.8), G = g.createLinearGradient(0, 0, q, 0); G.addColorStop(0, `rgba(${c},.95)`); G.addColorStop(0.55, `rgba(${c},.6)`); G.addColorStop(1, `rgba(${c},0)`); g.save(); g.rotate(e * (0.7 + 0.5 * f)); g.fillStyle = G; g.beginPath(); g.moveTo(0, -z * 0.18); g.quadraticCurveTo(q * 0.6, -z, q, 0); g.quadraticCurveTo(q * 0.6, z, 0, z * 0.18); g.fill(); g.restore(); } } g.restore();
+}
 function meTubo(r, K, tx) {   // manguera de la mochila a la curadora
   const c = K.cur, L = (1.85 - 0.5) * ME_C, ex = (c[0] - Math.cos(c[2]) * L) * r + tx, ey = (c[1] - Math.sin(c[2]) * L) * r, x0 = tx - r * 0.72, y0 = -r * 0.42, g = ctx; g.lineCap = 'round'; for (const [w, col] of [[0.24, '#3a0d10'], [0.16, K.ub ? '#f0b83c' : '#c9302a'], [0.05, 'rgba(255,220,210,.75)']]) { g.strokeStyle = col; g.lineWidth = r * w; g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(x0 - r * 0.2, y0 - r * 0.75, ex - Math.cos(c[2]) * r * 0.7, ey - Math.sin(c[2]) * r * 0.7 - r * 0.16, ex, ey); g.stroke(); } g.lineCap = 'butt';
 }
@@ -378,7 +381,7 @@ fpRegistra('medico', { hoja: ME, palma: 10, pose: mePose, largo: 2.5, junta: 0.1
     if (!o.tend) {
       meTubo(r, K, tx); const c = K.cur, zc = ME_C * (K.zc || 1), cura = () => { fpP(ME, 7, c[0] * r + tx + Math.cos(c[2]) * 0.5 * zc * r, c[1] * r + Math.sin(c[2]) * 0.5 * zc * r, r * zc, c[2]); const [ex, ey] = meEmi(K); luz(ex * r, ey * r, r * (K.ub ? 0.85 : 0.6), K.ub ? MD_GOLD : MD_RED, K.T || K.ub ? 0.9 : 0.3); };
       if (K.suelta) cura();
-      const ca = Math.cos(K.a), sa = Math.sin(K.a), gx = (K.md[0] + ca * 1.32 * ME_J) * r + tx, gy = (K.md[1] + sa * 1.32 * ME_J) * r; fpP(ME, 6, gx, gy, r * ME_J, K.a); if (K.go) luz(meBoca(K)[0] * r, meBoca(K)[1] * r, r * 1.1, MD_BLUE, K.go); if (K.br > 0.05) luz(meBoca(K)[0] * r, meBoca(K)[1] * r, r * 0.5, '190,235,255', K.br);
+      const ca = Math.cos(K.a), sa = Math.sin(K.a), gx = (K.md[0] + ca * 1.32 * ME_J) * r + tx, gy = (K.md[1] + sa * 1.32 * ME_J) * r; fpP(ME, 6, gx, gy, r * ME_J, K.a); if (K.go) luz(meBoca(K)[0] * r, meBoca(K)[1] * r, r * 1.1, MD_BLUE, K.go); if (K.br > 0.05 && !fpPlano) meSoplo(r, meBoca(K), K);
       fpBrazo(ME, 2, 3, bx * r + tx, by * r, K.md[0] * r + tx, K.md[1] * r, r, 1, 0.74, 0.84, 0.43);
       if (K.sie && K.sie[1] > 0.03) { const [a, z] = K.sie, q = ME_S * z; fpP(ME, 8, K.mi[0] * r + tx + Math.cos(a) * 1.25 * q * r, K.mi[1] * r + Math.sin(a) * 1.25 * q * r, r * q, a); }
       if (!K.suelta) cura(); if (K.fr) fpP(ME, 11, K.mi[0] * r + tx + r * 0.1, K.mi[1] * r, r * 0.3, K.a);

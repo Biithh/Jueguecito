@@ -107,7 +107,7 @@ function useUlt() {
   }
   if (id === 'medico') {
     P.uber = 8; H.shield(8); const T = beamTarget(P); if (T && T !== P) T.shield = Math.max(T.shield || 0, 8); mdUberStart(P, T);
-    H.stun(220, 1.2, '#ef4444'); game.flash = 0.2; H.say('¡SUPERCARGA!', '#fca5a5');
+    for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (220 + e.r) ** 2) stun(e, 1.2); H.say('¡SUPERCARGA!', '#ffd75e');   // la onda la dibuja mdOlaUber (66-medico.js), con ese mismo alcance
     return;
   }
   if (id === 'taladro') {
@@ -526,17 +526,18 @@ function updateAbilities(dt) {
   if (P.dash) {
     const d = P.dash;
     d.t -= dt;
-    if (d.charge && obstacleAt(P.x + d.vx * dt * 3, P.y + d.vy * dt * 3)) { d.t = 0; game.shake = Math.max(game.shake, 10); burst(P.x, P.y, '#a8a29e', 12, 200, 4); sfx('wall'); }   // se estampa contra la pared
+    if (d.charge && obstacleAt(P.x + d.vx * dt * 3, P.y + d.vy * dt * 3)) { d.t = 0; game.shake = Math.max(game.shake, 10); if (P.c.id === 'escopetera') gpEstampa(d); else burst(P.x, P.y, '#a8a29e', 12, 200, 4); sfx('wall'); }   // se estampa contra la pared
     mueveCuerpo(P, d.vx * dt, d.vy * dt);
     if (d.charge) {   // embestida: polvo, temblor y arrastra a los que ha pillado delante
       const sp = Math.hypot(d.vx, d.vy), ux = d.vx / sp, uy = d.vy / sp; d.dustT = (d.dustT || 0) - dt;
-      if (d.dustT <= 0) { d.dustT = 0.03; for (const s2 of [-1, 1]) particles.push({ x: P.x - ux * P.r + uy * s2 * P.r * 0.8, y: P.y - uy * P.r - ux * s2 * P.r * 0.8, vx: -ux * 60 + rand(-30, 30), vy: -uy * 60 + rand(-30, 30), t: 0, life: 0.5, color: 'rgba(168,162,158,.7)', size: rand(6, 10) }); particles.push({ x: P.x + ux * P.r, y: P.y + uy * P.r, vx: ux * 40, vy: uy * 40, t: 0, life: 0.2, color: d.col, size: 7 }); }
+      if (d.dustT <= 0 && P.c.id === 'escopetera') { d.dustT = 0.045; const s2 = d.lado = -(d.lado || 1); rfx({ k: 'gppolvo', x: P.x - ux * P.r * 0.9 + uy * s2 * P.r * 0.7, y: P.y - uy * P.r * 0.9 - ux * s2 * P.r * 0.7, vx: -ux * 50 - uy * s2 * -24, vy: -uy * 50 + ux * s2 * -24, drag: 0.1, r: rand(12, 18), life: rand(0.4, 0.6), s: Math.floor(Math.random() * 90) }); }
+      else if (d.dustT <= 0) { d.dustT = 0.03; for (const s2 of [-1, 1]) particles.push({ x: P.x - ux * P.r + uy * s2 * P.r * 0.8, y: P.y - uy * P.r - ux * s2 * P.r * 0.8, vx: -ux * 60 + rand(-30, 30), vy: -uy * 60 + rand(-30, 30), t: 0, life: 0.5, color: 'rgba(168,162,158,.7)', size: rand(6, 10) }); particles.push({ x: P.x + ux * P.r, y: P.y + uy * P.r, vx: ux * 40, vy: uy * 40, t: 0, life: 0.2, color: d.col, size: 7 }); }
       game.shake = Math.max(game.shake, 2.5);
       for (const e of d.carry) if (!e.dead) { const off = e.carryOff || 0; e.x = P.x + ux * (P.r + e.r + 6) - uy * off; e.y = P.y + uy * (P.r + e.r + 6) + ux * off; }
     } else particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.25, color: P.c.color, size: 10 });
     if (d.charge && d.dmg > 0) {
       const sp = Math.hypot(d.vx, d.vy), ux = d.vx / sp, uy = d.vy / sp;
-      for (const e of enemies) { if (e.dead || d.hit.includes(e) || d2(e.x, e.y, P.x, P.y) > (P.r + e.r + 14) ** 2) continue; d.hit.push(e); damageEnemy(e, d.dmg); stun(e, d.stun); if (e.type !== 'jefe') { e.carryOff = clamp((e.x - P.x) * -uy + (e.y - P.y) * ux, -P.r, P.r); d.carry.push(e); } burst(e.x, e.y, d.col, 6, 160, 3); sfx('punch'); }
+      for (const e of enemies) { if (e.dead || d.hit.includes(e) || d2(e.x, e.y, P.x, P.y) > (P.r + e.r + 14) ** 2) continue; d.hit.push(e); damageEnemy(e, d.dmg); stun(e, d.stun); if (e.type !== 'jefe') { e.carryOff = clamp((e.x - P.x) * -uy + (e.y - P.y) * ux, -P.r, P.r); d.carry.push(e); } if (P.c.id === 'escopetera') gpArrolla(e, Math.atan2(uy, ux)); else burst(e.x, e.y, d.col, 6, 160, 3); sfx('punch'); }
     } else if (d.dmg > 0) {
       const sp = Math.hypot(d.vx, d.vy);
       for (const e of enemies) {
@@ -549,7 +550,7 @@ function updateAbilities(dt) {
       P.hurtCd = Math.max(P.hurtCd, 0.25);
       if (d.charge) { for (const e of d.carry) if (!e.dead) { e.x += d.vx * 0.12; e.y += d.vy * 0.12; } if (d.onEnd) d.onEnd(); }
       if (P.c.id === 'escopetera') {
-        if (P.dashExplode) explosionAt(P.x, P.y, 50, 150, '#fb923c');
+        gpFrena(d); if (P.dashExplode) explosionAt(P.x, P.y, 50, 150, '#fb923c');
         if (P.tacticalReload) { P.reloading = false; P.ammo = magSize(); sfx('reload'); }
       }
       if (P.c.id === 'centella') {

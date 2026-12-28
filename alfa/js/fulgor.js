@@ -404,11 +404,11 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  }
  const SOLO=new Set(['umbrarca','reybestias']);   // todos sus efectos son propios (164 y 165)
  const PROPIA_C=new Set(['escopetera','mago','medico']);   // su C ya enseña lo que lanza y de dónde sale (169-piezas.js): las llamas genéricas parecían otro disparo que nacía del cuerpo
- const PROPIA=new Set(['lobo','cibernetico','psiquico','come','rockera','medico']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
- const id2=q=>q.c.id==='mago';   // su sello se abre donde cae el meteorito (efSelloCae), no a sus pies
+ const PROPIA=new Set(['lobo','cibernetico','psiquico','come','rockera','medico','escopetera','chef']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
+ const id2=q=>q.c.id==='mago'||q.c.id==='medico';   // su sello se abre donde cae el meteorito (efSelloCae), no a sus pies
  function cast(q,s){
    if(s===2&&q?.c&&!q.dead)ftClaro(q);   // las copas de los árboles se apartan de la definitiva
-   if(!q?.c||q.dead||SOLO.has(q.c.id)||(s===0&&PROPIA.has(q.c.id)||s===1&&PROPIA_C.has(q.c.id)||s===2&&id2(q))&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
+   if(!q?.c||q.dead||SOLO.has(q.c.id)||s===3&&q.c.id==='rockera'||(s===0&&PROPIA.has(q.c.id)||s===1&&PROPIA_C.has(q.c.id)||s===2&&id2(q))&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';
    const p=palette(q,s); if(s===1)q._fcC=game.t;
@@ -1558,7 +1558,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    ctx.restore()
  }
  function slash(s,x,y,f){
-   if(!enabled()||!P?.c||!(s.range>0&&s.arc>0&&Number.isFinite(s.ang))||f>=1||f<0||++light>32)return;
+   if(!enabled()||!P?.c||P.c.id==='rockera'||!(s.range>0&&s.arc>0&&Number.isFinite(s.ang))||f>=1||f<0||++light>32)return;
    const [c,h]=palette(P),r=min(s.range,320),dir=s.flip===-1?-1:1,span=min(T,s.arc)*dir,u=sat(f*2.85),v=sat((f-.25)/.75);
    const a=s.ang-span*.5+span*v,l=span*(u-v),o=sat(1.42-f*1.56);
    if(s.style==='punch'||s.style==='kick'||s.style==='stretch'){   // un puñetazo no barre un arco: empuja el aire hacia delante

@@ -1439,7 +1439,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
                           tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown }];
   if (P === me && siMide() > 0.02) siContorno(c, AV, x, y);   // rodeado: el personaje se despega del montón
   const HI = P.feast > 0 ? 1 + 0.7 * Math.min(1, (2 - P.feast) * 6, P.feast * 7) * (1 + 0.05 * Math.sin(game.t * 34)) : 0; if (HI) { ctx.save(); ctx.translate(x, y); ctx.scale(HI, HI); ctx.translate(-x, -y); }   // Kirby se hincha para aspirar
-  drawAvatar(c, ...AV); if (HI) ctx.restore();
+  if (!mdBano(P, x, y, () => drawAvatar(c, ...AV))) drawAvatar(c, ...AV); if (HI) ctx.restore();
   if (AB) ctx.restore();
   ctx.restore();
   if (IR) drawIceKingRageOver(P, x, y - IR.lift, IR);
@@ -1448,7 +1448,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
   drawBeamHands(P, x, y);
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
-    if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.id === 'escopetera' ? '#fdba74' : P.c.color, 1, q, 2.2); }   // aire que se comprime delante
+    if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (P.c.id === 'escopetera') gpEmbiste(P, x, y); else if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.color, 1, q, 2.2); }   // aire que se comprime delante
     else if (c.id === 'psiquico') lgMuro(ctx, P, x, y, P.r + 27); else if (!mdProtege(P)) lgEscudo(ctx, P, x, y, P.r + 17);   // 160-llegadas.js
     ctx.globalAlpha = 1;
   }
@@ -1874,6 +1874,7 @@ function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
   if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
   const a = Math.atan2(b.vy, b.vx);
+  if (b.style === 'fireball' && (b.o || P).c.id === 'mago') { efUlt = b; gpBolaMago(b, x, y, a); return; }   // 170-golpes.js
   if ((b.style === 'fireball' || b.style === 'fire') && (b.o || P).c.id !== 'respiro' && b.color && EF_ASCUA.has(b.color) && efBrasa(ctx, b, x, y)) { efUlt = b; return; }   // toda bola de fuego vuela con lenguas de llama de verdad
   efCola(ctx, b, x, y, a); Fulgor.shot(b,x,y,a); efUlt = b;
   if (AIB[b.style] && AIB[b.style].draw) { AIB[b.style].draw(b, x, y, a); return; }   // balas de las skins ('sk…', 108-skins.js) y de los personajes de AIX (96-ias.js)
@@ -2268,6 +2269,7 @@ efRastro(ctx, b, x, y, 58, 5.5, '96,206,255', '8,30,56'); efJeringa(ctx, x, y, a
       ctx.fillStyle = '#fde047'; circle(x, y, b.r * 0.6); ctx.fill(); break;
     case 'tracer': if (b.o && b.o.c && b.o.c.id === 'cibernetico') { cyTracer(b, x, y, a); break; }
       if (b.o && b.o.c && b.o.c.id === 'peacemaker') { drawPmTracer(b, x, y, a); break; }   // 87-peacemaker.js; las demás trazadoras siguen al dibujo común
+      if (b.o && b.o.c && b.o.c.id === 'escopetera') { gpPerdigon(b, x, y, a); break; }
     default:
       if (b.sp) { efDardo(ctx, b, x, y, a, b.r * 7, b.r * 1.5, b.color); break; }
       ctx.strokeStyle = b.color; ctx.lineWidth = b.r * 1.4; ctx.lineCap = 'round';
@@ -2705,7 +2707,7 @@ function drawPlayerUnder(cx, cy) {
     efAgarre(ctx, x, y, ch.r, f, P.x - cx + Math.cos(P.angle) * 20, P.y - cy + Math.sin(P.angle) * 20, game.t);
   }
   if (P.c.kind === 'strum' && game.beatFlash > 0) {
-    const u = clamp(1 - game.beatFlash / 0.12, 0, 1); efOnda(ctx, P.x - cx, P.y - cy, P.r + 24 + 44 * u, 0.1 + 0.7 * u, '#f472b6', 1 - u * 0.5, OPT.fx === 'bajo', 'rockera'); ctx.globalAlpha = 1 - u * 0.75; ctx.strokeStyle = '#ec4899'; ctx.lineWidth = 4 - 2 * u; efCirc(ctx, P.x - cx, P.y - cy, P.r + 20 + 34 * u);   // latido: la cuerda que vibra, no un círculo
+rkPulso(ctx, P, P.x - cx, P.y - cy, clamp(1 - game.beatFlash / 0.12, 0, 1));   // 24-rockera.js: el pulso, a los dos lados, sin aro alrededor
     ctx.globalAlpha = 1;
   }
   // rayo atómico

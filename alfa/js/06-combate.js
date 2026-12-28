@@ -382,7 +382,6 @@ function strum(quality) {
   if (quality === 'perfect') {
     P.combo++; mult = 1.5; label = '¡Perfecto!'; col = '#facc15'; stats.perfects++;
     game.beatFlash = 0.25; game.shake = Math.max(game.shake, 4);
-    burst(P.x, P.y, FRETS[P.combo % 5], 12, 260, 4);
   }
   else if (quality === 'good') { mult = 1.15; label = 'Bien'; col = '#a3e635'; }
   else if (quality === 'miss') { P.combo = 0; mult = 0.85; label = 'Fuera de ritmo'; col = '#94a3b8'; }
@@ -516,7 +515,7 @@ function abilityBody() {
   } else if (id === 'escopetera') {
     const d = moveDir();
     P.dash = { t: 0.42, vx: d.x * 650, vy: d.y * 650, hit: [], dmg: 25 * P.wDmg, knock: 60, charge: true, col: '#fb923c', stun: 0.6, carry: [] }; P.hurtCd = Math.max(P.hurtCd || 0, 0.5);
-    sfx('dash');
+    gpArranca(d); sfx('dash');
   } else if (id === 'mago') {
     const n = 8 + P.stormExtra;
     const list = enemies.filter(e => !e.dead && d2(e.x, e.y, P.x, P.y) < 700 * 700).sort((a, b) => d2(a.x, a.y, P.x, P.y) - d2(b.x, b.y, P.x, P.y));
@@ -530,7 +529,6 @@ function abilityBody() {
     gzAbility();   // aliento atómico (o sangre de Shin) según el estilo (84-godzilla.js)
   } else if (id === 'rockera') {
     P.solo = { t: 5 + P.soloExtra, noteT: 0, ang: P.angle, i: 0 };
-    rings.push({ x: P.x, y: P.y, r: 0, max: 160, t: 0, life: 0.5, color: '#f472b6' });
     addText(P.x, P.y - 44, '¡SOLO!', '#f472b6', 22, true, 1);
   } else if (id === 'mono') {
     rfx({ k: 'gesto', g: 'dardos', x: P.x, y: P.y, q: P, life: 0.7 });
@@ -557,8 +555,8 @@ function abilityBody() {
     sfx('wall');
   } else if (id === 'chef') {
     const hit = coneHit(115 * P.reachMult, 2.1, 40 * P.panMult * P.wDmg, 40, false);
-    for (const e of hit) stun(e, P.panStun);
-    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 2.1, range: 115, t: 0, life: 0.25, style: 'pan', follow: true });
+    for (const e of hit) stun(e, P.panStun); cfGolpes(hit);
+    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 2.1, range: 115 * P.reachMult, t: 0, life: 0.25, style: 'pan', follow: true });
     healAround(P.x, P.y, 260, 12 + P.level * 1.5 + P.maxHp * 0.05, '#fbbf24');
     sfx('pan');
   } else if (id === 'forjadora_old') {

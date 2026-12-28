@@ -3,8 +3,8 @@
 | Campo | Contenido |
 | --- | --- |
 | Turno | **libre** · 28-12-2026 |
-| Fase | Encargo terminado (las siete prioridades). No hay otra ronda en marcha |
-| Último commit probado | El que cierra el encargo; batería completa sobre `10d3d9a` y lo afectado después, repetido |
+| Fase | Ronda extra de las piezas flojas de los ocho, terminada (final de `PROGRESO.md`) |
+| Último commit probado | El de la ronda extra; probado lo afectado, no la batería completa |
 | Hecho | Detalle, notas y recuento de casos al final de `PROGRESO.md` |
 | A medias | Nada |
 | Agentes | Ninguno |

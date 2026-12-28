@@ -330,6 +330,7 @@ function updateOwnedBullets(dt, Q) {
         if (P.c.id === 'forjadora') { if (b.style === 'missile') glMissileHit(b, e); else if (b.style === 'ki') glBallHit(b, e); else if (b.style === 'plasma') glBoltHit(b, e); }
         if (b.style === 'salt' && P.c.id === 'embaucador') rgSaltHit(b, e);
         if (b.style === 'tracer' && P.c.id === 'peacemaker') pmBulletHit(b, e);
+        if (b.style === 'tracer' && P.c.id === 'escopetera') gpPlomo(b, e);
         if (b.style === 'ki' && P.c.id === 'vegeta') vgKiHit(b, e);
         if (P.c.id === 'omni') omBulletHit(b, e);
         if (b.style === 'tnail' && P.c.id === 'tusk') tkNailHit(b, e);
