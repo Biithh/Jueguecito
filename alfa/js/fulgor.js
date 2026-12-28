@@ -4,7 +4,7 @@
 const Fulgor=(()=>{
  const art=new Map(`recluta K K OP
 escopetera K B BK
-mago GS B VE
+mago GS B G
 kaiju UA IE BEW
 rockera MU MW MUV
 mono K F EI
@@ -1576,15 +1576,15 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
    if(!(speed>20))return;
    let tr=tracks.get(b);
    if(!tr){tr=[];tracks.set(b,tr)}
-   const p=tr[0],time=game.t;
-   if(p&&hypot(p.x-b.x,p.y-b.y)>135)tr.length=0;
-   if(!tr.length||time-p.t>.012)tr.unshift({x:b.x,y:b.y,t:time});
+   const p=tr[0],time=game.t,X=b.x+(b._fox||0),Y=b.y+(b._foy||0);   // mientras sale del arma, la estela nace en la punta que se ve
+   if(p&&hypot(p.x-X,p.y-Y)>135)tr.length=0;
+   if(!tr.length||time-p.t>.012)tr.unshift({x:X,y:Y,t:time});
    if(tr.length>10)tr.pop();
    at(x,y,0);ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
    if(!few&&b._ef3!==3&&(b.boomer||b.homing||r>=6)&&tr.length>2){
      for(let i=1;i<tr.length;i++){
        const u=tr[i-1],v=tr[i],k=sat(1-(time-v.t)*6.8);
-       path([u.x-b.x,u.y-b.y,v.x-b.x,v.y-b.y]);pen(c,r*1.41*k,k*.45);pen(h,r*.42*k,k*.84)
+       path([u.x-X,u.y-Y,v.x-X,v.y-Y]);pen(c,r*1.41*k,k*.45);pen(h,r*.42*k,k*.84)
      }
    }
    ctx.rotate(a);

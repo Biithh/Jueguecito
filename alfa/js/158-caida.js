@@ -8,7 +8,7 @@ function caeT(Q) { if (!Q.dead) { if (Q._caeT0) Q._vuelve = performance.now(); Q
 function caeUltimo() { return !FE.foto && me && me.dead && (state === 'dead' || state === 'gameover'); }
 function caeHoja(Q) {   // el personaje tal y como iba (con su ropa), en una hoja aparte para poder volcarlo
   if (Q._caeS) return Q._caeS; const suelta = !CAE_ENTERO.has(Q.c.id) && HEROES[Q.c.hero || Q.c.id] ? 1 : 0, N = 320, c = document.createElement('canvas'); c.width = c.height = N;
-  asP(Q, () => withCtx(c.getContext('2d'), () => { ctx.save(); try { if (suelta) caeMiembros(Q.c, N / 2, Q.c.r * 2.2); drawAvatar(Q.c, N / 2, N / 2, 0, { t: 1.3, scale: 2.2, noShadow: true, tend: suelta }); } catch (e) { } ctx.restore(); }));
+  asP(Q, () => withCtx(c.getContext('2d'), () => { ctx.save(); try { if (suelta) caeMiembros(Q.c, N / 2, Q.c.r * 2.2); drawAvatar(Q.c, N / 2, N / 2, 0, { t: 1.3, scale: 2.2, noShadow: true, tend: suelta || (Q.c.id === 'golem' && !Q.c.skin ? 3 : 0) }); } catch (e) { } ctx.restore(); }));
   const w = document.createElement('canvas'); w.width = w.height = N; const arma = suelta && (CAE_ARMA.has(Q.c.id) || Q.c.skin === 'mqsni'); if (arma) asP(Q, () => withCtx(w.getContext('2d'), () => { ctx.save(); ctx.translate(N / 2, N / 2); ctx.scale(2.2, 2.2); try { drawHero(Q.c, 0, 0, 0, { t: 1.3, tend: 2 }); } catch (e) { } ctx.restore(); }));   // el arma, suelta
   const b = document.createElement('canvas'); b.width = b.height = N; const g = b.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#fff'; g.fillRect(0, 0, N, N); return Q._caeS = { c, b, w: arma ? w : null, suelta };
 }

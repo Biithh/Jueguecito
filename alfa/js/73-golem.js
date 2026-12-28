@@ -9,16 +9,17 @@ const GO_CORE = '45,212,191', GO_CORE2 = '153,246,228';
 
 // ---------------------------------------------------------------- puños (básico)
 function goPunch(hits) {
-  const a = P.angle; rfx({ k: 'gowhoosh', x: P.x, y: P.y, a, sw: P.swing || 1, life: 0.18 });
+  const a = P.angle; rfx({ k: 'gowhoosh', x: P.x, y: P.y, a, sw: -(P.swing || 1), life: 0.22 });
   for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.7, hy = e.y - Math.sin(a) * e.r * 0.7; hkStar(hx, hy, 1.4, a); rkGlow(hx, hy, 50, 0.15, GO_CORE); rkSparks(hx, hy, 4, 240, GO_CORE2, a, 0.8); hkRocks(hx, hy, 4, 180, a, 0.9); hkDust(e.x, e.y, 2, 8, 70, 0.7); }
   if (hits.length) game.shake = Math.max(game.shake, 6);
 }
 
 // ---------------------------------------------------------------- Pisotón (habilidad): anillo de pilares de piedra
 function goStomp(Q, R) {
-  hkCrater(Q.x, Q.y, R * 0.6, 4); rkGlow(Q.x, Q.y, 180, 0.35, GO_CORE); hkStar(Q.x, Q.y, 2.5, 0);
+  const c = Math.cos(Q.angle), s = Math.sin(Q.angle), z = Q.c.r * VIS_SCALE, px = Q.x + (c * 0.92 - s * 0.58) * z, py = Q.y + (s * 0.92 + c * 0.58) * z;   // donde se ve caer el pie
+  hkCrater(Q.x, Q.y, R * 0.6, 4); rkGlow(px, py, 110, 0.3, GO_CORE); hkStar(px + c * 10, py + s * 10, 1.5, Q.angle);
   rkRing(Q.x, Q.y, 14, R, 0.25, 6, '255,255,255', 0); rkRing(Q.x, Q.y, 20, R * 1.1, 0.55, 10, GO_CORE, 0); rkRing(Q.x, Q.y, 30, R * 1.3, 0.9, 5, HK_DUST, 0);
-  hkDust(Q.x, Q.y, 12, R * 0.4, 200, 1.2); hkRocks(Q.x, Q.y, 14, 280, undefined, 0, true);
+  hkDust(px, py, 12, R * 0.4, 200, 1.2); hkRocks(px + c * 14, py + s * 14, 14, 280, undefined, 0, true);
   const n = OPT.fx === 'bajo' ? 8 : 14; for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.1, 0.1), d = R * rand(0.75, 0.95); later(0.04 + d / 1400, () => { rfx({ k: 'gopillar', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, a, life: 1.1, s: rand(20, 28), seed: Math.random() * 9 }); hkDust(Q.x + Math.cos(a) * d, Q.y + Math.sin(a) * d, 1, 6, 60, 0.8); }); }
   for (const e of enemies) if (!e.dead && d2(e.x, e.y, Q.x, Q.y) < (R + e.r) ** 2) rfx({ k: 'hkstun', x: e.x, y: e.y, e, life: 1 });
 }
@@ -72,7 +73,7 @@ function drawGolemAir(cx, cy) {
     else if (o.k === 'gocore') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 30 + f * 20; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(GO_CORE), qx - R * 2, qy - R * 2, R * 4, R * 4); g.restore(); }
     else if (o.k === 'gofly') { const p = rkOut(f), px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy - Math.sin(p * Math.PI) * 20; g.save(); g.translate(px, py); g.rotate(f * 6 + o.seed); goRock(g, o.s, o.seed); g.restore(); }
     else if (o.k === 'goasm') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; if (f > 0.6) { const k = (f - 0.6) / 0.4; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k; g.drawImage(rkGlowSpr(GO_CORE), qx - 40, qy - 40, 80, 80); g.strokeStyle = '#fff'; g.lineWidth = 3; efCirc(g, qx, qy, 14 + k * 30); g.restore(); } }
-    else if (o.k === 'gowhoosh') { const Q = P, p = rkOut(f), R = 66, a0 = o.a - o.sw * 0.7, a1 = a0 + o.sw * 1.4 * p; g.save(); g.globalAlpha = 0.4 * (1 - f); g.strokeStyle = '#d6d3d1'; g.lineWidth = 14 * (1 - f) + 2; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R, Math.min(a0, a1), Math.max(a0, a1)); g.stroke(); g.restore(); }
+    else if (o.k === 'gowhoosh') { const Q = P, p = rkOut(f), R = 66, a1 = o.a + o.sw * 0.12, a0 = a1 + o.sw * (0.35 + 0.75 * p); g.save(); g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = '#e7e2da'; g.lineWidth = 15 * (1 - f) + 2; efCurvo(g, x, y, R, Math.min(a0, a1), Math.max(a0, a1)); g.restore(); }   // el aire que deja detrás el puño, por el lado del que viene
   }
   g.globalAlpha = 1;
 }

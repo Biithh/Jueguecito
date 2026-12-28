@@ -918,7 +918,8 @@ function siMide() {   // 0 = se ve de sobra; 1 = rodeado del todo
   if (SI.t === game.t) return SI.k; const dt = clamp(game.t - SI.t, 0, 0.1); SI.t = game.t; SI.on = 0; if (game.lobby || P.dead) return SI.k = 0;
   let n = 0; for (const e of enemies) if (!e.dead) { const d = Math.hypot(e.x - P.x, e.y - P.y) - e.r; if (d < 95) n += e.r > 30 ? 2 : 1; }
   SI.hum = SI.luz = 0; for (const E of efB) { const u = (game.t - E.t0) / 0.7; if (u >= 0 && u < 1 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 0.95) { SI.hum = 1; if (E.R > 130) SI.luz = Math.max(SI.luz, 0.92 * clamp((0.62 - u) / 0.3, 0, 1)); } }   // luz: con un estallido grande encima, el propio héroe se repasa entero, no solo su filo
-  const q = Math.max(clamp((n - 2) / 4, 0, 1), SI.hum); if (SI.luz) return SI.k = Math.max(SI.k, 0.8); return SI.k += (q - SI.k) * (1 - Math.exp(-dt * (q > SI.k ? 9 : 3)));
+  const q = Math.max(clamp((n - 2) / 4, 0, 1), SI.hum * 0.4);   // sin horda encima, el repaso tras una explosión es solo un filo: entero parecía una pegatina
+  if (SI.luz && n < 3) return SI.k = Math.max(SI.k, 0.34); if (SI.luz) return SI.k = Math.max(SI.k, 0.8); return SI.k += (q - SI.k) * (1 - Math.exp(-dt * (q > SI.k ? 9 : 3)));
 }
 function siContorno(c, AV, x, y) {
   const q = OPT.fx === 'bajo' ? 1 : 1.5, N = Math.ceil(SI_L * q), o = AV[3], z = o.scale || 1; if (z > 1.5) return;   // de gigante no hace falta
@@ -2383,7 +2384,7 @@ function render() {
     if (m.coin || m.paintdrop || m.mechcall) {   // marca en el suelo donde caerá algo
       const q = m.r * (0.35 + 0.65 * f); ctx.globalAlpha = 0.45 * f; ctx.drawImage(cdSoft('8,6,14'), x - q, y - q, q * 2, q * 2); efAura(ctx, x, y, m.r * (1.2 - f * 0.4), m.color, 0.35 + 0.55 * f, game.t); ctx.globalAlpha = 1; continue;
     }
-    if (m.meteor) { ctx.save(); efAura(ctx, x, y, m.r, '#ff8a2a', 0.35 + 0.65 * f, m.t); const q = m.r * (0.9 - 0.45 * f); ctx.globalAlpha = 0.15 + 0.5 * f; ctx.drawImage(cdSoft('10,4,2'), x - q, y - q, q * 2, q * 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * f * f; ctx.drawImage(cdSoft('255,120,30'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue; }   // el suelo se calienta y la sombra se cierra
+    if (m.meteor) { ctx.save(); efAura(ctx, x, y, m.r, '#ff8a2a', 0.35 + 0.65 * f, m.t); const q = m.r * (0.9 - 0.45 * f); ctx.globalAlpha = 0.34 + 0.4 * f; ctx.drawImage(cdSoft('10,4,2'), x - q, y - q, q * 2, q * 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * f * f; ctx.drawImage(cdSoft('255,120,30'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue; }   // el suelo se calienta y la sombra se cierra
     if (m.mechbomb) {   // zona de la autodestrucción
       const late = Math.pow(0.5 + 0.5 * Math.cos(m.t * (6 + f * 16) * 2), 2);   // el latido se acelera hasta estallar
       ctx.save(); efAura(ctx, x, y, m.r, '#ff4a4a', 0.55 + 0.45 * late, game.t); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.10 + 0.34 * late * (0.4 + 0.6 * f); ctx.drawImage(cdSoft('255,60,50'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue;

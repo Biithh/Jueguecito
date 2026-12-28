@@ -33,10 +33,11 @@ function drawCfPan(s, x, y, f) {   // la sartén barre el arco (mango de madera,
   if (s._cf) return; s._cf = true; const own = s.o || P;
   let hit = 0; for (const e of enemies) { if (e.dead) continue; const dx = e.x - s.x, dy = e.y - s.y; if (dx * dx + dy * dy > (s.range + e.r) ** 2) continue; let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (Math.abs(da) > s.arc / 2 + 0.2) continue; hit++; rkGlow(e.x, e.y, 40, 0.15, '255,255,255'); rkSparks(e.x, e.y, 4, 260, CF_GOLD, s.ang, 0.9); rfx({ k: 'cfstars', x: e.x, y: e.y, e, life: 1.2 }); }
   if (hit) { const hx = s.x + Math.cos(s.ang) * s.range * 0.7, hy = s.y + Math.sin(s.ang) * s.range * 0.7; rfx({ k: 'cfclang', x: hx, y: hy - 10, life: 0.6 }); game.shake = Math.max(game.shake, 6); }
-  if (own) { cfSteam(own.x, own.y, 6, true); rfx({ k: 'cfsmell', x: own.x, y: own.y, o: own, life: 0.9, R: 260 }); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, own.x, own.y) < 260 * 260) rfx({ k: 'cffood', x: own.x, y: own.y, tx: Q.x, ty: Q.y, n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); }
+  if (own) { cfSteam(own.x, own.y, 6, true); rfx({ k: 'cfsmell', x: own.x, y: own.y, o: own, life: 0.9, R: 260 }); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, own.x, own.y) < 260 * 260) rfx({ k: 'cffood', x: own.x, y: own.y, ...cfHacia(Q), n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); }
 }
 
 // ---------------------------------------------------------------- plato para el compañero (pasiva) y tarta (C)
+const cfHacia = Q => { const a = Math.random() * TAU; return { tx: Q.x + Math.cos(a) * 34, ty: Q.y + Math.sin(a) * 34 }; };   // la comida llega a la mano, no encima de la cabeza
 function drawCfPlate(z, cx, cy) {   // plato con campana que vuela en arco hasta el compañero
   const g = ctx, f = z.t / z.life, p = rkOut(f), x = z.sx + (z.tx - z.sx) * p - cx, y = z.sy + (z.ty - z.sy) * p - cy, h = Math.sin(f * Math.PI) * 60;
   g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 4, 12, 6, 0, 0, TAU); g.fill(); g.globalAlpha = 1;
@@ -53,7 +54,7 @@ function drawCfBanquet(z, cx, cy) {
   if (!z._cf) { z._cf = 1; rkGlow(z.x, z.y, 260, 0.4, CF_GOLD); rkRing(z.x, z.y, 10, 520, 0.8, 8, CF_GOLD, 0); cfSteam(z.x, z.y, 14, true); game.shake = Math.max(game.shake, 7); }
   // mantel de cuadros rojos y blancos (redondo)
   const MT = artGet('fx-mantel'), vapor = () => { if (Math.random() < 0.4 * k) cfSteam(z.x + rand(-R * 0.6, R * 0.6), z.y + rand(-R * 0.6, R * 0.6), 1, false);
-    if (Math.random() < 0.15 * k) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, z.x, z.y) < R * R) rfx({ k: 'cffood', x: z.x + rand(-40, 40), y: z.y + rand(-40, 40), tx: Q.x, ty: Q.y, n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); g.globalAlpha = 1; };
+    if (Math.random() < 0.15 * k) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, z.x, z.y) < R * R) rfx({ k: 'cffood', x: z.x + Math.cos(z.t * 9) * 80, y: z.y + Math.sin(z.t * 9) * 80, ...cfHacia(Q), n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); g.globalAlpha = 1; };
   if (MT) { const s = R * 1.09 * open; g.save(); g.globalAlpha = 0.45 * k; g.drawImage(cdSoft('0,0,0'), x - s * 1.12 + 5, y - s * 1.1 + 9, s * 2.24, s * 2.24); g.globalAlpha = k; g.translate(x, y); g.rotate((1 - Math.min(1, open)) * -1.2); g.drawImage(MT, -s, -s, s * 2, s * 2); g.restore(); vapor(); return; }   // mesa modelada (arte/enseres.py)
   g.save(); g.globalAlpha = 0.55 * k; g.translate(x, y); g.scale(open, open); g.beginPath(); g.arc(0, 0, R, 0, TAU); g.clip();
   const c = 26; for (let i = -6; i < 6; i++) for (let j = -6; j < 6; j++) { g.fillStyle = (i + j) & 1 ? '#fef2f2' : '#dc2626'; g.fillRect(i * c, j * c, c, c); }
