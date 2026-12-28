@@ -56,7 +56,7 @@ function gpArranca(d) {   // sale disparada: el suelo salta hacia atrás donde h
 }
 function gpArrolla(e, a) { rfx({ k: 'gparro', x: e.x, y: e.y, e, a, r: 28 + e.r * 0.6, life: 0.32, s: Math.floor(Math.random() * 90) }); }
 function gpFrena(d) {   // clava los pies; si llevaba a alguien por delante, lo suelta de un empujón
-  const a = Math.atan2(d.vy, d.vx), n = d.carry.filter(e => !e.dead).length; kfx({ k: 'gpsurco', x: P.x, y: P.y, a, L: 58, life: 2.2 }); rfx({ k: 'gpfreno', x: P.x, y: P.y, a, life: 0.5, n: Math.min(3, n), s: Math.floor(Math.random() * 90) }); if (n) game.shake = Math.max(game.shake, 7);
+  const a = Math.atan2(d.vy, d.vx), n = (d.carry || []).filter(e => !e.dead).length; kfx({ k: 'gpsurco', x: P.x, y: P.y, a, L: 58, life: 2.2 }); rfx({ k: 'gpfreno', x: P.x, y: P.y, a, life: 0.5, n: Math.min(3, n), s: Math.floor(Math.random() * 90) }); if (n) game.shake = Math.max(game.shake, 7);
 }
 function gpEstampa(d) { const a = Math.atan2(d.vy, d.vx); rfx({ k: 'gpmuro', x: P.x + Math.cos(a) * P.r, y: P.y + Math.sin(a) * P.r, a, life: 0.6, s: Math.floor(Math.random() * 90) }); }
 

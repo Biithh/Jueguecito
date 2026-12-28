@@ -550,7 +550,7 @@ function updateAbilities(dt) {
       P.hurtCd = Math.max(P.hurtCd, 0.25);
       if (d.charge) { for (const e of d.carry) if (!e.dead) { e.x += d.vx * 0.12; e.y += d.vy * 0.12; } if (d.onEnd) d.onEnd(); }
       if (P.c.id === 'escopetera') {
-        gpFrena(d); if (P.dashExplode) explosionAt(P.x, P.y, 50, 150, '#fb923c');
+        if (d.charge) gpFrena(d); if (P.dashExplode) explosionAt(P.x, P.y, 50, 150, '#fb923c');
         if (P.tacticalReload) { P.reloading = false; P.ammo = magSize(); sfx('reload'); }
       }
       if (P.c.id === 'centella') {

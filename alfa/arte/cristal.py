@@ -67,7 +67,25 @@ def parte(g, l, fin):   # corte en bisel, para que los trozos encajen como un cr
     V = g[0].copy(); a, b = V[:, 2] < l*.12, V[:, 2] > l*.88; V[a, 2] += .55*V[a, 0]+.2*V[a, 1]
     if not fin: V[b, 2] += .55*V[b, 0]+.2*V[b, 1]
     return (V, *g[1:])
-def caido(x, y, R, c):   # cristal gigante desplomado y roto en tres, con el tocón todavía en pie
+class _Nada:
+    def add(self, *a, **k): return self
+def mono(L, r, G, roto=0):   # monolito de seis caras desiguales que se estrecha; `roto` lo corta al bies en vez de acabar en punta
+    n = 6; w = [r*G.uniform(.78, 1.16) for _ in range(n)]; f = [i*TAU/n+G.uniform(-.2, .2) for i in range(n)]; V = []; ox, oy = r*G.uniform(-.3, .3), r*G.uniform(-.3, .3)
+    for h, k in ((0, .9), (L*.12, 1), (L*(.96 if roto else .7), .86 if roto else .74)): V += [(math.cos(b)*q*k+ox*h/L, math.sin(b)*q*k+oy*h/L, h+(roto*r*math.cos(b-1.1)*.7+G.uniform(-.16, .16)*r if h > L*.5 else 0)) for b, q in zip(f, w)]
+    V += [(0, 0, 0), (ox*(1 if roto else 1.6), oy*(1 if roto else 1.6), L*(.9 if roto else 1))]; F = [[j*n+i, j*n+(i+1) % n, (j+1)*n+(i+1) % n, (j+1)*n+i] for j in range(2) for i in range(n)]+[[2*n+i, 2*n+(i+1) % n, 3*n+1] for i in range(n)]+[[(i+1) % n, i, 3*n] for i in range(n)]
+    return np.array(V, float), F
+def caido(x, y, R, c):   # monolito desplomado: el tocón astillado y dos trozos que rodaron cada uno por su lado
+    global B, sol; q, w = B, sol; B = lambda *a, **k: _Nada(); sol = lambda *a: None; e0 = RNG.getstate(); a = RNG.uniform(0, TAU); RNG.setstate(e0)
+    try: caido_0(x, y, R, c)   # gasta su azar de siempre: así no se mueve el resto del mapa
+    finally: B, sol = q, w
+    e0 = RNG.getstate(), NR.bit_generator.state; G = random.Random(int(x*7+y)); z = gz(x, y); u = np.array([math.cos(a), math.sin(a)]); v = np.array([-u[1], u[0]]); X, Y = x-u[0]*R*1.35, y-u[1]*R*1.35; cl = c[3]
+    P_ = lambda L, r, px, py, pz, an, inc, col, roto=0: B(cris()).add(tr(mono(L, r, G, roto), px, py, pz, rot=an+math.pi/2, tilt=('X', inc)), jit(col, .05))
+    sol(X, Y, R*.46); P_(R*.62, R*.42, X, Y, z-5, a+.4, .16, c[0], 1); [P_(R*G.uniform(.4, .72), R*G.uniform(.13, .22), X+math.cos(b)*R*.36, Y+math.sin(b)*R*.36, z-4, b, G.uniform(.35, .8), G.choice(c), G.choice([0, 1])) for b in (a+1.5, a+2.7, a+3.6, a+4.7)]
+    p = np.array([x, y])-u*R*.72+v*R*.1; [sol(*(p+R*t*np.array([math.cos(a+.3), math.sin(a+.3)])), R*.36) for t in (.25, .75)]; P_(R*1.02, R*.4, *p, z+R*.34, a+.3, 1.5, c[0], 1); P_(R*.5, R*.17, *(p+u*R*.3-v*R*.2), z+R*.36, a-.9, .95, c[1]); P_(R*.36, R*.12, *(p+u*R*.55+v*R*.34), z+R*.4, a+1.3, .8, cl)   # el trozo grande, con cristales que le habían crecido encima
+    p = np.array([x, y])+u*R*.62-v*R*.26; [sol(*(p+R*t*np.array([math.cos(a-.42), math.sin(a-.42)])), R*.3) for t in (.25, .65)]; P_(R*1.05, R*.3, *p, z+R*.3, a-.42, 1.66, c[1]); P_(R*.4, R*.13, *(p+u*R*.4+v*R*.05), z+R*.3, a+.5, .9, c[0])   # la punta, clavada de morro
+    for i in range(26): t = G.uniform(-.6, 1.7); w = G.gauss(0, .42); l = R*G.uniform(.08, .26); P_(l, l*G.uniform(.26, .42), *(np.array([x, y])+u*R*t+v*R*w), z+1, G.uniform(0, 6), G.uniform(1.15, 1.55), G.choice(c), i % 2)
+    RNG.setstate(e0[0]); NR.bit_generator.state = e0[1]
+def caido_0(x, y, R, c):   # cristal gigante desplomado y roto en tres, con el tocón todavía en pie
     z = gz(x, y); a = RNG.uniform(0, TAU); u = np.array([math.cos(a), math.sin(a)]); h, rgb = LUZ[id(c)]; X = x-u[0]*R*1.35; Y = y-u[1]*R*1.35
     B(cris()).add(tr(lathe([(R*.42, -4), (R*.4, R*.4), (R*.3, R*.62), (R*.1, R*.5)], 6), X, Y, z, rot=a), pick(c)); rocas([(X+math.cos(b)*R*.55, Y+math.sin(b)*R*.55, R*RNG.uniform(.14, .24)) for b in np.arange(0, TAU, .9)], RO, False); d = -R*.72; c0 = pick(c)
     for l, r, fin in ((R*.72, R*.36, 0), (R*.62, R*.33, 0), (R*.9, R*.3, 1)): P_ = [(r*.8, 0), (r, l*.06), (r, l*.94), (r*.84, l)] if not fin else [(r*.8, 0), (r, l*.06), (r*.92, l*.62), (r*.1, l)]; B(cris()).add(tr(parte(lathe(P_, 6), l, fin), x+u[0]*d, y+u[1]*d, z+r*.82, rot=a+math.pi/2+RNG.uniform(-.2, .2), tilt=('X', math.pi/2)), jit(c0, .05)); sol(x+u[0]*(d+l*.5), y+u[1]*(d+l*.5), r*1.1); d += l-R*.02
