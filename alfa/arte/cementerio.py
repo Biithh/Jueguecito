@@ -327,6 +327,7 @@ def rincones(): barco(); circulo(); banquete(); laboratorio(); reloj(); vidente(
 def arboles():
     pr = unary_union([Point(x, y).buffer(r*.96) for x, y, r in SITIOS]+[L.buffer(62) for L in CAL.values()]); reg = sbox(46, 46, 3154, 3154).difference(pr)
     for i, (x, y) in enumerate(dispersa(reg, 130, 118, 3, 60)):
+        if math.hypot(x-1196, y-1923) < 4: x, y = 1092, 1936   # salía de dentro de la casa morada: al lado
         k = RNG.random()
         if k < .62: copa(x, y, RNG.uniform(56, 92), 'c' if RNG.random() < .66 else 'm', i % 2, trunk='#4a3853')
         else: seco(x, y, RNG.uniform(56, 82))
