@@ -140,7 +140,7 @@ function rbBase(g, V) {
     rbBrazo(2, hx, hy, tx, ty, r, e);
   }
   const cx = r * (0.36 + em * 0.8 + (so >= 0 ? 0.1 * acSuave(so, 0.3, 0.5) * (1 - acSuave(so, 0.6, 0.9)) : 0)), ca = -gi * 0.45 + V.cl * 0.1 + (o.preview ? 0.12 * Math.sin(t * 0.9) : V.m ? 0 : 0.07 * Math.sin(t * 0.8)); ctx.save(); ctx.translate(cx, 0); ctx.rotate(ca); RP(1, 0, 0, r * 0.84);
-  for (const e of [-1, 1]) RC(5, rbCurva(-r * 0.2, e * r * 0.32, Math.PI - e * (0.62 - 0.4 * V.run), r * (2.7 + 0.35 * V.run), e * 0.85 * (1 - 0.8 * V.run) - V.cl * 1.5 + gi * 0.8, 0.18 + 0.12 * V.run, t * (1.8 + V.run * 5) + e, 12), r * 0.2, r * 0.17, 0.1); for (const e of [-1, 1]) hcirc(-r * 0.18, e * r * 0.32, r * 0.075, '#4fe0ae', '#0c5a40', 0.8); ctx.restore();
+  for (const e of [-1, 1]) RC(5, rbCurva(-r * 0.2, e * r * 0.32, Math.PI - e * (0.62 - 0.4 * V.run), r * (2.15 + 0.3 * V.run), e * 0.85 * (1 - 0.8 * V.run) - V.cl * 1.5 + gi * 0.8, 0.18 + 0.12 * V.run, t * (1.8 + V.run * 5) + e, 12), r * 0.2, r * 0.17, 0.1); for (const e of [-1, 1]) hcirc(-r * 0.18, e * r * 0.32, r * 0.075, '#4fe0ae', '#0c5a40', 0.8); ctx.restore();
   if (vara && encima) rbPintaVara(P0, r);   // la hace girar por encima de la cabeza
   if (soplo) { const [hx, hy, tx, ty] = soplo; rbBrazo(2, hx, hy, tx, ty, r, -1); if (so > 0.18 && so < 0.55) { ctx.save(); ctx.lineWidth = 2.2; for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.3; ctx.strokeStyle = i % 2 ? '#ffd873' : '#fff4cf'; efPua(ctx, tx, ty, tx + Math.cos(a) * r * 0.62, ty + Math.sin(a) * r * 0.62); } ctx.restore(); } }
 }

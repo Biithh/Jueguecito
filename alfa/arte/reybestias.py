@@ -176,7 +176,20 @@ def crin():
 def cola_mono(): T([(-2.2, 0, .4), (2.2, 0, .4)], .2, MO[0], lana()); [pelo(x, 0, .4, .4, .2, .2, MO, 34, .2, ab=.2) for x in np.linspace(-1.9, 1.9, 8)]
 def cola_tigre(): T([(-2.2, 0, .4), (2.2, 0, .4)], .19, TI[0], lana()); [pelo(x, 0, .4, .4, .19, .19, TI, 30, .18, ab=.2) for x in np.linspace(-1.9, 1.9, 8)]; rayas([[(x, -.2, .44), (x+.05, 0, .64), (x, .2, .44)] for x in np.arange(-2, 2.01, .4)], .07)
 L_ = [tronco, cabeza, brazo, faldon, bota, faisan, vara, remate, tigre, cab_tigre, pata_tigre, gorila, cab_gorila, brazo_gorila, aguila, cab_aguila, ala, plumilla, cab_dragon, mandibula, tramo, pata_dragon, quilin, cab_quilin, pata_quilin, crin, cola_mono, cola_tigre]
+def filo(f, d):   # filo oscuro del tono de cada pieza, casilla a casilla: `python reybestias.py filo foto.png salida.webp` (una sola vez, sobre la foto recién hecha)
+    import numpy as np
+    from PIL import Image, ImageFilter
+    im = Image.open(f).convert('RGBA'); n = im.size[0]//7; out = Image.new('RGBA', im.size)
+    for i in range(28):
+        c = im.crop((i % 7*n, i//7*n, i % 7*n+n, i//7*n+n)); a = np.asarray(c).astype(float); A = a[..., 3]/255; C = a[..., :3]*A[..., None]; k = n/288
+        bl = lambda z, r: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype('uint8')).filter(ImageFilter.GaussianBlur(r))).astype(float)
+        W = bl(A*255, 5*k)/255+1e-3; hon = np.stack([bl(C[..., j], 5*k) for j in range(3)], 2)/W[..., None]*.17
+        D = np.asarray(c.getchannel('A').filter(ImageFilter.MaxFilter(2*round(3*k)+1)).filter(ImageFilter.GaussianBlur(.9*k))).astype(float)/255
+        O = np.maximum(A, D); rgb = (C+hon*(O-A)[..., None])/np.maximum(O, 1e-3)[..., None]
+        out.paste(Image.fromarray(np.dstack([np.clip(rgb, 0, 255), O*255]).round().astype('uint8')), (i % 7*n, i//7*n))
+    out.save(d, quality=88, method=6, alpha_quality=92)
 if __name__ == '__main__':
+    if sys.argv[1] == 'filo': filo(*sys.argv[2:4]); sys.exit()
     out = sys.argv[1]; sp = int(sys.argv[2]) if len(sys.argv) > 2 else 40; L = 4*U; start(sun=3.8, elev=48, az=-128, warm=(1, .94, .84), sky=(.55, .65, .9), skyk=.62, soft=3); q = [int(x) for x in sys.argv[3].split(',')] if len(sys.argv) > 3 else range(len(L_))
     for i in q: seed(801+i); grupo(L_[i], L*(i % 7+.5), L*(i//7+.5))
     shoot(out, 0, 0, L*7, L*4, 288/L, sp, alpha=True, expo=0, look='Medium High Contrast')
