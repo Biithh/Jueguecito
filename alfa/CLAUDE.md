@@ -3,15 +3,11 @@
 Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCARGO.md`), manda el encargo.
 
 ## Listón visual
-- **Meta**: calidad de juego comercial actual **sin dejar de parecer Asedio**: volumen, siluetas claras, animación con peso y
-  anticipación, impactos que se notan y lectura inmediata en pantalla pequeña.
-- **Identidad**: vista desde arriba, proporciones, paleta, ambiente de cada mapa y tono actuales. No imitar personajes, contornos,
-  colores, interfaz ni efectos de otro juego. Si una mejora hace que parezca otro juego, se descarta.
-- **Suelo mínimo**: lo mejor que ya tenga la alfa del mismo tipo (personaje con personajes, ulti con ultis, menú con menús),
-  elegido mirando el juego y no por su nota. Lo nuevo lo iguala o lo supera.
+- **Meta**: calidad de juego comercial actual **sin dejar de parecer Asedio**: volumen, siluetas claras, animación con peso y anticipación, impactos que se notan y lectura inmediata en pantalla pequeña.
+- **Identidad**: vista desde arriba, proporciones, paleta, ambiente de cada mapa y tono actuales. No imitar personajes, contornos, colores, interfaz ni efectos de otro juego. Si una mejora hace que parezca otro juego, se descarta.
+- **Suelo mínimo**: lo mejor que ya tenga la alfa del mismo tipo (personaje con personajes, ulti con ultis, menú con menús), elegido mirando el juego y no por su nota. Lo nuevo lo iguala o lo supera.
 - **Comparar** siempre antes, después y esa pieza, a tamaño real de partida.
-- **Notas**: 9-10 = un jugador lo creería de un juego comercial actual, y aguanta a velocidad real, a cámara lenta y sin destellos.
-  7-8 = bien hecho pero corriente. 6 o menos = rígido, plano o confuso. Cada nota lleva al menos dos puntos débiles.
+- **Notas**: 9-10 = un jugador lo creería de un juego comercial actual, y aguanta a velocidad real, a cámara lenta y sin destellos. 7-8 = bien hecho pero corriente. 6 o menos = rígido, plano o confuso. Cada nota lleva al menos dos puntos débiles.
 
 ## Forma de trabajar
 - Independiente: no pedir permiso entre tareas. Ante la duda, la opción más coherente y más fácil de deshacer; se anota y se sigue.
@@ -22,8 +18,7 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 - No tocar `beta/` ni lo que haga la otra persona en ella.
 
 ## Calidad de lo que se entrega
-- Bajar hasta la última parte: cada habilidad tiene inicio, efecto, impacto, reacción del enemigo y final. Si una parte está floja,
-  el conjunto no está terminado.
+- Bajar hasta la última parte: cada habilidad tiene inicio, efecto, impacto, reacción del enemigo y final. Si una parte está floja, el conjunto no está terminado.
 - Cada personaje tiene identidad propia. Nada de reciclar efectos de otro cambiándoles el color.
 - El arma que se ve en la mano es la que golpea; el efecto sale de la mano o de la punta, en el momento del golpe.
 - Lo que se ve coincide con la zona real donde hace daño. Enemigos, jugador, compañero e interfaz se ven siempre.
@@ -34,40 +29,27 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 ## Mapas y movimiento
 - Lo que parece un hueco se puede cruzar con radio 16 y 26. Un adorno pequeño no frena.
 - Antes de quitar un objeto: ajustar su colisión, moverlo o hacerlo apartable. Quitar es el último recurso.
-- Choques (`js/163-choques.js`): lo que empuje al jugador con velocidad usa `mueveCuerpo(o, dx, dy)`; un parpadeo pregunta antes a
-  `chqRecula`; para poner algo en el mapa, `sitioLibre(x, y, r)`. Los saltos con `P.jump`, `P.zip`… se asientan solos al caer.
-  Pruebas: `node alfa/pruebas/choques.js --mapa <mapa>` y `plantel.js`.
+- Choques (`js/163-choques.js`): lo que empuje al jugador con velocidad usa `mueveCuerpo(o, dx, dy)`; un parpadeo pregunta antes a `chqRecula`; para poner algo en el mapa, `sitioLibre(x, y, r)`. Los saltos con `P.jump`, `P.zip`… se asientan solos al caer. Pruebas: `node alfa/pruebas/choques.js --mapa <mapa>` y `plantel.js`.
 - Los datos de colisión salen de `alfa/arte/`: se corrige el guion, no el archivo generado.
 
 ## Lo que no se toca sin motivo
-- **Equilibrio**: cambios de daño, recarga, vida o reglas solo con pruebas que demuestren que hacen falta, en commit aparte y
-  apuntando valor anterior, nuevo, motivo y prueba.
+- **Equilibrio**: cambios de daño, recarga, vida o reglas solo con pruebas que demuestren que hacen falta, en commit aparte y apuntando valor anterior, nuevo, motivo y prueba.
 - **Guardado** `asedio_*`, compartido con la beta: ni claves, ni índices de `CHARS`, ni ids, ni `SAVE_VER`.
 - **Voces**: solo entran las que apruebe el dueño. **Créditos** de los iconos: obligatorios.
 - **Vestuario**: fichas vistas desde arriba, nunca retratos de cara.
-- Personajes por piezas modeladas (Maestro y Rey): `HEROES[id].cuerpo(g, V)` dibuja la ficha entera; `alto(Q)` = altura, `bajo(r, a, o, alto)` = lo que
-  va debajo y no cabe en el recuadro que se esculpe (el bastón), `sinVo` = no pasa por `voFicha`. Ayudas en `js/164-umbrarca.js`: `acPieza`, `acCinta`
-  (tira doblada sobre una curva), `acGesto`, y `acPon`/`acMueve`/`acPose`/`acLee` para acompañantes temporales (rumbo y golpe viajan en `z.hp`).
-  Personaje nuevo sin entrada en `PRICES` = abierto y fuera del gachapón. Pruebas: `nuevos.js`, `red-nuevos.js` y `equilibrio.js`.
-- Pasos de los mapas: `empaquetar.py` lima solo los choques que no dejan pasar al personaje grande (`ensancha`; retoques a mano en `AFINA`). Tras tocar un
-  mapa, `node alfa/pruebas/mapas.js --mapa <mapa> [--foto carpeta]` tiene que decir que el grande llega a todas las zonas.
-  Después, `recorre.js --mapa <mapa> --horda 40` (paseos con enemigos detrás) y `choques.js --mapa <mapa> --parte mundo` (inicio, portales y arena del jefe).
+- Personajes por piezas modeladas (Maestro y Rey): `HEROES[id].cuerpo(g, V)` dibuja la ficha entera; `alto(Q)` = altura, `bajo(r, a, o, alto)` = lo que va debajo y no cabe en el recuadro que se esculpe (el bastón), `sinVo` = no pasa por `voFicha`. Ayudas en `js/164-umbrarca.js`: `acPieza`, `acCinta` (tira doblada sobre una curva), `acGesto`, y `acPon`/`acMueve`/`acPose`/`acLee` para acompañantes temporales (rumbo y golpe viajan en `z.hp`). Personaje nuevo sin entrada en `PRICES` = abierto y fuera del gachapón. Pruebas: `nuevos.js`, `red-nuevos.js` y `equilibrio.js`.
+- Pasos de los mapas: `empaquetar.py` lima solo los choques que no dejan pasar al personaje grande (`ensancha`; retoques a mano en `AFINA`). Tras tocar un mapa, `node alfa/pruebas/mapas.js --mapa <mapa> [--foto carpeta]` tiene que decir que el grande llega a todas las zonas. Después, `recorre.js --mapa <mapa> --horda 40` (paseos con enemigos detrás) y `choques.js --mapa <mapa> --parte mundo` (inicio, portales y arena del jefe).
 - Arena del jefe (`js/163-choques.js`): `arSitio` elige el hueco, `arAbre` apaga los muros de dentro y `arCierra` los devuelve; todo lo que rehaga `mapWalls` pasa por `arLimpia`.
-- Enemigos y rutas: chocan con `chqCuerpo(r)`; `PF_HUECO` (102-rutas) es el hueco más estrecho por el que se les manda.
+- Enemigos y rutas: chocan con `chqCuerpo(r)`; `PF_HUECO` (102-rutas) es el hueco más estrecho por el que se les manda; `pfRoza` dice si algo suelto se interpone. Un choque más gordo que su dibujo en un paso: `AFINA` de `empaquetar.py`.
 - Laboratorio → «Ver los choques» enseña lo que choca encima de la foto. Mirarlo antes de dar por bueno un mapa.
 - Oleadas con plan: `js/166-oleadas.js` (`ol`; `OL_ON = false` las quita). Se miden con `node alfa/pruebas/ritmo.js`.
 - Cartas, estreno de la C, garra de daño y pista del final: `js/167-cartas.js` (`ca`).
-- Mezcla de sonido: `js/168-mezcla.js` (`mx`). Sonido nuevo: receta en `156-sonido.js` y su familia en `MX_DE`; si es una nota musical, en `musica` (sin variación de tono). Se compara con
-  `node alfa/pruebas/sonido.js --id <id> --escena aire,acierto,ulti --salida <carpeta>`. Los de menú empiezan por `ui`.
-- Fichas de los ocho por piezas: `js/169-piezas.js` (`fp`; `fpRegistra(id, { hoja, pose, pinta, sal })`), hojas `fx-p-<id>.webp` de
-  `arte/ocho.py`. `salidaDe(Q)` es la punta visible del arma y `emisorDe(Q)` la de la pistola de curación. Se miran con
-  `pruebas/ficha.js` (en grande), `pruebas/gesto.js` (tiras: `--que basico,habilidad,segunda,ulti,recarga,dano,anda --mapa <mapa>`)
-  y `pruebas/cae.js` (caída).
+- Mezcla de sonido: `js/168-mezcla.js` (`mx`). Sonido nuevo: receta en `156-sonido.js` y su familia en `MX_DE`; si es una nota musical, en `musica` (sin variación de tono). Se compara con `node alfa/pruebas/sonido.js --id <id> --escena aire,acierto,ulti --salida <carpeta>`. Los de menú empiezan por `ui`.
+- Fichas de los ocho por piezas: `js/169-piezas.js` (`fp`; `fpRegistra(id, { hoja, pose, pinta, sal })`), hojas `fx-p-<id>.webp` de `arte/ocho.py`. `salidaDe(Q)` es la punta visible del arma y `emisorDe(Q)` la de la pistola de curación. Se miran con `pruebas/ficha.js` (en grande), `pruebas/gesto.js` (tiras: `--que basico,habilidad,segunda,ulti,recarga,dano,anda --mapa <mapa>`) y `pruebas/cae.js` (caída).
 - Sonido de una ulti: receta `ul<id>` en `156-sonido.js`; si no existe suena el sintetizador antiguo.
-- Paneles: se abren con `openPanel`/`showOverlay` y se van con la clase `.sale` (ya no reciben entradas mientras se van). Lista larga → `conMas(el)`. Al rehacer
-  una lista tras pulsar, conservar `scrollTop` y foco. Nada que solo se explique al pasar el ratón: en el móvil no existe.
-- Llegada por el portal: `PASO` y `pasoAbre` (`146-fotos.js`), con las motas del destino (`cdMota`, `CD_TEMAS`); se corta al moverse o atacar. Retratos de los menús:
-  `retrato(cv, c, lista)`, por tandas. Huellas propias: `hlTipo` (`154-huellas.js`).
+- Paneles: se abren con `openPanel`/`showOverlay` y se van con la clase `.sale` (ya no reciben entradas mientras se van). Lista larga → `conMas(el)`. Al rehacer una lista tras pulsar, conservar `scrollTop` y foco. Nada que solo se explique al pasar el ratón: en el móvil no existe.
+- Llegada por el portal: `PASO` y `pasoAbre` (`146-fotos.js`), con las motas del destino (`cdMota`, `CD_TEMAS`); se corta al moverse o atacar. Retratos de los menús: `retrato(cv, c, lista)`, por tandas. Huellas propias: `hlTipo` (`154-huellas.js`).
 - Aliados (`updateAllies`): cada uno tiene su sitio en el corro y se separan solos. No darles a todos el mismo destino.
-- Pruebas de recorrido: `entrada.js` (portal, modos, repetir, viajar; `--parte 2`, invitado), `menus.js` (`--parte 1|2`), `bocas.js --id X` (salida del proyectil y paredes)
-  y `red-ocho.js --id X` (el invitado usa todo). `red.js` juega solo con Escopeteras. Las de red van en tiempo real: dos navegadores a la vez como mucho.
+- Pruebas de recorrido: `entrada.js` (portal, modos, repetir, viajar; `--parte 2`, invitado), `menus.js` (`--parte 1|2`), `bocas.js --id X` (salida del proyectil y paredes) y `red-ocho.js --id X` (el invitado usa todo). `red.js` juega solo con Escopeteras. Las de red van en tiempo real: dos navegadores a la vez como mucho.
+- Que las ultis no tapen: `efAsoma` (`150-efectos.js`) repinta por encima a enemigos y jugador en los estallidos grandes de los ocho; `efRastro` es la estela de algo lanzado. Hoja `fx-…` nueva → a la lista de precarga.
+- Mezcla: `AU_GANA`, `AU_TIRA`, `AU_SUYO` y `AU_ACIERTA` son retoques por personaje. Un proyectil gigante de ulti estalla al chocar (`11-bucle.js`): `bolas.js` comprueba que lo hace una sola vez. Menús con teclado y con dedos: `teclado.js`.

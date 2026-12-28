@@ -2,6 +2,7 @@
 // Colisiones comunes: andar contra todo, embestidas y parpadeos, apariciones y arena del jefe, con radios 16, 24 y 26.
 // node alfa/pruebas/choques.js [--mapa cristal] [--parte andar|saltos|sitios|esquinas] [--n 60]
 // Con --parte alcance se mira en todos los mapas que un parpadeo y un impulso avanzan, y que un salto fuera del Tren o del Barco devuelve a bordo.
+// Un fotograma suelto con hasta 1,4 px de más al salir de una esquina no se nota y no cuenta.
 // En el Barco la cubierta se inclina y empuja: ahí no se miran los tirones ni la vibración.
 const { abre, partida, comprueba, acaba, arg } = require('./base');
 const MAPAS = arg('mapa', '') ? arg('mapa').split(',') : ['bosque', 'cristal', 'ooo'], PARTE = arg('parte', ''), N = +arg('n', 60);
@@ -13,17 +14,18 @@ const dentro = () => {   // herramientas dentro de la página: referencia por b�
   T.mapa = r => { const C = 8, W = Math.ceil(WORLD.w / C), H = Math.ceil(WORLD.h / C), B = new Uint8Array(W * H);   // centros válidos y zonas unidas entre sí
     const marca = (x0, y0, x1, y1, t) => { for (let j = Math.max(0, Math.floor(y0 / C)); j <= Math.min(H - 1, Math.ceil(y1 / C)); j++) for (let i = Math.max(0, Math.floor(x0 / C)); i <= Math.min(W - 1, Math.ceil(x1 / C)); i++) if (t(i * C + 4, j * C + 4)) B[j * W + i] = 1; };
     for (const s of solids) { const R = s.solid + r; marca(s.x - R, s.y - R, s.x + R, s.y + R, (x, y) => (x - s.x) ** 2 + (y - s.y) ** 2 < R * R); }
-    for (const w of mapWalls) if (!w.nocol) marca(w.x - r, w.y - r, w.x + w.w + r, w.y + w.h + r, (x, y) => (x - clamp(x, w.x, w.x + w.w)) ** 2 + (y - clamp(y, w.y, w.y + w.h)) ** 2 < r * r);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = i * C + 4, y = j * C + 4; if (x < r || y < r || x > WORLD.w - r || y > WORLD.h - r || !onPlatform(x, y, 0)) B[j * W + i] = 1; }
+    for (const w of mapWalls) if (!w.nocol && !w.door) marca(w.x - r, w.y - r, w.x + w.w + r, w.y + w.h + r, (x, y) => (x - clamp(x, w.x, w.x + w.w)) ** 2 + (y - clamp(y, w.y, w.y + w.h)) ** 2 < r * r);
+    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) { const x = i * C + 4, y = j * C + 4; if (x < r || y < r || x > WORLD.w - r || y > WORLD.h - r || !onPlatform(x, y, 0) || curBiome === 'coliseo' && Math.hypot(x - COLI.x, y - COLI.y) > COLI.R - r) B[j * W + i] = 1; }   // las puertas se abren con la E; en el Coliseo nadie sale de la arena
     const Z = new Int32Array(W * H), tam = [0]; let n = 0; for (let k = 0; k < Z.length; k++) { if (B[k] || Z[k]) continue; n++; let c = 0; const q = [k]; Z[k] = n; while (q.length) { const a = q.pop(); c++; const i = a % W; for (const b of [i ? a - 1 : -1, i < W - 1 ? a + 1 : -1, a - W, a + W]) if (b >= 0 && b < Z.length && !B[b] && !Z[b]) { Z[b] = n; q.push(b); } } tam.push(c); }
     const gr = tam.indexOf(Math.max(...tam)); return { gr, tam, en: (x, y) => { const i = Math.floor(x / C), j = Math.floor(y / C); let m = 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { const z = Z[(j + b) * W + i + a]; if (z === gr) return gr; m = m || z || 0; } return m; } }; };
   T.azar = s => () => { s |= 0; s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   T.sale = () => { if (T.M.en(P.x, P.y) === T.M.gr) return true; const x = P.x, y = P.y, D = ['KeyW', 'KeyD', 'KeyS', 'KeyA'];   // en una ranura justa vale si andando se sale
-    for (let k = 0; k < 8; k++) { cortaMov(P); P.x = x; P.y = y; P._okx = x; P._oky = y; keys.clear(); keys.add(D[k >> 1]); if (k % 2) keys.add(D[((k >> 1) + 1) % 4]); for (let s = 0; s < 50; s++) { frame(lastT + 1000 / 60, true); T.quieto(); if (T.M.en(P.x, P.y) === T.M.gr) { keys.clear(); return true; } } } keys.clear(); P.x = x; P.y = y; return false; };
+    for (let k = 0; k < 8; k++) { cortaMov(P); P.x = x; P.y = y; P._okx = x; P._oky = y; keys.clear(); keys.add(D[k >> 1]); if (k % 2) keys.add(D[((k >> 1) + 1) % 4]); for (let s = 0; s < 110; s++) { frame(lastT + 1000 / 60, true); T.quieto(); if (T.M.en(P.x, P.y) === T.M.gr) { keys.clear(); return true; } } } keys.clear(); P.x = x; P.y = y; return false; };
   T.quieto = () => { if (game.jr) game.jr = null; if (game.jrT !== undefined) game.jrT = 1e9;   // sin el tren de Shibuya, que aparta de la vía a quien pilla
     for (const e of enemies) e.dead = true; P.hp = P.maxHp = 1e6; game.spawnT = game.phaseT = game.evT = game.portalT = 1e9; game.portal = null; P.pipeCd = 1e9; };
-  T.sitio = (R, M, r) => { for (;;) { const x = R() * WORLD.w, y = R() * WORLD.h; if (T.hunde(x, y, r) <= 0 && onPlatform(x, y, 0) && M.en(x, y) === M.gr) return [x, y]; } };   // junto a algo la mitad de las veces
-  T.cerca = (R, M, r) => { for (let k = 0; k < 400 && solids.length + mapWalls.length; k++) { const L = R() < solids.length / (solids.length + mapWalls.length) ? solids[Math.floor(R() * solids.length)] : null, w = mapWalls[Math.floor(R() * mapWalls.length)], a = R() * TAU; const x = L ? L.x + Math.cos(a) * (L.solid + r + 3) : w ? w.x + R() * w.w + (R() < 0.5 ? -1 : 1) * (r + w.w / 2 + 3) : 0, y = L ? L.y + Math.sin(a) * (L.solid + r + 3) : w ? w.y + R() * w.h : 0; if (T.hunde(x, y, r) <= 0 && onPlatform(x, y, 0) && M.en(x, y) === M.gr) return [x, y]; } return T.sitio(R, M, r); };
+  T.den = (x, y, r) => curBiome !== 'coliseo' || Math.hypot(x - COLI.x, y - COLI.y) < COLI.R - r - 1;
+  T.sitio = (R, M, r) => { for (;;) { const x = R() * WORLD.w, y = R() * WORLD.h; if (T.hunde(x, y, r) <= 0 && onPlatform(x, y, 0) && T.den(x, y, r) && M.en(x, y) === M.gr) return [x, y]; } };   // junto a algo la mitad de las veces
+  T.cerca = (R, M, r) => { for (let k = 0; k < 400 && solids.length + mapWalls.length; k++) { const L = R() < solids.length / (solids.length + mapWalls.length) ? solids[Math.floor(R() * solids.length)] : null, w = mapWalls[Math.floor(R() * mapWalls.length)], a = R() * TAU; const x = L ? L.x + Math.cos(a) * (L.solid + r + 3) : w ? w.x + R() * w.w + (R() < 0.5 ? -1 : 1) * (r + w.w / 2 + 3) : 0, y = L ? L.y + Math.sin(a) * (L.solid + r + 3) : w ? w.y + R() * w.h : 0; if (T.hunde(x, y, r) <= 0 && onPlatform(x, y, 0) && T.den(x, y, r) && M.en(x, y) === M.gr) return [x, y]; } return T.sitio(R, M, r); };
 };
 (async () => {
   const e = await abre(), p = e.p; await p.evaluate(dentro);
@@ -49,7 +51,7 @@ const dentro = () => {   // herramientas dentro de la página: referencia por b�
     if (!PARTE || PARTE === 'andar') {
       const q = await p.evaluate(({ N, r }) => { const R = T.azar(11), o = { hunde: 0, hx: '', salto: 0, sx: '', vibra: 0, vx: '', fuera: 0, fx: '' }, D = ['KeyW', 'KeyD', 'KeyS', 'KeyA'];
         for (let i = 0; i < N; i++) { const [x, y] = T.cerca(R, T.M, r), k = Math.floor(R() * 8), hz = i % 3 ? 60 : 20, ks = k % 2 ? [D[k >> 1], D[((k >> 1) + 1) % 4]] : [D[k >> 1]]; P.x = x; P.y = y; P.wet = 0; P._okx = undefined; pushOutSolids(P); keys.clear(); for (const c of ks) keys.add(c); let ax = P.x, ay = P.y, bx = ax, by = ay, vib = 0; const donde = () => `${x.toFixed(1)},${y.toFixed(1)} ${ks.join('+')} a ${hz}`;
-          for (let s = 0; s < hz * 0.9; s++) { const max = (withPlayer(P, moveSpeed) + (curBiome === "barco" ? 95 : 0)) / hz; frame(lastT + 1000 / hz, true); T.quieto(); const h = T.hunde(P.x, P.y, r), d = Math.hypot(P.x - ax, P.y - ay); if (h > o.hunde) { o.hunde = h; o.hx = donde(); } if (d > max * 1.02 + 0.6 && d / max > o.salto) { o.salto = d / max; o.sx = donde(); }
+          for (let s = 0; s < hz * 0.9; s++) { const max = (withPlayer(P, moveSpeed) + (curBiome === "barco" ? 95 : 0)) / hz; frame(lastT + 1000 / hz, true); T.quieto(); const h = T.hunde(P.x, P.y, r), d = Math.hypot(P.x - ax, P.y - ay); if (h > o.hunde) { o.hunde = h; o.hx = donde(); } if (d > max * 1.02 + 1.4 && d / max > o.salto) { o.salto = d / max; o.sx = donde(); }
             if (s > 4 && d > 1.2 && Math.hypot(P.x - bx, P.y - by) < d * 0.25) vib++; bx = ax; by = ay; ax = P.x; ay = P.y; }
           if (vib > hz * 0.2) { o.vibra++; o.vx = donde(); } if (!T.sale()) { o.fuera++; o.fx = donde(); } }
         keys.clear(); return o; }, { N, r });

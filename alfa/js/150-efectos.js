@@ -1705,7 +1705,8 @@ function efJeringa(g, x, y, a, L, b) {   // jeringa de vidrio con líquido que s
   if (!low) { const f = (t * 4 + (b.x || 0) * 0.003) % 1; g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.sin(Math.PI * f); g.drawImage(cdSoft('190,235,255'), L * 0.5 - 5, -5, 10, 10); } g.restore();
 }
 function efRastro(g, b, x, y, L, w, c, borde) {   // rastro de algo lanzado: dos lenguas que se afilan hacia atrás; crece desde la mano, así que nunca asoma por detrás de quien lo tira
-  if (b._rx === undefined) { b._rx = b.x; b._ry = b.y; } const a = Math.atan2(b.vy, b.vx), l = Math.min(L, Math.hypot(b.x - b._rx, b.y - b._ry)); if (l < 6) return; const q = g.createLinearGradient(-l, 0, 0, 0); q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(0.6, `rgba(${c},.35)`); q.addColorStop(1, `rgba(${c},.85)`);
+  const X = x + cam.x, Y = y + cam.y; if (b._rx === undefined) { b._rx = X; b._ry = Y; } const a = Math.atan2(b.vy, b.vx), l = Math.min(L, Math.hypot(X - b._rx, Y - b._ry)); if (!(l >= 6 && isFinite(a))) return;   // en el invitado la bala trae su punto de salida y se coloca al dibujar: aquí vale el sitio en pantalla
+  const q = g.createLinearGradient(-l, 0, 0, 0); q.addColorStop(0, `rgba(${c},0)`); q.addColorStop(0.6, `rgba(${c},.35)`); q.addColorStop(1, `rgba(${c},.85)`);
   g.save(); g.translate(x, y); g.rotate(a); if (borde) { g.fillStyle = `rgba(${borde},.28)`; efPuaR(g, -l, 0, 0, 0, w + 1.6); } g.fillStyle = q; efPuaR(g, -l, 0, 0, 0, w); if (OPT.fx !== 'bajo') { const k = Math.sin(game.t * 40) * w * 0.5; efPuaR(g, -l * 0.7, k * 0.4, 0, k, w * 0.45); } g.restore();
 }
 function efPuaR(g, x0, y0, x1, y1, w) { const d = Math.hypot(x1 - x0, y1 - y0) || 1, nx = -(y1 - y0) / d * w, ny = (x1 - x0) / d * w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1 + nx, y1 + ny); g.lineTo(x1 - nx, y1 - ny); g.closePath(); g.fill(); }   // púa que se afila hacia (x0, y0)

@@ -118,7 +118,7 @@ function chqSale(x, y, r) {   // ¿desde aquí se llega andando a la parte grand
   for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if (i + a >= 0 && j + b >= 0 && i + a < Q.W && j + b < Q.H && Q.Z[(j + b) * Q.W + i + a] === Q.gr) return true;
   return false;
 }
-function chqVale(x, y, r, jug) { return chqHondo(x, y, r, jug) < 0.4 && (!jug || (chqSale(x, y, r) && onPlatform(x, y, 0))); }
+function chqVale(x, y, r, jug) { return chqHondo(x, y, r, jug) < 0.4 && !(curBiome === 'coliseo' && Math.hypot(x - COLI.x, y - COLI.y) > COLI.R - r) && (!jug || (chqSale(x, y, r) && onPlatform(x, y, 0))); }
 function sitioLibre(x, y, r, jug = true) {   // el sitio válido más cercano a un punto, o null
   if (chqVale(x, y, r, jug)) return { x, y };
   for (let R = 6; R < 700; R += R < 120 ? 6 : 16) for (let k = 0, n = Math.max(8, Math.round(R * 0.6)); k < n; k++) { const a = k * TAU / n, X = x + Math.cos(a) * R, Y = y + Math.sin(a) * R; if (chqVale(X, Y, r, jug)) return { x: X, y: Y }; }

@@ -10,7 +10,8 @@ const espera = ms => new Promise(r => setTimeout(r, ms));
   const quita = () => A.evaluate(() => { for (const x of enemies) x.dead = true; for (const q of players) { q.hp = q.maxHp = 1e6; } game.spawnT = game.phaseT = game.evT = 1e9; });
   await quita(); await A.evaluate(() => { players[1].x = 1320; players[1].y = 1855; players[0].x = 1200; players[0].y = 1800; }); await espera(700);
   for (let k = 0; k < 2; k++) {
-    const seco = await Q(B); await B.keyboard.down('KeyS'); await B.waitForFunction(() => me.y > 1990, null, { timeout: 8000 }); await espera(150); const moj = await Q(B), mojA = await enA(); await B.keyboard.up('KeyS');
+    const seco = await Q(B); await B.keyboard.down('KeyS'); await B.waitForFunction(() => me.wet > 0 && me.y > 1960, null, { timeout: 8000 }); const moj = await Q(B); await espera(120); const mojA = await enA();   // enseguida: el canal es estrecho y con lentitud se llegaba a la otra orilla
+     await B.keyboard.up('KeyS');
     await B.keyboard.down('KeyW'); await B.waitForFunction(() => onIsland(me.x, me.y) && me.y < 1925, null, { timeout: 8000 }); await B.keyboard.up('KeyW'); await espera(700); const fin = await Q(B), finA = await enA();
     comprueba(`invitado (${k + 1}): se moja y se seca en las dos pantallas`, moj.wet > 0 && mojA.wet > 0 && !fin.wet && !finA.wet && Math.abs(fin.v / seco.v - 1) < 0.01 && Math.abs(finA.v / seco.v - 1) < 0.01, `${seco.v.toFixed(0)} → ${moj.v.toFixed(0)} → ${fin.v.toFixed(0)} (anfitrión ${finA.v.toFixed(0)})`);
     comprueba(`invitado (${k + 1}): las dos pantallas coinciden`, Math.hypot(fin.x - finA.x, fin.y - finA.y) < 12, Math.hypot(fin.x - finA.x, fin.y - finA.y).toFixed(1));
