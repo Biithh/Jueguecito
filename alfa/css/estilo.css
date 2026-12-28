@@ -722,3 +722,9 @@ body.paseo #tbPause{top:calc(48px + env(safe-area-inset-top));width:36px;height:
 #pause.sale,#levelup.sale,#forge.sale{animation-duration:.11s!important}
 @media (max-height:520px) and (min-width:560px){.mfoto{flex:1 0 88px!important}#mapsPanel .modeDesc{flex:0 1 auto!important;min-height:64px;overflow:auto!important}}   /* con tres sinergias, la foto del mapa no se queda en una raya */
 @media (prefers-reduced-motion:no-preference){.tile canvas.ya,.synchar canvas.ya{animation:ovFondo .16s ease-out both}}
+
+/* canje sin fragmentos: la ficha dice que no; forja: la explicación en la propia carta cuando no hay ratón */
+@media (prefers-reduced-motion:no-preference){.gtile.niega{animation:gtNiega .26s ease-out}}@keyframes gtNiega{25%{transform:translateX(-5px)}60%{transform:translateX(4px)}100%{transform:none}}
+.gtile.no{cursor:pointer}#forgeCards{overflow-y:auto;max-height:66vh}.card.forge p{margin:4px 0 0;font:500 12px/1.3 "Segoe UI",system-ui,sans-serif;color:#b9c6d8}
+/* sinergias de cuatro o más: el grupo ocupa su propia fila, en tantas líneas como haga falta, y el texto va debajo */
+.synrow:has(.synchar:nth-of-type(4)){flex-direction:column;align-items:stretch;gap:8px}.synrow:has(.synchar:nth-of-type(4)) .synicons{flex-wrap:wrap;justify-content:center}.synrow:has(.synchar:nth-of-type(4)) .syninfo{text-align:center}

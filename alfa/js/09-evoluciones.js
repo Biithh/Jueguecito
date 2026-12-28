@@ -1544,17 +1544,17 @@ function openForge() {
 }
 function buildForgeCards(sel, onPick) {
   const wrap = $('forgeCards'); wrap.innerHTML = '';
-  $('forgeDesc').textContent = 'Pasa el ratón por encima de un objeto para ver qué hace.';
+  const tac = typeof MOBILE !== 'undefined' && MOBILE, dice = i => { $('forgeDesc').textContent = tac ? '' : FORGE[i] ? FORGE[i].name + ': ' + FORGE[i].desc : ''; }; dice(sel | 0); $('forgeSub').textContent = tac ? 'Toca lo que crearás con el botón de habilidad' : 'Elige qué crearás con el clic derecho (Esc para cerrar)';
   FORGE.forEach((f, i) => {
     const el = document.createElement('button');
     el.className = 'card forge' + (i === sel ? ' sel' : '');
-    el.innerHTML = `<div class="rarity" style="color:#4ade80">${f.tag}</div><div class="up-name">${f.name}</div>`;
+    el.innerHTML = `<div class="rarity" style="color:#4ade80">${f.tag}</div><div class="up-name">${f.name}</div>${tac ? `<p>${tacTx(f.desc)}</p>` : ''}`;   // sin ratón no hay «pasar por encima»: la explicación va en la carta
     if (typeof glForgeIcon === 'function') el.prepend(glForgeIcon(i));
-    el.addEventListener('mouseenter', () => { $('forgeDesc').textContent = f.desc; });
+    for (const q of ['mouseenter', 'focus']) el.addEventListener(q, () => dice(i));
     el.addEventListener('click', () => onPick(i));
     wrap.appendChild(el);
   });
-  showOverlay('forge');
+  showOverlay('forge'); conMas(wrap);
 }
 function closeForge() { if (state === 'forge') state = 'playing'; if ($('forge').classList.contains('show')) showOverlay(null); }
 

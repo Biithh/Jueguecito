@@ -1,0 +1,29 @@
+'use strict';
+// De la base al combate por el portal: cada modo, moverse durante la llegada, repetir, viajar, efectos bajos y movimiento reducido; y el invitado que sigue al anfitrión.
+// node alfa/pruebas/entrada.js [--parte 1|2]
+const { abre, pareja, comprueba, acaba, arg } = require('./base'); const espera = ms => new Promise(r => setTimeout(r, ms));
+const ligero = p => p.evaluate(() => { let n = 0; const R = window.render; window.render = () => { if (++n % 3 === 0) R(); }; });
+const entra = async p => { await p.evaluate(() => { window._nj = 0; if (!window._ng) { window._ng = newGame; newGame = function (...a) { if (!a[1]) window._nj++; return window._ng(...a); }; } me.x = LOBBY.start.x; me.y = LOBBY.start.y + 20; }); await p.waitForFunction(() => !game.lobby, null, { timeout: 8000 }); };
+const base = async p => { await p.evaluate(() => goMenu()); await p.waitForFunction(() => game.lobby); await espera(200); };
+(async () => {
+  if (arg('parte', '1') === '1') {
+    const e = await abre({ w: 900, h: 560 }), p = e.p; await espera(1500); await ligero(p);
+    await p.evaluate(() => { curMode = 'normal'; OPT.map = 'bosque'; }); await p.mouse.move(700, 300); await entra(p); let r = await p.evaluate(() => [window._nj, curBiome, game.wave, PASO.rep, enemies.length]);
+    comprueba('portal en Normal: una sola partida, en el mapa elegido', r[0] === 1 && r[1] === 'bosque' && r[2] === 1 && !r[3], r.join());
+    await p.waitForFunction(() => PASO.t >= 0 || game.t > 2.5, null, { timeout: 6000 }).catch(() => {}); r = await p.evaluate(() => [PASO.t, enemies.length, game.t]); comprueba('la llegada se ve y no hay enemigos escondidos detrás del telón', r[0] >= 0 && r[1] === 0, r.map(q => +(+q).toFixed(2)).join());
+    const x0 = await p.evaluate(() => me.x); await p.keyboard.down('KeyD'); await espera(500); await p.keyboard.up('KeyD'); r = await p.evaluate(() => [me.x, PASO.t, PASO.corta, Math.abs(angDiff(me.angle, Math.atan2(mouse.y + cam.y - me.y, mouse.x + cam.x - me.x)))]);
+    comprueba('moverse la corta y la puntería sigue bajo el cursor', r[0] - x0 > 20 && (r[1] < 0 || r[2] < 1) && r[3] < 0.12, r.map(q => +q.toFixed(2)).join());
+    await p.evaluate(() => { game.wave = 3; game.t = 40; __asedio.travel('nieve'); }); await espera(1500); r = await p.evaluate(() => [curBiome, game.wave, PASO.t, window._nj]); comprueba('viajar no reinicia la partida ni repite la llegada', r[0] === 'nieve' && r[1] >= 3 && r[2] < 0 && r[3] === 1, r.join());
+    await p.evaluate(() => { P.hp = 0; playerDown(P); }); await p.waitForFunction(() => $('over').classList.contains('show'), null, { timeout: 12000 }); await espera(900); await p.keyboard.press('Enter'); await p.waitForFunction(() => !game.over && game.wave === 1 && !$('over').classList.contains('show'), null, { timeout: 5000 }); r = await p.evaluate(() => [curBiome, state]); comprueba('jugar otra vez', r[1] === 'playing' && r[0] === 'bosque', r.join());
+    await base(p); await p.evaluate(() => { OPT.map = 'aleatorio'; }); await entra(p); r = await p.evaluate(() => [game.bannerText, BIOMES[curBiome].name, window._nj]); comprueba('Aleatorio: dice el mapa que ha tocado, una vez', r[0] === r[1] && r[2] === 1, r.join());
+    await base(p); r = await p.evaluate(() => { curMode = 'diario'; const d = dailySpec(); return [CHARS[d.idx].id, d.map, me.c.id]; }); await entra(p); const d = await p.evaluate(() => [me.c.id, curBiome, game.mode]); comprueba('Diario: personaje prestado y mapa fijado', d[0] === r[0] && d[1] === r[1] && d[2] === 'diario', d.join()); await base(p); const v = await p.evaluate(() => me.c.id); comprueba('y al volver, el tuyo', v === r[2], v);
+    await p.evaluate(() => { curMode = 'normal'; OPT.map = 'pantano'; OPT.fx = 'bajo'; }); await p.emulateMedia({ reducedMotion: 'reduce' }); await entra(p); await espera(1200); r = await p.evaluate(() => [curBiome, PASO.n, state]); comprueba('efectos bajos y movimiento reducido', r[0] === 'pantano' && r[2] === 'playing' && r[1] <= 14, r.join());
+    r = await p.evaluate(async () => { const t = performance.now(); openPanel('achPanel'); showOverlay(null); return [$('achPanel').className, Math.round(performance.now() - t)]; }); comprueba('con movimiento reducido el panel se va sin animación', !/sale|show/.test(r[0]), r.join()); await acaba(e);
+  } else {
+    const e = await abre(), { A, B } = await pareja(e, 'mago', 'chef', 'nieve', { retraso: 40 }); for (const q of [A, B]) await ligero(q);
+    await espera(600); let r = await Promise.all([A, B].map(q => q.evaluate(() => [curBiome, game.wave, game.lobby, state]))); comprueba('el invitado entra en el mapa del anfitrión', r[0][0] === r[1][0] && !r[1][2], r.join(' / '));
+    await A.evaluate(() => goMenu()); await B.waitForFunction(() => game.lobby, null, { timeout: 8000 }); await espera(500); comprueba('vuelve a la base con él', true);
+    await A.evaluate(() => { OPT.map = 'desierto'; }); await entra(A); await B.waitForFunction(() => !game.lobby && curBiome === 'desierto', null, { timeout: 8000 }); const vio = await B.waitForFunction(() => PASO.t >= 0, null, { timeout: 5000 }).then(() => 1, () => 0); await espera(1200); r = await Promise.all([A, B].map(q => q.evaluate(() => [curBiome, game.wave, players.length, state, Math.round(me.x), Math.round(me.y)]))); comprueba('el anfitrión cruza el portal y el invitado llega con él', r[0][0] === r[1][0] && r[1][2] === 2, r.join(' / ')); comprueba('y también ve su llegada', !!vio);
+    const x = await B.evaluate(() => me.x); await B.keyboard.down('KeyA'); await espera(600); await B.keyboard.up('KeyA'); await espera(500); const y = await B.evaluate(() => me.x), z = await A.evaluate(() => players[1].x); comprueba('puede moverse enseguida', x - y > 25 && Math.abs(y - z) < 16, `${Math.round(x)} → ${Math.round(y)} / ${Math.round(z)}`); await acaba(e);
+  }
+})().catch(e => { console.error(e); process.exit(2); });
