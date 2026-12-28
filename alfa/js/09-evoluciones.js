@@ -1601,7 +1601,8 @@ function updateAllies(dt) {
     al.t -= dt; al.fireCd -= dt; al.hurtCd -= dt; al.recoil = Math.max(0, al.recoil - dt * 10);
     const tgt = nearestEnemy(al.x, al.y, 650);
     const close = c.kind === 'melee' || c.kind === 'strum' || c.kind === 'spin';
-    let tx = P.x + Math.cos(game.t * 0.7) * 90, ty = P.y + Math.sin(game.t * 0.7) * 90;
+    let nI = 0, nN = 0; for (const q of allies) if (q.o === P && !q.dead && !q.dummyAlly) { if (q === al) nI = nN; nN++; }   // cada uno en su sitio del corro: antes iban todos al mismo punto y parecían uno solo
+    const co = game.t * 0.7 + nI * TAU / Math.max(1, nN); let tx = P.x + Math.cos(co) * 90, ty = P.y + Math.sin(co) * 90;
     if (tgt) {
       al.angle = Math.atan2(tgt.y - al.y, tgt.x - al.x);
       const dist = Math.hypot(tgt.x - al.x, tgt.y - al.y);
@@ -1612,6 +1613,7 @@ function updateAllies(dt) {
     }
     const dx = tx - al.x, dy = ty - al.y, d = Math.hypot(dx, dy);
     if (d > 6) { const sp = Math.min(c.speed, 260); al.x += dx / d * sp * dt; al.y += dy / d * sp * dt; }
+    for (const q of allies) if (q !== al && !q.dead && !q.dummyAlly && !q.badeline && !al.badeline) { const X = al.x - q.x, Y = al.y - q.y, D = Math.hypot(X, Y), M = (al.r + q.r) * 0.92; if (D < M) { const k = Math.min((M - D) * 0.5, 150 * dt), a = D > 0.5 ? Math.atan2(Y, X) : nI * 2.4; al.x += Math.cos(a) * k; al.y += Math.sin(a) * k; } }   // ni se montan al atacar al mismo
     const pd = Math.hypot(al.x - P.x, al.y - P.y);       // no se pone encima del jugador
     if (pd < 55) {
       const a = pd > 0.1 ? Math.atan2(al.y - P.y, al.x - P.x) : Math.random() * TAU;
