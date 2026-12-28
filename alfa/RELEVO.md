@@ -2,9 +2,9 @@
 
 | Campo | Contenido |
 | --- | --- |
-| Turno | **trabajando: cuenta A** · 28-12-2026 |
-| Fase | Ronda extra de las piezas flojas de los ocho, terminada (final de `PROGRESO.md`) |
-| Último commit probado | El de la ronda extra; probado lo afectado, no la batería completa |
+| Turno | **libre** · 28-12-2026 |
+| Fase | Fallos leves de mapas y remates pendientes, terminados (`PROGRESO.md`, «Mapas y remates pendientes») |
+| Último commit probado | El de los remates (`171-remates.js`); probado lo afectado y diez partidas largas, no la batería completa |
 | Hecho | Detalle, notas y recuento de casos al final de `PROGRESO.md` |
 | A medias | Nada |
 | Agentes | Ninguno |

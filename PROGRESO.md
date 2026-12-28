@@ -54,15 +54,9 @@ Historial de trabajo. El progreso del encargo actual de la alfa se lleva en `alf
 Trabajo parado a petición del usuario; no hay otra ronda en marcha.
 - **Última nota del evaluador (ronda 41): 9,85** (la 40: 9,84). Mapas: Tren 9,90, Sanctum 9,89, Colegio 9,87, Camping 9,87, Cristal 9,86, Barco 9,85, Súper 9,85 y Shibuya 9,82. Ultis: Gemini 9,90, Pac-Man 9,87, Gyro 9,87, Deadpool 9,86, Peacemaker 9,85, Claude 9,85, Chihiro 9,84, Copilot 9,83, ChatGPT 9,82 y Luffy 9,79; habilidad de Naruto 9,74; bolas gigantes de Ryu y Johnny al chocar, 9,80 y 9,76. Es la nota de antes de corregir su lista: lo corregido después no se ha vuelto a puntuar.
 - **De esa lista, corregido**: los cinco fallos medios (clientes de Shibuya, humo de Naruto, cráter de Luffy, resaca del muelle, amarillos sucios) y, de los leves, las bolas gigantes, Copilot, Claude, ChatGPT, Gemini, el aviso de Pac-Man, la estela de Eagly y el trigo de Sanctum.
-- **Abiertos, todos leves**:
-  - Chihiro: los enemigos rojos se confunden con los peces sobre la laca roja.
-  - Súper: carros encima de los números de las filas 2 y 10; el fotomatón parece un álbum.
-  - Colegio: las tres llamas de la chimenea son iguales y salen fuera del hogar; la poción derramada es una mancha plana; los restos de la pieza de ajedrez son bolas.
-  - Cristal: el cristal rosa caído junto a la plaza parece un lápiz roto (se probó otra forma y no mejoraba); las puntas de las vetas parecen cuentas.
-  - Agencia, fin del mundo: el reloj tiene demasiadas grietas de lava y las manecillas casi no se leen. Estación: letras «BASTIÓN AURORA» muy oscuras. Tren: un sombrero tapa medio tablero de ajedrez.
-  - De antes: copas sobre tejados en Halloween; coches que tapan flechas en la época futura; «¡GRAAAH!» de Broly algo tapado; «30!» pisa la foto de Meta AI; gotas sobre el cartel del Reino Helado en ventanas pequeñas; el corazón del Joker tapa al héroe a los 2 s; en línea, el invitado ve aparecer de golpe al enemigo arrastrado.
+- **Los leves que quedaban**: revisados el 28-12-2026; corregidos o dados por buenos uno a uno en `alfa/PROGRESO.md` («Mapas y remates pendientes» y «Limpieza de fallos leves»).
 - **Propuestas de equilibrio sin hacer** (esperan al usuario): que la bola gigante de Ryu, Johnny y Gyro suelte su explosión final al chocar con un obstáculo (la ficha de Ryu dice que lo atraviesa todo).
-- **Ideas de aspecto sin hacer**: remate propio (`remate`) para los proyectiles de la C de Tron, Cole, Hulk y el Gólem; revisar la explosión del TNT de Crash y las habilidades que faltan de Reigen, Reinhardt, Inkling, Escopetera, Gigante de Hierro, Jake, Mario, Chainsaw Man, Lobezno, Capitán América, Mercy y Thanos.
+- **Ideas de aspecto de esa lista**: hechas el 28-12-2026 (`alfa/js/171-remates.js`).
 - **Sin probar**: tarjeta gráfica y móvil reales, sonido de oído, conexión real entre dos casas y partida larga. El humo nuevo, los cráteres y los remates de hoy no se han mirado uno a uno en calidad baja ni en móvil, ni medido su coste; el juego en línea se probó con los 138 personajes antes de esos cambios y, después, con los ocho que tocan (sin errores).
 
 ## Alfa · Rondas 37 y 38 del evaluador: notas 9,80 y 9,81, y la lista de la 38 corregida (27-12-2026)

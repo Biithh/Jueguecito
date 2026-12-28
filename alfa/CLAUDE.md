@@ -42,7 +42,7 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 - Arena del jefe (`js/163-choques.js`): `arSitio` elige el hueco, `arAbre` apaga los muros de dentro y `arCierra` los devuelve; todo lo que rehaga `mapWalls` pasa por `arLimpia`.
 - Enemigos y rutas: chocan con `chqCuerpo(r)`; `PF_HUECO` (102-rutas) es el hueco más estrecho por el que se les manda; `pfRoza` dice si algo suelto se interpone. Un choque más gordo que su dibujo en un paso: `AFINA` de `empaquetar.py`.
 - Laboratorio → «Ver los choques» enseña lo que choca encima de la foto. Mirarlo antes de dar por bueno un mapa.
-- Oleadas con plan: `js/166-oleadas.js` (`ol`; `OL_ON = false` las quita). Se miden con `node alfa/pruebas/ritmo.js`.
+- Oleadas con plan: `js/166-oleadas.js` (`ol`; `OL_ON = false` las quita). Se miden con `node alfa/pruebas/ritmo.js`. Partida larga (errores y memoria): `node alfa/pruebas/larga.js --id cole --mapa nieve --seg 45`.
 - Cartas, estreno de la C, garra de daño y pista del final: `js/167-cartas.js` (`ca`).
 - Mezcla de sonido: `js/168-mezcla.js` (`mx`). Sonido nuevo: receta en `156-sonido.js` y su familia en `MX_DE`; si es una nota musical, en `musica` (sin variación de tono). Se compara con `node alfa/pruebas/sonido.js --id <id> --escena aire,acierto,ulti --salida <carpeta>`. Los de menú empiezan por `ui`.
 - Fichas de los ocho por piezas: `js/169-piezas.js` (`fp`; `fpRegistra(id, { hoja, pose, pinta, sal })`), hojas `fx-p-<id>.webp` de `arte/ocho.py`. `salidaDe(Q)` es la punta visible del arma y `emisorDe(Q)` la de la pistola de curación. Se miran con `pruebas/ficha.js` (en grande), `pruebas/gesto.js` (tiras: `--que basico,habilidad,segunda,ulti,recarga,dano,anda --mapa <mapa>`) y `pruebas/cae.js` (caída).

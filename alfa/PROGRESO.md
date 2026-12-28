@@ -264,6 +264,7 @@ Cierra la lista de fallos leves de `../PROGRESO.md` (apartado «Cierre»).
 - **`arte/pega_trozo.py`**: pega en la foto solo lo que cambia de un trozo renderizado aparte, sin costura.
 - **`js/171-remates.js`** (`rz`): la caja de Crash vuela desde sus manos y cae a plomo; la roca de Cole, Hulk y Gólem golpea y se parte (la de Cole deja cráter); los discos de Tron deshacen en cubos lo que tocan; Lobezno abre seis surcos; Thanos sin gemas lanza una cuña de energía; Inkling salpica al entrar y salir de la pintura y, en seco, avisa «¡Pinta el suelo primero!». Lobezno, Thanos, Crash y Reigen ya no llevan el motivo genérico (`PROPIA`). Mismos daños.
 - **Fallo mío corregido**: `gpFrena` daba error al acabar un impulso sin carga con la Escopetera (lo encontró `choques.js`).
+- **`pruebas/larga.js`** (nueva): partida larga acelerada. Diez partidas en diez mapas, de 6 a 14 minutos de juego (hasta la oleada 28), sin errores y con la memoria quieta (31-35 MB).
 - Visto en Nieve y Coliseo, en calidad baja y en la pantalla del invitado. El resto de habilidades de la lista de ideas (Reinhardt, Gigante de Hierro, Jake, Mario, Chainsaw Man, Capitán América, Mercy, Rey Hielo) se miraron y están bien.
 
 ## Limpieza de fallos leves (28-12-2026)
