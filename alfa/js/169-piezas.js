@@ -24,34 +24,39 @@ function fpPies(n, i, V, r, o = {}) {   // pisan hacia donde anda, aunque mire a
 function fpCurva(x, y, a, L, dobla, onda, t, n = 9) { return rbCurva(x, y, a, L, dobla, onda, t, n); }
 // estado del dibujo: cuándo fue el último tiro, cuánto sitio hay delante y desde cuándo está quieto
 function fpEstado(Q, V) {
-  const t = game.t; let F = Q._fp; if (!F || F.c !== Q.c || t < F.t) F = Q._fp = { c: Q.c, t, s: -9, gap: 0.6, rc: 0, mu: 0, q: 0, n: 0 }; const dt = clamp(t - F.t, 0, 0.1); F.t = t; if (!dt && F.v) return F; F.v = 1;
-  const rc = Q.recoil || 0; if (rc > F.rc + 0.25) { F.gap = clamp(t - F.s, 0.12, 2); F.fc = Q.fireCd > 0.05 ? Q.fireCd : Math.min(F.gap, 0.62); F.s = t; F.n++; } F.rc = rc;
+  const t = game.t; let F = Q._fp; if (!F || F.c !== Q.c || t < F.t) F = Q._fp = { c: Q.c, t, s: -9, gap: 0.6, rc: 0, mu: 0, q: 0, n: 0 }; const dt = clamp(t - F.t, 0, 0.1); F.t = t; if (!dt && F.v && (Q.recoil || 0) <= F.rc + 0.25 && !(Q.c.kind === 'melee' && (Q.fireCd || 0) > (F.cd || 0) + 0.15)) return F; F.v = 1;
+  const cd = Q.fireCd || 0, mel = Q.c.kind === 'melee' && cd > (F.cd || 0) + 0.15 ? 1 : 0; F.cd = cd; const rc = Q.recoil || 0; if (rc > F.rc + 0.25 || mel) { F.gap = clamp(t - F.s, 0.12, 2); F.fc = Q.fireCd > 0.05 ? Q.fireCd : Math.min(F.gap, 0.62); F.s = t; F.n++; } F.rc = rc;
   const al = FP[Q.c.id].largo || 0; if (al) { const nece = al * Q.c.r * VIS_SCALE + 6; let d = nece; for (let k = 16; k <= nece; k += 6) if (obstacleAt(Q.x + Math.cos(Q.angle) * k, Q.y + Math.sin(Q.angle) * k)) { d = k; break; } F.mu += ((nece - d) / (Q.c.r * VIS_SCALE) - F.mu) * (1 - Math.exp(-16 * dt)); }   // pared delante: recoge el arma en vez de atravesarla
   F.q = V.m > 0.05 || t - F.s < 1 || Q.anim || Q.reloading || Q.dash || Q.hurtFlash > 0 ? 0 : F.q + dt; return F;
+}
+let fpPlano = false;   // se está dibujando la silueta para el contorno: sin resplandores, que la convertirían en un disco
+function fpAliado(al) {   // los aliados con la misma ficha (golemitas) andan y pegan con lo que se han movido entre dos fotogramas
+  const t = game.t; let F = al._fp; if (!F || t < F.t) F = al._fp = { t, s: -9, gap: 0.8, fc: 0.8, rc: 0, mu: 0, q: 0, n: 0, x: al.x, y: al.y, V: { ...VD_0 } }; const dt = clamp(t - F.t, 0, 0.1); if (!dt) return F; F.t = t; const dx = al.x - F.x, dy = al.y - F.y, d = Math.hypot(dx, dy); F.x = al.x; F.y = al.y;
+  const V = F.V, an = d / dt > 18 ? 1 : 0; V.m += (an - V.m) * Math.min(1, dt * 9); V.ph += d * 0.075; if (d > 0.05) { const a = Math.atan2(dy, dx) - al.angle; V.fx = Math.cos(a); V.fy = Math.sin(a); } const rc = al.recoil || 0; if (rc > F.rc + 0.25 || (rc === F.rc && rc >= 1 && t - F.s > 0.7)) { F.s = t; F.n++; } F.rc = rc; return F;
 }
 const fpHay = n => { const im = artGet(n); return im && im.ok !== false && (im.naturalWidth || im.width) ? im : null; };
 function fpTinte(n) {   // la misma hoja, encendida: al recibir un golpe
   const im = fpHay(n); if (!im) return null; let T = FP_TI[n]; if (T && T.im === im) return T.c; const c = document.createElement('canvas'); c.width = 640; c.height = 480; const q = c.getContext('2d'); q.drawImage(im, 0, 0, 640, 480); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,120,100,.55)'; q.fillRect(0, 0, 640, 480); FP_TI[n] = { im, c }; return c;
 }
 function fpKit(g, V) {   // postura de este fotograma
-  const o = g.o, Q = fpQ(o), D = FP[g.c.id], F = Q ? fpEstado(Q, V) : { s: -9, mu: 0, q: 0, gap: 0.6, fc: 0.6, n: 0 }; return D.pose(o, Q, V, F, g.t);
+  const o = g.o, Q = fpQ(o), D = FP[g.c.id], F = Q ? fpEstado(Q, V) : o.al ? o.al._fp || fpAliado(o.al) : { s: -9, mu: 0, q: 0, gap: 0.6, fc: 0.6, n: 0 }; return D.pose(o, Q, V, F, g.t);
 }
 function fpRegistra(id, D) {
   FP[id] = D; const V0 = HEROES[id]; HEROES[id] = { sinBola: true, sinVo: true, head: V0.head, suit: V0.suit, line: V0.line, fist: V0.fist,
     cuerpo(g, V) {
       if (!fpHay(D.hoja)) { hcirc(0, 0, g.r, V0.suit, V0.line, 2); hcirc(0, 0, g.r * 0.7, V0.head, V0.line, 1.5); heyes(g.r, g.o); return; }
-      const K = fpKit(g, V); if (K.gira) ctx.rotate(K.gira); const h = g.o.hurtFlash > 0 ? fpTinte(D.hoja) : null, vie = AC_HOJA; if (h) AC_HOJA = h; try { D.pinta(g, V, K); } finally { AC_HOJA = vie; }
+      if (g.o.al) V = fpAliado(g.o.al).V; const K = fpKit(g, V); if (K.gira) ctx.rotate(K.gira); const h = g.o.hurtFlash > 0 ? fpTinte(D.hoja) : null, vie = AC_HOJA; if (h) AC_HOJA = h; fpPlano = !!g.o.sinSombra; try { D.pinta(g, V, K); } finally { AC_HOJA = vie; fpPlano = false; }
     },
     suelta(g) { if (fpHay(D.hoja) && D.arma) D.arma(g); } };
 }
 // punta visible del arma en el mundo
 function salidaDe(Q) {
-  const D = Q && Q.c && !Q.c.skin && FP[Q.c.id]; if (!D || !D.sal) return null; const V = Q._vd || VD_0, F = Q._fp || { s: -9, mu: 0, q: 0, gap: 0.6, fc: 0.6, n: 0 }, K = D.pose({ pl: Q, t: game.t }, Q, V, F, game.t), [x, y, a] = D.sal(K), A = Q.angle + (Q._vd && Q._vd.S ? vdGiro(Q._vd) : 0) + (K.gira || 0), z = Q.c.r * VIS_SCALE, c = Math.cos(A), s = Math.sin(A);
+  const D = Q && Q.c && !Q.c.skin && FP[Q.c.id]; if (!D || !D.sal) return null; const V = Q._vd || VD_0, F = fpEstado(Q, V) || { s: -9, mu: 0, q: 0, gap: 0.6, fc: 0.6, n: 0 }, K = D.pose({ pl: Q, t: game.t }, Q, V, F, game.t), [x, y, a] = D.sal(K), A = Q.angle + (Q._vd && Q._vd.S ? vdGiro(Q._vd) : 0) + (K.gira || 0), z = Q.c.r * VIS_SCALE, c = Math.cos(A), s = Math.sin(A);
   return { x: Q.x + (x * c - y * s) * z, y: Q.y + (x * s + y * c) * z, a: A + (a || 0) };
 }
 function balaDesde(b) {   // cuánto se aparta el dibujo de la bala de la bala de verdad mientras sale del arma: [x, y, tamaño]
-  if (b._fpx === undefined) { const Q = b.o || P, s = Q && !Q.breath && Math.abs(b.x - Q.x) + Math.abs(b.y - Q.y) < 90 && !Q.dash ? salidaDe(Q) : null; b._fpt = game.t; if (s) { b._fpx = s.x - b.x; b._fpy = s.y - b.y; b._fpd = FP[Q.c.id].junta || 0.16; } else b._fpx = b._fpy = 0; }
-  const k = b._fpd ? Math.max(0, 1 - (game.t - b._fpt) / b._fpd) : 0; return k ? [b._fpx * k, b._fpy * k, b.style === 'tracer' ? 1 : 0.3 + 0.7 * (1 - k)] : null;   // y nace pequeña
+  if (b._fpx === undefined) { const Q = b.o || P, s = Q && !Q.breath && Math.abs(b.x - Q.x) + Math.abs(b.y - Q.y) < 90 && !Q.dash && !(FP[Q.c.id] && FP[Q.c.id].radial && FP[Q.c.id].radial(Q)) ? salidaDe(Q) : null; b._fpt = game.t; if (s) { b._fpx = s.x - b.x; b._fpy = s.y - b.y; b._fpd = FP[Q.c.id].junta || 0.16; } else b._fpx = b._fpy = 0; }
+  const k = b._fpd ? Math.max(0, 1 - (game.t - b._fpt) / b._fpd) : 0; return k ? [b._fpx * k, b._fpy * k, b.style === 'tracer' || b.style === 'rock' ? 1 : 0.3 + 0.7 * (1 - k)] : null;   // y nace pequeña
 }
 // lo que se dibuja en el mundo por encima del personaje: fogonazo en la boca, humo y casquillos
 function fpAire(cx, cy) { for (const Q of players) { const D = Q.c && !Q.c.skin && FP[Q.c.id]; if (!D || !D.aire || Q.dead || Q.fusKind || !cdSee(Q.x, Q.y, 120) || !Q._fp) continue; ctx.save(); D.aire(Q, Q._fp, cx, cy); ctx.restore(); } }
@@ -89,7 +94,7 @@ function esPose(o, Q, V, F, t) {
 const esEn = (K, x, y = 0) => { const L = (x + 1.9) * ES_Z, c = Math.cos(K.a), s = Math.sin(K.a); return [K.x + K.em * 0.5 + c * L - s * y, K.y + s * L + c * y]; };   // punto x del arma (en su celda) → radios
 function esArma(K, r, brasa) {
   const [cx, cy] = esEn(K, 0), [qx, qy] = esEn(K, 0.62 - 0.36 * K.cor); fpP(ES, 6, cx * r, cy * r, r * ES_Z, K.a); fpP(ES, 7, qx * r, qy * r, r * ES_Z, K.a);
-  if (brasa) { const [bx, by] = esEn(K, 1.2); ctx.save(); ctx.translate(bx * r, by * r); ctx.rotate(K.a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= brasa; ctx.drawImage(rkGlowSpr('255,96,20'), -r * 0.75, -r * 0.24, r * 1.5, r * 0.48); ctx.restore(); }
+  if (brasa && !fpPlano) { const [bx, by] = esEn(K, 1.2); ctx.save(); ctx.translate(bx * r, by * r); ctx.rotate(K.a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= brasa; ctx.drawImage(rkGlowSpr('255,96,20'), -r * 0.75, -r * 0.24, r * 1.5, r * 0.48); ctx.restore(); }
 }
 fpRegistra('escopetera', { hoja: ES, pose: esPose, largo: 2.3, junta: 0.15, sal: K => { const p = esEn(K, 1.9); return [p[0], p[1], K.a]; },
   arma(g) { const r = g.r; fpP(ES, 6, 0, 0, r * 0.75, 0); fpP(ES, 7, 0.62 * 0.75 * r, 0, r * 0.75, 0); },
@@ -128,12 +133,12 @@ function maPose(o, Q, V, F, t) {
   const s = V.S ? vdOnda(V) : Math.sin(V.ph), pt = o.preview ? t % 7 : -1, u = Q ? t - F.s : pt - 3.2, K = { x: 0.86, y: 0.62, a: -0.05, ac: 1, gi: 0.24, mi: [0.62 + 0.05 * Math.sin(t * 1.7), -0.86], ab: 1, orb: 1, luz: 0.25 + 0.06 * Math.sin(t * 3), fue: 0, em: 0, ca: 0, gira: 0, barba: 0 };
   const mv = V.m; K.ac -= 0.2 * mv * Math.max(0, s); K.x += 0.12 * s * mv; K.mi[0] -= 0.36 * s * mv; K.gi += V.sh * 0.6 - 0.07 * s * mv;
   if (u >= 0 && u < 0.7) {   // orbe: empuja el báculo hacia delante y el foco suelta su luz; la otra mano se va atrás para equilibrar
-    const k = fpGolpe(u, 0.05, 0.4), l = fpExp(u, 0.12); K.x += 0.44 * k; K.y -= 0.22 * k; K.gi += 0.3 * k; K.mi[0] -= 0.75 * k; K.mi[1] -= 0.12 * k; K.luz += 0.9 * l; K.orb += 0.35 * l; K.em += 0.12 * k; K.ac = Math.max(K.ac, k); }
+    const k = fpGolpe(u, 0.05, 0.4), l = fpExp(u, 0.12); K.x += 0.44 * k; K.y -= 0.22 * k; K.gi -= 0.34 * k; K.mi[0] -= 0.75 * k; K.mi[1] -= 0.12 * k; K.luz += 0.9 * l; K.orb += 0.35 * l; K.em += 0.12 * k; K.ac = Math.max(K.ac, k); }
   const gT = acGesto(o, 'toca'), gF = acGesto(o, 'lanzaf'), gM = acGesto(o, 'mete'), h = 3 / 7;
   if (gT >= 0) {   // tormenta: levanta el báculo de pie con las dos manos y da con él en el suelo
     const al = fpS(gT, 0, h * 0.75), g = gT < h ? 0 : 1, ba = fpS(gT, 0.72, 1), f = al * (1 - ba), z = g ? fpGolpe(gT - h, 0.01, 0.3) : 0; K.x += (0.78 - K.x) * f; K.y += (0.1 - K.y) * f; K.a += (-0.5 - K.a) * f; K.ac += (0.34 - K.ac) * f; K.gi *= 1 - f; K.mi[0] += (0.72 - K.mi[0]) * f; K.mi[1] += (-0.1 - K.mi[1]) * f; K.ab = 1 - f; K.orb += f * (g ? 0.35 + 0.6 * z : 0.55 * al); K.luz += f * (g ? 0.4 + z : 0.7 * al); K.em += 0.2 * z; }
   if (gF >= 0) {   // bola de fuego: recoge el báculo, el foco prende y lo descarga con todo el cuerpo
-    const at = fpS(gF, 0, h * 0.8) * (gF < h ? 1 : 0), z = gF < h ? 0 : fpGolpe(gF - h, 0.02, 0.5); K.x += -0.72 * at + 0.6 * z; K.y += 0.16 * at - 0.24 * z; K.a -= 0.16 * at; K.gi += -0.42 * at + 0.42 * z; K.mi[0] += 0.55 * at - 0.9 * z; K.mi[1] += 0.36 * at; K.em += -0.12 * at + 0.24 * z; K.fue = gF < h ? fpS(gF, 0.04, h) : 1 - fpS(gF, h, 0.95); K.orb += 0.75 * at + 0.4 * z; K.luz += 0.8 * at + z; }
+    const at = fpS(gF, 0, h * 0.8) * (gF < h ? 1 : 0), z = gF < h ? 0 : fpGolpe(gF - h, 0.02, 0.5); K.x += -0.72 * at + 0.6 * z; K.y += 0.16 * at - 0.24 * z; K.a -= 0.16 * at; K.gi += 0.3 * at - 0.5 * z; K.mi[0] += 0.55 * at - 0.9 * z; K.mi[1] += 0.36 * at; K.em += -0.12 * at + 0.24 * z; K.fue = gF < h ? fpS(gF, 0.04, h) : 1 - fpS(gF, h, 0.95); K.orb += 0.75 * at + 0.4 * z; K.luz += 0.8 * at + z; }
   if (Q && Q.anim && Q.anim.k === 'mete' && F.me !== Q.anim) { F.me = Q.anim; F.mt = Q.anim.s; } const m = Q && F.mt !== undefined && t >= F.mt ? t - F.mt : 9;
   if (m < 1.75) {   // meteorito: llama al cielo con el báculo en alto, lo señala y aguanta hasta que cae (0,4 + 1,1 s)
     const al = fpS(m, 0, 0.26), sn = m < 0.4 ? fpS(m, 0.28, 0.4) : 1, cae = m >= 1.5 ? fpGolpe(m - 1.5, 0.02, 0.22) : 0, fi = 1 - fpS(m, 1.5, 1.74), ti = m > 0.4 && m < 1.5 ? 0.02 * Math.sin(t * 43) : 0, dis = u < m && u < 0.35 ? fpS(u, 0.1, 0.35) : 1, f = al * fi * dis;
@@ -146,7 +151,7 @@ function maPose(o, Q, V, F, t) {
 const maFoco = K => { const L = (MA_ORB + 0.5) * MA_Z * K.ac; return [K.x + K.em * 0.6 + Math.cos(K.a) * L, K.y + Math.sin(K.a) * L]; };
 function maBaculo(K, r) {
   const c = Math.cos(K.a), s = Math.sin(K.a), L = 0.5 * MA_Z * K.ac, gr = 1 + (1 - K.ac) * 0.22, X = (K.x + K.em * 0.6 + c * L) * r, Y = (K.y + s * L) * r; fpP(MA, 6, X, Y, r * MA_Z, K.a, K.ac, gr); const [fx, fy] = maFoco(K), R = r * 0.27 * K.orb, a0 = ctx.globalAlpha;
-  fpP(MA, 7, fx * r, fy * r, R, 0.25 * Math.sin(K.u || 0)); if (K.fue > 0) { ctx.globalAlpha = a0 * K.fue * 0.85; ctx.drawImage(cdSoft('255,96,10'), fx * r - R * 1.25, fy * r - R * 1.25, R * 2.5, R * 2.5); ctx.globalAlpha = a0; } ctx.globalCompositeOperation = 'lighter'; if (K.fue > 0) { ctx.globalAlpha = a0 * K.fue; const z = R * 3.4; ctx.drawImage(rkGlowSpr(MA_FU), fx * r - z, fy * r - z, z * 2, z * 2); }
+  fpP(MA, 7, fx * r, fy * r, R, 0.25 * Math.sin(K.u || 0)); if (fpPlano) return; if (K.fue > 0) { ctx.globalAlpha = a0 * K.fue * 0.85; ctx.drawImage(cdSoft('255,96,10'), fx * r - R * 1.25, fy * r - R * 1.25, R * 2.5, R * 2.5); ctx.globalAlpha = a0; } ctx.globalCompositeOperation = 'lighter'; if (K.fue > 0) { ctx.globalAlpha = a0 * K.fue; const z = R * 3.4; ctx.drawImage(rkGlowSpr(MA_FU), fx * r - z, fy * r - z, z * 2, z * 2); }
   ctx.globalAlpha = a0 * Math.min(1, K.luz) * (1 - 0.6 * K.fue); const z = R * (2.2 + K.luz); ctx.drawImage(rkGlowSpr(MA_VI), fx * r - z, fy * r - z, z * 2, z * 2); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a0;
 }
 fpRegistra('mago', { hoja: MA, pose: maPose, largo: 2.4, junta: 0.3, sal: K => { const p = maFoco(K); return [p[0], p[1], 0]; },
@@ -166,4 +171,96 @@ fpRegistra('mago', { hoja: MA, pose: maPose, largo: 2.4, junta: 0.3, sal: K => {
     const S = salidaDe(Q); if (!S) return; const x = S.x - cx, y = S.y - cy, t = game.t, u = t - F.s, A = Q.anim, K = Q._fp; if (u < 0.22) { const k = 1 - u / 0.22; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = k; const z = 30 - 10 * k; ctx.drawImage(rkGlowSpr('214,190,255'), x - z, y - z, z * 2, z * 2); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; }
     const f = A && A.k === 'lanzaf' ? (t - A.s) / A.d : -1, m = F.mt !== undefined ? t - F.mt : 9; if ((f >= 0 && f < 3 / 7) || (m >= 0 && m < 1.5)) { const k = f >= 0 ? f * 7 / 3 : Math.min(1, m * 4); for (let i = 0; i < (OPT.fx === 'bajo' ? 1 : 3); i++) efLengua(ctx, i === 1 ? 'oro' : 'fuego', x, y, (13 + 15 * k) * (i === 1 ? 0.7 : 1), S.a + Math.PI * (f >= 0 ? 1 : 0.5) * (i ? (i === 1 ? 0.9 : 1.2) : 1) + 0.25 * Math.sin(t * 9 + i * 2), t * 1.3 + i * 0.37, 0.95 * k, i & 1); }
     if (f >= 3 / 7 && f < 0.7) fpFogonazo(x, y, Q.angle, MA_FU, (f - 3 / 7) / 0.28, 74);
+  } });
+
+// ================================================================ Chef
+const CH = 'fx-p-chef', CH_CU = 0.5, CH_SA = 0.74;   // tamaño del cuchillo y de la sartén
+// postura: md, mi = manos; cd, ci = cuchillo en cada una [ángulo, tamaño]; sar = [ángulo de la sartén, tamaño]; tar = tarta en la mano izquierda (tamaño)
+function chMano(u, gap, s, K, i) {   // un lanzamiento con hombro, codo y muñeca: latigazo, baja la mano al delantal, saca otro cuchillo y arma el brazo
+  const C = clamp(gap, 0.16, 0.6) * 2; if (u < 0 || u > C * 1.3 + 0.3) return; const f = 1 - fpS(u, C * 1.3, C * 1.3 + 0.3), M = i ? K.mi : K.md, B = i ? K.ci : K.cd, r0 = [M[0], M[1]], a0 = B[0], z0 = B[1];
+  const ext = [1.62, s * 0.3], cin = [0.28, s * 0.92], arm = [-0.28, s * 1.38], a = fpS(u, 0.07, C * 0.42), b = fpS(u, C * 0.46, C * 0.8), x = fpMez(fpMez(ext[0], cin[0], a), arm[0], b), y = fpMez(fpMez(ext[1], cin[1], a), arm[1], b) + s * 0.25 * Math.sin(Math.PI * a) * (1 - b);
+  M[0] = fpMez(r0[0], x, f); M[1] = fpMez(r0[1], y, f); const z = u < C * 0.42 ? 0 : fpS(u, C * 0.42, C * 0.5); B[1] = fpMez(z0, z, f); B[0] = fpMez(a0, s * fpMez(1.5, -2.5 + 0.5, b) * (u > C * 0.42 ? 1 : 0), f); K.gi -= s * (0.5 * fpGolpe(u, 0.02, C * 0.42) - 0.24 * b * f); K.em += 0.12 * fpGolpe(u, 0.02, 0.2);
+}
+function chPose(o, Q, V, F, t) {
+  const s = V.S ? vdOnda(V) : Math.sin(V.ph), mv = V.m, pt = o.preview ? t % 7 : -1, K = { md: [0.98 + 0.12 * s * mv, 0.66], mi: [0.7 - 0.3 * s * mv, -0.8 + 0.03 * Math.sin(t * 1.9)], cd: [-0.1, 1], ci: [0.1, 0], sar: null, tar: 0, gi: 0.1 - 0.07 * s * mv, em: 0, ca: 0, gira: 0, go: 0, abi: 1, br: 0 };
+  let u = Q ? t - F.s : 9, gap = Q ? F.fc || 0.4 : 0.4, n = F.n; if (o.preview) { const L = [2.7, 3.1, 3.5]; n = 0; u = 9; L.forEach((q, i) => { if (pt >= q) { u = pt - q; n = i + 1; } }); if (n < 2) gap = 0.4; }
+  const h = n & 1 ? 1 : -1, ant = n > 1 ? u + (Q ? F.gap : 0.4) : 99, ge = (k, d, t0) => o.preview ? (pt >= t0 && pt < t0 + d ? (pt - t0) / d : -1) : acGesto(o, k), gS = ge('sarten', 0.85, 4.7), gT = ge('tarta', 0.45, 5.9);
+  if (Q && Q.anim && Q.anim.k === 'sirve' && F.me !== Q.anim) { F.me = Q.anim; F.mt = Q.anim.s; } const m = Q && F.mt !== undefined && t >= F.mt ? t - F.mt : 9;
+  if (n) for (const [q, w] of [[h, u], [-h, ant]]) chMano(w, gap, q, K, q < 0 ? 1 : 0);
+  if (Q && Q.plateT !== undefined) { if (F.pl !== undefined && Q.plateT > F.pl + 2) F.plT = t; F.pl = Q.plateT; } const pu = Q && F.plT !== undefined && t >= F.plT ? t - F.plT : 9;
+  if (pu < 0.5) { const f = 1 - fpS(pu, 0.3, 0.5), k = fpS(pu, 0, 0.09); K.mi[0] = fpMez(K.mi[0], fpMez(0.1, 1.35, k), f); K.mi[1] = fpMez(K.mi[1], fpMez(-1.1, -0.9, k), f); K.ci[1] *= 1 - f; K.gi += 0.3 * f * k; K.plato = f; }
+  if (gS >= 0) {   // sartenazo: la saca de la espalda, la lleva por encima del hombro izquierdo y barre todo el arco de delante
+    const w = gS * 0.85, sa = fpS(w, 0, 0.14), ca = fpS(w, 0.06, 0.36), sw = clamp((w - 0.43) / 0.125, 0, 1), re = fpS(w, 0.6, 0.84); let a = fpMez(0.9, -2.35, ca) + (w > 0.3 && w < 0.43 ? 0.03 * Math.sin(w * 90) : 0); a += (1 - (1 - sw) ** 1.8) * 3.7; a -= 0.16 * fpGolpe(w - 0.555, 0.03, 0.2); const f = 1 - re, z = 1 + 0.2 * ca * (1 - sw);
+    K.sar = [a, z * fpS(w, 0.02, 0.13) * (1 - fpS(w, 0.74, 0.85))]; const g = [0.12 + Math.cos(a) * 0.78, Math.sin(a) * 0.86], q = sa * f; for (const [M, d] of [[K.md, 0], [K.mi, 0.27]]) { M[0] = fpMez(M[0], g[0] + Math.cos(a) * d, q); M[1] = fpMez(M[1], g[1] + Math.sin(a) * d, q); } K.sg = g; K.cd[1] = K.ci[1] = 0; K.abi = 0; K.gi = fpMez(K.gi, a * 0.32, f * sa); K.em += -0.14 * ca * (1 - sw) + 0.2 * sw * f; K.ca += (a < 0 ? a * 0.1 : a * 0.2) * f; }
+  if (gT >= 0) {   // tarta: la sostiene en la palma, coge impulso y la empuja
+    const w = gT * 0.45, at = fpS(w, 0, 0.1), em = fpS(w, 0.12, 0.2), f = 1 - fpS(w, 0.3, 0.45); K.mi[0] = fpMez(K.mi[0], fpMez(fpMez(0.5, -0.3, at), 1.62, em), f); K.mi[1] = fpMez(K.mi[1], fpMez(-1.12, -0.24, em), f); K.ci[1] = 0; K.tar = w < 0.2 ? fpS(w, 0, 0.05) * (1 + 0.15 * at) : 0; K.gi += (-0.4 * at + 0.85 * em) * f; K.em += (-0.1 * at + 0.3 * em) * f; K.abi = 1; }
+  if (m < 1.05) {   // banquete: recoge los brazos y abre los cuchillos en abanico dando una vuelta entera
+    const at = fpS(m, 0, 0.22), ab = fpS(m, 0.25, 0.33), f = 1 - fpS(m, 0.82, 1.05); for (const [M, q] of [[K.md, 1], [K.mi, -1]]) { M[0] = fpMez(M[0], fpMez(0.72, 0.12, ab), at * f); M[1] = fpMez(M[1], q * fpMez(-0.2, 1.72, ab), at * f); } const c = (m < 0.25 ? at : m < 0.45 ? 0 : m < 0.65 ? fpS(m, 0.45, 0.52) : 0) * f; for (const [B, q] of [[K.cd, 1], [K.ci, -1]]) { B[1] = m < 0.8 ? c : B[1]; if (m < 0.8) B[0] = q * fpMez(-0.6, 1.5, ab); } K.gira = TAU * (fpS(m, 0.22, 0.86)); K.gi *= 1 - f; K.em *= 1 - f; K.go += 0.14 * ab * f; }
+  if (Q && F.mu > 0.02) { const q = Math.min(0.55, F.mu); K.md[0] -= q; K.mi[0] -= q * 0.6; }
+  const z = o.preview ? fpS(pt, 0.1, 0.5) * (1 - fpS(pt, 2.3, 2.7)) : fpS(F.q, 3, 3.5);
+  if (z > 0) {   // rato quieto: lanza el cuchillo al aire y se atusa el bigote
+    const q = (o.preview ? pt * 0.86 : t) % 2.5, k = q < 0.95 ? q / 0.95 : -1; K.md[0] += (0.86 - K.md[0]) * z; K.md[1] += (0.86 - K.md[1]) * z; if (k >= 0) { K.vuela = [k, z]; K.md[0] -= 0.16 * Math.sin(Math.PI * k) * z; } const b = fpS(q, 1.1, 1.35) * (1 - fpS(q, 2.2, 2.45)); K.mi[0] += (0.92 + 0.05 * Math.sin(q * 16) - K.mi[0]) * b * z; K.mi[1] += (-0.68 - 0.06 * Math.cos(q * 16) - K.mi[1]) * b * z; K.big = b * z; K.ca += 0.1 * b * z; }
+  K.br = V.hit || 0; K.u = u; K.h = h; K.gT = gT; return K;
+}
+const chMedio = (i, M, a, z, r) => fpP(CH, i, M[0] * r, M[1] * r, r * z, a);
+function chCuchillo(M, B, r, z = 1) { if (B[1] < 0.03) return; const q = CH_CU * B[1] * z; fpP(CH, 6, M[0] * r + Math.cos(B[0]) * 1.15 * q * r, M[1] * r + Math.sin(B[0]) * 1.15 * q * r, r * q, B[0]); }
+fpRegistra('chef', { hoja: CH, pose: chPose, largo: 1.9, junta: 0.14, radial: Q => Q._fp && Q._fp.mt !== undefined && game.t - Q._fp.mt < 1 && game.t >= Q._fp.mt,
+  sal: K => { if (K.gT >= 0) return [K.mi[0] + 0.1, K.mi[1], 0]; const M = K.h < 0 ? K.mi : K.md; return [M[0] + 0.35, M[1], 0]; },
+  arma(g) { fpP(CH, 6, 0, 0, g.r * 0.62, 0); },
+  pinta(g, V, K) {
+    const r = g.r, t = g.t, o = g.o, tx = K.em * r, run = V.run, br = 1 + 0.025 * Math.sin(t * 2.4) * (1 - V.m), n = V.cl;
+    fpPies(CH, 4, V, r, { sep: 0.42 });
+    for (const q of [-1, 1]) acCinta(CH, 4, 5, fpCurva(-r * 0.62 + tx, q * r * 0.08, Math.PI + q * (0.42 - 0.2 * run) + n * 0.8, r * (0.72 + 0.2 * run), -n * 1.6 + 0.3 * Math.sin(t * 1.8 + q) * (1 - run), 0.16 + 0.2 * run, t * (2 + 8 * run) + q * 2, 7), r * 0.12, r * 0.2, 0.13);
+    fpC(CH, 9, -r * 0.06 + tx * 0.4, 0, r, K.gi * 0.35);
+    ctx.save(); ctx.translate(tx, 0); ctx.rotate(K.gi); fpC(CH, 0, -r * 0.02, 0, r * 1.04, 0, br, br); ctx.restore();
+    const [ax, ay] = fpRot(-0.04, -0.72, K.gi), [bx, by] = fpRot(-0.04, 0.72, K.gi), cx = r * (0.1 + K.em * 0.85), cg = K.ca - n * 0.12;
+    const cabeza = () => { ctx.save(); ctx.translate(cx, 0); ctx.rotate(cg); fpC(CH, 1, 0, 0, r * 0.98); const w = 0.05 * Math.sin(t * 1.7) * (1 - V.m) - n * 0.25; fpC(CH, 8, -r * (0.5 + 0.08 * run) - K.em * r * 0.25, -n * r * 0.22 + 0.05 * r * Math.sin(V.ph) * V.m, r * 0.67, w + K.go, 1 + 0.02 * Math.sin(t * 2.4) + 0.07 * Math.abs(Math.sin(V.ph)) * V.m, 1 + 0.02 * Math.cos(t * 2.4) - 0.04 * Math.abs(Math.sin(V.ph)) * V.m); ctx.restore(); };
+    if (!o.tend) {
+      const sar = K.sar && K.sar[1] > 0.03 ? K.sar : null;
+      if (sar) { const a = sar[0], q = CH_SA * sar[1]; fpP(CH, 7, K.sg[0] * r + tx + Math.cos(a) * 1.25 * q * r, K.sg[1] * r + Math.sin(a) * 1.25 * q * r, r * q, a); }
+      chCuchillo([K.mi[0] + K.em, K.mi[1]], K.ci, r); if (!K.vuela) chCuchillo([K.md[0] + K.em, K.md[1]], K.cd, r);
+      if (K.tar > 0.03) fpP(CH, 11, (K.mi[0] + 0.25) * r + tx, K.mi[1] * r, r * 0.46 * K.tar, t * 0.6);
+      fpBrazo(CH, 2, K.abi && K.ci[1] < 0.5 ? 10 : 3, ax * r + tx, ay * r, K.mi[0] * r + tx, K.mi[1] * r, r, -1, 0.74, 0.84, 0.44); fpBrazo(CH, 2, K.vuela ? 10 : 3, bx * r + tx, by * r, K.md[0] * r + tx, K.md[1] * r, r, 1, 0.74, 0.84, 0.44);
+      if (K.vuela) { const [k, z] = K.vuela, h = Math.sin(Math.PI * k) * z; chCuchillo([K.md[0] + 0.12 * h, K.md[1] + 0.06 * h], [K.cd[0] + TAU * 2 * fpS(k) * (z > 0.5 ? 1 : 0), 1], r, 1 + 0.5 * h); }
+      cabeza();
+    } else cabeza();
+  } });
+
+// ================================================================ Gólem
+const GO = 'fx-p-golem', GO_L = '45,212,191';
+// postura: md, mi = puños; pie = [alto 0-1, x, y] del pie que pisa; luz = grietas; ro = cuánto se ha abierto el cuerpo; pe = peñasco [x, y, tamaño, giro]
+function goPose(o, Q, V, F, t) {
+  const s = V.S ? vdOnda(V) : Math.sin(V.ph), mv = V.m, pt = o.preview ? t % 7 : -1, res = Math.sin(t * 1.5), K = { md: [0.96 + 0.52 * s * mv, 1.0 + 0.03 * res], mi: [0.96 - 0.52 * s * mv, -1.0 - 0.03 * res], pie: null, luz: 0.5 + 0.18 * Math.sin(t * 2.5), ro: 0, pe: null, gi: 0.12 * s * mv, em: 0, ca: 0, gira: 0, ab: 0, sc: 1, u: 9 };
+  const ge = (k, d, t0) => o.preview ? (pt >= t0 && pt < t0 + d ? (pt - t0) / d : -1) : acGesto(o, k); let u = Q || o.al ? t - F.s : 9, sw = (Q ? Q.swing : o.swing) || 1; if (o.preview) { u = pt < 2.6 ? 9 : pt < 3.4 ? pt - 2.6 : pt - 3.4; sw = pt < 3.4 ? 1 : -1; }
+  if (u < 0.95) {   // puñetazo: el hombro va detrás del puño, el otro brazo hace de contrapeso y vuelve despacio porque pesa
+    const k = u < 0.045 ? u / 0.045 : 1 - fpS(u, 0.15, 0.62), A = sw > 0 ? K.md : K.mi, B = sw > 0 ? K.mi : K.md, g = fpS(u, 0.5, 0.75) * (1 - fpS(u, 0.75, 0.95)); A[0] = fpMez(A[0], 2.02, k); A[1] = fpMez(A[1], sw * 0.3, k); B[0] = fpMez(B[0], 0.1, k); B[1] = fpMez(B[1], -sw * 1.24, k); B[0] -= 0.2 * g; K.gi -= sw * 0.62 * k; K.em += 0.3 * k; K.luz += 0.8 * k; K.golpe = k; }
+  const gP = ge('pisa', 0.7, 4.4), gA = ge('arranca', 0.45, 5.7), gE = o.preview ? -1 : acGesto(o, 'estalla');
+  if (gP >= 0) {   // pisotón: carga el peso atrás, levanta la pierna y la deja caer; los brazos bajan con ella
+    const w = gP * 0.7, al = fpS(w, 0, 0.26), ba = fpS(w, 0.31, 0.36), f = 1 - fpS(w, 0.5, 0.7), z = fpGolpe(w - 0.36, 0.01, 0.24); K.pie = [al * (1 - ba) * f, 1.3 * al * f, 0.34]; K.em += (-0.32 * al * (1 - ba) + 0.2 * ba) * f; K.gi += (0.34 * al * (1 - ba) - 0.2 * ba) * f; for (const [M, q] of [[K.md, 1], [K.mi, -1]]) { M[0] = fpMez(M[0], fpMez(-0.1 - 0.15 * q, 0.86, ba), al * f); M[1] = fpMez(M[1], q * fpMez(1.62, 1.28, ba), al * f); } K.sc += 0.06 * al * (1 - ba) - 0.1 * z; K.luz += 0.9 * al * f; K.ab = al * (1 - ba) * f; }
+  if (gA >= 0) {   // peñasco: hunde las manos, lo arranca, lo sube por encima de la cabeza y lo tira
+    const w = gA * 0.45, hu = fpS(w, 0, 0.05), al = fpS(w, 0.05, 0.14), ti = fpS(w, 0.155, 0.2), f = 1 - fpS(w, 0.28, 0.45), x = fpMez(fpMez(1.5, -0.05, al), 1.72, ti); for (const [M, q] of [[K.md, 1], [K.mi, -1]]) { M[0] = fpMez(M[0], x, hu * f); M[1] = fpMez(M[1], q * fpMez(0.72, 0.5, ti), hu * f); } if (w < 0.2) K.pe = [x + 0.12, 0, fpMez(0.5, 1, fpS(w, 0, 0.1)) * (1 + 0.28 * al * (1 - ti)), w * 3, 1 - al]; K.em += (0.2 * hu - 0.5 * al + 0.7 * ti) * f; K.sc += 0.06 * al * (1 - ti); K.ab = f; K.luz += 0.7 * al * f; }
+  if (gE >= 0) {   // muerte: se encoge sobre el núcleo, revienta en pedazos y se vuelve a juntar
+    const w = gE, en = fpS(w, 0, 0.26) * (1 - fpS(w, 0.32, 0.34)), ro = fpS(w, 0.32, 0.4) * (1 - fpS(w, 0.6, 0.92)), v = 0.03 * Math.sin(t * 80) * en; for (const [M, q] of [[K.md, 1], [K.mi, -1]]) { M[0] = fpMez(M[0], 0.72 + v, en); M[1] = fpMez(M[1], q * 0.3 + v, en); } K.sc -= 0.12 * en; K.em -= 0.12 * en; K.luz += 2 * en + 1.4 * ro; K.ro = ro; K.gE = w; }
+  const z = o.al ? 0 : o.preview ? fpS(pt, 0.2, 0.6) * (1 - fpS(pt, 2.1, 2.6)) : fpS(F.q, 3, 3.5);
+  if (z > 0) { const q = (o.preview ? pt : t) % 2.4, c = fpGolpe(q - 0.5, 0.09, 0.5) + fpGolpe(q - 1.1, 0.09, 0.5); for (const [M, e] of [[K.md, 1], [K.mi, -1]]) { M[0] += (1.16 - M[0]) * z; M[1] += (e * fpMez(0.86, 0.46, Math.min(1, c)) - M[1]) * z; } K.luz += c * z * 0.8; K.choca = z * c; K.ca += 0.14 * Math.sin(t * 0.7) * z; }   // rato quieto: choca los puños
+  if (Q && F.mu > 0.02) { const q = Math.min(0.9, F.mu); K.md[0] -= q; K.mi[0] -= q; } K.u = u; K.sw = sw; return K;
+}
+function goGrieta(x, y, R, al) { if (fpPlano || al <= 0) return; const a0 = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * Math.min(1, al); ctx.drawImage(rkGlowSpr(GO_L), x - R, y - R, R * 2, R * 2); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a0; }
+fpRegistra('golem', { hoja: GO, pose: goPose, largo: 0, junta: 0.12, sal: K => K.pe ? [K.pe[0], 0, 0] : [1.7, 0, 0],
+  pinta(g, V, K) {
+    const r = g.r * K.sc, t = g.t, tx = K.em * r, n = V.cl, L = K.luz, e = K.ro * r, br = 1 + 0.018 * Math.sin(t * 1.5);
+    const X = (a, d) => [Math.cos(a) * d * e, Math.sin(a) * d * e];   // al reventar, cada pieza sale por su lado
+    if (K.ro > 0.01) { const q = 0.75 + 0.35 * K.ro; goGrieta(0, 0, r * 3.2 * q, K.ro); fpP(GO, 8, 0, 0, r * 0.62 * q, t * 3); for (let i = 0; i < 6; i++) { const a = i * 1.05 + t * 1.6, d = r * (1.5 + 0.8 * srnd(i, 91)) * K.ro; fpP(GO, i & 1 ? 5 : 11, Math.cos(a) * d, Math.sin(a) * d, r * (0.15 + 0.08 * srnd(i, 17)), a * 3); } }
+    const P0 = K.pie; if (P0) { fpC(GO, 4, -r * 0.1 + X(2.4, 1.3)[0], -r * 0.5, r, -0.1, 1, -1); if (P0[0] > 0.02) { ctx.save(); ctx.globalAlpha *= 0.45; ctx.drawImage(cdSoft('4,4,10'), P0[1] * r - r * 0.55 + 5, P0[2] * r - r * 0.45 + 9, r * 1.2, r); ctx.restore(); } fpBrazo(GO, 2, 2, r * 0.1, r * 0.3, P0[1] * r * 0.8, P0[2] * r, r, 1, 0.55, 0.55, 0.56); fpC(GO, 4, P0[1] * r, P0[2] * r, r * (1 + 0.34 * P0[0]), 0.08, 1, 1); }
+    else { ctx.save(); const q = X(Math.PI, 0.9); ctx.translate(q[0], q[1]); fpPies(GO, 4, V, r, { sep: 0.5, k: 1.04, abre: K.ro * 1.2 }); ctx.restore(); }
+    { const q = X(2.9, 0.5); fpC(GO, 9, -r * 0.1 + tx * 0.4 + q[0], q[1], r, K.gi * 0.4 + K.ro * 0.8); }
+    { const q = X(3.5, 1.15); ctx.save(); ctx.translate(tx + q[0], q[1]); ctx.rotate(K.gi - K.ro * 0.9); goGrieta(0, 0, r * 0.95, L * 0.55); fpC(GO, 0, -r * 0.08, 0, r * 0.98, 0, br, br); goGrieta(-r * 0.1, 0, r * 0.8, (L - 0.4) * 0.5); ctx.restore(); }
+    const pe = K.pe; if (pe && pe[4] > 0.5) { ctx.save(); ctx.globalAlpha *= 0.6; ctx.drawImage(cdSoft('20,12,4'), pe[0] * r - r, -r * 0.9, r * 2, r * 1.9); ctx.restore(); fpP(GO, 6, pe[0] * r, 0, r * 0.62 * pe[2], pe[3]); }
+    for (const s of [-1, 1]) {
+      const M = s > 0 ? K.md : K.mi, q = X(s * 1.25, 1.35), w = X(s * 0.62, 1.7), [hx, hy] = fpRot(0.02, s * 0.84, K.gi), x0 = hx * r + tx + q[0], y0 = hy * r + q[1], x1 = M[0] * r + tx * 0.6 + w[0], y1 = M[1] * r + w[1];
+      fpBrazo(GO, 2, K.ab > 0.4 ? 10 : 3, x0, y0, x1, y1, r, s, 0.84, 1.0, 0.64, 0.8); if (K.golpe > 0.3 && s === K.sw) goGrieta(x1, y1, r * 0.9, K.golpe * 0.5); fpC(GO, 7, x0, y0, r * 0.92, s * 0.5 + K.gi + K.ro * s, 1, s);
+    }
+    if (K.choca > 0.8) goGrieta(1.5 * r, 0, r * 0.9, (K.choca - 0.8) * 4);
+    { const q = X(0.15, 1.2), x = r * 0.26 + tx * 1.1 + q[0], a = K.ca - n * 0.1 + K.ro * 0.5; ctx.save(); ctx.globalAlpha *= 0.5; ctx.drawImage(cdSoft('0,0,0'), x - r * 1.05, q[1] - r * 0.95, r * 2.2, r * 2); ctx.restore(); fpC(GO, 1, x, q[1], r * 0.86, a); const c = Math.cos(a), s = Math.sin(a); for (const e of [-1, 1]) goGrieta(x + (0.62 * c - e * 0.19 * s) * r, q[1] + (0.62 * s + e * 0.19 * c) * r, r * 0.34, 0.35 + L * 0.4); }
+    if (pe && pe[4] <= 0.5) fpP(GO, 6, pe[0] * r, 0, r * 0.62 * pe[2], pe[3]);
   } });

@@ -126,8 +126,89 @@ def ma_orbe(): E(0, 0, .6, .8, .8, .8, '#a585ff', mat('orbeo', .08, noise=.35, n
 def ma_falda(): E(-.1, 0, .26, .6, .72, .24, MO3, paño()); T([(-.1+math.cos(a)*.58, math.sin(a)*.7, .3) for a in np.linspace(0, TAU, 41)], .055, ORO, oro_(), n=8)
 MAG = [ma_tronco, lambda: grupo(ma_cabeza, .3*U, 0), ma_brazo, lambda: ma_ante(0), ma_bota, ma_paño, ma_baculo, ma_orbe, ma_punta, ma_barba, lambda: ma_ante(1), ma_falda]
 
+# ================================================================ CHEF
+BL_, TEL = '#d9d4c9', '#b5ac9a'; ROJ = '#d2352c'; PCH = '#f1c19a'; BIG = ['#6b3d1e', '#824d28', '#53301a', '#94602f']
+def tela_(): return mat('telao', .8, noise=.07, nscale=6, bump=.25, bscale=60, ao=.7)
+def acero(): return mat('aceroo', .22, metal=.55, noise=.06, nscale=9, ao=.4, coat=.6)
+def hierro(): return mat('hierroo', .42, metal=.5, noise=.18, nscale=8, bump=.2, bscale=50, ao=.6)
+def ch_tronco():   # chaquetilla cruzada, barriga y pañuelo
+    E(.02, 0, .44, .56, .76, .38, BL_, tela_()); E(.16, 0, .54, .44, .52, .3, BL_, tela_())
+    for d in (-1, 1):
+        E(-.06, d*.7, .58, .32, .28, .28, BL_, tela_(), rot=d*.2); T([(-.3, d*.56, .8), (-.05, d*.52, .9), (.24, d*.5, .8)], .03, TEL, tela_()); [T([(-.2+k*.07, d*.86, .76), (-.08+k*.07, d*.74, .88), (-.0+k*.07, d*.62, .88)], .025, '#2f4a7a', tela_()) for k in (0, 1)]   # galones
+        for x, y in ((.3, .2), (.44, .19), (.55, .17)): E(x, d*y, .86-.36*(x-.3), .052, .052, .035, '#f0b83c', laton(), n=12)
+    T([(.12, .05, .9), (.4, .05, .84), (.6, .04, .66)], .024, TEL, tela_()); T([(-.42, -.4, .74), (-.52, 0, .74), (-.42, .4, .74)], .024, TEL, tela_())
+    T([(-.3+math.cos(a)*.4, math.sin(a)*.42, .86) for a in np.linspace(0, TAU, 25)], .1, ROJ, tela_(), n=12); E(-.72, 0, .82, .11, .13, .1, '#b02620', tela_())   # pañuelo anudado atrás
+def ch_cabeza():
+    E(.0, 0, .74, .58, .57, .48, PCH, carne()); E(-.2, 0, .76, .46, .56, .44, BIG[0], cabello()); [T([(-.5, d*.2, .9), (-.3, d*.5, .84), (.0, d*.58, .72)], .09, pick(BIG, .03), cabello(), r1=.05) for d in (-1, 1)]
+    E(.62, 0, .78, .15, .15, .14, '#eb9d78', carne()); [(E(.36, d*.42, .86, .17, .13, .09, '#ee9a7c', carne()), E(-.02, d*.6, .74, .12, .09, .14, PCH, carne())) for d in (-1, 1)]
+    ojos_(.44, .2, 1.03, .13, .125, '#5b3a1c', .1); [T([(.3, d*.38, 1.08), (.4, d*.23, 1.18), (.44, d*.08, 1.12)], .055, BIG[0], cabello(), r1=.03) for d in (-1, 1)]
+    for d in (-1, 1):   # bigotazo de guías rizadas
+        [T([(.7, d*.02, .82+k*.03), (.82-k*.03, d*.14, .86+k*.03), (.79-k*.04, d*.32, .84+k*.02), (.68-k*.02, d*.46, .86), (.6, d*.56, .92), (.66, d*.64, .96)], .1-k*.02, BIG[k], cabello(), r1=.022, n=12) for k in range(3)]
+    T([(-.34+math.cos(a)*.5, math.sin(a)*.54, 1.12) for a in np.linspace(0, TAU, 33)], .1, BL_, tela_(), n=12); T([(-.34+math.cos(a)*.59, math.sin(a)*.63, 1.1) for a in np.linspace(0, TAU, 33)], .022, TEL, tela_(), n=8)   # cinta del gorro
+def ch_gorro():   # copa abullonada con frunces, mirada desde arriba
+    m, n = 144, 26; V = []; F = []
+    for i in range(n):
+        t = i/(n-1); ang = t*2.15
+        for j in range(m): a = TAU*j/m; pl = abs(math.sin(a*5.5+.35*math.sin(a*2)))**.7; k = min(1, t*1.6); r_ = 1.24*math.sin(min(ang, 1.72))*(1-.16*max(0, t-.8)/.2)*(1-.15*k*(1-pl)); z = .62+.5*math.cos(ang)*(1+.05*math.sin(a*3+1))-.42*k*(1-pl)*(1-.4*t)-.16*math.exp(-(t/.1)**2); V.append((r_*math.cos(a)*U, r_*math.sin(a)*U, z*U))
+    for i in range(n-1): F += [[i*m+j, (i+1)*m+j, (i+1)*m+(j+1) % m, i*m+(j+1) % m] for j in range(m)]
+    B(tela_(), True).add((np.array(V), F), '#d9d2c4'); E(0, 0, .98, .13, .13, .07, '#c9c0ae', tela_())
+def ch_brazo(): E(-1.0, 0, .5, .42, .42, .4, BL_, tela_()); T([(-1.05, 0, .5), (0, 0, .52), (1.0, 0, .5)], .42, BL_, tela_(), r1=.38); [T([(x, -.36, .54), (x+.08, 0, .92), (x+.03, .36, .54)], .028, TEL, tela_()) for x in (-.5, 0, .5)]; E(1.0, 0, .5, .38, .38, .36, BL_, tela_())
+def ch_ante(m):
+    E(-1.0, 0, .5, .37, .37, .35, BL_, tela_()); T([(-1.0, 0, .5), (-.1, 0, .51)], .37, BL_, tela_(), r1=.35); T([(-.18, 0, .51), (.12, 0, .51)], .42, BL_, tela_(), n=20); T([(-.2, 0, .51), (-.15, 0, .51)], .435, '#2f4a7a', tela_(), n=20)   # puño vuelto con vivo azul
+    T([(.0, 0, .5), (.8, 0, .5)], .27, PCH, carne(), r1=.22); (puño if m == 0 else palma)(.94, .52, PCH, carne(), 1.04)
+def ch_bota(): E(-.04, 0, .24, .44, .26, .22, '#23262e', gloss()); E(.28, 0, .22, .32, .27, .19, '#343945', gloss()); T([(-.05, -.26, .34), (.0, 0, .46), (-.05, .26, .34)], .05, '#555c6b', gloss())
+def ch_lazo():   # puntas del pañuelo: tira
+    X = np.linspace(-1.85, 1.85, 30); Y = np.linspace(-1, 1, 15); w = lambda x: .5-.1*math.cos(x*1.7); V = [(x*U, y*w(x)*U, (.36+.08*math.cos(y*4+x))*U) for x in X for y in Y]; m = len(Y); B(tela_(), True).add((np.array(V), [[i*m+j, i*m+j+1, (i+1)*m+j+1, (i+1)*m+j] for i in range(29) for j in range(m-1)]), ROJ)
+    [E(x, y, .45, .08, .08, .02, '#fff3e6', tela_(), n=10) for x in (-1.3, -.7, -.1, .5, 1.1, 1.6) for y in ((-.22, .2) if int(x*10) % 2 else (0,))]
+def ch_cuchillo():   # cebollero: mango en -1,85, punta en 1,85
+    H_ = [(-.52, -.26), (.6, -.27), (1.3, -.2), (1.86, .06), (1.3, .3), (.6, .42), (-.1, .44), (-.52, .42)]; PZ(H_, .44, .54, '#dfe7ef', acero(), .015); PZ([(-.46, .27), (.6, .27), (1.25, .18), (1.8, .06), (1.3, .29), (.6, .41), (-.1, .43), (-.46, .41)], .535, .56, '#ffffff', acero(), .008)
+    PZ([(-.68, -.2), (-.5, -.26), (-.5, .42), (-.68, .16)], .38, .62, '#b9c3cf', acero(), .03); PZ([(-1.85, -.12), (-1.72, -.2), (-1.2, -.17), (-.66, -.2), (-.66, .16), (-1.2, .15), (-1.6, .24), (-1.85, .2)], .34, .64, '#3b2313', madera(), .06); [E(x, -.01, .65, .06, .06, .03, '#f0c862', laton(), n=12) for x in (-1.6, -1.25, -.9)]
+def ch_sarten():   # centro del plato en x = 1, mango hasta -1,85
+    q = lathe([(.01, .36*U), (.66*U, .36*U), (.74*U, .4*U), (.86*U, .66*U), (.92*U, .68*U), (.92*U, .62*U), (.8*U, .3*U), (.01, .28*U)], 56); B(hierro(), True).add(tr(q, .96*U, 0, 0), '#3c424d'); T([(.96+math.cos(a)*.89, math.sin(a)*.89, .68) for a in np.linspace(0, TAU, 57)], .045, '#8b95a5', acero(), n=8)
+    E(.96, 0, .372, .62, .62, .012, '#535b69', hierro(), n=40); E(.7, -.3, .4, .26, .1, .01, '#aeb9c8', glow(.35), rot=-.8)
+    PZ([(-.35, -.1), (.12, -.15), (.12, .15), (-.35, .1)], .5, .66, '#59616e', hierro(), .03); [E(-.0, y, .67, .045, .045, .03, '#c4ccd8', acero(), n=10) for y in (-.07, .07)]; T([(-1.8, 0, .56), (-1.1, 0, .6), (-.3, 0, .58)], .15, '#8a4c22', madera(), r1=.12, n=16); T([(-1.86, 0, .56), (-1.7, 0, .57)], .165, '#59616e', hierro(), n=16); E(-1.72, 0, .73, .06, .06, .02, '#15171b', hierro(), n=12)
+def ch_cadera():
+    E(-.05, 0, .28, .46, .62, .26, '#b4bccb', tela_()); [T([(-.05+.45*math.cos(q)*math.sqrt(1-(y/.63)**2), y, .28+.265*math.sin(q)*math.sqrt(1-(y/.63)**2)) for q in np.linspace(.25, 2.9, 9)], .018, '#5b6a8c', tela_()) for y in np.linspace(-.48, .48, 7)]; T([(-.34, -.44, .46), (-.46, 0, .5), (-.34, .44, .46)], .07, '#e2dccf', tela_())
+    for d in (-1, 1): T([(-.46, 0, .52), (-.66, d*.24, .54), (-.6, d*.36, .5), (-.46, d*.06, .5)], .06, '#e2dccf', tela_()); T([(-.48, 0, .5), (-.72, d*.12, .42), (-.86, d*.2, .36)], .055, '#e2dccf', tela_(), r1=.04)   # lazo del delantal
+def ch_tarta():
+    q = lathe([(.01, .2*U), (1.2*U, .2*U), (1.42*U, .5*U), (1.5*U, .62*U), (1.3*U, .7*U), (.01, .66*U)], 56); B(tela_(), True).add(tr(q, 0, 0, 0), '#d98a35'); [E(math.cos(a)*1.44, math.sin(a)*1.44, .64, .17, .14, .13, pick(['#e39a45', '#c9772a', '#eeb061'], .03), tela_(), rot=a, n=12) for a in np.linspace(0, TAU, 23)[:-1]]
+    E(0, 0, .66, 1.28, 1.28, .3, '#fff6e4', gloss()); [[E(math.cos(a)*R_*(1), math.sin(a)*R_, .9+k*.09, .24-k*.07, .24-k*.07, .1, '#fffdf7', gloss(), n=14) for k in range(3)] for R_, N in ((.98, 8), ) for a in np.linspace(0, TAU, N+1)[:-1]]
+    for a, R_ in [(b+.39, .56) for b in np.linspace(0, TAU, 6)[:-1]]+[(0, 0)]: x, y = math.cos(a)*R_, math.sin(a)*R_; E(x, y, 1.02, .2, .17, .2, '#e0242f', gloss(), rot=a); [E(x+math.cos(q)*.09, y+math.sin(q)*.09, 1.21, .1, .04, .03, '#4c9b2e', cuerin(), rot=q, n=8) for q in (0, 1.6, 3.1, 4.7)]
+CHE = [ch_tronco, ch_cabeza, ch_brazo, lambda: ch_ante(0), ch_bota, ch_lazo, ch_cuchillo, ch_sarten, ch_gorro, ch_cadera, lambda: ch_ante(1), ch_tarta]
+
+# ================================================================ GÓLEM (mismas rocas, musgo y cristales que coloso.py)
+def _co():
+    import coloso; return coloso
+def go_luz(P, r=.2, k=1.1): T(P, r, '#12a392', glow(k), n=10)   # la grieta encendida entre roca y roca
+def go_tronco():
+    C = _co(); E(-.1, 0, .44, .58, .66, .3, '#17a893', glow(1))
+    for x, y, z, r in ((-.6, 0, .6, .4), (-.46, -.42, .62, .4), (-.46, .42, .62, .4), (-.06, -.46, .7, .4), (-.06, .46, .7, .4), (.3, -.26, .56, .36), (.3, .26, .56, .36), (-.16, 0, .82, .46)): C.peña(x, y, z, r, rot=R(0, 6))
+    C.musgo(-.42, .4, 1.0, .2, 26); C.musgo(-.08, -.5, 1.08, .16, 18)
+    for x, y, L, r, a, i in ((-.72, -.2, .66, .13, PI+.3, .95), (-.7, .22, .54, .11, PI-.35, 1.0), (-.84, .02, .46, .1, PI, 1.15), (-.54, .46, .38, .09, 2.3, .8), (-.52, -.5, .36, .09, -2.3, .8)): C.aguja(x, y, .82, L, r, a, i)
+def go_brazo():
+    C = _co(); go_luz([(-.74, 0, .46), (.76, 0, .46)], .27); C.peña(-.72, .02, .56, .46, .8, .16, rot=1.2); C.peña(.0, -.03, .6, .5, .84, .16, '#9a948a', 2.4); C.peña(.72, .03, .56, .44, .8, .16, rot=.4); T([(-.18, -.2, 1.0), (.02, .02, 1.04), (.2, -.1, 1.0)], .035, C.TQ, glow(4), n=7)
+def go_ante(m):
+    C = _co(); go_luz([(-1.0, 0, .46), (.7, 0, .46)], .32); C.peña(-.72, 0, .58, .5, .84, .16, rot=2); C.peña(-.12, .02, .66, .6, .84, .14, '#8b857c', .7); C.peña(-.1, .42, .5, .26, .8, .2, rot=1); C.peña(-.2, -.42, .5, .28, .8, .2, rot=3); C.musgo(-.34, -.16, 1.12, .2, 22)
+    T([(-.2, .16, 1.14), (.06, .02, 1.16), (.2, .2, 1.1)], .036, C.TQ, glow(4), n=7)
+    if m == 0:
+        C.peña(.74, 0, .6, .5, .84, .14, '#8b857c', .6); [C.peña(1.18, y, .62, r, .95, .14, c, y*9) for y, r, c in ((-.4, .22, '#a09a90'), (-.13, .25, '#aaa49a'), (.15, .25, '#a09a90'), (.42, .21, '#948e84'))]; C.peña(.8, .5, .56, .24, .8, .18, '#7d776f', 1); T([(.52, -.16, 1.0), (.7, .04, 1.06), (.88, -.06, 1.02)], .036, C.TQ, glow(4), n=7)
+    else:
+        C.peña(.7, 0, .52, .5, .7, .14, '#8b857c', .6); E(.86, 0, .8, .2, .2, .04, '#22c8b4', glow(1.4))
+        for y, a in ((-.36, -.3), (0, 0), (.36, .26)): C.peña(1.12, y*1.05, .54, .22, .8, .14, '#a09a90', a); C.peña(1.12+math.cos(a)*.36, y*1.05+math.sin(a)*.36, .5, .18, .8, .14, '#aaa49a', a+1)
+        C.peña(.72, .56, .5, .22, .8, .16, '#948e84', 1); C.peña(1.0, .74, .48, .17, .8, .16, '#a09a90', 2)
+def go_pie(): C = _co(); C.peña(-.12, 0, .3, .4, .8, .16, rot=.4); C.peña(.22, 0, .28, .4, .7, .14, '#8f897f', 1.4); [C.peña(.52, y, .22, .16, .8, .14, '#a09a90', y*7) for y in (-.22, 0, .22)]
+def go_hombro(): C = _co(); E(0, 0, .5, .4, .4, .2, '#17a893', glow(1)); C.peña(0, 0, .66, .5, .86, .14, '#938d84', .6); C.peña(-.28, .26, .56, .3, .8, .18, rot=1); C.peña(.3, .16, .54, .28, .8, .18, rot=2); C.musgo(-.1, .05, 1.12, .24, 30); C.aguja(-.3, .1, .9, .4, .09, 2.4, .7)
+def go_cadera(): C = _co(); E(0, 0, .3, .46, .56, .2, '#17a893', glow(1)); [C.peña(x, y, .34, r, .7, .16, rot=x*9+y) for x, y, r in ((-.3, -.36, .34), (-.3, .36, .34), (.22, -.32, .34), (.22, .32, .34), (.0, 0, .4))]
+def go_penasco():   # el pedazo de suelo que arranca, con tierra y raíces por debajo
+    C = _co(); [C.peña(x, y, z, r, .9, .2, c, x*5) for x, y, z, r, c in ((-.5, -.3, .7, .95, '#8b857c'), (.5, .2, .66, 1.0, '#7d776f'), (.05, .7, .6, .75, '#948e84'), (.3, -.75, .6, .7, '#746e67'), (0, 0, 1.0, .95, '#a09a90'), (-.9, .4, .5, .6, '#6f6a63'))]
+    [E(math.cos(a)*1.3*R(.8, 1.1), math.sin(a)*1.25*R(.8, 1.1), R(.15, .35), R(.14, .26), R(.12, .2), .14, pick(['#6b4a2c', '#80593a', '#523720'], .05), tela_(), rot=a) for a in np.linspace(0, TAU, 19)]; C.musgo(-.5, -.35, 1.5, .4, 50); C.musgo(.55, .3, 1.42, .26, 26); T([(-.2, .1, 1.84), (.1, .3, 1.82), (.2, .62, 1.6)], .05, C.TQ, glow(4), n=7)
+def go_nucleo():   # el corazón: solo se ve cuando el cuerpo se abre
+    E(0, 0, .7, .6, .6, .6, '#5ff5e2', glow(1.7)); C = _co(); [C.aguja(math.cos(a)*.35, math.sin(a)*.35, .6, R(.7, 1.05), .26, a, 1.25) for a in np.linspace(0, TAU, 8)[:-1]]; C.aguja(0, 0, .9, .5, .4, 0, .1)
+def go_lasca(k): C = _co(); [C.peña(R(-.5, .5), R(-.5, .5), .5, R(.6, 1.0), .8, .24, rot=R(0, 6)) for _ in range(2+k)]; T([(-.4, -.2, 1.15), (0, .1, 1.25), (.35, -.1, 1.15)], .07, C.TQ, glow(4), n=7)
+GOL = [go_tronco, lambda: _co().cabeza(), go_brazo, lambda: go_ante(0), go_pie, lambda: go_lasca(0), go_penasco, go_hombro, go_nucleo, go_cadera, lambda: go_ante(1), lambda: go_lasca(1)]
+
 G = 1.55   # las piezas del cuerpo se fotografían más grandes que las que ocupan toda la celda (G en js/169-piezas.js)
-FICHAS = {'escopetera': (ESC, (0, 1, 4, 9)), 'mago': (MAG, (0, 1, 4, 11))}
+FICHAS = {'escopetera': (ESC, (0, 1, 4, 9)), 'mago': (MAG, (0, 1, 4, 11)), 'chef': (CHE, (0, 1, 4, 8, 9)), 'golem': (GOL, (0, 1, 4, 7, 9))}
 def empaqueta(q, f):
     from PIL import Image, ImageFilter
     im = Image.open(f).convert('RGBA'); a = np.asarray(im).astype(float); A = a[..., 3]/255; k = im.size[0]/4/320

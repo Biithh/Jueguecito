@@ -54,7 +54,7 @@ function drawGolemGround(cx, cy) {
 }
 function drawGolemAir(cx, cy) {
   const g = ctx;
-  for (const Q of players) if (Q.c.id === 'golem' && !Q.dead && Q.anim && Q.anim.k === 'power') {   // anticipación de la ulti: la luz se escapa por las grietas
+  for (const Q of players) if (Q.c.id === 'golem' && !Q.dead && Q.anim && Q.anim.k === 'estalla') {   // anticipación de la ulti: la luz se escapa por las grietas
     const pre = (game.t - Q.anim.s) / (Q.anim.d * Q.anim.h); if (pre < 0 || pre > 1) continue; const x = Q.x - cx, y = Q.y - cy, R = Q.r * 1.2;
     g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.4 + pre * 0.6; g.drawImage(rkGlowSpr(GO_CORE), x - R * (1.5 + pre * 2), y - R * (1.5 + pre * 2), R * (3 + pre * 4), R * (3 + pre * 4));
     g.strokeStyle = `rgb(${GO_CORE2})`; g.lineWidth = 2; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + 0.3, L = R * (0.9 + pre * 1.6); g.globalAlpha = pre; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * L * 0.5 + rand(-2, 2), y + Math.sin(a) * L * 0.5 + rand(-2, 2)); g.lineTo(x + Math.cos(a + 0.15) * L, y + Math.sin(a + 0.15) * L); g.stroke(); }
