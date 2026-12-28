@@ -2293,6 +2293,7 @@ function render() {
   if (curBiome === 'laberinto') (ftOn() && muLuces ? muLuces(ctx, cx, cy) : drawBackroomsLights(cx, cy));   // fluorescentes del techo (13-mapas.js)
   drawMapWalls(cx, cy);
   if (curBiome === 'base') { drawLobby(cx, cy); }
+  arMuros(cx, cy);
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
   drawPortal(cx, cy);
@@ -2584,7 +2585,7 @@ function render() {
   if (curBiome === 'laberinto') { ctx.fillStyle = 'rgba(250,240,170,.05)'; ctx.fillRect(0, 0, VW, VH); }
   if (curBiome === 'nave' && game.t % 14 < 4) { ctx.fillStyle = `rgba(220,38,38,${0.08 + 0.07 * Math.sin(game.t * 7)})`; ctx.fillRect(0, 0, VW, VH); }   // luz amarillenta de fluorescentes
   drawMotes(cx, cy);
-  drawArena(cx, cy);
+  drawArena(cx, cy); if (LAB.choq && game.mode === 'lab') chqPinta(cx, cy);
   // noche cerrada: todo oscuro menos alrededor del jugador
   if (ultBuff('night')) {
     const nk = Math.min(1, P.ultBuff.t / 0.6, (6 - P.ultBuff.t) / 0.5);   // entra y sale con suavidad
@@ -3215,6 +3216,7 @@ function drawHud() {
     ctx.fillStyle = '#fca5a5'; ctx.fillText(tx, VW / 2, VH - 53 - (Object.keys(P.upgrades).length ? 34 : 0));
   }
 
+  olHud();
   if (game.banner > 0 && game.bannerWho && typeof roDraw === 'function') roDraw();   // rótulo de ulti o habilidad (129-rotulos.js)
   else if (game.banner > 0 && !jdAgoniza() && !$('levelup').classList.contains('show')) hudCartel(game.bannerText, game.bannerSub);
   if (SFX.muted) { ctx.textAlign = 'center'; ctx.fillStyle = '#8e98a6'; ctx.font = '12px Segoe UI, sans-serif'; ctx.fillText('Sonido apagado (M)', VW / 2, VH - 12); }

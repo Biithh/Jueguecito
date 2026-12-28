@@ -636,10 +636,10 @@ function enemyStep(e, dt) {
     const rg = e.t.ranged, rod = pfDetour(e, dt, d, sp);
     if (rod) { e.x += rod[0] * sp * dt; e.y += rod[1] * sp * dt; }
     else if (rg) {
-      let dir = d > rg.far ? 1 : d < rg.near ? -1 : 0;
-      const pw = dir >= 0 ? pfSteer(e, d) : null;   // los de distancia también rodean las paredes para verte
+      let dir = olFirme(e, d, dx, dy, sp, dt) ? 2 : d > rg.far ? 1 : d < rg.near ? -1 : 0;
+      const pw = dir === 0 || dir === 1 ? pfSteer(e, d) : null;   // los de distancia también rodean las paredes para verte
       if (pw) { const wx = pw[0] - e.x, wy = pw[1] - e.y, wd = Math.hypot(wx, wy) || 1; e.x += wx / wd * sp * dt; e.y += wy / wd * sp * dt; dir = 2; }
-      else { e.x += dx / d * sp * dt * dir; e.y += dy / d * sp * dt * dir; }
+      else if (dir !== 2) { e.x += dx / d * sp * dt * dir; e.y += dy / d * sp * dt * dir; }
       if (dir === 0) { e.x += -dy / d * sp * 0.5 * dt * e.strafe; e.y += dx / d * sp * 0.5 * dt * e.strafe; }
       e.shootT -= dt * (e.slow > 0 ? 0.5 : 1);
       if (e.shootT <= 0 && d < 620) {

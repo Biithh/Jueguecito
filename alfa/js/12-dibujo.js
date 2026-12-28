@@ -578,7 +578,7 @@ function claroEvents(dt) {
   }
   game.night = clamp((game.night || 0) + (game.isNight ? 1 : -1) * dt * 0.35, 0, 1);
   const closed = game.isNight; game.gateF = clamp((game.gateF || 0) + (closed ? 1 : -1) * dt * 0.7, 0, 1);
-  const want = game.gateF > 0.9; if (want !== !!game.gatesOn) { game.gatesOn = want; mapWalls = want ? baseWalls.concat(game.gates) : baseWalls.slice();
+  const want = game.gateF > 0.9; if (want !== !!game.gatesOn) { game.gatesOn = want; mapWalls = arLimpia(want ? baseWalls.concat(game.gates) : baseWalls.slice());
     if (want) for (const o of players.concat(enemies)) for (const g of game.gates) if (o.x > g.x - 10 && o.x < g.x + g.w + 10 && o.y > g.y - 10 && o.y < g.y + g.h + 10) { const c = WORLD.w / 2; const dx = c - o.x, dy = c - o.y, d = Math.hypot(dx, dy) || 1; o.x += dx / d * 90; o.y += dy / d * 90; } }
 }
 function newMapsEvents(dt) {
@@ -954,7 +954,7 @@ function mapExtras() {
     }
   });
 }
-function rebuildWalls() { if (!mapDoors.length) return; mapWalls = baseWalls.concat(mapDoors.filter(d => !d.open)); }
+function rebuildWalls() { if (!mapDoors.length) return; mapWalls = arLimpia(baseWalls.concat(mapDoors.filter(d => !d.open))); }
 function sendDoors() { if (net.role === 'host' && players.length > 1) netSend({ k: 'doors', d: mapDoors.map(d => d.open ? 1 : 0) }); }
 const TURRET_COST = 5000;
 function turretCost() { return synHas(P, 'map:estrella') ? TURRET_COST / 2 : TURRET_COST; }

@@ -131,3 +131,47 @@ function chqRecula(o, tx, ty, ver) {   // el punto más lejano del camino donde 
   for (let k = d; k > 4; k -= 6) { const x = o.x + ux * k, y = o.y + uy * k; if (chqVale(x, y, o.r, !!o.c) && !(ver && losBlocked(o.x, o.y, x, y))) return { x, y }; }
   return { x: o.x, y: o.y };
 }
+// ---------- la arena del jefe: dónde se abre y qué pasa con los muros que caen dentro
+const AR = { muros: [], a: 0 };   // muros que ahora no paran (se ven como un velo) y cuánto se ve el velo
+function arSitio(x, y, R) {   // el centro con más sitio libre para un personaje grande, a menos de 700 unidades y a poder ser sin muros
+  const Q = chqMapa(26), C = CHQ_Z, L = (v, m) => clamp(v, R + 40, m - R - 40); let mejor = null, mv = -9;
+  const libre = (cx, cy) => { let a = 0, t = 0; for (let j = -R + 40; j < R - 30; j += 32) for (let i = -R + 40; i < R - 30; i += 32) { if (i * i + j * j > (R - 30) ** 2) continue; t++; if (Q.Z[Math.floor((cy + j) / C) * Q.W + Math.floor((cx + i) / C)] === Q.gr) a++; } return a / t; };
+  for (const d of [260, 0, 130, 400, 550, 700]) for (let k = 0; k < (d ? 12 : 1); k++) {
+    const a = Math.atan2(WORLD.h / 2 - y, WORLD.w / 2 - x) + k * TAU / 12, cx = L(x + Math.cos(a) * d, WORLD.w), cy = L(y + Math.sin(a) * d, WORLD.h), lejos = Math.hypot(cx - x, cy - y);
+    let n = 0; for (const w of mapWalls) if (!w.nocol && rectNearCircle(w, cx, cy, R + 40)) n++; for (const b of blockList) if (b.world && Math.hypot(b.x - cx, b.y - cy) < R) n += 0.5;
+    const v = libre(cx, cy) - (n ? 0.12 + Math.min(0.2, n * 0.01) : 0) - lejos / 5000 - (lejos > R - 60 ? 0.05 : 0) - (Math.hypot(WORLD.w / 2 - cx, WORLD.h / 2 - cy) > 1400 ? 0.01 : 0);
+    if (v > mv) { mv = v; mejor = [cx, cy]; }
+  }
+  return mejor;
+}
+function arLimpia(L) { const a = game && game.arena; return a ? L.filter(w => !rectNearCircle(w, a.x, a.y, a.target + 40)) : L; }
+function arManda() { if (net.role === 'host' && players.length > 1) netSend({ k: 'walls', w: mapWalls.map(wallPack) }); }
+function arVelo(antes) { const k = w => w.x + ',' + w.y + ',' + w.w + ',' + w.h, S = new Set(mapWalls.map(k)); AR.muros = mapWalls.length < antes.length ? antes.filter(w => w.inv && !S.has(k(w))) : AR.muros; AR.fuera = mapWalls.length < antes.length; }
+function arAbre() { const v = mapWalls, L = arLimpia(v); game.arW = null; if (L.length === v.length) return; game.arW = v.filter(w => !L.includes(w)); mapWalls = L; arVelo(v); arManda(); }
+function arCierra() { const L = game.arW; game.arW = null; if (!L) return; const v = mapWalls; mapWalls = v.concat(L.filter(w => !v.includes(w) && !(w.door && w.open))); arVelo(v); arManda(); }
+function arMuros(cx, cy) {   // los muros de la foto que el combate ha abierto: se apagan y se deshacen en luz, para que se vea que se puede pasar (y se rehacen al terminar)
+  if (AR.bio !== curBiome || !AR.muros.length) { AR.bio = curBiome; if (!game.arena) AR.muros = []; AR.a = 0; AR.t = game.t; if (!AR.muros.length) return; }
+  const dt = clamp(game.t - AR.t, 0, 0.1), quiere = AR.fuera && (game.arena || !game.arW) ? 1 : 0; AR.t = game.t; AR.a += (quiere - AR.a) * Math.min(1, dt * 4); if (!quiere && AR.a < 0.03) { AR.muros = []; return; }
+  const C = (typeof EF_CERCO !== 'undefined' && EF_CERCO[game.boss && game.boss.kind || efCerco.k]) || ['#a56bff', '#5f7bff', '160,110,255'], low = OPT.fx === 'bajo', a = AR.a, luz = cdSoft(C[2]), bl = cdSoft('255,255,255');
+  ctx.save();
+  for (const w of AR.muros) {
+    const x = w.x - cx, y = w.y - cy; if (x > VW + 40 || y > VH + 40 || x + w.w < -40 || y + w.h < -40) continue;
+    const hz = w.w >= w.h, L = hz ? w.w : w.h, G = hz ? w.h : w.w, mx = x + w.w / 2, my = y + w.h / 2;
+    ctx.globalAlpha = a * 0.62; ctx.fillStyle = '#0b0720'; ctx.beginPath(); ctx.roundRect(x - 2, y - 2, w.w + 4, w.h + 4, 7); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * (0.4 + 0.1 * Math.sin(game.t * 2 + w.x)); const m = Math.min(46, G * 0.9);
+    ctx.drawImage(luz, x - m, y - m, w.w + m * 2, w.h + m * 2);
+    const n = Math.min(low ? 6 : 26, Math.ceil(L / (low ? 60 : 24) * Math.max(1, G / 60)));   // motas que suben del muro deshecho
+    for (let i = 0; i < n; i++) { const s = w.x * 7 + w.y * 13 + i, u = (game.t * (0.25 + 0.25 * srnd(s, 911)) + srnd(s, 912)) % 1, p = srnd(s, 913) - 0.5, q = srnd(s, 914) - 0.5, X = mx + (hz ? p * L : q * G) + Math.sin(u * 5 + i) * 5, Y = my + (hz ? q * G : p * L) - u * 22, r = (3 + 6 * srnd(s, 915)) * (1 - u * 0.6); ctx.globalAlpha = a * Math.sin(u * Math.PI) * 0.9; ctx.drawImage(i % 3 ? luz : bl, X - r, Y - r, r * 2, r * 2); }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  ctx.restore();
+}
+function chqPinta(cx, cy) {   // Laboratorio, «Ver los choques»: rojo para el paso y los disparos, azul solo el paso (agua, muretes), naranja puertas; en morado, por donde no cabe tu personaje
+  const g = ctx, Q = chqMapa(P.r), C = CHQ_Z, S = 1 / DPR; g.save(); g.lineWidth = Math.max(1.5, S * 2);
+  g.fillStyle = 'rgba(150,60,220,.3)'; for (let j = Math.max(0, Math.floor(cy / C)); j < Math.min(Q.H, (cy + VH) / C + 1); j++) for (let i = Math.max(0, Math.floor(cx / C)), a = -1; i <= Math.min(Q.W, Math.floor((cx + VW) / C) + 1); i++) { const m = i < Q.W && Q.Z[j * Q.W + i] !== Q.gr; if (m && a < 0) a = i; if (!m && a >= 0) { g.fillRect(a * C - cx, j * C - cy, (i - a) * C, C); a = -1; } }
+  const pon = (col, f) => { g.beginPath(); f(); g.fillStyle = col.replace('1)', '.28)'); g.fill(); g.strokeStyle = col; g.stroke(); };
+  for (const [low, col] of [[false, 'rgba(255,60,60,1)'], [true, 'rgba(60,190,255,1)']]) pon(col, () => { for (const s of solids) { const x = s.x - cx, y = s.y - cy, r = s.solid; if (!!s.low !== low || x < -r || y < -r || x > VW + r || y > VH + r) continue; g.moveTo(x + r, y); g.arc(x, y, r, 0, TAU); } });
+  pon('rgba(255,60,60,1)', () => { for (const w of mapWalls) if (!w.nocol && !w.door) g.rect(w.x - cx, w.y - cy, w.w, w.h); for (const b of blockList) g.rect(b.x - 20 - cx, b.y - 20 - cy, 40, 40); });
+  pon('rgba(255,170,40,1)', () => { for (const w of mapWalls) if (w.door) g.rect(w.x - cx, w.y - cy, w.w, w.h); });
+  g.strokeStyle = '#fff'; g.beginPath(); for (const o of players.concat(enemies)) if (!o.dead) { const r = o.c || !o.t || o.type === 'jefe' ? o.r : o._rc || chqCuerpo(o.r); g.moveTo(o.x - cx + r, o.y - cy); g.arc(o.x - cx, o.y - cy, r, 0, TAU); } g.stroke(); g.restore();
+}

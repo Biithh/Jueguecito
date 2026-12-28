@@ -51,3 +51,18 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 - **Cómo se ha arreglado**: la ruta cubre todo el mapa (en Claro y Laberinto, 4160); los enemigos chocan con el escenario con algo menos de cuerpo (`chqCuerpo` en `163-choques.js`) y se encogen un poco si tocan dos cosas a la vez; la ruta da por cerrados los huecos de menos de 34 y los que quedan junto al borde del mapa (`PF_HUECO`). Coste medido: el mismo de antes.
 - **Objetos del suelo**: siempre salen donde se pueden recoger, también con personajes grandes.
 
+
+### Tercera pasada: jefes, hordas, portales, base y Reino Helado
+- **Qué se nota**: el jefe ya no te encierra en un rincón. Su arena se coloca en el sitio más despejado que haya cerca, los muros que caen dentro se apagan mientras dura (quedan como un velo morado con motas) y vuelven al derrotarlo. En el Reino Helado te deslizas por los bordes inclinados del hielo en vez de clavarte.
+- **Pantano**: era el mapa con peor comienzo (solo el 12 % de los alrededores se podía pisar y un paso junto al gran mangle no dejaba salir al grande). El foso del árbol ahora es un **vado** claro que se cruza andando, con nenúfares y ondas en los pies; los barriles y cajas están pegados al tronco. No se ha quitado nada. El canal del este sigue siendo hondo y se distingue por el color.
+- **Comprobado**: `choques.js --parte mundo` (inicio, portales, viajes y arena con sus muros) en los 25 mapas; `recorre.js --horda 40` (lo mismo que la segunda pasada, pero con cuarenta enemigos detrás); todas las estaciones de la base con cualquier tamaño.
+- **Laboratorio**: herramienta «Ver los choques» (apagada de serie): pinta lo que de verdad choca encima del mapa.
+- **Objetos apartables**: no han hecho falta; ningún paso depende ya de mover o quitar nada. Quedan como idea.
+- **Retirado de los mapas en todo el encargo**: nada.
+
+## Prioridad 5 · Jugabilidad y sonido (28-12-2026)
+### Oleadas con plan (experimento, solo en Normal)
+- **Problema** (`pruebas/ritmo.js`: jugador automático que se mueve de tres maneras): en las oleadas 1 a 4 servía exactamente lo mismo, retroceder con todos a un lado; de media quedaban 223° libres alrededor.
+- **Cambio**: las oleadas 2 y 7 llegan por dos lados opuestos y se avisa del hueco (a mitad cambian de eje); en la 4 y la 8 unos tiradores se apostan junto al objeto que tocaba y se decide si ir a por ellos. En los descansos se dice qué viene después, también el jefe. Mismos enemigos, misma cantidad y mismo ritmo.
+- **Medido** (seis semillas en Bosque y Nieve): el resultado de la partida es parecido; dar vueltas sin mirar se castiga igual que antes y el hueco es más estrecho y está señalado. Un jugador automático no mide diversión: falta que lo prueben personas.
+- **Para quitarlo**: `OL_ON = false` en `js/166-oleadas.js`. En pasillos sin sitio para el hueco la oleada sale como siempre.

@@ -114,13 +114,13 @@ def aldea():
     # el gran mangle: tronco trenzado con raíces enormes; la copa va aparte y se abre al pasar
     for i in range(16): a = i*TAU/16+RNG.uniform(-.12, .12); raiz(x+math.cos(a)*30, y+math.sin(a)*30, a, RNG.uniform(110, 175), RNG.uniform(9, 15), 34) if min(abs((a-g+math.pi) % TAU-math.pi) for g in (0, math.pi/2, math.pi, -math.pi/2)) > .26 else None
     for i in range(9): a = i*TAU/9; B(corteza(), True).add(tubo([(x+math.cos(a)*34, y+math.sin(a)*34, 0), (x+math.cos(a+.5)*25, y+math.sin(a+.5)*25, 44), (x+math.cos(a+1.1)*22, y+math.sin(a+1.1)*22, 100)], 17, 14, 11), pick(MAD))
-    sol(x, y, 48); [sol(x+math.cos(a)*62, y+math.sin(a)*62, 16) for a in (.78, 2.36, 3.93, 5.5)]; DATA['copon'] = [x, y]
+    sol(x, y, 48); DATA['copon'] = [x, y]
     P_ = [(x-250, y-190, 96, 80, .35, ['#8a9a4a', '#7a8a3f', '#a0ac5a']), (x+235, y-215, 92, 78, -.3, ['#b0a05a', '#9a8a4a', '#c2b46c']), (x-245, y+215, 94, 80, -.28, ['#a88a4a', '#93783f', '#bd9f5a']), (x+215, y+205, 98, 82, .3, ['#7a9a5a', '#6a8a4c', '#90ae6c'])]
     for a, b, w, d, r, c in P_: casita(a, b, w, d, r, c)
     for (ax, ay), (bx, by) in [((x-250, y-140), (x-130, y-60)), ((x+235, y-165), (x+130, y-64)), ((x-240, y+150), (x-128, y+62)), ((x+215, y+140), (x+122, y+66))]: PAS.append(pasarela(ax, ay, bx, by, 44, 6))
     [poste(x+a, y+b, 50) for a, b in [(-38, -300), (38, 300), (-330, 60), (90, -128), (-96, 120), (330, -62)]]; [guirnalda(x+a, y+b, x+c, y+d, 60, cols=('#ffd98a', '#9affc0', '#ffb06a'), n=12) for a, b, c, d in [(-205, -150, 200, -170), (-200, 175, 180, 165), (-215, -140, -205, 165)]]
     for a, b, r, c in [(112, 262, .5, '#8a4f3a'), (-300, -330, 2.2, '#4f6f8a'), (-138, 250, -.4, '#7a8a4a'), (262, 62, 1.2, '#8a6a3a')]: barca(x+a, y+b, r, c)
-    [barril(x+a, y+b, 13) for a, b in [(96, 40), (106, -30), (-104, -40)]]; [caja(x+a, y+b, 26, .3) for a, b in [(-106, 52), (70, 104)]]
+    [barril(x+a, y+b, 13) for a, b in [(60, -34), (40, -58), (-58, -40)]]; [caja(x+a, y+b, 26, .3) for a, b in [(-54, 46), (50, 52)]]   # pegados al tronco: así queda libre la vuelta al árbol y las cuatro salidas
 def barca(x, y, rot, c, rota=False, z=-8, s=1):   # barca de tablas con remos y red
     agua_ = unary_union(CH+[RIO, ENL]).contains(shapely.affinity.rotate(sbox(x-50, y-18, x+50, y+18), rot, use_radians=True)); z = -3 if agua_ else gz(x, y)+2   # a flote o varada en la orilla, nunca hundida en la hierba
     def en():
@@ -305,6 +305,31 @@ def suelo_():
     suelo(cf, 6); seed(9); reg = sbox(6, 6, 3194, 3194).difference(encharcado.reg.buffer(-14)).difference(CAM.buffer(8)).difference(g.buffer(22)).difference(unary_union([Point(*LOD).buffer(290), Point(*TEM).buffer(170)]+[Point(MOL[0]-330, MOL[1]+60).buffer(170)])); briznas(reg, .02, ('#4a5f28', '#97a043', '#c4b45a'), (6, 13), 2.6)
     briznas(aguas.isla, .02, ('#33562a', '#7aa03f', '#b0b85a'), (5, 10), 2.4)
 # ---------------------------------------------------------------- piezas
+def vado():   # el foso del gran mangle se cruza andando: fondo claro de arena y musgo casi a flor de agua, lámina transparente y piedras de paso. Va el último: no mueve el azar de lo demás
+    seed(4242); x0, y0 = C; V_ = CH[0].buffer(-3).difference(aguas.isla.buffer(-5)); q = np.arange(0, 860, 6.); shapely.prepare(V_)
+    hond = lambda X, Y: sm((X-1872+18*fnoise(X, Y, .02, 71, 2))/46)   # al este se hunde hacia el canal, que sigue siendo hondo
+    fon = mat('vado', .8, noise=.25, nscale=9, bump=.5, bscale=24, ao=.8); w = bpy.data.materials.new('vadoagua'); w.use_nodes = True; nt = w.node_tree; b = nt.nodes['Principled BSDF']; b.inputs['Base Color'].default_value = (*lin('#2c9f8e'), 1); b.inputs['Roughness'].default_value = .1; b.inputs['Specular IOR Level'].default_value = .32
+    at = nt.nodes.new('ShaderNodeAttribute'); at.attribute_name = 'Col'; se = nt.nodes.new('ShaderNodeSeparateColor'); nt.links.new(at.outputs['Color'], se.inputs[0]); nt.links.new(se.outputs[0], b.inputs['Alpha']); ge = nt.nodes.new('ShaderNodeNewGeometry'); z = nt.nodes.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value = 3.4; nt.links.new(ge.outputs['Position'], z.inputs['Vector']); bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .3; bp.inputs['Distance'].default_value = .06; nt.links.new(z.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    for cx in q+x0-430:
+        for cy in q+y0-430:
+            c = sbox(cx, cy, cx+6.02, cy+6.02)
+            if not V_.intersects(c): continue
+            for p in polys(c if V_.contains(c) else c.intersection(V_)):
+                P = np.array(p.exterior.coords[:-1]); s = np.sum(P[:, 0]*np.roll(P[:, 1], -1)-np.roll(P[:, 0], -1)*P[:, 1]); P = P if s > 0 else P[::-1]; X, Y = P[:, 0], P[:, 1]; h = hond(X, Y); n1, n2 = fnoise(X, Y, .012, 61, 3), fnoise(X, Y, .05, 62, 2); d = shapely.distance(CH[0].boundary, shapely.points(X, Y))
+                col = ramp(np.clip(.5+.55*n1+.2*n2, 0, 1), [(0, '#4f6a34'), (.38, '#7f8a48'), (.7, '#a99a5c'), (1, '#c9b67a')])*(1-.28*sm((d-30)/90)[..., None]); F = [list(range(len(P)))]
+                B(fon, True).add((np.c_[X, Y, -7+1.2*n1-7*h], F), col); a = (.36+.2*sm((d-14)/80))*(1-h); B(w, True).add((np.c_[X, Y, np.full(len(P), -4.4)], F), np.c_[a, a, a])
+    pu = unary_union([p for p in PAS if p.distance(Point(x0, y0)) < 420]).buffer(16); L = V_.buffer(-14).difference(pu); SO = [tuple(s) for s in DATA['sol']]; k = 0
+    for _ in range(900):   # piedras planas, lentejas, nenúfares y juncos
+        a, r = RNG.uniform(0, TAU), RNG.uniform(150, 350); px, py = x0+math.cos(a)*r, y0+math.sin(a)*r
+        if px > 1850 or not L.contains(Point(px, py)) or any(math.hypot(px-u, py-v) < s+16 for u, v, s in SO): continue
+        k += 1
+        if k % 6 == 0: B(stone()).add(tr(rock(RNG.uniform(9, 17), .3), px, py, -7.5, rot=RNG.uniform(0, 6)), pick(['#7d8a78', '#8f9a86', '#6c7a68'], .08))
+        elif k % 6 == 1: s = RNG.uniform(8, 15); f = RNG.uniform(0, 6); B(leaf()).add(tr(prism([(0, 0)]+[(math.cos(f+u)*s, math.sin(f+u)*s) for u in np.linspace(.26, TAU-.26, 20)], 0, 1.4, .4), px, py, -4+RNG.uniform(0, .6)), pick(['#5f9a3a', '#7ab044', '#8fbf4f']))
+        elif k % 24 == 2: loto(px, py, -2, RNG.uniform(7, 10))
+        elif k % 12 == 3: briznas(Point(px, py).buffer(RNG.uniform(6, 11), 6), .12, ('#3f6a2c', '#86ac46', '#c4cc6a'), (12, 22), 2)
+        else: [B(leaf()).add(tr(cyl(RNG.uniform(1.4, 3), .7, 7, .2), px+RNG.gauss(0, 12), py+RNG.gauss(0, 12), -4+RNG.uniform(0, .5)), pick(['#9ac850', '#b4d862', '#76a844'])) for _ in range(9)]
+    Z = CH[0].buffer(24); DATA['agua'] = [c for c in DATA['agua'] if not (Z.contains(Point(c[:2])) and c[0] < 1880)]; vado.reg = V_.difference(pu.buffer(-14)); print('vado', CH[0].bounds)   # ya no corta el paso
+    if os.environ.get('VADO'): import json; json.dump([[int(vado.reg.contains(Point(i*32+16, j*32+16)) and i*32 < 1872) for i in range(100)] for j in range(100)], open(os.environ['VADO'], 'w'))   # casillas de agua somera para las ondas de los pies (HL_AGUA)
 def elip(x, y, z, a, b, c, col, m=None): q = ball(1, 24); B(m or mat('pelo', .85), True).add(tr((q[0]*np.array([a, b, c]), q[1]), x, y, z), col)
 def rana(c='#6fbf3a', c2='#c8e86a'): g = gloss(); elip(-2, 0, 9, 15, 13, 8, c, g); elip(9, 0, 11, 9, 10, 7, c, g); [elip(-8, q*13, 7, 10, 5, 5, c, g) for q in (-1, 1)]; [B(g, True).add(tubo([(-14, q*15, 5), (-4, q*22, 3), (2, q*23, 2)], 2.6, 7, 1.4), c) for q in (-1, 1)]; [B(g, True).add(tubo([(7, q*9, 6), (13, q*15, 3), (18, q*14, 2)], 2.4, 7, 1.3), c) for q in (-1, 1)]; [(elip(12, q*7.4, 17, 4, 4, 4, c2, g), elip(14, q*8, 19.4, 2.2, 2.4, 2.2, '#1a1a14', g)) for q in (-1, 1)]; [elip(-6+i*6, (-1)**i*4, 16.4, 2.6, 2.2, 1, '#3f7a24', g) for i in range(4)]
 def coco(): g = mat('coco', .5, noise=.3, nscale=9, bump=.6, bscale=36); B(g, True).add(tubo([(-62, 8, 5), (-46, -5, 6), (-28, 2, 8), (-8, 0, 10), (14, 0, 10), (28, 0, 9)], 4, 14, 11), '#5f7a3a'); elip(-4, 0, 9, 21, 13, 8, '#5f7a3a', g); elip(27, 0, 9, 12, 10, 6.4, '#6b8a42', g); elip(43, 0, 7, 16, 6.4, 4, '#6b8a42', g); [elip(25, q*6, 15, 3.4, 3, 3, '#ffd84a', gloss()) for q in (-1, 1)]; [elip(26.4, q*6.4, 17.4, 1.6, .7, 1, '#1a1a14', gloss()) for q in (-1, 1)]; [elip(55, q*2.6, 10.6, 1.4, 1.2, 1, '#33421f', gloss()) for q in (-1, 1)]; [B(g).add(tr(lathe([(3.2, 0), (.3, 5)], 4), -50+i*6.4, q*(2+min(4, i*.7)), 9+min(8, i*1.4)), '#41592a') for i in range(11) for q in (-1, 1)]; [B(g, True).add(tubo([(a, q*10, 7), (a+3, q*19, 4), (a+9, q*22, 2)], 3.6, 8, 1.8), '#5f7a3a') for a in (12, -16) for q in (-1, 1)]
@@ -346,4 +371,4 @@ def copon(out):   # la copa del gran mangle, 600×600
     seed(77); x = y = 300; [bush(x+math.cos(a)*d, y+math.sin(a)*d, r, 40+RNG.uniform(0, 40), cols=('#24441f', '#4a7a30', '#86ac44', '#d4dc7a'), blobs=crown(r, i, 9), leafs=7, dens=.075) for i, (a, d, r) in enumerate([(0, 0, 130)]+[(i*TAU/8+.2, 165+20*(i % 2), 92+10*(i % 3)) for i in range(8)])]
     for i in range(70): a = RNG.uniform(0, TAU); d = RNG.uniform(60, 250); X, Y = x+math.cos(a)*d, y+math.sin(a)*d; B(cloth(), True).add(tubo([(X, Y, 130-d*.25), (X+math.cos(a)*18, Y+math.sin(a)*18, 126-d*.25), (X+math.cos(a+.3)*38, Y+math.sin(a+.3)*38, 96-d*.25)], 2.2, 5, .6), pick(['#a8b88a', '#8fa070']))
     [flower(x+math.cos(a)*d, y+math.sin(a)*d, 175-d*.3, 9, RNG.choice(['#ffd0e6', '#fff0c0', '#ff9ac8'])) for a, d in [(RNG.uniform(0, TAU), RNG.uniform(20, 235)) for _ in range(46)]]; shoot(out, 0, 0, 600, 600, 1.3, 40, alpha=True)
-if __name__ == '__main__': correr('pantano', [aguas, aldea, templo, barcas, lodo, molino, sauces, rincones, caminos, arboles, encharcado, suelo_], {'piezas': piezas, 'copa': copon, 'noria': noria})
+if __name__ == '__main__': correr('pantano', [aguas, aldea, templo, barcas, lodo, molino, sauces, rincones, caminos, arboles, encharcado, suelo_, vado], {'piezas': piezas, 'copa': copon, 'noria': noria})

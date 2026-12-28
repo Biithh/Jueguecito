@@ -637,6 +637,10 @@ function dhPostPlayer(Q) {
   if (Q.flight || Q.burrow || Q.copter > 0 || Q.sgFly > 0 || Q.jump) return;
   const r = Math.min(Q.r, 18); if (dhFree(Q.x, Q.y, r)) return;
   const ox = Q._dhox, oy = Q._dhoy;
+  const dx = Q.x - ox, dy = Q.y - oy, L = Math.hypot(dx, dy), libre = dhFree(ox, oy, r);
+  if (libre && L > 0.05 && L < 30) {   // borde inclinado: resbala por él hacia el lado que más avanza (de frente, se para)
+    const a = Math.atan2(dy, dx), s0 = Q._dhl || 1; for (const k of [0.25, 0.5, 0.75, 1]) for (const s of [s0, -s0]) { const c = L * Math.cos(k), x = ox + Math.cos(a + k * s) * c, y = oy + Math.sin(a + k * s) * c; if (dhFree(x, y, r)) { Q.x = x; Q.y = y; Q._dhl = s; if (Q.dash) Q.dash = null; return; } }
+  }
   if (dhFree(Q.x, oy, r)) Q.y = oy; else if (dhFree(ox, Q.y, r)) Q.x = ox; else if (dhFree(ox, oy, r)) { Q.x = ox; Q.y = oy; } else { const [fx, fy] = dhNearFree(Q.x, Q.y, r); Q.x = fx; Q.y = fy; }
   if (Q.dash) Q.dash = null;
 }

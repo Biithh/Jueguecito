@@ -2,7 +2,7 @@
 // =============================================================== modo Laboratorio (solo con el modo developer)
 // Entras a un mapa sin oleadas y desde un panel pones los enemigos y jefes que quieras para probarlo todo.
 const isDev = () => store('asedio_dev') === '1';
-const LAB = { n: 1, god: true, hold: false, nocd: false };
+const LAB = { n: 1, god: true, hold: false, nocd: false, choq: false };
 function labActive() { return game && game.mode === 'lab' && !game.lobby && state === 'playing'; }
 function labSpawnPos(i, n) {   // en corro delante del jugador, sin salirse del mapa
   const a = P.angle + (n > 1 ? (i / n - 0.5) * 1.8 : 0) + rand(-0.15, 0.15), d = 230 + rand(-30, 60);
@@ -43,7 +43,7 @@ function buildLabPanel() {
       <div class="lsec"><div class="lt">Jefes</div><div class="lgrid">${BOSS_KINDS.map(b => bt(b.name.replace(/^(El|La|Los|Las) /, ''), 'b:' + b.kind, '', b.name)).join('')}</div></div>
       <div class="lsec"><div class="lt">Herramientas</div><div class="lgrid">
         ${bt((LAB.god ? '●' : '○') + ' Inmortal', 'god', LAB.god ? 'on' : '')}${bt((LAB.hold ? '●' : '○') + ' Enemigos quietos', 'hold', LAB.hold ? 'on' : '')}
-        ${bt((LAB.nocd ? '●' : '○') + ' Sin esperas + ulti', 'nocd', LAB.nocd ? 'on' : '')}${bt('Ulti llena', 'ult')}
+        ${bt((LAB.nocd ? '●' : '○') + ' Sin esperas + ulti', 'nocd', LAB.nocd ? 'on' : '')}${bt('Ulti llena', 'ult')}${bt((LAB.choq ? '●' : '○') + ' Ver los choques', 'choq', LAB.choq ? 'on' : '')}
         ${bt('Subir nivel', 'lvl')}${bt('Curar', 'heal')}${bt('Borrar enemigos', 'clear', 'warn')}${bt('Volver a la base', 'home', 'warn')}
       </div></div>
       <div class="lnote">Los enemigos salen delante de ti. No dan monedas ni experiencia.</div>
@@ -58,6 +58,7 @@ function labAction(f) {
   if (f === 'god') LAB.god = !LAB.god;
   else if (f === 'hold') labHold(!LAB.hold);
   else if (f === 'nocd') LAB.nocd = !LAB.nocd;
+  else if (f === 'choq') LAB.choq = !LAB.choq;
   else if (f === 'ult') { P.ult = 1; sfx('ult'); }
   else if (f === 'lvl') gainXp(P.xpNext - P.xp + 0.01);
   else if (f === 'heal') { P.hp = P.maxHp; sfx('level'); }

@@ -6,7 +6,7 @@
 // - Cada mob mira si ir en línea recta le vale (la distancia andando es casi la recta); si no, sigue la ruta hacia el
 //   punto más lejano de la ruta que ve sin obstáculos (así no va en zigzag de casilla en casilla).
 // Solo lo usa el anfitrión (es quien mueve a los mobs).
-let pfPar = null, pfParS = null, pfParN = -1;
+let pfPar = null, pfParS = null, pfParN = -1, pfParW = -1;
 const PF_HUECO = 34;             // un hueco más estrecho que esto (2 × CHQ_MIN de 163-choques.js) no cuenta como paso
 let PF_C = 32;                   // tamaño de casilla
 const PF_INF = 0x3fffffff, PF_CUT = 2600;   // hasta qué distancia andando aparecen enemigos (y se calcula la ruta en los mapas enormes)
@@ -37,9 +37,9 @@ function pfBuildBlocked() {
     const R = s.solid * 0.85 + 12; if (R < 26) continue;   // los sólidos muy pequeños se rodean solos al empujarlos
     mark(s.x - R, s.y - R, s.x + R, s.y + R, (x, y) => (x - s.x) ** 2 + (y - s.y) ** 2 < R * R);
   }
-  if (pfPar && pfParS === solids && pfParN === solids.length && pfPar.length === n) { for (let k = 0; k < n; k++) if (pfPar[k]) pfBlk[k] = 1; }
+  if (pfPar && pfParS === solids && pfParN === solids.length && pfParW === mapWalls.length - mapDoors.filter(d => !d.open).length && pfPar.length === n) { for (let k = 0; k < n; k++) if (pfPar[k]) pfBlk[k] = 1; }
   else {   // dos obstáculos con un hueco por el que no cabe un cuerpo (una valla de postes, dos rocas juntas) son una pared: se tapa la línea que los une
-    pfPar = new Uint8Array(n); pfParS = solids; pfParN = solids.length; const L = solids.filter(s => s.solid > 3).sort((a, b) => a.x - b.x), mx = L.reduce((q, s) => Math.max(q, s.solid), 0);
+    pfPar = new Uint8Array(n); pfParS = solids; pfParN = solids.length; pfParW = mapWalls.length - mapDoors.filter(d => !d.open).length; const L = solids.filter(s => s.solid > 3).sort((a, b) => a.x - b.x), mx = L.reduce((q, s) => Math.max(q, s.solid), 0);
     for (let i = 0; i < L.length; i++) { const a = L[i]; for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.x - a.x > a.solid + mx + PF_HUECO + 1) break; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1 || d - a.solid - b.solid > PF_HUECO) continue; const l2 = d * d;
       mark(Math.min(a.x, b.x) - 17, Math.min(a.y, b.y) - 17, Math.max(a.x, b.x) + 17, Math.max(a.y, b.y) + 17, (x, y) => { const f = clamp(((x - a.x) * dx + (y - a.y) * dy) / l2, 0, 1); return (a.x + dx * f - x) ** 2 + (a.y + dy * f - y) ** 2 < 272; }, pfPar); } }
     const E = 60, bordes = [{ x: -E, y: -E, w: E, h: WORLD.h + 2 * E }, { x: WORLD.w, y: -E, w: E, h: WORLD.h + 2 * E }, { x: -E, y: -E, w: WORLD.w + 2 * E, h: E }, { x: -E, y: WORLD.h, w: WORLD.w + 2 * E, h: E }];

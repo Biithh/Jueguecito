@@ -51,3 +51,7 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
   Personaje nuevo sin entrada en `PRICES` = abierto y fuera del gachapón. Pruebas: `nuevos.js`, `red-nuevos.js` y `equilibrio.js`.
 - Pasos de los mapas: `empaquetar.py` lima solo los choques que no dejan pasar al personaje grande (`ensancha`; retoques a mano en `AFINA`). Tras tocar un
   mapa, `node alfa/pruebas/mapas.js --mapa <mapa> [--foto carpeta]` tiene que decir que el grande llega a todas las zonas.
+  Después, `recorre.js --mapa <mapa> --horda 40` (paseos con enemigos detrás) y `choques.js --mapa <mapa> --parte mundo` (inicio, portales y arena del jefe).
+- Arena del jefe (`js/163-choques.js`): `arSitio` elige el hueco, `arAbre` apaga los muros de dentro y `arCierra` los devuelve; todo lo que rehaga `mapWalls` pasa por `arLimpia`.
+- Enemigos y rutas: chocan con `chqCuerpo(r)`; `PF_HUECO` (102-rutas) es el hueco más estrecho por el que se les manda.
+- Laboratorio → «Ver los choques» enseña lo que choca encima de la foto. Mirarlo antes de dar por bueno un mapa.

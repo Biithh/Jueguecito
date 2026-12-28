@@ -120,7 +120,7 @@ function killEnemy(e) {
     later(JD_ROMPE, () => { for (let i = 0; i < 14; i++) gems.push({ x: e.x + rand(-70, 70), y: e.y + rand(-70, 70), v: 5, pull: false }); spawnItemNear('cofre', e.x, e.y); });   // el botín sale con el estallido (159-derrota.js)
     game.shake = 9;
     game.boss = null;
-    game.arena = null; if (game.evT < 6) game.evT = 6;   // la ventisca, el gusano o el láser esperan a que se lea el cartel
+    game.arena = null; arCierra(); if (game.evT < 6) game.evT = 6;   // la ventisca, el gusano o el láser esperan a que se lea el cartel
     ebullets.length = 0; hazards = [];
     for (const o of enemies) if (!o.dead && o !== e) killEnemy(o);
     if (game.mode === 'horda') { startRest(3, '¡Jefe derrotado!'); } else if (game.mode === 'jefes') { startRest(6, `¡Jefe ${stats.bosses} derrotado!`); } else startRest(10, '¡Jefe derrotado!');
@@ -260,7 +260,7 @@ function spawnPortal() {
   game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
   const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2) || bajoCopa(x, y, 50) || !chqSale(x, y, Q.r);
   for (let k = 0; k < 40 && blockedAt(game.portal.x, game.portal.y); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
-  if (blockedAt(game.portal.x, game.portal.y)) { const q = sitioLibre(game.portal.x, game.portal.y, Math.max(40, Q.r)); if (q) { game.portal.x = q.x; game.portal.y = q.y; } }
+  if (blockedAt(game.portal.x, game.portal.y)) { let q = sitioLibre(game.portal.x, game.portal.y, Math.max(40, Q.r)); if (!q || !chqSale(q.x, q.y, Q.r)) q = sitioLibre(game.portal.x, game.portal.y, Q.r); if (q) { game.portal.x = q.x; game.portal.y = q.y; } }
   banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
   sfx('magic');
 }
@@ -416,13 +416,17 @@ function pickType(w) {
   return pickWeighted(list).k;
 }
 function spawnTick(dt) {
+  olTick(dt);
   game.spawnT -= dt;
   if (game.spawnT > 0) return;
   const w = game.wave;
   game.spawnT = Math.max(0.55, 1.4 - w * 0.08);
   const count = Math.round((1 + Math.floor(w * 0.75)) * (1 + 0.35 * (players.length - 1)) * (game.mode === 'horda' ? 1.4 : 1));   // más enemigos si sois más
-  const side = Math.floor(Math.random() * 4);
-  const base = spawnPos(side);
+  const plan = olBases(count);   // oleadas con plan (166-oleadas.js)
+  if (plan) for (const [b, n, lado] of plan) spawnGroup(b, n, lado, w);
+  else { const side = Math.floor(Math.random() * 4); spawnGroup(spawnPos(side), olDebe(count), side, w); }
+}
+function spawnGroup(base, count, side, w) {
   for (let i = 0; i < count && enemies.length < MAX_ENEMIES; i++) {
     const vertical = side < 2;
     const pos = { x: base.x + (vertical ? rand(-30, 30) : rand(-160, 160)), y: base.y + (vertical ? rand(-160, 160) : rand(-30, 30)) };
@@ -450,7 +454,7 @@ function banner(text, sub) { game.bannerText = text; game.bannerSub = sub || '';
 function startRest(len, text) {
   game.phase = 'rest'; nextBoss();
   game.phaseT = len;
-  banner(text || 'Descanso', `La oleada ${game.wave + 1} llega en ${len} s`);
+  const sig = olDescanso(game.wave + 1); banner(text || 'Descanso', sig ? `${sig} · ${len} s` : `La oleada ${game.wave + 1} llega en ${len} s`);
   spawnItemNear();
 }
 function nextWave() {
@@ -459,7 +463,7 @@ function nextWave() {
   for (const Q of players) { Q.hurtWave = false; if (Q.holyMantle) Q.mantle = 1; }
   game.wave++;
   if (game.wave % BOSS_EVERY === 0) startBoss();
-  else { if ((game.wave + 1) % BOSS_EVERY === 0) nextBoss(); const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; banner(`Oleada ${game.wave}`, sc.hp > 1.04 ? `Vienen más duros: +${Math.round((sc.hp - 1) * 100)} % de vida${sc.dmg > 1.04 ? ` y +${Math.round((sc.dmg - 1) * 100)} % de daño` : ''}` : ''); }
+  else { if ((game.wave + 1) % BOSS_EVERY === 0) nextBoss(); const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; const pl = olEmpieza(); banner(`Oleada ${game.wave}`, pl || (sc.hp > 1.04 ? `Vienen más duros: +${Math.round((sc.hp - 1) * 100)} % de vida${sc.dmg > 1.04 ? ` y +${Math.round((sc.dmg - 1) * 100)} % de daño` : ''}` : '')); }
 }
 function nextBoss() {   // el jefe que toca; se decide antes para que su dibujo ya esté cargado cuando aparezca
   if (!game.bk || game.bkN !== game.bossCount) { game.bkN = game.bossCount; game.bk = game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)]; }
@@ -467,11 +471,7 @@ function nextBoss() {   // el jefe que toca; se decide antes para que su dibujo 
 }
 function startBoss() {
   game.phase = 'boss';
-  let vx = WORLD.w / 2 - P.x, vy = WORLD.h / 2 - P.y;
-  const l = Math.hypot(vx, vy);
-  if (l < 1) { const a = Math.random() * TAU; vx = Math.cos(a); vy = Math.sin(a); } else { vx /= l; vy /= l; }
-  const R = 470;
-  const cx = clamp(P.x + vx * 260, R + 40, WORLD.w - R - 40), cy = clamp(P.y + vy * 260, R + 40, WORLD.h - R - 40);
+  const R = 470, [cx, cy] = arSitio(P.x, P.y, R);   // el hueco con más sitio que haya cerca
   for (const e of enemies) { if (!e.dead) { burst(e.x, e.y, '#6b7280', 5, 120, 3); e.dead = true; } }
   enemies = []; ebullets = []; walls = new OA(); hazards = [];
   for (const Q of players) {    // todos los jugadores entran en la arena
@@ -482,7 +482,7 @@ function startBoss() {
     }
   }
   game.arena = { x: cx, y: cy, r: 1100, target: R };
-  if (mapWalls.length) { mapWalls = mapWalls.filter(w => !rectNearCircle(w, cx, cy, R + 40)); if (net.role === 'host' && players.length > 1) netSend({ k: 'walls', w: mapWalls.map(wallPack) }); }
+  arAbre();
   const bk = nextBoss();
   const boss = spawnEnemy('jefe', { x: cx, y: cy });
   boss.kind = bk.kind; boss.name = bk.name; boss.r = bk.r;
