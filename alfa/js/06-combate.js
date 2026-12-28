@@ -504,7 +504,7 @@ function abilityBody() {
     agFly(sx, sy, P.x, P.y); sfx('dash');   // estela dorada con plumas (65-angel.js)
   } else if (id === 'medico') {   // sierra de huesos
     const hit = coneHit(95 * P.reachMult, 1.6, 70 * P.wDmg, 25, false);
-    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.6, range: 95, t: 0, life: 0.25, style: 'blade', flip: 1, follow: true });
+    slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: 1.6, range: 95, t: 0.05, life: 0.27, style: 'blade', flip: 1, follow: true });
     if (hit.length) { heal(6 * hit.length); if (!ultLocked(P)) P.ult = Math.min(1, P.ult + 0.04 * hit.length * P.ultMult); }
     mdSaw(P, hit); sfx('saw');
   } else if (id === 'recluta') {

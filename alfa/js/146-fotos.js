@@ -60,7 +60,7 @@ function ftFloor(cx, cy) {
   g.save(); g.translate(-cx, -cy);
   hlPisadas(g);
   for (const W of FT_DATA[curBiome].poza || []) ftPoza(g, W, t, low);
-  for (const [x, y, r] of FT_DATA[curBiome].fuego) if (cdSee(x, y, 90)) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(r / 11, r / 11); cdFire(g, 0, 0, t + x); g.restore(); }
+  for (const [x, y, r] of FT_DATA[curBiome].fuego) if (cdSee(x, y, 90)) { g.save(); g.globalCompositeOperation = 'lighter'; g.translate(x, y); g.scale(r / 11, r / 11); cdFire(g, 0, 0, t + x + y * 0.37); g.restore(); }
   if (F.ground) F.ground(g, t, low);
   for (const Q of players) if (!Q.dead && Q.tunnel === undefined && F.wet && F.wet(Q.x, Q.y)) cdRipple(g, Q.x, Q.y, t);
   g.restore(); g.globalAlpha = 1;

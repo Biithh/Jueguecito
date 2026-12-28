@@ -431,8 +431,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    sync();
    if(last.get(e)>game.t)return;
    last.set(e,game.t+(few?.16:.085));
+   let n=0;for(const i of impacts)if(game.t-i.t<.24&&game.t>=i.t&&(i.x-e.x)**2+(i.y-e.y)**2<72*72)n++;   // varios golpes juntos en el mismo sitio son un estallido, no diez: los demás se hacen pequeños o ni salen
+   if(n>=4&&!crit||n>=7)return;const am=(1/(1+.24*n))*((q.x-e.x)**2+(q.y-e.y)**2<(q.r+e.r+34)**2?.74:1);   // y pegado a quien pega, más pequeño: que no lo tape
    if(impacts.length>=(few?18:48))impacts.shift();
-   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1),p:palette(q,q.c.id==='respiro'&&t0(q)?1:undefined),crit,mo:MOJA[q.c.id],life:crit||MOJA[q.c.id]?.43:.31})
+   impacts.push({t:game.t,x:e.x,y:e.y,a:Math.atan2(e.y-q.y,e.x-q.x),r:min(56,15+sqrt(d)*1.8)*(crit?1.32:1)*am,p:palette(q,q.c.id==='respiro'&&t0(q)?1:undefined),crit,mo:MOJA[q.c.id],life:crit||MOJA[q.c.id]?.43:.31})
  }
  function begin(){
    quota=0;light=0;sync();

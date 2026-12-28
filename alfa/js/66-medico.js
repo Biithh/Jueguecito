@@ -36,6 +36,9 @@ function mdUberShine(Q, cx, cy, ub = 0) {   // quién está protegido y cuánto 
   g.save(); g.globalAlpha = 0.5; g.strokeStyle = '#2a1503'; g.lineWidth = 6.5; g.beginPath(); g.arc(x, y, W, 0, TAU); g.stroke(); if (fin) { g.globalAlpha = on ? 1 : 0.25; g.strokeStyle = on ? '#ff3b2a' : '#7a1710'; g.lineWidth = 5.5; g.beginPath(); g.arc(x, y, W, 0, TAU); g.stroke(); const v = (ub * (ub < 1 ? 4 : 2)) % 1; g.globalAlpha = 0.8 * (1 - v); g.strokeStyle = '#ff8a5c'; efCurvo(g, x, y, W + 4 + 20 * v, 0, TAU); }   // los dos últimos segundos: el aro entero late en rojo, cada vez más deprisa
   g.globalAlpha = on ? 1 : 0.5; g.strokeStyle = fin ? '#fff0dc' : '#ffc53d'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, W, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, k)); g.stroke(); g.strokeStyle = '#fff6cf'; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, W + 0.8, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, k)); g.stroke();
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = on ? 0.32 : 0.1; g.drawImage(rkGlowBig(fin ? MD_RED : '255,190,60'), x - W * 1.5, y - W * 1.5, W * 3, W * 3); g.restore(); mdCruz(g, x, y - W, 8 + (fin ? on ? 6 : 3 : 0), 1, 0, !fin); g.globalAlpha = 1;
+  if (OPT.fx === 'bajo') return; const la = (t * (fin ? 2.4 : 1.35)) % 1, lz = la < 0.18 ? la / 0.18 : 1 - (la - 0.18) / 0.82;   // la Supercarga late: haces de oro que giran, una onda corta en cada latido y tres cruces que le rondan dejando luz
+  g.save(); g.translate(x, y); g.beginPath(); g.arc(0, 0, W * 3, 0, TAU); g.arc(0, 0, W + 2, 0, TAU, true); g.clip(); const Z = W * (2.05 + 0.3 * lz); g.globalAlpha = 0.5 + 0.3 * lz; g.drawImage(cdSoft(fin ? '255,84,44' : '255,176,32'), -Z, -Z, Z * 2, Z * 2); efHaces(g, W * (2 + 0.35 * lz), 9, fin ? '255,150,110' : '255,236,160', fin ? '255,70,40' : '255,170,40', 0.55 + 0.35 * lz, t * 0.5); g.restore(); g.save(); efOnda(g, x, y, W + 34 * la, 0.25 + 0.75 * la, fin ? '#ff7a4a' : '#ffc84a', 0.7 * (1 - la), true); g.restore();
+  for (let i = 0; i < 3; i++) for (let j = 3; j >= 0; j--) { const a = t * 2.6 + i * TAU / 3 - j * 0.16, X = x + Math.cos(a) * (W + 13), Y = y + Math.sin(a) * (W + 13) * 0.94; if (j) { const z = 11 - j * 2; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.55 - j * 0.13; g.drawImage(rkGlowSpr('255,206,96'), X - z, Y - z, z * 2, z * 2); g.restore(); } else mdCruz(g, X, Y, 5.2 + 1.4 * lz, 1, 0, !fin); } g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- jeringas, sierra y C
@@ -57,7 +60,6 @@ function mdCruz(g, x, y, s, al, rot, gold) {   // cruz de botiquín con canto, b
 }
 function mdSaw(Q, hits) {
   for (let i = 0; i < hits.length && i < 6; i++) for (let k = 0; k < (OPT.fx === 'bajo' ? 2 : 5); k++) rfx({ k: 'mdvida', x: hits[i].x + rand(-9, 9), y: hits[i].y + rand(-9, 9), o: Q, life: rand(0.38, 0.62), h: rand(-46, 46), s: rand(3.2, 6) }).t = -k * 0.045;   // la vida robada vuela hasta el médico
-  rfx({ k: 'mdsaw', x: Q.x, y: Q.y, o: Q, a: Q.angle, life: 0.25 });
   for (const e of hits) { rkSparks(e.x, e.y, 5, 260, '254,240,138', Math.atan2(e.y - Q.y, e.x - Q.x), 0.9); rkGlow(e.x, e.y, 26, 0.12, MD_RED); }
   if (hits.length) { game.shake = Math.max(game.shake, 3); for (let i = 0; i < hits.length && i < 4; i++) rfx({ k: 'mdcross', x: Q.x + (i - (Math.min(4, hits.length) - 1) / 2) * 24, y: Q.y - 14 - (i % 2) * 9, life: 1.05, s: 11 }).t = -0.22 - i * 0.07; }
 }
@@ -81,10 +83,6 @@ function drawMedicoAir(cx, cy) {
     else if (o.k === 'mdvida') { const Q = o.o; if (!Q) continue; g.save(); g.globalCompositeOperation = 'lighter'; const X = Q.x - cx, Y = Q.y - cy, L = Math.hypot(X - x, Y - y) || 1, nx = -(Y - y) / L, ny = (X - x) / L, en = u => { const e = u * u * (3 - 2 * u), b = Math.sin(e * Math.PI) * o.h; return [x + (X - x) * e + nx * b, y + (Y - y) * e + ny * b]; }; for (let i = 6; i >= 0; i--) { const u = f - i * 0.05; if (u < 0) continue; const p = en(u), s = o.s * (1 - i * 0.12) * (i ? 1.5 : 2.4); g.globalAlpha = (i ? 0.5 * (1 - i / 7) : 1) * Math.min(1, (1 - f) * 5); g.drawImage(cdSoft(i ? '255,70,80' : '255,214,205'), p[0] - s, p[1] - s, s * 2, s * 2); } g.restore(); }
     else if (o.k === 'mddrop') { g.globalAlpha = Math.min(1, (1 - f) * 2.5); lgGota(g, x, y - o.z, o.s * 1.4, o.vx, (o.vy || 0) - (o.vz || 0), rgbHex(MD_BLUE), 1); }
     else if (o.k === 'mdglass') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = 'rgba(226,232,240,.9)'; g.beginPath(); g.moveTo(-4, -2); g.lineTo(4, -1); g.lineTo(0, 3); g.closePath(); g.fill(); g.restore(); }
-    else if (o.k === 'mdsaw') {   // el rastro de los dientes: tres surcos aserrados que siguen el barrido y se borran
-      const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 1.6)), a0 = o.a - 0.8, n = OPT.fx === 'bajo' ? 1 : 3; g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
-      for (let k = 0; k < n; k++) { g.globalAlpha = (0.85 - k * 0.22) * (1 - f); g.strokeStyle = k ? '#c6d8ea' : '#ffffff'; g.lineWidth = 2.4 - k * 0.5; g.beginPath(); const m = Math.ceil(26 * p); for (let i = Math.floor(m * f * 0.8); i <= m; i++) { const a = a0 + 1.6 * i / 26, R = 78 - k * 15 + (i % 2 ? 3.4 : -3.4); g.lineTo(qx + Math.cos(a) * R, qy + Math.sin(a) * R); } g.stroke(); } g.restore();
-    }
   }
   g.globalAlpha = 1;
 }

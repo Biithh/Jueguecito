@@ -14,7 +14,7 @@ function cfFood(g, n, s) {   // iconos de comida vistos desde arriba
 
 // ---------------------------------------------------------------- cuchillos (básico)
 function drawCfKnife(b, x, y) {
-  const g = ctx, r = b.rot || 0; if (artGet('fx-p-chef')) { efRastro(g, b, x, y, 58, 5.5, '240,246,255', '30,41,59'); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3; g.drawImage(rkGlowSpr('226,232,240'), x - 14, y - 14, 28, 28); g.restore(); acPieza('fx-p-chef', 4, 6, x, y, 9.4, r); return; }
+  const g = ctx, r = b.rot || 0; if (artGet('fx-p-chef')) { efRastro(g, b, x, y, 64, 6.5, '255,232,190', '52,26,18'); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.3; g.drawImage(rkGlowSpr('226,232,240'), x - 14, y - 14, 28, 28); g.restore(); efLanzado(g, 'cuchillo', x, y, 46, r, () => acPieza('fx-p-chef', 4, 6, 0, 0, 30)); return; }
   g.save(); g.translate(x, y); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35; g.drawImage(rkGlowSpr('226,232,240'), -14, -14, 28, 28); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
   g.rotate(r); g.fillStyle = '#1f2937'; dyRR(g, -12, -2.6, 8, 5.2, 2); g.fill(); g.fillStyle = '#d1d5db'; g.fillRect(-10, -0.6, 1.4, 1.2); g.fillRect(-7, -0.6, 1.4, 1.2);   // mango con remaches
   g.fillStyle = '#e5e7eb'; g.strokeStyle = '#475569'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-4, -3.4); g.lineTo(11, -1.2); g.quadraticCurveTo(13, 0, 11, 1.8); g.lineTo(-4, 3); g.closePath(); g.fill(); g.stroke();   // hoja ancha

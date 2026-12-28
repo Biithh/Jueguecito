@@ -791,7 +791,8 @@ function onScreen(e, pad) { pad = pad || 40; return e.x > cam.x - pad && e.x < c
 function healAround(x, y, R, n, col, frac) {
   for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, x, y) < R * R) asP(Q, () => heal(n + (frac || 0) * Q.maxHp));
   for (const a of allies) if (a.hp > 0 && a.maxHp && d2(a.x, a.y, x, y) < R * R) a.hp = Math.min(a.maxHp, a.hp + n + (frac || 0) * a.maxHp);
-  if (col) { rings.push({ x, y, r: 0, max: R, t: 0, life: 0.45, color: col }); for (let k = 0; k < 10; k++) { const a = Math.random() * TAU, d = Math.random() * R * 0.8; particles.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: 0, vy: -50, t: 0, life: 0.8, color: '#4ade80', size: 4 }); } }
+  if (col) { if (players.length > 1 || allies.length) rings.push({ x, y, r: 0, max: R, t: 0, life: 0.45, color: col });   // el aro enseña hasta dónde cura a los demás: jugando solo parecía un golpe que atravesaba enemigos sin dañarlos
+    for (let k = 0; k < 10; k++) { const a = Math.random() * TAU, d = Math.random() * R * 0.8; particles.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, vx: 0, vy: -50, t: 0, life: 0.8, color: '#4ade80', size: 4 }); } }
 }
 // ---------- Ingeniero: edificios
 function engBuild(k, m) {

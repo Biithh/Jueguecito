@@ -21,6 +21,7 @@ function useUlt() {
   if (P.c.id === 'boxeador' && P.curse > 0 && !P.domainUsed) { Fulgor.cast(P,2); P.domainUsed = true; openDomain('shrine', 8); return; }   // forma maldita: segunda Q = dominio
   if (P.c.id === 'kaiju' && gzUltAgain()) return;   // pulso nuclear del Godzilla del MonsterVerse
   if (P.ult < 1) { addText(P.x, P.y - 40, `Ulti al ${Math.floor(P.ult * 100)} %`, '#94a3b8', 13, true, 0.7); return; }
+  for (const x of texts) if (String(x.txt).startsWith('¡Ulti lista!')) x.t = Math.max(x.t, x.life - 0.12);   // ya la has lanzado: el aviso se va
   if (P.c.id === 'pilota' && P.mechDrop) return;
   P.ult = 0; P.ultReadyShown = false;
   if (!P.ultGo) {   // el gesto de la ulti empieza ya; el efecto sale en el momento del golpe
