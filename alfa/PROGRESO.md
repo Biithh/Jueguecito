@@ -138,8 +138,26 @@ Todo son medidas sobre la mezcla grabada; **falta un oído humano**.
 - **Niveles**: Chef y Médico suben, Gólem y Rockera bajan un poco; la diferencia entre básicos pasa de 21 a 13 dB. La ulti del Chef ya queda por encima de su C.
 - Sin saturación (pico -7,5 dB), sin repeticiones iguales seguidas y sin sonidos dobles. En frío, los de cada personaje se calculan al entrar.
 
+### Los ocho, uno por uno
+✔ = comprobado en el juego con la prueba que se cita. «Oído» = medido, falta escucharlo. Todas las pruebas están en `alfa/pruebas/`; las tiras se repiten con `gesto.js --id X --que basico,habilidad,segunda,ulti,recarga,dano,anda [--sinfx] --mapa M` y la ficha en grande con `ficha.js --id X`.
+
+| Personaje | Modelo y silueta | Selección y llegada | Movimiento | Básico | Habilidad | C | Q | Sonido | Controles | Cooperativo | Evidencia propia y pendiente |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Escopetera | ✔ | ✔ | ✔ | ✔ sale de la boca del arma | ✔ embestida con el arma delante | ✔ | ✔ empieza a los 0,3 s | oído | ✔ | ✔ | `red-ocho.js --id escopetera`, `bocas.js`. Leve: coleta con el borde algo escalonado |
+| Mago | ✔ | ✔ | ✔ | ✔ sale del foco del báculo | ✔ | ✔ | ✔ | oído | ✔ | ✔ | `red-ocho.js --id mago`. Leve: marca del meteorito pálida en la nieve |
+| Chef | ✔ | ✔ | ✔ | ✔ sale de la mano | ✔ sartén | ✔ la tarta suena a nata | ✔ | oído | ✔ | ✔ | `red-ocho.js --id chef`, `bocas.js --id chef` |
+| Gólem | ✔ | ✔ | ✔ pasa por todos los mapas | ✔ puño en el impacto | ✔ pisotón en el pie | ✔ | ✔ golemitas separadas | oído | ✔ | ✔ | `red-ocho.js --id golem`, `mapas.js`, `recorre.js --horda 40` |
+| Rockera | ✔ | ✔ | ✔ | ✔ distingue perfecto, bien y fallo | ✔ | ✔ el altavoz ya suena | ✔ | oído | ✔ | ✔ | `red-ocho.js --id rockera`. Leve: contorno doble en algún ángulo; «bien» y mantener pulsado se parecen |
+| Médico | ✔ | ✔ | ✔ | ✔ jeringa de la derecha | ✔ sierra | ✔ | ✔ avisa antes de acabar | oído | ✔ | ✔ | `red-ocho.js --id medico`, `bocas.js --id medico`. Leve: borde de la bata |
+| Maestro de las Sombras | ✔ filo violeta en su eclipse | ✔ | ✔ sin polvo | ✔ | ✔ Paso umbrío | ✔ hasta tres espectros | ✔ y **C + Q con seis espectros** | oído | ✔ la barra solo nombra la C si la tiene | ✔ | `nuevos.js`, `red-nuevos.js 1` y `2` |
+| Rey de las Bestias | ✔ | ✔ | ✔ | ✔ dos barridos y el golpe largo | ✔ **tigre**, **gorila**, **águila** y **dragón**: entrada, ataque, aviso y salida | ✔ dobles | ✔ **quilin** | oído | ✔ la barra dice la forma que sigue | ✔ | `nuevos.js`, `red-nuevos.js 3`. Leve: dos Reyes pegados se enredan a la vista |
+
+Falta en los ocho: escucharlos, un móvil de verdad y una partida entre dos casas.
+
 ## Prioridad 7 · Evaluación final
 ### Cambio de regla: las bolas gigantes de las ultis no se pierden contra un poste
 - **Problema** (`pruebas/bolas.js`): las ultis de Naruto, Ryu, Johnny y Gyro acaban en un estallido, pero si la bola tocaba un tronco, un poste o una pared se deshacía sin hacer nada. La ficha de Naruto dice «estalla al final». Es un fallo de ejecución, no de fuerza.
 - **Antes → ahora**, a quien está junto al obstáculo: Ryu 0 → 260, Gyro 0 → 260, Naruto 0 → 200, Johnny 0 → 120. Son los mismos daños y radios que ya tenían al acabar su recorrido; tiro libre igual que antes. Estalla una sola vez y no alcanza a quien esté detrás del obstáculo (`bolaChoca`, `07-ultis.js`).
 - **Partidas** (`equilibrio.js`, tres semillas por personaje, 200 s): daño medio de los cuatro 20 900 ahora, 21 300 antes: no se nota en el total, porque depende de la ulti y de si había un obstáculo. En línea: `red-ocho.js --id karateka`, bien.
+### Regresiones de las rondas 39 y 40
+Vistas otra vez en el juego y siguen bien: avisos rojos de los meteoritos por encima del fuego del Dragón (nieve, arena y volcán); cifra del golpe arriba y daño por segundo en la placa de los pies en los muñecos; habilidades de Thanos, Shang-Chi, Jay y Capitán América sobre nieve y arena; Vestuario vertical y Opciones, Canje, Sinergias y Dificultad a 390×844 y 844×390 (`teclado.js`, `menus.js`).
