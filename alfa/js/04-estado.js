@@ -558,7 +558,7 @@ function dfUsa() {
   if (k !== m) { game.dfVar = true; if (DIFF[k].coins < DIFF[m].coins) game.dfMin = k; }
 }
 const dfPaga = () => DIFF[game && game.dfMin || OPT.diff] || DIFF.normal;
-const dfTexto = () => { const d = dfPaga(); return `${d.name} ×${String(d.coins).replace('.', ',')}`; };
+const dfTexto = (d = dfPaga()) => { return `${d.name} ×${String(d.coins).replace('.', ',')}`; };
 function runCoins() {
   if (!game || !stats) return 0;
   const df = dfPaga();

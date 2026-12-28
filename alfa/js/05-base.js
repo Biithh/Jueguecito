@@ -604,7 +604,7 @@ function showGameOver(quit) {
   if (!game.rewarded) { game.rewarded = true; earned = game.mode === 'lab' ? 0 : runCoins() - (stats.spent || 0); setCoins(getCoins() + earned); game.earned = earned; if (game.mode !== 'lab') achRunEnd(); } else earned = game.earned || 0;
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
   if (game.t > bestChar) store(bestKey, String(game.t));
-  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills, b: stats.bosses }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
+  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', t: game.t, w: game.wave, kl: stats.kills, b: stats.bosses, df: game.dfMin }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
   const best = parseFloat(store('asedio_mejor') || '0');
   const record = game.t > best;
   if (record) { store('asedio_mejor', String(game.t)); CD.fiestaP = true; }   // en la base te esperan fuegos artificiales

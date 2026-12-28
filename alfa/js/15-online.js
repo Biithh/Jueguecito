@@ -503,7 +503,7 @@ function netGuestData(m) {
   else if (m.k === 'lud') { if (state === 'netguest') showOverlay(null); }
   else if (m.k === 'forge') { if (state === 'netguest') { mouse.down = false; buildForgeCards(m.sel, i => { netSend({ k: 'fsel', i }); showOverlay(null); }); } }
   else if (m.k === 'ach') { const a = ACH.find(q => q.id === m.id); if (a) achUnlock(a); }
-  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const got = Math.floor(((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3) * dfPaga().coins), con = dfTexto(); setCoins(getCoins() + got); showOverlay(null); guestJoin(lastCharIdx); net.waitMsg = `La partida ha terminado (oleada ${m.w}, ${fmtTime(m.t)}). Has ganado ${got} monedas con dificultad ${con}. Esperando a que el anfitrión vuelva a la base…`; } }
+  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const mia = dfPaga(), H = DIFF[m.df], D = H && H.coins < mia.coins ? H : mia /* los enemigos son los del anfitrión: nadie cobra por encima de su dificultad */, got = Math.floor(((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3) * D.coins), con = dfTexto(D) + (D !== mia ? ', la del anfitrión' : ''); setCoins(getCoins() + got); showOverlay(null); guestJoin(lastCharIdx); net.waitMsg = `La partida ha terminado (oleada ${m.w}, ${fmtTime(m.t)}). Has ganado ${got} monedas. Dificultad ${con}. Esperando a que el anfitrión vuelva a la base…`; } }
 }
 // recibe una lista: los nuevos llegan completos y los que ya estaban solo con lo que cambia
 // el invitado recuerda unos segundos todo lo que ha visto, por si una foto llega desordenada

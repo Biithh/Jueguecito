@@ -237,6 +237,6 @@ Peces y enemigos rojos de Chihiro, «¡GRAAAH!» de Broly, «30!» de Meta AI y 
 ## Decisiones del dueño (28-12-2026)
 - **Rareza del Maestro y del Rey**: pendiente hasta que los pruebe. Siguen abiertos y fuera del gachapón (sin entrada en `PRICES`). No ponerles rareza sin que lo diga.
 - **Monedas**: cuentan la dificultad más baja con la que se ha jugado la partida (antes, la que hubiera al terminar). Cada jugador apunta la suya (`dfUsa` y `dfPaga` en `js/04-estado.js`; `game.dfMin`, sin claves nuevas en el guardado). Cambiarla en la pausa sin volver a jugar no cuenta. La pantalla final dice cuál se ha usado y Opciones lo avisa.
-  - El invitado antes cobraba siempre ×1; ahora cobra según su dificultad (×0,7, ×1 o ×1,5). La vida y el daño de los enemigos los sigue poniendo el anfitrión.
+  - El invitado antes cobraba siempre ×1; ahora cobra según su dificultad, **con la del anfitrión como tope** (decisión del dueño, 28-12-2026: los enemigos los pone él). El anfitrión la manda en `over` (`df`, la más baja que ha jugado).
   - Si se gastó en torretas más de lo ganado, la cifra final sale «−50» y no «+-50».
-  - Prueba: `node alfa/pruebas/monedas.js --parte 1|2|3`.
+  - Prueba: `node alfa/pruebas/monedas.js --parte 1|2|3|4`.

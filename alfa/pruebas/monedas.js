@@ -1,11 +1,11 @@
 'use strict';
-// Las monedas cuentan la dificultad más baja con la que se ha jugado, cada jugador la suya. node alfa/pruebas/monedas.js --parte 1 (cuentas) | 2 (pantallas; --salida carpeta) | 3 (cooperativo)
+// Las monedas cuentan la dificultad más baja con la que se ha jugado, cada jugador la suya. node alfa/pruebas/monedas.js --parte 1 (cuentas) | 2 (pantallas; --salida carpeta) | 3 y 4 (cooperativo)
 const { abre, partida, pareja, comprueba, acaba, arg } = require('./base'), fs = require('fs');
 const D = arg('salida', ''), Z = arg('parte', '1'), espera = ms => new Promise(r => setTimeout(r, ms)); if (D) fs.mkdirSync(D, { recursive: true });
 const pon = (p, v) => p.evaluate(v => { const s = $('optDiff'); s.value = v; s.dispatchEvent(new Event('input')); }, v);
 const K = { facil: 0.7, normal: 1, dificil: 1.5 }, N = { facil: 'Fácil ×0,7', normal: 'Normal ×1', dificil: 'Difícil ×1,5' };
 (async () => {
-  if (Z === '3') return red();
+  if (Z > '2') return red();
   const e = await abre({ ls: { asedio_monedas: '1000', asedio_opciones: '{"diff":"dificil"}' } }), p = e.p; await p.evaluate(() => { window._raf = window.requestAnimationFrame; window.requestAnimationFrame = () => 0; }); await espera(80);
   const antes = await p.evaluate(() => Object.keys(localStorage).sort().join());
   // [dificultad al empezar, cambios jugados, cambio en la pausa sin volver a jugar, la que tiene que pagar, ¿se dice que es la más baja?]
@@ -27,13 +27,13 @@ const K = { facil: 0.7, normal: 1, dificil: 1.5 }, N = { facil: 'Fácil ×0,7', 
 })().catch(e => { console.error(e); process.exit(2); });
 async function red() {
   // cooperativo: el anfitrión en fácil y el invitado en difícil, y al revés
-  for (const [da, db] of [['facil', 'dificil'], ['dificil', 'facil']]) {
+  for (const [da, db, pb] of [['facil', 'dificil', 'facil'], ['dificil', 'facil', 'facil'], ['normal', 'dificil', 'normal'], ['dificil', 'dificil', 'dificil']].slice(...(Z === '3' ? [0, 2] : [2]))) {
     const f = await abre(), { A, B } = await pareja(f, 'escopetera', 'escopetera', 'nieve', { retraso: 30 });
     for (const q of [A, B]) await q.evaluate(() => { window.render = () => {}; window.achRunEnd = window.achGuestEnd = window.achUnlock = () => {}; });
     await pon(A, da); await pon(B, db); for (const q of [A, B]) await q.evaluate(() => { game.dfMin = undefined; game.dfVar = false; }); await espera(500); const b0 = await B.evaluate(() => getCoins());   // como si hubieran entrado ya con ella; las dos páginas comparten monedero
     const m = await A.evaluate(() => { stats.kills = 100; game.wave = 5; const a = getCoins(), t = game.t; pauseGame(); $('btnQuit').click(); return { g: getCoins() - a, base: 100 + 75 + t / 3 + stats.bosses * 120, b2: 80 + 75 + t / 3, t: $('overEarn').querySelector('small').textContent }; });
     await B.waitForFunction(() => /ha terminado/.test(net.waitMsg || '')); const b = await B.evaluate(() => [getCoins(), net.waitMsg]);
-    comprueba(`en línea: anfitrión en ${da}`, m.g === Math.floor(m.base * K[da]) && m.t.includes(N[da]), `${m.g} · ${m.t}`); comprueba(`en línea: invitado en ${db}`, Math.abs(b[0] - b0 - m.g - m.b2 * K[db]) < 1.01 && b[1].includes(N[db]), `${b[0] - b0 - m.g} · ${b[1]}`);
+    comprueba(`en línea: anfitrión en ${da}`, m.g === Math.floor(m.base * K[da]) && m.t.includes(N[da]), `${m.g} · ${m.t}`); comprueba(`en línea: invitado en ${db}: cobra ${pb}`, Math.abs(b[0] - b0 - m.g - m.b2 * K[pb]) < 1.01 && b[1].includes(N[pb]) && /la del anfitrión/.test(b[1]) === (pb !== db), `${b[0] - b0 - m.g} · ${b[1]}`);
     if (f.errores.length) comprueba('sin errores', false, f.errores.slice(0, 3).join()); await f.nav.close(); f.srv.close();
   }
   await acaba({ errores: [], cierra: async () => {} });
