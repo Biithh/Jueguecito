@@ -42,18 +42,29 @@ function chqSaca(o, jug) {   // resuelve los contactos de uno en uno, del más h
   for (let i = 0; i < 18; i++) { const p = chqHondo(o.x, o.y, o.r, jug); if (p < 0.02) return n; if (CHQ.o !== c0) { n++; c0 = CHQ.o; } o.x += CHQ.x * (p + 0.005); o.y += CHQ.y * (p + 0.005); }
   return chqHondo(o.x, o.y, o.r, jug) < 0.4 ? n : -1;
 }
-function pushOutSolids(o, ajeno) {   // `ajeno`: lo ha movido otra cosa (no sus pasos), así que ni resbala ni se planta
+// Un enemigo gordo choca con el escenario con algo menos de cuerpo del que se le ve, y si toca dos cosas a la vez se encoge un poco más para pasar.
+// Así cabe por todos los pasos por los que lo manda la ruta (102-rutas.js da por cerrado lo que mide menos de 2 × CHQ_MIN).
+const CHQ_MIN = 17, chqCuerpo = r => Math.min(r, 10 + r * 0.4);
+function pushOutSolids(o, ajeno) {
+  if (o.c || !o.t || o.type === 'jefe') { chqEmpuja(o, ajeno); return; }
+  const R = o.r, m = chqCuerpo(R); let r = Math.min(m, o._rc || m);
+  if (r < m && o._okx !== undefined && chqHondo(o.x, o.y, Math.min(m, r + 0.8), false) < 0.1) r = Math.min(m, r + 0.12);   // ya hay sitio: vuelve a su tamaño
+  o.r = r; const n = chqEmpuja(o, ajeno); o.r = R; if (n > 1 || n < 0) r = Math.max(Math.min(m, CHQ_MIN), r - 0.5);
+  o._rc = r;
+}
+function chqEmpuja(o, ajeno) {   // `ajeno`: lo ha movido otra cosa (no sus pasos), así que ni resbala ni se planta
   const jug = !!o.c, r = o.r || 0, vuela = jug && (o.jump || o.zip || o.projRun || o.sgFly > 0 || o.bkUlt > 0);
-  if (vuela) { o._okx = undefined; if (game.arena) keepInArena(o, game.arena); return; }   // va por el aire: se asienta al caer
-  if (o._okx === undefined) { chqAsienta(o); return; }
+  if (vuela) { o._okx = undefined; if (game.arena) keepInArena(o, game.arena); return 0; }   // va por el aire: se asienta al caer
+  if (o._okx === undefined) { chqAsienta(o); return 0; }
   const tx = o.x, ty = o.y, ax = o._okx, ay = o._oky, d = Math.hypot(tx - ax, ty - ay);
-  if (d > (jug ? CHQ_LEJOS : 160)) { chqAsienta(o); return; }
-  const n = d > r * 0.6 ? Math.ceil(d / Math.max(4, r * 0.5)) : 1; o.x = ax; o.y = ay;
+  if (d > (jug ? CHQ_LEJOS : 160)) { chqAsienta(o); return 0; }
+  const n = d > r * 0.6 ? Math.ceil(d / Math.max(4, r * 0.5)) : 1; o.x = ax; o.y = ay; let toca = 0;
   for (let i = 0; i < n; i++) {
     const px = o.x, py = o.y; o.x += (tx - ax) / n; o.y += (ty - ay) / n;
-    const hay = chqSaca(o, jug);
-    if (hay < 0) { if (chqHondo(px, py, r, jug) < 0.4) { o.x = px; o.y = py; } else { chqAsienta(o); return; } break; }   // no cabe: se queda donde estaba
+    const hay = chqSaca(o, jug); toca = hay < 0 ? -1 : toca < 0 ? -1 : Math.max(toca, hay);
+    if (hay < 0) { if (chqHondo(px, py, r, jug) < 0.4) { o.x = px; o.y = py; } else { chqAsienta(o); return -1; } break; }   // no cabe: se queda donde estaba
     if (!jug || ajeno || !o.moving || o._mdx === undefined) continue;
+    if (hay > 0) { const v = Math.hypot(o.x - px, o.y - py), k = d / n / v; if (k < 0.9) { const x = px + (o.x - px) * k, y = py + (o.y - py) * k; if (chqHondo(x, y, r, true) < 0.4) { o.x = x; o.y = y; } } }   // salir de una esquina no da velocidad
     if (hay === 1) chqResbala(o, px, py, d / n);
     else if (hay > 1 && (o.x - px) * o._mdx + (o.y - py) * o._mdy < d / n * 0.15 && chqHondo(px, py, r, true) < 0.05) { o.x = px; o.y = py; break; }   // rincón: si empujar no lleva a ningún sitio, quieto
   }
@@ -61,7 +72,7 @@ function pushOutSolids(o, ajeno) {   // `ajeno`: lo ha movido otra cosa (no sus 
     const v = Math.hypot(o.x - ax, o.y - ay); if (v > 0.3 && o._slX !== undefined && Math.hypot(o.x - o._slX, o.y - o._slY) < v * 0.35) { o._slF = 2; o.x = ax; o.y = ay; }
     o._slX = ax; o._slY = ay;
   }
-  o._okx = o.x; o._oky = o.y;
+  o._okx = o.x; o._oky = o.y; return toca;
 }
 // de frente contra un tronco o una roca: resbala por un lado en vez de quedarse clavado, sin ir nunca más deprisa que andando
 function chqResbala(o, px, py, paso) {

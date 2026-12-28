@@ -45,3 +45,9 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 - **Quedan a propósito** rincones de menos de 12 000 unidades² donde el grande no entra (detrás de los rayos X de la Estación, el jardín de plantas carnívoras del Pantano, el callejón del coche de Ciudad…). No sale nada dentro.
 - **Regresión corregida**: desde la prioridad 2, en el Tren los parpadeos e impulsos de muchos personajes no avanzaban y gastaban la recarga. También se quedaba fuera quien saltaba a las vías: ahora vuelve a bordo con su golpe de «¡Las vías!». Lo encontró el agente `movilidad` y lo vigila `choques.js --parte alcance` en los 25 mapas.
 
+### Segunda pasada: que nadie se enganche y que los enemigos lleguen
+- **Prueba nueva**: `node alfa/pruebas/recorre.js [--mapa a,b]` pasea al Gólem con las teclas de verdad por diez caminos de cada mapa y luego suelta enemigos en tres sitios. Resultado en todos los mapas y en seis épocas de la Agencia: ningún paseo enganchado y casi ningún enemigo parado (2 de unos 1300).
+- **Qué fallaba con los enemigos**: en el Bosque, con el río en medio y el puente lejos, un corro entero se quedaba en la orilla (la ruta solo se calculaba hasta 2600 unidades). En Desierto, Nieve y Estación, los gordos se clavaban en pasos por los que no cabían.
+- **Cómo se ha arreglado**: la ruta cubre todo el mapa (en Claro y Laberinto, 4160); los enemigos chocan con el escenario con algo menos de cuerpo (`chqCuerpo` en `163-choques.js`) y se encogen un poco si tocan dos cosas a la vez; la ruta da por cerrados los huecos de menos de 34 y los que quedan junto al borde del mapa (`PF_HUECO`). Coste medido: el mismo de antes.
+- **Objetos del suelo**: siempre salen donde se pueden recoger, también con personajes grandes.
+

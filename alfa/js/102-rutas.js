@@ -7,8 +7,9 @@
 //   punto más lejano de la ruta que ve sin obstáculos (así no va en zigzag de casilla en casilla).
 // Solo lo usa el anfitrión (es quien mueve a los mobs).
 let pfPar = null, pfParS = null, pfParN = -1;
+const PF_HUECO = 34;             // un hueco más estrecho que esto (2 × CHQ_MIN de 163-choques.js) no cuenta como paso
 let PF_C = 32;                   // tamaño de casilla
-const PF_INF = 0x3fffffff, PF_CUT = 2600;   // distancia andando máxima que se calcula
+const PF_INF = 0x3fffffff, PF_CUT = 2600;   // hasta qué distancia andando aparecen enemigos (y se calcula la ruta en los mapas enormes)
 let pfW = 0, pfH = 0, pfBlk = null, pfDoor = null, pfJus = null, pfDist = null, pfHeap = null, pfSig = '', pfBlkT = -9, pfT = -9, pfKey = '', pfOn = false;
 
 function pfSignature() {
@@ -39,10 +40,11 @@ function pfBuildBlocked() {
   if (pfPar && pfParS === solids && pfParN === solids.length && pfPar.length === n) { for (let k = 0; k < n; k++) if (pfPar[k]) pfBlk[k] = 1; }
   else {   // dos obstáculos con un hueco por el que no cabe un cuerpo (una valla de postes, dos rocas juntas) son una pared: se tapa la línea que los une
     pfPar = new Uint8Array(n); pfParS = solids; pfParN = solids.length; const L = solids.filter(s => s.solid > 3).sort((a, b) => a.x - b.x), mx = L.reduce((q, s) => Math.max(q, s.solid), 0);
-    for (let i = 0; i < L.length; i++) { const a = L[i]; for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.x - a.x > a.solid + mx + 28) break; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1 || d - a.solid - b.solid > 27) continue; const l2 = d * d;
+    for (let i = 0; i < L.length; i++) { const a = L[i]; for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.x - a.x > a.solid + mx + PF_HUECO + 1) break; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1 || d - a.solid - b.solid > PF_HUECO) continue; const l2 = d * d;
       mark(Math.min(a.x, b.x) - 17, Math.min(a.y, b.y) - 17, Math.max(a.x, b.x) + 17, Math.max(a.y, b.y) + 17, (x, y) => { const f = clamp(((x - a.x) * dx + (y - a.y) * dy) / l2, 0, 1); return (a.x + dx * f - x) ** 2 + (a.y + dy * f - y) ** 2 < 272; }, pfPar); } }
-    for (const w of mapWalls) if (!w.nocol && !w.door) for (const s of L) {   // lo mismo entre una pared y un obstáculo pegado a ella
-      const qx = clamp(s.x, w.x, w.x + w.w), qy = clamp(s.y, w.y, w.y + w.h), dx = s.x - qx, dy = s.y - qy, d = Math.hypot(dx, dy); if (d - s.solid > 27 || d - s.solid < 2) continue;
+    const E = 60, bordes = [{ x: -E, y: -E, w: E, h: WORLD.h + 2 * E }, { x: WORLD.w, y: -E, w: E, h: WORLD.h + 2 * E }, { x: -E, y: -E, w: WORLD.w + 2 * E, h: E }, { x: -E, y: WORLD.h, w: WORLD.w + 2 * E, h: E }];
+    for (const w of mapWalls.concat(bordes)) if (!w.nocol && !w.door) for (const s of L) {   // lo mismo entre una pared (o el borde del mapa) y un obstáculo pegado a ella
+      const qx = clamp(s.x, w.x, w.x + w.w), qy = clamp(s.y, w.y, w.y + w.h), dx = s.x - qx, dy = s.y - qy, d = Math.hypot(dx, dy); if (d - s.solid > PF_HUECO || d - s.solid < 2) continue;
       mark(Math.min(qx, s.x) - 17, Math.min(qy, s.y) - 17, Math.max(qx, s.x) + 17, Math.max(qy, s.y) + 17, (x, y) => { const f = clamp(((x - qx) * dx + (y - qy) * dy) / (d * d), 0, 1); return (qx + dx * f - x) ** 2 + (qy + dy * f - y) ** 2 < 272; }, pfPar); }
     for (let k = 0; k < n; k++) if (pfPar[k]) pfBlk[k] = 1;
   }
@@ -85,13 +87,13 @@ function pfUpdate() {
     srcs.push(j * pfW + i); key += (j * pfW + i) + ',';
   }
   if (!srcs.length) return;
-  if ((key !== pfKey && game.t - pfT > 0.15) || game.t - pfT > 0.5) { pfKey = key; pfT = game.t; pfBuildDist(srcs, PF_CUT / PF_C * 10); }
+  if ((key !== pfKey && game.t - pfT > 0.15) || game.t - pfT > 0.5) { pfKey = key; pfT = game.t; pfBuildDist(srcs, (WORLD.w > 5000 ? PF_CUT * 1.6 : 14000) / PF_C * 10); }   // en los demás, todo el mapa: con el río en medio y el puente lejos se quedaban en la orilla
 }
 // ¿hay camino andando desde aquí hasta algún jugador? (si no hay mapa de rutas, todo vale)
 function pfReachable(x, y) {
   if (!pfOn || !pfDist || !pfDist.length) return true;
-  const k = pfCell(x, y), W = pfW; if (pfDist[k] < PF_INF) return true;
-  for (const q of [k - 1, k + 1, k - W, k + W]) if (q >= 0 && q < pfDist.length && pfDist[q] < PF_INF && !losBlocked(x, y, (q % W + 0.5) * PF_C, (Math.floor(q / W) + 0.5) * PF_C)) return true;   // la vecina vale solo si no hay pared en medio
+  const k = pfCell(x, y), W = pfW, tope = PF_CUT / PF_C * 10; if (pfDist[k] <= tope) return true;
+  for (const q of [k - 1, k + 1, k - W, k + W]) if (q >= 0 && q < pfDist.length && pfDist[q] <= tope && !losBlocked(x, y, (q % W + 0.5) * PF_C, (Math.floor(q / W) + 0.5) * PF_C)) return true;   // la vecina vale solo si no hay pared en medio
   return false;
 }
 // Atascos: si un mob lleva unos segundos empujando sin avanzar, su casilla se encarece para todos (la ruta busca otro paso) y él da un rodeo corto hacia un lado
