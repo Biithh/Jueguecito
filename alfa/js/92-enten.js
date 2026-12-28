@@ -182,13 +182,12 @@ function etReflect(z, x, y, fade) {
   const mx = x + Math.cos(a) * R, my = y + Math.sin(a) * R, p = rkOut(Math.min(1, f * 3)), ex = mx + (tx - mx) * p, ey = my + (ty - my) * p;
   g.save(); g.globalCompositeOperation = 'lighter';
   g.globalAlpha = (1 - f); g.drawImage(rkGlowSpr(ET_RED), mx - 30, my - 30, 60, 60);
-  g.lineCap = 'round'; g.strokeStyle = `rgb(${ET_RED})`; g.lineWidth = 7 * (1 - f) + 1; g.globalAlpha = 0.7 * (1 - f);
-  g.beginPath(); g.moveTo(mx, my); g.lineTo(ex, ey); g.stroke();
-  g.strokeStyle = `rgb(${ET_W})`; g.lineWidth = 2; g.globalAlpha = 1 - f; g.beginPath(); g.moveTo(mx + (ex - mx) * 0.4, my + (ey - my) * 0.4); g.lineTo(ex, ey); g.stroke();
+  g.lineCap = 'round'; g.strokeStyle = `rgb(${ET_RED})`; g.lineWidth = 9 * (1 - f) + 1; g.globalAlpha = 0.8 * (1 - f); efPua(g, mx, my, ex, ey);
+  g.strokeStyle = `rgb(${ET_W})`; g.lineWidth = 3; g.globalAlpha = 1 - f; efPua(g, mx + (ex - mx) * 0.4, my + (ey - my) * 0.4, ex, ey);
   if (p >= 1) {   // corte en cruz sobre el agresor
     const q = Math.min(1, (f - 0.33) * 4), L = 34 * q; g.globalAlpha = 1 - f;
     g.drawImage(rkGlowSpr('255,255,255'), tx - 22, ty - 22, 44, 44);
-    for (const s of [-1, 1]) { const ca = a + s * 0.8; g.strokeStyle = `rgb(${ET_RED})`; g.lineWidth = 7; g.beginPath(); g.moveTo(tx - Math.cos(ca) * L, ty - Math.sin(ca) * L); g.lineTo(tx + Math.cos(ca) * L, ty + Math.sin(ca) * L); g.stroke(); g.strokeStyle = '#fff'; g.lineWidth = 2.6; g.stroke(); }
+    for (const s of [-1, 1]) { const ca = a + s * 0.8; g.strokeStyle = `rgb(${ET_RED})`; for (const [c, w] of [[`rgb(${ET_RED})`, 9], ['#fff', 3.4]]) { g.strokeStyle = c; g.lineWidth = w; efPua(g, tx - Math.cos(ca) * L, ty - Math.sin(ca) * L, tx + Math.cos(ca) * L, ty + Math.sin(ca) * L); } }
     g.globalAlpha = 0.6 * (1 - f); g.drawImage(rkGlowSpr(ET_RED), tx - 26, ty - 26, 52, 52);
   }
   g.restore();
@@ -210,12 +209,14 @@ function drawEtGround(cx, cy) {
       g.save(); g.beginPath(); g.arc(x, y, R * 0.8, 0, TAU); g.clip();
       for (let k = 0; k < 2; k++) {   // nadan en corro, uno detrás de otro, con su sombra en el fondo
         const th = -t * 0.95 + k * Math.PI, r = R * (0.56 + 0.05 * Math.sin(t * 1.7 + k * 2)), fx = x + Math.cos(th) * r, fy = y + Math.sin(th) * r, a = th - Math.PI / 2 + 0.12 * Math.sin(t * 3 + k);
-        g.globalAlpha = al * 0.45 * e; g.drawImage(cdSoft('20,0,6'), fx - 34, fy - 18, 74, 60); etFish(g, fx, fy, a, 2.5 * e, t * 0.7 + k * 3, k ? '244,236,226' : '236,44,40', 0.92 * al);
+        g.globalAlpha = al * 0.45 * e; g.drawImage(cdSoft('20,0,6'), fx - 34, fy - 18, 74, 60); etFish(g, fx, fy, a, 2.5 * e, t * 0.7 + k * 3, k ? '244,236,226' : '255,190,84', 0.92 * al);
       }
       const N = low ? 1 : 3; for (let k = 0; k < N; k++) { const u = (t * 0.42 + k / N) % 1, r = R * (0.16 + 0.62 * u); g.globalAlpha = al * 0.55 * Math.sin(Math.PI * u); g.lineWidth = 2.6 * (1 - u) + 0.6; g.strokeStyle = '#ffb9b0'; g.beginPath(); for (let i = 0; i <= 5; i++) { const a0 = i * TAU / 6 + k * 0.9 + t * 0.2; g.moveTo(x + Math.cos(a0) * r, y + Math.sin(a0) * r); g.arc(x, y, r, a0, a0 + 0.45 + 0.4 * srnd(i + k * 7, 6801)); } g.stroke(); }   // ondas de quien lo pisa
       if (!low) { const d = ((t * 0.16) % 1) * 3.2 - 1.6; g.globalAlpha = al * 0.16; g.translate(x, y); g.rotate(-0.7); g.fillStyle = '#ffe9e2'; g.fillRect(-R, d * R, R * 2, R * 0.13); g.fillRect(-R, d * R + R * 0.19, R * 2, R * 0.04); }   // brillo que recorre la laca
       g.restore();
       g.globalAlpha = al; g.drawImage(etEnso(), x - R * 1.12, y - R * 1.12, R * 2.24, R * 2.24);
+      let nE = 0; for (const m of enemies) { if (m.dead || nE > 14) continue; const dx = m.x - Q.x, dy = m.y - Q.y; if (dx * dx + dy * dy > (R * 0.98) ** 2) continue; nE++; const r = m.r * 1.9, X = m.x - cx, Y = m.y - cy; g.globalAlpha = al; for (let k = 0; k < 2; k++) g.drawImage(cdSoft('255,222,176'), X - r, Y - r, r * 2, r * 2); }   // quien pisa la laca la enciende: así un enemigo rojo se separa del fondo
+      g.globalAlpha = al;
       g.strokeStyle = `rgba(${ET_RED},.9)`; g.lineWidth = 2.4; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, R * 0.83, -Math.PI / 2, -Math.PI / 2 + TAU * left); g.stroke();   // tiempo que queda
       g.restore();
     }

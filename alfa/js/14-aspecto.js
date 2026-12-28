@@ -3244,7 +3244,10 @@ function hudBase() {
 function armaViva(Q) {   // ¿el panel del arma cuenta algo que cambia (balas, calor, pintura, combo)? Si no, en móvil se lee al empezar y se guarda
   const c = Q.c; return c.kind === 'strum' || c.id === 'tinta' || Q.minigun || c.kind === 'gun' && (c.mag > 0 || ['glacial', 'demonio', 'pilota', 'mancha'].includes(c.id));
 }
-function drawWeaponBox() {
+function drawWeaponBox() {   // en ventanas estrechas se encoge hacia su esquina para no montarse en la habilidad
+  const k = MOBILE ? 1 : clamp((VW - 268) / 250, 0.55, 1); if (k === 1) return armaCaja(); ctx.save(); ctx.translate(VW * (1 - k), VH * (1 - k)); ctx.scale(k, k); armaCaja(); ctx.restore();
+}
+function armaCaja() {
   const c = P.c, ax = VW - 20, ay = VH - 22;
   panel(VW - 250, VH - 99, 236, 87);
   ctx.textAlign = 'left'; ctx.fillStyle = '#a3adba'; ctx.font = '12px Segoe UI, sans-serif';

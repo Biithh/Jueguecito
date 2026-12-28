@@ -10,7 +10,7 @@
 //  · Ulti «¡Ataque total!»: la pantalla se tiñe de rojo con el rótulo de letras recortadas, una nube de pelea con
 //    siluetas y tajos se traga a los enemigos y acaba con la tarjeta final de los Ladrones Fantasma.
 // Campos sincronizados: pzArs (Arsène), pzAoa (ataque total), pzHook (gancho), pzCombo. Prefijo `pz`.
-const PZ_R = '230,0,18', PZ_B = '56,189,248', PZ_BL = '186,230,253', PZ_K = '0,0,0', PZ_W = '255,255,255', PZ_AOA = 2.4;
+const PZ_R = '230,0,18', PZ_B = '56,189,248', PZ_BL = '186,230,253', PZ_K = '0,0,0', PZ_W = '255,255,255', PZ_AOA = 2.4; let PZ_V = null;   // PZ_V: ventana de la tarjeta final por la que se sigue viendo la pelea
 
 // ---------------------------------------------------------------- letras recortadas al estilo de Persona 5
 function pzRansom(g, text, x, y, size, seed) {
@@ -241,14 +241,17 @@ function pzAoaScreen(g, el) {
   // 2) tarjeta final: abanico rojo y negro con la silueta y la frase
   if (el > 1.6) {
     const f = (el - 1.6) / (PZ_AOA - 1.6), k = f < 0.15 ? f / 0.15 : f > 0.8 ? (1 - f) / 0.2 : 1;
-    g.save(); g.globalAlpha = k;
-    const cxs = VW * 0.5, cys = VH * 0.55, RR = Math.hypot(VW, VH);   // rayos rojos y negros desde el centro
+    const alto = VH > VW, hx = clamp(me.x - cam.x, VW * 0.2, VW * 0.8), hy = clamp(me.y - cam.y, VH * 0.46, VH * 0.7), hr = Math.min(VW * 0.36, VH * 0.36, 230) * (0.75 + 0.25 * rkOut(Math.min(1, f * 5))), hueco = q => { for (let i = 0; i < 18; i++) { const a = -i * TAU / 18 + 0.2 + f * 0.25, r = hr * (i % 2 ? 0.8 + 0.06 * srnd(i, 5331) : 1.06 + 0.12 * srnd(i, 5332)) * q; g[i ? 'lineTo' : 'moveTo'](hx + Math.cos(a) * r, hy + Math.sin(a) * r); } g.closePath(); };
+    if (k > 0.5) PZ_V = { x: hx, y: hy, r: hr * 0.86, t: game.t };
+    g.save(); g.globalAlpha = k; g.save(); g.beginPath(); g.rect(0, 0, VW, VH); hueco(1); g.clip('evenodd');   // la tarjeta deja una ventana de papel rasgado sobre el héroe: sigue siendo tu turno de esquivar
+    const cxs = hx, cys = hy, RR = Math.hypot(VW, VH);   // rayos rojos y negros desde el centro
     const tono = (a, b) => { const G = g.createRadialGradient(cxs, cys, 0, cxs, cys, RR); G.addColorStop(0, a); G.addColorStop(1, b); return G; }, negro = tono('rgba(34,6,10,.96)', 'rgba(2,2,4,.96)'), rojo = tono('rgba(255,46,52,.96)', 'rgba(150,0,14,.96)');
     for (let i = 0; i < 18; i++) { const a0 = i * TAU / 18 + f * 0.4; g.fillStyle = i % 2 ? negro : rojo; g.beginPath(); g.moveTo(cxs, cys); g.arc(cxs, cys, RR, a0, a0 + TAU / 18); g.closePath(); g.fill(); }
     g.fillStyle = 'rgba(0,0,0,.13)'; const pt = Math.max(12, RR / 70); for (let i = 0; i * pt < VW + pt; i++) for (let q = 0; q * pt < VH + pt; q++) { const px = (i + (q % 2) * 0.5) * pt, py = q * pt, rr = pt * 0.42 * clamp(Math.hypot(px - cxs, py - cys) / RR * 1.5 - 0.25, 0, 1); if (rr > 0.6) { g.beginPath(); g.arc(px, py, rr, 0, TAU); g.fill(); } }   // trama de imprenta que crece hacia los bordes
     g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(0, VH * 0.08); g.lineTo(VW, VH * 0.02); g.lineTo(VW, VH * 0.3); g.lineTo(0, VH * 0.36); g.closePath(); g.fill();   // franja blanca del rótulo
-    const S = Math.min(VW, VH) * (0.27 + 0.03 * Math.sin(f * 26) * (1 - f)) * rkBack(Math.min(1, f * 6)), hc = artGet('fx-corazon');   // el botín: un corazón con antifaz y la daga clavada, que late
-    g.save(); g.translate(cxs, cys + VH * 0.09); g.rotate(-0.1 + 0.03 * Math.sin(f * 9));
+    g.restore(); g.lineJoin = 'miter'; for (const [c, w, q] of [['#0b0307', 16, 1.03], ['#ffffff', 7, 1.01]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); hueco(q); g.stroke(); }
+    const S = Math.min(VW, VH) * (alto ? 0.16 : 0.15 + 0.02 * Math.sin(f * 26) * (1 - f)) * rkBack(Math.min(1, f * 6)), hc = artGet('fx-corazon');   // el botín: un corazón con antifaz y la daga clavada, que late
+    g.save(); if (alto) g.translate(VW * 0.5, Math.min(VH * 0.88, hy + hr * 1.2 + S)); else g.translate(hx + hr * 1.18 + S * 0.9, hy + hr * 0.25); g.rotate(-0.1 + 0.03 * Math.sin(f * 9));
     if (hc) { g.save(); g.globalAlpha = k * 0.55; g.drawImage(cdSoft('0,0,0'), -S * 1.1 + 14, -S * 1.05 + 22, S * 2.2, S * 2.2); g.restore(); g.drawImage(hc, -S, -S, S * 2, S * 2); }
     g.restore();
     pzRansom(g, 'TE ROBAREMOS', VW / 2, VH * 0.13, Math.min(40, VW / 16), 2);

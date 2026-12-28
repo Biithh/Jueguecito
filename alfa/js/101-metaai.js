@@ -116,6 +116,7 @@ function mtInstantanea(g, x, y) {   // lo que había delante en el momento del f
   try { q.drawImage(g.canvas, m.a * x + m.c * y + m.e - w / 2 * k, m.b * x + m.d * y + m.f - h / 2 * k, w * k, h * k, 0, 0, w, h); } catch (err) { return null; } return c;
 }
 function mtRevelado(g, o, x, y) {   // la copia en papel: sale de golpe, se revela, se balancea y se va flotando
+  if (TXC.on && o.life - o.t > 0.25) { const m = g.getTransform(), k = m.a || 1, X = m.a * x + m.c * (y - 62) + m.e, Y = m.b * x + m.d * (y - 62) + m.f; TXC.push([X - 70 * k, Y - 66 * k, X + 70 * k, Y + 74 * k]); }   // las cifras dejan libre la foto
   if (!o._foto || o.t < 0.16) return; const t = o.t - 0.16, u = clamp(t / 0.24, 0, 1), s = 0.86 * (1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2), al = clamp((o.life - o.t) * 3.5, 0, 1), w = 118, h = 87, Y = y - 58 - 22 * (1 - (1 - Math.min(1, t / 1.4)) ** 2);
   g.save(); g.globalCompositeOperation = 'source-over'; g.translate(x, Y); g.rotate(-0.13 + 0.05 * Math.sin(t * 3.2)); g.scale(s, s); g.globalAlpha = 0.5 * al; g.drawImage(cdSoft('4,6,16'), -w * 0.78 + 8, -h * 0.85 + 16, w * 1.56, h * 1.8); g.globalAlpha = al;
   const p = g.createLinearGradient(-w / 2, -h / 2, w / 2, h / 2 + 20); p.addColorStop(0, '#ffffff'); p.addColorStop(0.6, '#f1f1ee'); p.addColorStop(1, '#d9dade'); g.fillStyle = p; aiRR(g, -w / 2 - 7, -h / 2 - 7, w + 14, h + 32, 3); g.fill(); g.drawImage(o._foto, -w / 2, -h / 2, w, h);

@@ -340,7 +340,8 @@ const BU_FULL = ['x', 'y', 'vx', 'vy', 'r', 'color', 'style', 'rot', 'ace', 'sui
 const pick = (o, keys) => { const out = {}; for (const k of keys) { const v = o[k]; if (v === undefined || v === null || v === false || v === 0 && k !== 'x' && k !== 'y') continue; out[k] = typeof v === 'number' ? Math.round(v * 100) / 100 : v; } return out; };
 function enemyDyn(e) {
   const f = (e.flash > 0 ? 1 : 0) | (e.stun > 0 ? 2 : 0) | (e.slow > 0 ? 4 : 0) | (e.frozen > 0 ? 8 : 0) | (e.ghostly ? 16 : 0) | (e.shootT < 0.35 ? 32 : 0) | (e.charm > 0 ? 64 : 0)
-    | (e.fuse !== undefined ? 128 : 0) | (e.dot ? 256 : 0) | (e.frost > 0 ? 512 : 0) | (e.scared > 0 ? 1024 : 0) | (e.fcold > 0 ? 2048 : 0) | (e.scared >= 2 ? 4096 : 0);
+    | (e.fuse !== undefined ? 128 : 0) | (e.dot ? 256 : 0) | (e.frost > 0 ? 512 : 0) | (e.scared > 0 ? 1024 : 0) | (e.fcold > 0 ? 2048 : 0) | (e.scared >= 2 ? 4096 : 0)
+    | (e._tira && game.t >= e._tira.t && game.t - e._tira.t < 0.24 ? (e._tira.c ? 8192 : 16384) : 0);   // lo están arrastrando: el invitado lo ve viajar igual
   const q = [e._id, r1(e.x), r1(e.y), Math.max(0, Math.round(e.hp / e.maxHp * 1000)), f];
   if (f & 256) q.push(e.dot.color); if (f & 128) q.push(+e.fuse.toFixed(2)); if (f & 512) q.push(e.frost); if (f & 2048) q.push(+e.fcold.toFixed(1));
   return q;
@@ -579,6 +580,7 @@ function netApply(sn) {
   }, (e, q) => {
     addSample(e, sn.t, q[1], q[2]);
     const f = q[4]; let i = 5;
+    if (f & 24576) { if (!e._tv) { e._tv = 1; e._tira = { x: e.x, y: e.y, t: game.t, c: !!(f & 8192) }; e._smp = [[sn.t, q[1], q[2]]]; } } else e._tv = 0;
     e.hp = e.maxHp * q[3] / 1000; e.flash = f & 1 ? 0.05 : 0; e.stun = f & 2 ? 1 : 0; e.slow = f & 4 ? 1 : 0; e.frozen = f & 8 ? 1 : 0; e.ghostly = !!(f & 16); e.shootT = f & 32 ? 0.1 : 1; e.charm = f & 64 ? 1 : 0;
     e.scared = f & 1024 ? (f & 4096 ? 3 : 1) : 0; e.dot = f & 256 ? { color: q[i++] } : null; if (f & 128) e.fuse = q[i++]; else delete e.fuse; e.frost = f & 512 ? q[i++] : 0; e.fcold = f & 2048 ? q[i++] : 0;
   }, 'en');

@@ -64,7 +64,9 @@ function rbSalta() {
   if (!quilin) { P.rbF = F; P.rbT = RB_DUR + (P.rbMas || 0); P.rbN = F % 4 + 1; P.rbFt = game.t; rfx({ k: 'rbmuda', x: P.x, y: P.y, q: P, n: F, life: 0.42 }); sfx('rbforma' + F); if (P.rbInm) { heal(P.maxHp * 0.04); P.bDmg = Math.max(P.bDmg || 0, 2); } } else sfx('rbtrote');
   kfx({ k: 'rbpisa', x: P.x, y: P.y, r: 26, life: 0.5, s: 1 });
 }
-function rbCae() { kfx({ k: 'rbpisa', x: P.x, y: P.y, r: P.rbF === 2 ? 44 : 32, life: 0.6, s: 2 }); P.fireCd = Math.min(P.fireCd, 0); sfx('rbcae');
+function rbCae() {
+  for (const q of players) if (q !== P && !q.dead) { const dx = P.x - q.x, dy = P.y - q.y, d = Math.hypot(dx, dy), m = (P.r + q.r) * 1.15 - d; if (m > 0) { const a = d > 1 ? Math.atan2(dy, dx) : P.rbJa || 0; mueveCuerpo(P, Math.cos(a) * m, Math.sin(a) * m); } }   // si cae encima de un compañero, se aparta lo justo
+  kfx({ k: 'rbpisa', x: P.x, y: P.y, r: P.rbF === 2 ? 44 : 32, life: 0.6, s: 2 }); P.fireCd = Math.min(P.fireCd, 0); sfx('rbcae');
   if (P.evoAb) for (const e of enemies.slice()) { if (!umVale(e)) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d - e.r < 64 && !losBlocked(P.x, P.y, e.x, e.y)) onHit(e, 28 * P.wDmg, dx / d, dy / d, 12); } }
 function rbPelos() { for (const z of acMios('rbdob')) z.life = z.t; for (const s of [-1, 1]) { const a = P.angle + s * 1.1; acPon('rbdob', P.x + Math.cos(a) * 44, P.y + Math.sin(a) * 44, 6, { sd: s }); rfx({ k: 'gppelo', x: P.x + Math.cos(P.angle) * 21, y: P.y + Math.sin(P.angle) * 21, x1: P.x + Math.cos(a) * 44, y1: P.y + Math.sin(a) * 44, life: 0.42 }); rfx({ k: 'gppuf', x: P.x + Math.cos(a) * 44, y: P.y + Math.sin(a) * 44, s: s + 2, life: 0.5 }).t = -0.2; } sfx('rbsopla'); }
 function rbQuilin() { P.rbQ = 10; P.rbQt = game.t; P.rbT = 0; P.rbF = 0; P.rbA = -9; P.rbAk = 0; kfx({ k: 'rbclava', x: P.x, y: P.y, r: 120, life: 1.2 }); rfx({ k: 'rbluz', x: P.x, y: P.y, q: P, life: 0.62 }); game.shake = Math.max(game.shake, 10); sfx('rbquilin'); }

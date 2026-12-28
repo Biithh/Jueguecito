@@ -569,9 +569,12 @@ function drawUpgradeRow() {
     if (u.n > 1) { ctx.font = 'bold 11px Segoe UI, sans-serif'; ctx.textAlign = 'right'; ctx.lineWidth = 3; ctx.strokeStyle = '#000'; ctx.strokeText(u.n, x + sz, y + sz); ctx.fillStyle = '#fff'; ctx.fillText(u.n, x + sz, y + sz); }
   });
 }
+function mejorasPropias() {   // pausa sin mejoras: las suyas, apagadas, para saber qué puede salir
+  const L = (P.perks || PERKS[P.c.id] || []).slice(0, 8); return L.length ? `<em class="vacio pr">Las propias de ${P.c.name} que pueden salirte:</em>` + L.map(u => { const k = u.icon || iconFor(u.name, u.desc), c = u.color || u.ic || '#facc15'; return `<span class="mej falta" style="--mc:${c}">${iconHtml(k, c, false)}<b>${u.name}</b></span>`; }).join('') : '';
+}
 function upgradesHtml(fin) {
   const names = Object.keys(P.upgrades);
-  if (!names.length) return `<em class="vacio">${fin ? 'Esta vez no has elegido ninguna mejora.' : 'Todavía no llevas ninguna. Al subir de nivel eliges una mejora y se queda aquí.'}</em>`;
+  if (!names.length) return `<em class="vacio">${fin ? 'Esta vez no has elegido ninguna mejora.' : 'Todavía no llevas ninguna. Al subir de nivel eliges una mejora y se queda aquí.'}</em>${fin ? '' : mejorasPropias()}`;
   return names.map(n => {
     const u = P.upgrades[n];
     return `<span class="mej"${u.color ? ` style="--mc:${u.color}"` : ''}>${iconHtml(u.icon || 'star', u.color || u.ic || '#facc15', u.gold)}<b>${n}</b>${u.n > 1 ? `<u>×${u.n}</u>` : ''}</span>`;

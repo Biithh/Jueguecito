@@ -928,7 +928,7 @@ function dhTick(dt) {
   // ayudantes, secretos, jefe
   for (const h of DHX.hs) dhHelperTick(h, dt);
   dhRevTick(dt); dhHazTick(dt); dhBossTick(dt); dhWinTick(dt);
-  if (DHX.pageQ !== undefined && DHX.pageQ !== null && !(DHX.win && !DHS.done) && !dhCardOpen() && !DHX.revs.some(r => r.s.type === 'page')) { const p = DHX.pageQ; DHX.pageQ = null; dhCard(`${dhIc('pagina')} ${DHV.diary} · página ${p + 1}`, `<i class="dh-page">${DHV.pages[p]}</i>`, [['Seguir', dhCardClose, 'primary']], 'dh-paper'); }
+  if (DHX.pageQ !== undefined && DHX.pageQ !== null && !(DHX.win && !DHS.done) && !dhCardOpen() && !DHX.revs.some(r => r.s.type === 'page')) { const p = DHX.pageQ; DHX.pageQ = null; dhCard(`${dhIc('pagina')} ${DHV.diary} · página\u00a0${p + 1}`, `<i class="dh-page">${DHV.pages[p]}</i>`, [['Seguir', dhCardClose, 'primary']], 'dh-paper'); }
   // combo
   if (DHX.combo && DHX.t - DHX.comboT > 1.5) { if (DHX.combo >= 10 && me) dhText(me.x, me.y - 60, `Combo ×${DHX.combo}`, '#fde68a', 16, 1.2); DHX.combo = 0; }
   // gotas por segundo (para el marcador y lo que se gana sin jugar)

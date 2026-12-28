@@ -1571,8 +1571,8 @@ function efTextos(cx, cy) {
     const [dx, dy] = TX_HUECO[ok]; t._hu = ok; if (t._ox === undefined) { t._ox = dx * W; t._oy = dy * H; } else { t._ox += (dx * W - t._ox) * 0.45; t._oy += (dy * H - t._oy) * 0.45; }
     B.push([X + t._ox - W / 2, Y + t._oy - H * 0.42, X + t._ox + W / 2, Y + t._oy + H * 0.42]); V[i].push(1);
   } }
-  for (const o of RFX) if (o.k === 'cbtxt') cbTxtPon(g, o, o.x - cx, o.y - cy); else if (o.k === 'mpword') mpWordPon(g, o, o.x - cx, o.y - cy); else if (o.k === 'gkcone') gkRisa(g, o.x - cx, o.y - cy, o, true);   // rótulos propios de Caballo de Aura, Rigby y Grok
-  for (const [t, x, y, v] of V) if (v) efTexto(g, t, x + t._ox, y + t._oy);
+  for (const o of RFX) if (o.k === 'cbtxt') cbTxtPon(g, o, o.x - cx, o.y - cy); else if (o.k === 'mpword') mpWordPon(g, o, o.x - cx, o.y - cy); else if (o.k === 'gkcone') gkRisa(g, o.x - cx, o.y - cy, o, true); else if (o.k === 'blscream') blGrito(g, o, o.x - cx, o.y - cy);   // rótulos propios de Caballo de Aura, Rigby, Grok y Broly
+  for (const [t, x, y, v] of V) if (v && !(PZ_V && game.t - PZ_V.t < 0.05 && Math.hypot(x + t._ox - PZ_V.x, y + t._oy - PZ_V.y) > PZ_V.r * 0.9)) efTexto(g, t, x + t._ox, y + t._oy);   // con la tarjeta del Joker solo se ven las cifras de su ventana
 }
 function efTexto(g, t, x, y) {   // número de daño o aviso: salta con rebote, los números se abren en abanico y los críticos llevan un estallido detrás
   const s = t.txt, num = /^[-+×x]?[\d.,]+[kKM%]?!?$/.test(s), crit = num && s.endsWith('!'), u = t.t / t.life, k = Math.min(1, t.t / 0.16), pop = k < 1 ? 0.45 + 0.55 * rkBack(k) : 1, z = t.size * (crit ? 1.24 : num ? (texts.length > 24 ? 1.12 : 1.3) : 1.2) * pop * (crit ? 1.12 : 1) / 48; if (t._sg === undefined) t._sg = srnd(Math.round(t.x * 3.1), Math.round(t.y * 1.7)) - 0.5;

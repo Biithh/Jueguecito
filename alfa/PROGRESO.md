@@ -256,3 +256,13 @@ Peces y enemigos rojos de Chihiro, «¡GRAAAH!» de Broly, «30!» de Meta AI y 
 - **Pruebas** (todas bien): `bocas.js` (seis personajes), `red-ocho.js` (Escopetera, Chef, Mago, Médico con Rockera), `red-nuevos.js` 1-3, `red.js`, `plantel.js` (1260 usos). Capturas en Nieve, Bosque y Desierto, rodeados y en «bajo».
 - **Coste** (sin tarjeta gráfica, 40 enemigos): los efectos nuevos de la Escopetera, 9 ms de 92 por fotograma. Los demás, dentro del ruido de la medida.
 - **Sin comprobar**: móvil y tarjeta gráfica reales, y las dos pantallas en línea a ojo (solo por datos y errores).
+
+## Limpieza de fallos leves (28-12-2026)
+Encargo del dueño: seguir de autónomo, con sus comprobaciones para el final.
+- **En línea, enemigo arrastrado** (Scorpion, Jake): el anfitrión avisa en `enemyDyn` (banderas 8192 y 16384) y el invitado lo ve viajar con la cadena; antes, un salto de 220 en un fotograma.
+- **Joker**: la tarjeta final deja una ventana de papel rasgado sobre el héroe (`PZ_V`): no te deja a ciegas mientras te pueden pegar. Fuera de ella no salen cifras.
+- **Broly**: «¡GRAAAAAAH!» va por encima de rocas y llamas. **Meta AI**: las cifras dejan libre la foto. **Chihiro**: el pez rojo es dorado y quien pisa la laca la enciende, para no confundirse con ella; el golpe devuelto ya no son rayas.
+- **Dos Reyes**: si uno cae encima de un compañero, se aparta lo justo.
+- **Pausa sin mejoras**: enseña, apagadas, las propias del personaje que pueden salir.
+- **Ventanas estrechas** (nuevo): el panel del arma se encoge en vez de montarse en el de la habilidad. Gotas sobre el cartel del Reino Helado: mirado, se lee.
+- Las dos pantallas de los siete personajes de la ronda extra, miradas a ojo: el invitado ve todos los efectos nuevos.
