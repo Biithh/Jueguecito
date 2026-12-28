@@ -154,6 +154,19 @@ Todo son medidas sobre la mezcla grabada; **falta un oído humano**.
 
 Falta en los ocho: escucharlos, un móvil de verdad y una partida entre dos casas.
 
+### Evaluador de la fase de presentación y corrección
+Agente nuevo, sin notas previas. Notas suyas **antes** de corregir (silueta / movimiento / básico / habilidad / C / ulti / daño y caída): Escopetera 8/7/8/7/8/8/7, Mago 8/7/7/8/6/5/7, Chef 7/7/6/6/4/8/7, Gólem 9/7/7/7/8/6/8, Rockera 8/7/7/7/7/6/7, Médico 7/7/6/7/6/7/7, Maestro 8/8/9/8/6/9/8, Rey 7/8/8/7/5/7/7. Menús entre 7 y 8; mesa de mapas en vertical, 5. Lo corregido después no se ha vuelto a puntuar.
+- **Botón «Pasear» vacío** en el móvil de pie: lo había roto una zona de toque. Arreglado.
+- **Ulti del Mago**: el sello se abre donde cae el meteorito y su aro marca el alcance real (antes, a sus pies). El de la C va por el suelo, no encima de los enemigos.
+- **Nubes grandes de los ocho** (`efAsoma`, `js/150-efectos.js`): pasado el fogonazo, enemigos y jugador asoman por encima del fuego, el humo y el polvo.
+- **Gólem**: los cráteres grandes se abren desde el centro con la onda y no pasan del alcance del daño; menos polvo.
+- **Tarta del Chef**: los «huevos» eran el dibujo de reserva, porque la nata modelada no estaba precargada. Precargada, con piezas más pequeñas.
+- **Dragón del Rey**: el fuego sale de la boca. **Dobles**, con canto oscuro. **Espectros del Maestro**, más grandes y con canto claro.
+- **Rockera**: el humo ya no tapa los altavoces y el disco oscuro de la mira es casi transparente.
+- **Daño**: los otros seis también echan el cuerpo atrás (`acDano`). El marcador de combate ya no asoma al llegar a la base. Letra del arma en el vestuario apaisado, de 10 a 11 px.
+- Coste (ulti del Mago, 40 enemigos, sin tarjeta gráfica): media de 57-59 ms antes y 54-61 ahora; el peor fotograma pasa de 75-79 a 91-95.
+- Quedan: pelo de casco del Médico, básicos discretos del Chef y del Médico, y caída con la misma pose en cinco de los ocho.
+
 ## Prioridad 7 · Evaluación final
 ### Cambio de regla: las bolas gigantes de las ultis no se pierden contra un poste
 - **Problema** (`pruebas/bolas.js`): las ultis de Naruto, Ryu, Johnny y Gyro acaban en un estallido, pero si la bola tocaba un tronco, un poste o una pared se deshacía sin hacer nada. La ficha de Naruto dice «estalla al final». Es un fallo de ejecución, no de fuerza.

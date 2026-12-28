@@ -336,7 +336,7 @@ function drawConcertGround(Q, cx, cy) {
     g.strokeStyle = '#b8860b'; g.lineWidth = 1.4; g.strokeRect(-25, -37, 50, 74);
     for (let i = 0; i < 6; i++) { const ox = (i % 2 ? 12 : -12), oy = -24 + Math.floor(i / 2) * 24, r = 10 * (1 + pump * 0.18); g.fillStyle = '#17131c'; g.beginPath(); g.arc(ox, oy, r, 0, TAU); g.fill(); g.fillStyle = pump > 0.4 ? FRETS[(beatN + i) % 5] : '#4b4356'; g.beginPath(); g.arc(ox, oy, r * 0.35, 0, TAU); g.fill(); } }
     g.restore();
-    if (appear >= 1 && !st['l' + side]) { st['l' + side] = true; rkRing(wx, wy, 20, 120, 0.4, 7, RK_VIO, 0); for (let i = 0; i < 5; i++) rkSmoke(wx + rand(-30, 30), wy + rand(-30, 40), 24, 0.8, 15); }
+    if (appear >= 1 && !st['l' + side]) { st['l' + side] = true; rkRing(wx, wy, 20, 120, 0.4, 7, RK_VIO, 0); for (let i = 0; i < 4; i++) rkSmoke(wx + (i % 2 ? 44 : -44) + rand(-8, 8), wy + rand(-30, 48), 15, 0.55, 15); }
     if (pump > 0.6 && Math.random() < 0.5) rkRing(wx, wy, 30, 70, 0.3, 3, RK_PINK, 2);
   }
   g.globalAlpha = 1;

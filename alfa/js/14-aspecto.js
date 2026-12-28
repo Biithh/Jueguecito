@@ -917,7 +917,7 @@ const SI = { k: 0, t: -1, hum: 0, a: null, b: null, c: null, d: null, on: 0 }, S
 function siMide() {   // 0 = se ve de sobra; 1 = rodeado del todo
   if (SI.t === game.t) return SI.k; const dt = clamp(game.t - SI.t, 0, 0.1); SI.t = game.t; SI.on = 0; if (game.lobby || P.dead) return SI.k = 0;
   let n = 0; for (const e of enemies) if (!e.dead) { const d = Math.hypot(e.x - P.x, e.y - P.y) - e.r; if (d < 95) n += e.r > 30 ? 2 : 1; }
-  SI.hum = SI.luz = 0; for (const E of efB) { const u = (game.t - E.t0) / 0.7; if (u >= 0 && u < 1 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 0.95) { SI.hum = 1; if (E.R > 130) SI.luz = Math.max(SI.luz, 0.92 * clamp((0.62 - u) / 0.3, 0, 1)); } }   // luz: con un estallido grande encima, el propio héroe se repasa entero, no solo su filo
+  SI.hum = SI.luz = 0; for (const E of efB) { const u = (game.t - E.t0) / 0.7; if (u >= 0 && u < 1 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 0.95) { SI.hum = 1; if (E.R > 130) SI.luz = Math.max(SI.luz, 0.92 * clamp((0.62 - u) / 0.3, 0, 1)); } } for (const E of efAs) { const t = game.t - E.t0; if (t >= 0 && t < 1.25 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 1.15) { SI.hum = 1; SI.luz = Math.max(SI.luz, 0.92 * clamp((1.25 - t) / 0.4, 0, 1)); } }   // luz: con un estallido grande encima, el propio héroe se repasa entero, no solo su filo
   const q = Math.max(clamp((n - 2) / 4, 0, 1), SI.hum * 0.4);   // sin horda encima, el repaso tras una explosión es solo un filo: entero parecía una pegatina
   if (SI.luz && n < 3) return SI.k = Math.max(SI.k, 0.34); if (SI.luz) return SI.k = Math.max(SI.k, 0.8); return SI.k += (q - SI.k) * (1 - Math.exp(-dt * (q > SI.k ? 9 : 3)));
 }
@@ -2386,7 +2386,7 @@ function render() {
     if (m.coin || m.paintdrop || m.mechcall) {   // marca en el suelo donde caerá algo
       const q = m.r * (0.35 + 0.65 * f); ctx.globalAlpha = 0.45 * f; ctx.drawImage(cdSoft('8,6,14'), x - q, y - q, q * 2, q * 2); efAura(ctx, x, y, m.r * (1.2 - f * 0.4), m.color, 0.35 + 0.55 * f, game.t); ctx.globalAlpha = 1; continue;
     }
-    if (m.meteor) { ctx.save(); efAura(ctx, x, y, m.r, '#ff8a2a', 0.35 + 0.65 * f, m.t); const q = m.r * (0.9 - 0.45 * f); ctx.globalAlpha = 0.34 + 0.4 * f; ctx.drawImage(cdSoft('10,4,2'), x - q, y - q, q * 2, q * 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * f * f; ctx.drawImage(cdSoft('255,120,30'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue; }   // el suelo se calienta y la sombra se cierra
+    if (m.meteor) { ctx.save(); efSelloCae(ctx, x, y, m.r, f, m.t); const q = m.r * (0.9 - 0.45 * f); ctx.globalAlpha = 0.34 + 0.4 * f; ctx.drawImage(cdSoft('10,4,2'), x - q, y - q, q * 2, q * 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * f * f; ctx.drawImage(cdSoft('255,120,30'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue; }   // el suelo se calienta y la sombra se cierra
     if (m.mechbomb) {   // zona de la autodestrucción
       const late = Math.pow(0.5 + 0.5 * Math.cos(m.t * (6 + f * 16) * 2), 2);   // el latido se acelera hasta estallar
       ctx.save(); efAura(ctx, x, y, m.r, '#ff4a4a', 0.55 + 0.45 * late, game.t); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.10 + 0.34 * late * (0.4 + 0.6 * f); ctx.drawImage(cdSoft('255,60,50'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue;
@@ -2579,7 +2579,7 @@ function render() {
   efChispas(ctx, cx, cy); efRings(ctx, cx, cy);   // chispas, ondas de choque y estallidos en volumen (150-efectos.js)
   ctx.globalCompositeOperation = 'source-over';
   ctx.globalAlpha = 1;
-  siEncima(cx, cy);
+  efAsoma(cx, cy); siEncima(cx, cy);
   Fulgor.over(cx,cy);
   drawCanopies(cx, cy);
   efAvisosCopa(ctx, cx, cy); efRayos(ctx, cx, cy);   // rayos con ramas (150-efectos.js)
@@ -3231,9 +3231,9 @@ function drawHud() {
   if (game.mode === 'caos' && game.chaos) { ctx.textAlign = 'center'; ctx.font = 'bold 13px Segoe UI, sans-serif'; ctx.fillStyle = '#e9d5ff'; ctx.fillText(`Caos: ${CHAOS[game.chaos].name} · cambia en ${Math.ceil(game.chaosT)} s`, VW / 2, my); }
   else if (game.mode && game.mode !== 'normal' && MODES[game.mode] && !game.lobby) { ctx.textAlign = 'center'; ctx.font = 'bold 12px Segoe UI, sans-serif'; ctx.fillStyle = MODES[game.mode].col; ctx.fillText(MODES[game.mode].name + (game.daily ? ' · ' + game.daily.map(k => CHAOS[k].name).join(' + ') : ''), VW / 2, my); }
 }
-const HUD_BASE = { v: 0, t: -9 };
+const HUD_BASE = { v: 1, t: -9 };   // al llegar a la base ya está guardado: si no, asomaba y se iba
 function hudBase() {
-  if (!game.lobby) { HUD_BASE.v = 0; return 0; }
+  if (!game.lobby) { HUD_BASE.v = 1; HUD_BASE.t = -9; return 0; }
   if (mouse.down || P.abCd > 0 || (me && me.x > 1840 && me.y > 640 && me.y < 1180)) HUD_BASE.t = game.t;
   const q = game.t - HUD_BASE.t >= 0 && game.t - HUD_BASE.t < 3 ? 0 : 1; HUD_BASE.v += clamp(q - HUD_BASE.v, -0.07, 0.05); return HUD_BASE.v * HUD_BASE.v * (3 - 2 * HUD_BASE.v);
 }
@@ -3440,7 +3440,7 @@ function drawCrosshair() {
     const bl = beatLen(), ph = (game.t % bl) / bl;
     const R = 14 + 34 * (1 - ph), gol = game.beatFlash > 0;   // cuatro púas que se cierran al compás sobre la mira; en el golpe se encienden en oro
     const con = P.ultBuff && P.ultBuff.id === 'concert' ? 1 : 0; ctx.save(); ctx.lineCap = 'round';
-    if (con) { const im = cdSoft('8,4,18'), q = 58; ctx.globalAlpha = 0.75; ctx.drawImage(im, x - q, y - q, q * 2, q * 2); ctx.globalAlpha = 1; }   // en el concierto todo destella: un fondo oscuro deja leer el compás
+    if (con) { const im = cdSoft('8,4,18'), q = 52; ctx.globalAlpha = 0.26; ctx.drawImage(im, x - q, y - q, q * 2, q * 2); ctx.globalAlpha = 1; }   // en el concierto todo destella: un fondo oscuro deja leer el compás
     for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; if (con) efZarpa(ctx, x, y, gol ? 19 : R, a - 0.5, a + 0.5, gol ? 7 : 5 + ph * 2, '#12061c', 0.9, '#12061c', 0); efZarpa(ctx, x, y, gol ? 19 : R, a - 0.42, a + 0.42, (gol ? 3.4 : 1.5 + ph * 1.3) * (1 + con * 0.45), gol ? '#ffd84a' : con ? '#ffffff' : '#f472b6', gol ? 1 : con ? 0.7 + ph * 0.3 : 0.35 + ph * 0.6); }
     if (gol) { const im = cdSoft('255,216,90'); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, game.beatFlash * 6) * 0.6; ctx.drawImage(im, x - 40, y - 40, 80, 80); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = 0.35; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; efCirc(ctx, x, y, 14); ctx.restore();

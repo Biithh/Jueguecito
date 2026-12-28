@@ -405,9 +405,10 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  const SOLO=new Set(['umbrarca','reybestias']);   // todos sus efectos son propios (164 y 165)
  const PROPIA_C=new Set(['escopetera','mago','medico']);   // su C ya enseña lo que lanza y de dónde sale (169-piezas.js): las llamas genéricas parecían otro disparo que nacía del cuerpo
  const PROPIA=new Set(['lobo','cibernetico','psiquico','come','rockera']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
+ const id2=q=>q.c.id==='mago';   // su sello se abre donde cae el meteorito (efSelloCae), no a sus pies
  function cast(q,s){
    if(s===2&&q?.c&&!q.dead)ftClaro(q);   // las copas de los árboles se apartan de la definitiva
-   if(!q?.c||q.dead||SOLO.has(q.c.id)||(s===0&&PROPIA.has(q.c.id)||s===1&&PROPIA_C.has(q.c.id))&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
+   if(!q?.c||q.dead||SOLO.has(q.c.id)||(s===0&&PROPIA.has(q.c.id)||s===1&&PROPIA_C.has(q.c.id)||s===2&&id2(q))&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';
    const p=palette(q,s); if(s===1)q._fcC=game.t;

@@ -45,7 +45,7 @@ function fpRegistra(id, D) {
   FP[id] = D; const V0 = HEROES[id]; HEROES[id] = { sinBola: true, sinVo: true, head: V0.head, suit: V0.suit, line: V0.line, fist: V0.fist,
     cuerpo(g, V) {
       if (!fpHay(D.hoja)) { hcirc(0, 0, g.r, V0.suit, V0.line, 2); hcirc(0, 0, g.r * 0.7, V0.head, V0.line, 1.5); heyes(g.r, g.o); return; }
-      if (g.o.al) V = fpAliado(g.o.al).V; const K = fpKit(g, V); if (K.gira) ctx.rotate(K.gira); const h = g.o.hurtFlash > 0 ? fpTinte(D.hoja) : null, vie = AC_HOJA; if (h) AC_HOJA = h; fpPlano = !!g.o.sinSombra; try { D.pinta(g, V, K); } finally { AC_HOJA = vie; fpPlano = false; }
+      if (g.o.al) V = fpAliado(g.o.al).V; const K = fpKit(g, V); acDano(g.o, g.r); if (K.gira) ctx.rotate(K.gira); const h = g.o.hurtFlash > 0 ? fpTinte(D.hoja) : null, vie = AC_HOJA; if (h) AC_HOJA = h; fpPlano = !!g.o.sinSombra; try { D.pinta(g, V, K); } finally { AC_HOJA = vie; fpPlano = false; }
     },
     suelta(g) { if (fpHay(D.hoja) && D.arma) D.arma(g); } };
 }
