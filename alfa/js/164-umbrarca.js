@@ -59,7 +59,11 @@ function umGarra() {
   });
   sfx('umgarra'); stats.shots++; return true;
 }
-function umSurca(x0, y0, x1, y1, s, solo) { kfx({ k: 'umgri', x: x0, y: y0, x1, y1, s, life: 0.85, v: solo }); if (solo) rfx({ k: 'umbrota', x: x1, y: y1, r: 9, a: Math.atan2(y1 - y0, x1 - x0), life: 0.42, s, w: 0.04 + Math.hypot(x1 - x0, y1 - y0) / 1250 }); }
+function umMano(Q, s) {   // la punta de los dedos del brazo que ataca, con la misma cuenta que lo dibuja
+  const r = Q.c.r * VIS_SCALE, u = game.t - (Q.umA || -9), k = u < 0.34 ? Math.min(1, u / 0.05) * (1 - acSuave(u, 0.13, 0.34)) : 0, g = Q.angle + (Q._vd ? Q._vd.sh : 0) - s * k * 0.2, a = g + s * (0.45 - 0.62 * k), L = 2.75 * (0.62 + 0.42 * k) * r, y = s * r * 0.8;
+  return [Q.x - Math.sin(g) * y + Math.cos(a) * L, Q.y + Math.cos(g) * y + Math.sin(a) * L];
+}
+function umSurca(x0, y0, x1, y1, s, solo) { kfx({ k: 'umgri', x: x0, y: y0, x1, y1, s, life: 0.85, v: solo, q: P, m: P.umAs }); if (solo) rfx({ k: 'umbrota', x: x1, y: y1, r: 9, a: Math.atan2(y1 - y0, x1 - x0), life: 0.42, s, w: 0.04 + Math.hypot(x1 - x0, y1 - y0) / 1250 }); }
 // hasta dónde llega el paso hacia (tx, ty) con el cuerpo real: resbala en lo que roza y se para en lo que tiene delante
 function umBarre(Q, tx, ty) {
   const o = { x: Q.x, y: Q.y, r: Q.r, c: Q.c, _okx: Q.x, _oky: Q.y }, d = Math.hypot(tx - o.x, ty - o.y), n = Math.max(1, Math.ceil(d / 7)), dx = (tx - o.x) / n, dy = (ty - o.y) / n; let bx = o.x, by = o.y;
@@ -196,7 +200,9 @@ function umRaja(g, P2, w, v, al) {   // grieta abierta hasta la fracción v: hue
 aiReg('um', {
   ground(o, f, x, y, g) {
     if (o.k === 'umgri') {   // la grieta corre desde la mano hasta donde brotan las garras y luego se cierra
-      const dx = o.x1 - o.x, dy = o.y1 - o.y, d = Math.hypot(dx, dy), v = clamp(o.t / (0.04 + d / 1250), 0.05, 1); if (!o._p) o._p = efRayoPts(0, 0, dx, dy, o.s, Math.min(16, d * 0.12), clamp(Math.round(d / 13), 3, 16)); g.save(); g.translate(x, y); umRaja(g, o._p, 4.2 * (1 - acSuave(f, 0.45, 1)), v, 1 - acSuave(f, 0.55, 1)); g.restore();
+      const dx = o.x1 - o.x, dy = o.y1 - o.y, d = Math.hypot(dx, dy), v = clamp(o.t / (0.04 + d / 1250), 0.05, 1); if (!o._p) o._p = efRayoPts(0, 0, dx, dy, o.s, Math.min(16, d * 0.12), clamp(Math.round(d / 13), 3, 16));
+      if (o.q && o.t < 0.24) { const [X, Y] = umMano(o.q, o.m || 1), D = o._d || (o._d = [0, 0]), q = Math.min(1, d * 0.7 / (Math.hypot(X - o.x, Y - o.y) || 1)); D[0] = (X - o.x) * q; D[1] = (Y - o.y) * q; }   // mientras los dedos están abajo, la grieta sale de ellos aunque él corra
+      const D = o._d, n = o._p.length - 1, L = D ? o._p.map(([X, Y], i) => { const w = 1 - i / n; return [X + D[0] * w, Y + D[1] * w]; }) : o._p; g.save(); g.translate(x, y); umRaja(g, L, 4.2 * (1 - acSuave(f, 0.45, 1)), v, 1 - acSuave(f, 0.55, 1)); g.restore();
     } else if (o.k === 'umcae') {   // sale del suelo: charco de sombra que se abre en lenguas hasta donde llega el golpe
       const q = 1 - (1 - Math.min(1, f * 3.4)) ** 3, al = 1 - acSuave(f, 0.4, 1), k = o.r * q; g.save(); g.translate(x, y); g.rotate(o.s); g.globalAlpha = 0.78 * al; g.drawImage(umMancha(), -k * 0.8, -k * 0.8, k * 1.6, k * 1.6); for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + 0.25 * srnd(i, o.s), L = k * (0.8 + 0.2 * srnd(i, o.s + 1)); if (!o._r) o._r = []; if (!o._r[i]) o._r[i] = efRayoPts(0, 0, o.r * Math.cos(a), o.r * Math.sin(a), o.s + i, 7, 7); if (L > 8) umRaja(g, o._r[i], 3 * al, q * (0.8 + 0.2 * srnd(i, o.s + 1)), al); } g.restore();
     } else if (o.k === 'umtoca') { const q = Math.min(1, f * 2.2); g.save(); g.translate(x, y); for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + 0.2 * srnd(i, 5); if (!o._r) o._r = []; if (!o._r[i]) o._r[i] = efRayoPts(0, 0, o.r * Math.cos(a), o.r * Math.sin(a), i + 3, 14, 10); umRaja(g, o._r[i], 4 * (1 - f), q, 1 - acSuave(f, 0.5, 1)); } g.restore(); }

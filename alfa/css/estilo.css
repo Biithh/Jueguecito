@@ -720,3 +720,4 @@ body.paseo #tbPause{top:calc(48px + env(safe-area-inset-top));width:36px;height:
 .mvuela{position:fixed!important;z-index:5;margin:0!important;border-radius:14px;object-fit:cover;transform-origin:0 0;pointer-events:none;box-shadow:0 0 0 3px #ffc24a}
 .maps .mapbtn:active{transform:scale(.96);transition-duration:.05s}
 #pause.sale,#levelup.sale,#forge.sale{animation-duration:.11s!important}
+@media (max-height:520px) and (min-width:560px){.mfoto{flex:1 0 88px!important}#mapsPanel .modeDesc{flex:0 1 auto!important;min-height:64px;overflow:auto!important}}   /* con tres sinergias, la foto del mapa no se queda en una raya */
