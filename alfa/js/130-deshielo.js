@@ -1242,7 +1242,7 @@ function dhHud() {   // centro y derecha
     c.restore(); }
   // gotas que vuelan al marcador
   const gx = 30, gy = 34;
-  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy, va = clamp((0.93 - f) / 0.2, 0, 1) * (1 - 0.86 * clamp(Math.min(px - 40, 272 - px, 86 - py) / 16, 0, 1));   // se apagan antes de llegar a la cifra
+  for (const D of DHX.drops) { if (D.t < 0) continue; const f = D.t / D.T, e = f * f * (3 - 2 * f), mx2 = (D.x0 + gx) / 2 + D.bx, my2 = Math.min(D.y0, gy) + D.by, px = (1 - e) * (1 - e) * D.x0 + 2 * (1 - e) * e * mx2 + e * e * gx, py = (1 - e) * (1 - e) * D.y0 + 2 * (1 - e) * e * my2 + e * e * gy, va = clamp((0.93 - f) / 0.2, 0, 1) * (1 - 0.86 * clamp(Math.min(px - 40, 272 - px, 86 - py) / 16, 0, 1)) * (dhCalla() || DHX.toasts.length ? 0.3 : 1);   // con un cartel en pantalla apenas se ven; se apagan antes de llegar a la cifra
    
     c.globalCompositeOperation = 'lighter'; c.globalAlpha = 0.6 * va; c.drawImage(dhGlow(DHV.ice.dropG), px - 12, py - 12, 24, 24); c.globalCompositeOperation = 'source-over'; c.globalAlpha = va; dhDropIcon(c, px, py, 0.55 + (1 - f) * 0.45); }
   c.restore(); c.textAlign = 'left';

@@ -1,17 +1,5 @@
 # CLAUDE.md — Asedio (repositorio Biithh/Jueguecito)
 
-## ENCARGO ACTIVO EN LA ALFA (leer primero)
-- Si trabajas en `alfa/`, manda `alfa/ENCARGO.md`. El estado está en `alfa/RELEVO.md`. Léelos al empezar y tras cada compactación de la conversación, al menos el orden de trabajo, las secciones 1B, 1C, 9 y 9B y la de la fase en curso.
-- Si algo de este archivo lo contradice, manda el encargo.
-- Otra persona lleva la beta en esta rama: no tocar lo suyo. El progreso de la alfa va en `alfa/PROGRESO.md`.
-- Las normas permanentes de la alfa están en `alfa/CLAUDE.md`. Las de `beta/CLAUDE.md` no se aplican aquí.
-- Trabajo independiente: no preguntar ni parar entre tareas o fases. Decidir, anotar y seguir en el orden del encargo.
-- Agentes: máximo dos a la vez, solo los de la sección 9 y sin editar el juego.
-- Solo los ocho personajes del encargo. No tocar la beta. No quitar objetos de los mapas salvo como último recurso.
-- Listón visual: el de la sección 1B.
-- Dos cuentas por turnos: comprobar `RELEVO.md` antes de editar y antes de subir.
-- Este bloque se retira al terminar el encargo.
-
 ## Contexto del proyecto
 
 ### Qué es el juego

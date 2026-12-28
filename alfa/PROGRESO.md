@@ -183,3 +183,53 @@ Persecuciones, hordas y saltos en siete mapas: nadie queda encerrado y los salto
 - **Puestos rectangulares estrechos** (Shibuya): el jugador resbala por el lado, como con un tronco (`chqResbala`).
 - Queda: huecos de un cuerpo entre rocas en Cristal y Shibuya (se entra y se sale) y dos Reyes en línea que se molestan si caen en el mismo sitio.
 
+### Batería completa
+- **102 pruebas, 2865 comprobaciones, 0 fallos**: choques, mapas y persecución con 40 enemigos en los 25 mapas, estados, terreno, menús, entrada, teclado, bolas de ulti, salida de los proyectiles y cooperativo simulado (60 a 120 ms con pérdidas). La primera pasada dio 38 fallos: casi todos eran falsos avisos de la prueba (puertas que se abren con la E, límite redondo del Coliseo). Dos eran reales y están arreglados: objetos y reapariciones fuera de la arena del Coliseo (`chqVale`) y un error del invitado con el Chef (`efRastro`).
+- `plantel.js`: los 140 personajes, bien. `modos.js` (nueva): los seis modos 70 s cada uno, los diez jefes con sus tres fases, y exportar, estropear e importar la partida. Reino Helado: dos minutos con cuatro personajes, incluidos los dos nuevos.
+- Una pasada de `bolas.js` se cortó con tres navegadores a la vez; sola, bien.
+- **Coste** (móvil emulado sin tarjeta gráfica, 40 enemigos, dos pasadas): los seis de antes cuestan lo mismo o menos que en `598f217`. Ejemplo, mediana de la ulti: Mago 304 y 186 antes, 246 y 195 ahora; Gólem 344 y 364 antes, 276 y 260 ahora. La medida varía mucho entre pasadas: solo dice que no ha empeorado.
+
+### Evaluador final y corrección
+Notas del agente `evaluador` (silueta / movimiento / básico / habilidad / C / ulti / daño / caída). La flecha es su única ronda de rechequeo, sobre `08548a7`; lo corregido después no se ha vuelto a puntuar.
+
+| Personaje | Notas | Con 38 enemigos |
+|---|---|---|
+| Escopetera | 8,5 / 8 / 7 / 7 / 8 / 6,5 → 8 / 7 / 8 | 7 → 7,5 |
+| Mago | 9 / 7,5 / 7,5 / 7,5 / 7 / 8,5 / 7 / 8 | 6 → 8 |
+| Chef | 8,5 / 7,5 / 6,5 → 7,5 / 7,5 → 7 / 8 / 8 / 7 / 8 | 6,5 → 7,5 |
+| Gólem | 8,5 / 7,5 / 7,5 / 8,5 / 8 / 8 / 7 / 9 | 5,5 → 7 |
+| Rockera | 8 / 7,5 / 7 / 7 / 8 / 8,5 / 7 / 8 | 5,5 → 6,5 |
+| Médico | 8 / 7,5 / 6,5 / 7 → 7,5 / 7,5 / 6 / 7 / 8 | 8 |
+| Maestro | 8 / 7,5 / 7 → 8 / 7,5 / 7 / 8,5 → 9 / 6,5 / 8,5 | 7 → 8,5 |
+| Rey | 6,5 → 7,5 / 7,5 / 8 / 8 / 7 / 7 → 7,5 / 6,5 / 8 | 7,5 → 8 |
+
+**El listón de 9 no se alcanza**: solo lo tocan la silueta del Mago, la caída del Gólem y la ulti del Maestro. Menús: de 7,5 a 8,5.
+- **Tras su primer informe**: el héroe rodeado ya no se vuelve transparente ni rosa; las chispas de muchos golpes no se amontonan; Aliento de dragón continuo; garras del Maestro pegadas a la mano; proyectiles del Chef con silueta; Supercarga del Médico con halo; filo oscuro en las piezas del Rey.
+- **Tras el rechequeo** (visto por mí en capturas): rodeado, el héroe se repasa por encima de sus propios destellos (Rockera); golemitas más oscuras que el Gólem; jeringa con filo; el tajo del Sartenazo y el de la sierra ya no llegan a quien no reciben daño; sin bola blanca ante el cañón de la Escopetera.
+- **Pendientes de la ronda 41** (`598f217`): rehechos el fotomatón, la poción derramada, la torre de ajedrez rota, las llamas de la chimenea, el reloj del Fin del mundo y los carros del Súper; ya no fallaban las letras de la Estación, el sombrero del Tren, las copas de Halloween, las vetas de Cristal ni las flechas del Futuro.
+
+### Recuento de casos
+Un caso = una pantalla, un mapa con una prueba, un aspecto de un personaje… Cobertura = con evidencia; resolución = pasa en la versión actual.
+
+| Área | Casos | Evaluados | Pasan | Cobertura | Resolución |
+|---|---|---|---|---|---|
+| Sistemas comunes | 8 | 8 | 8 | 100 % | 100 % |
+| Mapas y rutas | 91 | 91 | 88 | 100 % | 97 % |
+| Modos | 8 | 7 | 7 | 88 % | 88 % |
+| Base, menús y transiciones | 59 | 59 | 58 | 100 % | 98 % |
+| Controles | 18 | 18 | 18 | 100 % | 100 % |
+| Jefes | 10 | 10 | 10 | 100 % | 100 % |
+| Sonido común | 11 | 10 | 10 | 91 % | 91 % |
+| Rendimiento | 11 | 8 | 8 | 73 % | 73 % |
+| Guardado | 3 | 3 | 3 | 100 % | 100 % |
+| Cooperativo | 13 | 12 | 10 | 92 % | 77 % |
+| Los ocho (diez aspectos cada uno) | 80 | 72 | 72 | 90 % | 90 % |
+| Regresiones de las rondas 39 y 40 | 4 | 4 | 4 | 100 % | 100 % |
+| **Total** | **316** | **302** | **296** | **95,6 %** | **93,7 %** |
+
+- **Evaluados que no pasan (6, leves)**: huecos de un cuerpo entre rocas en Cristal y en Shibuya; cristal rosa junto a la plaza de Cristal; hueco vacío en la pausa vertical sin mejoras; en el invitado, un enemigo arrastrado aparece de golpe; dos Reyes pegados se enredan a la vista.
+- **Sin evaluar (14)**: oído de los ocho personajes (8) y de una sesión larga (1), móvil físico, ordenador con tarjeta gráfica, partida larga, dos casas distintas, y las gotas sobre el cartel del Reino Helado (cambiado, sin mirar en pantalla).
+- «Pasa» en los ocho quiere decir que funciona y coincide con su daño; la calidad visual va aparte, en la tabla de notas.
+
+### Aparte: otros personajes (fuera de los porcentajes)
+Peces y enemigos rojos de Chihiro, «¡GRAAAH!» de Broly, «30!» de Meta AI y corazón del Joker. Rey Hielo, candidato a rehacer.
