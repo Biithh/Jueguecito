@@ -16,8 +16,8 @@ function goPunch(hits) {
 
 // ---------------------------------------------------------------- Pisotón (habilidad): anillo de pilares de piedra
 function goStomp(Q, R) {
-  const c = Math.cos(Q.angle), s = Math.sin(Q.angle), z = Q.c.r * VIS_SCALE, px = Q.x + (c * 0.92 - s * 0.58) * z, py = Q.y + (s * 0.92 + c * 0.58) * z;   // donde se ve caer el pie
-  hkCrater(Q.x, Q.y, R * 0.6, 4); rkGlow(px, py, 110, 0.3, GO_CORE); hkStar(px + c * 10, py + s * 10, 1.5, Q.angle);
+  const c = Math.cos(Q.angle), s = Math.sin(Q.angle), z = Q.c.r * VIS_SCALE, px = Q.x + (c * 0.92 - s * 0.76) * z, py = Q.y + (s * 0.92 + c * 0.76) * z;   // donde se ve caer el pie
+  hkCrater(Q.x, Q.y, R * 0.6, 4); rkGlow(px, py, 70, 0.2, GO_CORE); hkStar(px + c * 10, py + s * 10, 1.5, Q.angle);
   rkRing(Q.x, Q.y, 14, R, 0.25, 6, '255,255,255', 0); rkRing(Q.x, Q.y, 20, R * 1.1, 0.55, 10, GO_CORE, 0); rkRing(Q.x, Q.y, 30, R * 1.3, 0.9, 5, HK_DUST, 0);
   hkDust(px, py, 12, R * 0.4, 200, 1.2); hkRocks(px + c * 14, py + s * 14, 14, 280, undefined, 0, true);
   const n = OPT.fx === 'bajo' ? 8 : 14; for (let i = 0; i < n; i++) { const a = i / n * TAU + rand(-0.1, 0.1), d = R * rand(0.75, 0.95); later(0.04 + d / 1400, () => { rfx({ k: 'gopillar', x: Q.x + Math.cos(a) * d, y: Q.y + Math.sin(a) * d, a, life: 1.1, s: rand(20, 28), seed: Math.random() * 9 }); hkDust(Q.x + Math.cos(a) * d, Q.y + Math.sin(a) * d, 1, 6, 60, 0.8); }); }

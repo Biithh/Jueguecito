@@ -7,12 +7,13 @@
 const MD_RED = '239,68,68', MD_GOLD = '253,230,138', MD_BLUE = '56,189,248';
 
 // ---------------------------------------------------------------- rayo de la pistola de curación
-function drawMdBeam(Q, T, sx, sy, tx, ty) {
+function drawMdBeam(Q, T, sx, sy, tx, ty, A) {   // A = hacia dónde mira la boca de la pistola: el haz sale recto de ella y se curva hasta el paciente
   const g = ctx, ub = Q.uber > 0, rgb = ub ? MD_GOLD : MD_RED, t = game.t;
   g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
   if (T === Q) { g.strokeStyle = `rgb(${rgb})`; g.globalAlpha = 0.6; g.lineWidth = 3; for (let i = 0; i < 2; i++) { efCurvo(g, tx, ty, Q.r + 9, t * 5 + i * Math.PI, t * 5 + i * Math.PI + 1.6); } g.globalAlpha = 0.3; g.drawImage(rkGlowSpr(rgb), tx - Q.r * 2, ty - Q.r * 2, Q.r * 4, Q.r * 4); g.restore(); return; }
   const dx = tx - sx, dy = ty - sy, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, sag = Math.sin(t * 2.5) * Math.min(26, L * 0.08);
-  const at = (q, o) => { const b = Math.sin(q * Math.PI) * sag + o; return [sx + dx * q + nx * b, sy + dy * q + ny * b]; };
+  const w = A === undefined ? 0 : Math.min(90, L * 0.55), ax = sx + (w ? Math.cos(A) * w : dx * 0.33), ay = sy + (w ? Math.sin(A) * w : dy * 0.33), bx = tx - dx * 0.25, by = ty - dy * 0.25;
+  const at = (q, o) => { const p = 1 - q, a = p * p * p, b = 3 * p * p * q, c = 3 * p * q * q, d = q * q * q, ux = 3 * (p * p * (ax - sx) + 2 * p * q * (bx - ax) + q * q * (tx - bx)), uy = 3 * (p * p * (ay - sy) + 2 * p * q * (by - ay) + q * q * (ty - by)), l = Math.hypot(ux, uy) || 1, z = Math.sin(q * Math.PI) * sag + o; return [a * sx + b * ax + c * bx + d * tx - uy / l * z, a * sy + b * ay + c * by + d * ty + ux / l * z]; };
   g.strokeStyle = `rgb(${rgb})`; g.globalAlpha = 0.16; g.lineWidth = ub ? 22 : 16; g.beginPath(); for (let i = 0; i <= 16; i++) { const p = at(i / 16, 0); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke();
   for (const s of [0, Math.PI]) for (const [w, a] of [[5, 0.45], [2, 1]]) {   // dos cintas en hélice que fluyen hacia el paciente
     g.strokeStyle = w < 3 ? '#fff' : `rgb(${rgb})`; g.globalAlpha = a; g.lineWidth = w * (ub ? 1.4 : 1); g.beginPath();
@@ -29,11 +30,12 @@ function drawMdBeam(Q, T, sx, sy, tx, ty) {
 // ---------------------------------------------------------------- Supercarga: brillo metálico en el médico y su paciente
 const mdProtege = Q => players.some(M => M.c.id === 'medico' && M.uber > 0 && !M.dead && (M === Q || M.beamIdx === Q.idx));   // la Supercarga lleva su propio dibujo: con el escudo azul encima no se veía a quién protegía
 function mdUberShine(Q, cx, cy, ub = 0) {   // quién está protegido y cuánto le queda: destello que barre, cruz dorada y aro que se vacía; los dos últimos segundos parpadea en rojo
-  const g = ctx, x = Q.x - cx, y = Q.y - cy, R = Q.r + 3, t = game.t, sw = ((t * 1.3) % 1) * 2 - 1, k = clamp(ub / 8, 0, 1), fin = ub < 2, on = !fin || (t * (ub < 1 ? 7 : 4)) % 1 < 0.6, W = Q.r + 24;
+  const g = ctx, x = Q.x - cx, y = Q.y - cy, R = Q.r + 3, t = game.t, sw = ((t * 1.3) % 1) * 2 - 1, k = clamp(ub / 8, 0, 1), fin = ub < 2, on = !fin || (ub * (ub < 1 ? 4 : 2)) % 1 > 0.42, W = Q.r + 24;
   g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.globalCompositeOperation = 'lighter'; g.translate(x + sw * R * 1.6, y); g.rotate(0.6); g.fillStyle = 'rgba(255,240,190,.5)'; g.fillRect(-3, -R * 2, 6, R * 4); g.fillStyle = 'rgba(255,230,150,.22)'; g.fillRect(-9, -R * 2, 18, R * 4); g.restore();
   g.save(); efBurbuja(g, x, y, W - 3, fin ? '#ff8a5c' : '#ffc857', on ? 0.42 : 0.15, t); g.restore();
-  g.save(); g.globalAlpha = 0.5; g.strokeStyle = '#2a1503'; g.lineWidth = 6.5; g.beginPath(); g.arc(x, y, W, 0, TAU); g.stroke(); g.globalAlpha = on ? 1 : 0.35; g.strokeStyle = fin ? '#ff4b3a' : '#ffc53d'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, W, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, k)); g.stroke(); g.strokeStyle = '#fff6cf'; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, W + 0.8, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, k)); g.stroke();
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = on ? 0.32 : 0.1; g.drawImage(rkGlowBig(fin ? MD_RED : '255,190,60'), x - W * 1.5, y - W * 1.5, W * 3, W * 3); g.restore(); mdCruz(g, x, y - W, 8 + (fin && on ? 1.5 : 0), 1, 0, !fin); g.globalAlpha = 1;
+  g.save(); g.globalAlpha = 0.5; g.strokeStyle = '#2a1503'; g.lineWidth = 6.5; g.beginPath(); g.arc(x, y, W, 0, TAU); g.stroke(); if (fin) { g.globalAlpha = on ? 1 : 0.25; g.strokeStyle = on ? '#ff3b2a' : '#7a1710'; g.lineWidth = 5.5; g.beginPath(); g.arc(x, y, W, 0, TAU); g.stroke(); const v = (ub * (ub < 1 ? 4 : 2)) % 1; g.globalAlpha = 0.8 * (1 - v); g.strokeStyle = '#ff8a5c'; efCurvo(g, x, y, W + 4 + 20 * v, 0, TAU); }   // los dos últimos segundos: el aro entero late en rojo, cada vez más deprisa
+  g.globalAlpha = on ? 1 : 0.5; g.strokeStyle = fin ? '#fff0dc' : '#ffc53d'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, W, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, k)); g.stroke(); g.strokeStyle = '#fff6cf'; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, W + 0.8, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, k)); g.stroke();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = on ? 0.32 : 0.1; g.drawImage(rkGlowBig(fin ? MD_RED : '255,190,60'), x - W * 1.5, y - W * 1.5, W * 3, W * 3); g.restore(); mdCruz(g, x, y - W, 8 + (fin ? on ? 6 : 3 : 0), 1, 0, !fin); g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- jeringas, sierra y C
@@ -81,7 +83,7 @@ function drawMedicoAir(cx, cy) {
     else if (o.k === 'mdglass') { g.save(); g.globalAlpha = 1 - f; g.translate(x, y); g.rotate(o.rot); g.fillStyle = 'rgba(226,232,240,.9)'; g.beginPath(); g.moveTo(-4, -2); g.lineTo(4, -1); g.lineTo(0, 3); g.closePath(); g.fill(); g.restore(); }
     else if (o.k === 'mdsaw') {   // el rastro de los dientes: tres surcos aserrados que siguen el barrido y se borran
       const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, p = rkOut(Math.min(1, f * 1.6)), a0 = o.a - 0.8, n = OPT.fx === 'bajo' ? 1 : 3; g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
-      for (let k = 0; k < n; k++) { g.globalAlpha = (0.85 - k * 0.22) * (1 - f); g.strokeStyle = k ? '#c6d8ea' : '#ffffff'; g.lineWidth = 2.4 - k * 0.5; g.beginPath(); const m = Math.ceil(26 * p); for (let i = Math.floor(m * f * 0.8); i <= m; i++) { const a = a0 + 1.6 * i / 26, R = 82 - k * 17 + (i % 2 ? 3.4 : -3.4); g.lineTo(qx + Math.cos(a) * R, qy + Math.sin(a) * R); } g.stroke(); } g.restore();
+      for (let k = 0; k < n; k++) { g.globalAlpha = (0.85 - k * 0.22) * (1 - f); g.strokeStyle = k ? '#c6d8ea' : '#ffffff'; g.lineWidth = 2.4 - k * 0.5; g.beginPath(); const m = Math.ceil(26 * p); for (let i = Math.floor(m * f * 0.8); i <= m; i++) { const a = a0 + 1.6 * i / 26, R = 78 - k * 15 + (i % 2 ? 3.4 : -3.4); g.lineTo(qx + Math.cos(a) * R, qy + Math.sin(a) * R); } g.stroke(); } g.restore();
     }
   }
   g.globalAlpha = 1;

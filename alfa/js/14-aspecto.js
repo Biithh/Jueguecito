@@ -934,7 +934,7 @@ function siContorno(c, AV, x, y) {
   ctx.save(); ctx.globalAlpha *= SI.k * 0.7; ctx.drawImage(cdSoft('6,8,18'), x - 58, y - 56, 116, 116); ctx.globalAlpha = Math.min(1, SI.k) * 0.95; ctx.drawImage(SI.b, x - H, y - H, SI_L, SI_L); ctx.restore();
 }
 function siEncima(cx, cy) {   // el humo pinta después: el contorno se repasa por encima
-  if (!SI.on || !SI.hum || me.dead) return; ctx.save(); if (SI.luz > 0 && SI.e) { ctx.globalAlpha = SI.luz; ctx.drawImage(SI.e, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); } ctx.globalAlpha = SI.k * 0.8; ctx.drawImage(SI.b, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); ctx.restore();
+  if (!SI.on || !SI.hum || me.dead) return; ctx.save(); if (SI.e) { ctx.globalAlpha = Math.max(SI.luz, Math.min(0.8, SI.k * 2)); ctx.drawImage(SI.e, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); } ctx.globalAlpha = SI.k * (SI.luz ? 0.5 : 0.7); ctx.drawImage(SI.b, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); ctx.restore();
 }
 function drawAvatar(c, x, y, a, o) {
   o = o || {};
@@ -3439,8 +3439,9 @@ function drawCrosshair() {
   if (P.c.kind === 'strum') {
     const bl = beatLen(), ph = (game.t % bl) / bl;
     const R = 14 + 34 * (1 - ph), gol = game.beatFlash > 0;   // cuatro púas que se cierran al compás sobre la mira; en el golpe se encienden en oro
-    ctx.save(); ctx.lineCap = 'round';
-    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; efZarpa(ctx, x, y, gol ? 19 : R, a - 0.42, a + 0.42, gol ? 3.4 : 1.5 + ph * 1.3, gol ? '#ffd84a' : '#f472b6', gol ? 1 : 0.35 + ph * 0.6); }
+    const con = P.ultBuff && P.ultBuff.id === 'concert' ? 1 : 0; ctx.save(); ctx.lineCap = 'round';
+    if (con) { const im = cdSoft('8,4,18'), q = 58; ctx.globalAlpha = 0.75; ctx.drawImage(im, x - q, y - q, q * 2, q * 2); ctx.globalAlpha = 1; }   // en el concierto todo destella: un fondo oscuro deja leer el compás
+    for (let k = 0; k < 4; k++) { const a = Math.PI / 4 + k * Math.PI / 2; if (con) efZarpa(ctx, x, y, gol ? 19 : R, a - 0.5, a + 0.5, gol ? 7 : 5 + ph * 2, '#12061c', 0.9, '#12061c', 0); efZarpa(ctx, x, y, gol ? 19 : R, a - 0.42, a + 0.42, (gol ? 3.4 : 1.5 + ph * 1.3) * (1 + con * 0.45), gol ? '#ffd84a' : con ? '#ffffff' : '#f472b6', gol ? 1 : con ? 0.7 + ph * 0.3 : 0.35 + ph * 0.6); }
     if (gol) { const im = cdSoft('255,216,90'); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = Math.min(1, game.beatFlash * 6) * 0.6; ctx.drawImage(im, x - 40, y - 40, 80, 80); ctx.globalCompositeOperation = 'source-over'; }
     ctx.globalAlpha = 0.35; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; efCirc(ctx, x, y, 14); ctx.restore();
   }

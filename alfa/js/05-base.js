@@ -974,7 +974,7 @@ function drawHealBeams(cx, cy) {
       const col = ang ? (Q.beamDmgMode && T === players.find(o => o.idx === Q.beamIdx) ? '#60a5fa' : '#fde047') : (Q.uber > 0 ? '#fde68a' : '#ef4444');
       const tx = T.x - cx, ty = T.y - cy;
       if (ang) { drawAgBeam(Q, T, sx, sy, tx, ty, col === '#60a5fa'); continue; }   // 65-angel.js
-      drawMdBeam(Q, T, E ? E[0] - cx : sx, E ? E[1] - cy : sy, tx, ty);   // pistola de curación del Médico (66-medico.js)
+      drawMdBeam(Q, T, E ? E[0] - cx : sx, E ? E[1] - cy : sy, tx, ty, E ? E[2] : undefined);   // pistola de curación del Médico (66-medico.js)
     }
   }
 }

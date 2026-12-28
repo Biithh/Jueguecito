@@ -235,7 +235,7 @@ function drawAmpZone(z, cx, cy) {
   // sucesos (una vez): aterrizaje, cada pulso, avería y explosión final
   if (!z._rk) z._rk = { land: false, beat: beatN, boom: false, spark: 0 };
   const st = z._rk;
-  if (landed && !st.land) { st.land = true; rkRing(z.x, z.y, 18, R * 0.75, 0.45, 9, RK_PINK, 0); rkGlow(z.x + z.ax, z.y + z.ay, 90, 0.3, RK_PINK); for (let i = 0; i < 9; i++) { const v = i * TAU / 9, sx = z.x + z.ax + Math.cos(v) * 34, sy = z.y + z.ay + Math.sin(v) * 30; if (Math.hypot(sx - z.x, sy - z.y) > 36) rkSmoke(sx, sy, rand(13, 19), rand(0.5, 0.75), 10); } rkSparks(z.x, z.y, 10, 320, RK_VIO); if (game.shake !== undefined) game.shake = Math.max(game.shake, 5); }
+  if (landed && !st.land) { st.land = true; rkRing(z.x, z.y, 18, R * 0.75, 0.45, 9, RK_PINK, 0); rkGlow(z.x + z.ax, z.y + z.ay, 54, 0.16, RK_PINK); for (let i = 0; i < 9; i++) { const v = i * TAU / 9, sx = z.x + z.ax + Math.cos(v) * 56, sy = z.y + z.ay + Math.sin(v) * 54; if (Math.hypot(sx - z.x, sy - z.y) > 36) rkSmoke(sx, sy, rand(13, 19), rand(0.5, 0.75), 10); } rkSparks(z.x, z.y, 10, 320, RK_VIO); if (game.shake !== undefined) game.shake = Math.max(game.shake, 5); }
   if (landed && !dying && beatN !== st.beat) { st.beat = beatN; rkRing(z.x, z.y, 36, R, 0.5, 6, beatN % 2 ? RK_VIO : RK_PINK, 4); let m = 0; for (const e of enemies) { if (e.dead || m > 12 || (e.x - z.x) ** 2 + (e.y - z.y) ** 2 > (R + e.r) ** 2) continue; m++; const a = Math.atan2(e.y - z.y, e.x - z.x); rkRing(e.x, e.y, e.r * 0.5, e.r + 12, 0.25, 3, RK_PINK, 2); rkSparks(e.x - Math.cos(a) * e.r, e.y - Math.sin(a) * e.r, 2, 160, RK_PINK, a, 0.5); } if (Math.random() < 0.7) rkNote(z.x + rand(-20, 20), z.y + rand(-20, 20), Math.random() * TAU, rand(40, 90), RK_FRET_RGB[beatN % 5], 24); }
   if (dying && Math.random() < 0.18) { const ax = z.x + z.ax, ay = z.y + z.ay, a = Math.random() * TAU; rkBolt(ax, ay, ax + Math.cos(a) * rand(30, 60), ay + Math.sin(a) * rand(30, 60), 0.15, Math.random() < 0.5 ? RK_VIO : '255,255,255'); }
   if (dying && Math.random() < 0.3) { rkSparks(z.x + z.ax + rand(-22, 22), z.y + z.ay + rand(-22, 22), 2, 200, RK_GOLD); rkSmoke(z.x + z.ax + rand(-15, 15), z.y + z.ay + rand(-15, 15), 14, 0.7, 40); }
@@ -258,6 +258,11 @@ function drawAmpZone(z, cx, cy) {
   const zf = landed ? 0 : Math.pow(1 - t / drop, 2) * 260, sq = landed ? 1 + 0.18 * Math.max(0, 1 - (t - drop) / 0.18) * Math.sin((t - drop) * 40) : 1;
   const shake = dying ? rand(-2.5, 2.5) : 0, S = 35 * (1 + pump * 0.05), bx = x + z.ax + shake, by = y + z.ay - zf + shake;
   g.globalAlpha = 0.45 * (1 - zf / 300); g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(x + z.ax + 6, y + z.ay + 8, S * 1.25 * (1 - zf / 500), S * 0.8 * (1 - zf / 500), 0, 0, TAU); g.fill(); g.globalAlpha = 1;
+  {   // el cable: va del pedal que ella pisa al altavoz; el chispazo lo recorre y, al llegar, suena
+    const own2 = z.o || P, a = z.ca === undefined ? (z.ca = own2 ? own2.angle : 0) : z.ca, r0 = 24, c = Math.cos(a), s = Math.sin(a), px = x + (c * 1.18 + s * 0.72) * r0, py = y + (s * 1.18 - c * 0.72) * r0, qx = x + z.ax, qy = y + z.ay, k1 = Math.min(1, t / 0.14), mx = x + s * 62 - c * 6, my = y - c * 62 - s * 6, pt = q => { const u = 1 - q; return [u * u * px + 2 * u * q * mx + q * q * qx, u * u * py + 2 * u * q * my + q * q * qy]; };
+    g.save(); g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = fadeOut; for (const [w, col] of [[5, 'rgba(6,3,12,.75)'], [2.6, '#2b2433'], [0.9, 'rgba(255,150,215,.75)']]) { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 14; i++) { const p = pt(i / 14 * k1); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.stroke(); }
+    const v = landed ? beatPh * 2.2 : (t - 0.1) / (drop - 0.1); if (v > 0 && v < 1) { const p = pt(v); g.globalCompositeOperation = 'lighter'; g.drawImage(rkGlowSpr(RK_PINK), p[0] - 15, p[1] - 15, 30, 30); g.drawImage(rkGlowSpr('255,255,255'), p[0] - 6, p[1] - 6, 12, 12); } g.restore();
+  }
   if (landed) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (0.5 + pump * 0.4) * fadeOut; g.drawImage(rkGlowSpr(RK_PINK), bx - S * 2.5, by - S * 2.5, S * 5, S * 5); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; }   // luz por debajo: el mueble es negro y en los mapas oscuros no se veía
   g.save(); g.translate(bx, by); g.scale(sq, 2 - sq);
   const alta = artGet('fx-altavoz'); if (alta) { const q = alta.naturalHeight, d = S * 2.72; g.drawImage(alta, 0, 0, q, q, -d / 2, -d / 2, d, d); rkConos(g, [[-21, -25], [21, -25], [-21, 13], [21, 13]], 18, d / 130, pump); } else {
@@ -274,7 +279,7 @@ function drawAmpZone(z, cx, cy) {
   }
   g.fillStyle = '#e9d5ff'; g.font = '900 8px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ROCK', 0, 0.5); }
   g.restore();
-  { g.save(); g.translate(bx, by); g.scale(sq, 2 - sq); const q = S * 0.93; g.lineJoin = 'round'; g.globalAlpha = 0.85; g.strokeStyle = `rgba(${RK_PINK},.45)`; g.lineWidth = 6; g.strokeRect(-q, -q, q * 2, q * 2); g.strokeStyle = '#ffd3ea'; g.lineWidth = 1.8; g.strokeRect(-q, -q, q * 2, q * 2); g.restore(); }   // tubo de neón en el canto
+  { g.save(); g.translate(bx, by); g.scale(sq, 2 - sq); const q = S * 0.9, tubo = () => { g.beginPath(); g.moveTo(-q * 0.72, -q); g.lineTo(q * 0.72, -q); g.moveTo(-q * 0.72, q); g.lineTo(q * 0.72, q); g.stroke(); }; g.lineCap = 'round'; g.globalAlpha = (0.35 + 0.65 * pump) * fadeIn; g.strokeStyle = `rgba(${RK_PINK},.45)`; g.lineWidth = 6; tubo(); g.strokeStyle = '#ffd3ea'; g.lineWidth = 1.8; tubo(); g.restore(); }   // tubo de neón en el canto
   if (pump > 0.05) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = pump * 0.55 * fadeOut; g.drawImage(rkGlowSpr(RK_PINK), bx - 60, by - 60, 120, 120); g.globalCompositeOperation = 'source-over'; }
   g.globalAlpha = 1;
 }

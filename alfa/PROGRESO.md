@@ -107,3 +107,6 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
   - Con el telón cerrado (foto sin cargar, 1,5 s como mucho) no corre el reloj de la oleada.
   - Con mapa al azar, el rótulo del principio dice qué mapa ha tocado.
   - Portada: se abre en círculo desde el personaje que vas a llevar. Con el foco en «Opciones», Intro abre las opciones (antes empezaba el juego).
+- **Vestuario y sinergias**: los retratos se pintan por tandas (`retrato`, `RET` en `04-estado.js`). La primera apertura del vestuario pasa de 3,3 s a 0,06 s de bloqueo (medido sin tarjeta gráfica).
+- **Crítica de la pareja 3 (Rockera y Médico)**: sin graves. Corregido: la mira de la Rockera se lee en el concierto (fondo oscuro, púas claras, cifras apartadas); el altavoz se enchufa con un cable al pedal que pisa y ya no lleva marco de selección; la pistola de curación no se cruza por detrás (el haz se curva hasta el paciente) y cambia de lado una sola vez, con margen; el final de la Supercarga late entero en rojo; la jeringa explosiva tiene culatazo recto; la sierra y su arco van juntos. De la ronda anterior: puño del Gólem en la línea del golpe, pisotón apartado de la cara, el peñasco sube por encima sin salto y el contorno ya no se queda vacío bajo el fuego.
+- **Huellas**: el Gólem deja pies de roca, el Rey garras o cascos según la forma y el Maestro ninguna.
