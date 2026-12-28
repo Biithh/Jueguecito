@@ -35,8 +35,8 @@ function fpAliado(al) {   // los aliados con la misma ficha (golemitas) andan y 
   const V = F.V, an = d / dt > 18 ? 1 : 0; V.m += (an - V.m) * Math.min(1, dt * 9); V.ph += d * 0.075; if (d > 0.05) { const a = Math.atan2(dy, dx) - al.angle; V.fx = Math.cos(a); V.fy = Math.sin(a); } const rc = al.recoil || 0; if (rc > F.rc + 0.25 || (rc === F.rc && rc >= 1 && t - F.s > 0.7)) { F.s = t; F.n++; } F.rc = rc; return F;
 }
 const fpHay = n => { const im = artGet(n); return im && im.ok !== false && (im.naturalWidth || im.width) ? im : null; };
-function fpTinte(n) {   // la misma hoja, encendida: al recibir un golpe
-  const im = fpHay(n); if (!im) return null; let T = FP_TI[n]; if (T && T.im === im) return T.c; const c = document.createElement('canvas'); c.width = 640; c.height = 480; const q = c.getContext('2d'); q.drawImage(im, 0, 0, 640, 480); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(255,120,100,.55)'; q.fillRect(0, 0, 640, 480); FP_TI[n] = { im, c }; return c;
+function fpTinte(n, col = 'rgba(255,120,100,.55)') {   // la misma hoja, encendida: al recibir un golpe
+  const im = fpHay(n); if (!im) return null; const k = n + col; let T = FP_TI[k]; if (T && T.im === im) return T.c; const c = document.createElement('canvas'); c.width = 640; c.height = 480; const q = c.getContext('2d'); q.drawImage(im, 0, 0, 640, 480); q.globalCompositeOperation = 'source-atop'; q.fillStyle = col; q.fillRect(0, 0, 640, 480); FP_TI[k] = { im, c }; return c;
 }
 function fpKit(g, V) {   // postura de este fotograma
   const o = g.o, Q = fpQ(o), D = FP[g.c.id], F = Q ? fpEstado(Q, V) : o.al ? o.al._fp || fpAliado(o.al) : { s: -9, mu: 0, q: 0, gap: 0.6, fc: 0.6, n: 0 }; return D.pose(o, Q, V, F, g.t);
@@ -45,7 +45,7 @@ function fpRegistra(id, D) {
   FP[id] = D; const V0 = HEROES[id]; HEROES[id] = { sinBola: true, sinVo: true, head: V0.head, suit: V0.suit, line: V0.line, fist: V0.fist,
     cuerpo(g, V) {
       if (!fpHay(D.hoja)) { hcirc(0, 0, g.r, V0.suit, V0.line, 2); hcirc(0, 0, g.r * 0.7, V0.head, V0.line, 1.5); heyes(g.r, g.o); return; }
-      if (g.o.al) V = fpAliado(g.o.al).V; const K = fpKit(g, V); acDano(g.o, g.r); if (K.gira) ctx.rotate(K.gira); const h = g.o.hurtFlash > 0 ? fpTinte(D.hoja) : null, vie = AC_HOJA; if (h) AC_HOJA = h; fpPlano = !!g.o.sinSombra; try { D.pinta(g, V, K); } finally { AC_HOJA = vie; fpPlano = false; }
+      if (g.o.al) V = fpAliado(g.o.al).V; const K = fpKit(g, V); acDano(g.o, g.r); if (K.gira) ctx.rotate(K.gira); const h = g.o.hurtFlash > 0 ? fpTinte(D.hoja) : g.o.al && g.o.al.golemita ? fpTinte(D.hoja, 'rgba(24,52,46,.5)') : null, vie = AC_HOJA; if (h) AC_HOJA = h; fpPlano = !!g.o.sinSombra; try { D.pinta(g, V, K); } finally { AC_HOJA = vie; fpPlano = false; }
     },
     suelta(g) { if (fpHay(D.hoja) && D.arma) D.arma(g); } };
 }

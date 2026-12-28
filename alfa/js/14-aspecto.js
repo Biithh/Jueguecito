@@ -918,6 +918,7 @@ function siMide() {   // 0 = se ve de sobra; 1 = rodeado del todo
   if (SI.t === game.t) return SI.k; const dt = clamp(game.t - SI.t, 0, 0.1); SI.t = game.t; SI.on = 0; if (game.lobby || P.dead) return SI.k = 0;
   let n = 0; for (const e of enemies) if (!e.dead) { const d = Math.hypot(e.x - P.x, e.y - P.y) - e.r; if (d < 95) n += e.r > 30 ? 2 : 1; }
   SI.hum = SI.luz = 0; for (const E of efB) { const u = (game.t - E.t0) / 0.7; if (u >= 0 && u < 1 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 0.95) { SI.hum = 1; if (E.R > 130) SI.luz = Math.max(SI.luz, 0.92 * clamp((0.62 - u) / 0.3, 0, 1)); } } for (const E of efAs) { const t = game.t - E.t0; if (t >= 0 && t < 1.25 && Math.hypot(E.x - P.x, E.y - P.y) < E.R * 1.15) { SI.hum = 1; SI.luz = Math.max(SI.luz, 0.92 * clamp((1.25 - t) / 0.4, 0, 1)); } }   // luz: con un estallido grande encima, el propio héroe se repasa entero, no solo su filo
+  if (n >= 4) { SI.hum = 1; SI.luz = Math.max(SI.luz, 0.8 * clamp((n - 3) / 3, 0, 1)); }   // rodeado: el héroe se repasa por encima de sus propios destellos
   const q = Math.max(clamp((n - 2) / 4, 0, 1), SI.hum * 0.4);   // sin horda encima, el repaso tras una explosión es solo un filo: entero parecía una pegatina
   if (SI.luz && n < 3) return SI.k = Math.max(SI.k, 0.34); if (SI.luz) return SI.k = Math.max(SI.k, 0.8); return SI.k += (q - SI.k) * (1 - Math.exp(-dt * (q > SI.k ? 9 : 3)));
 }
