@@ -195,7 +195,7 @@ function updatePlayer(dt, prevT) {
   else if (P.autoAim) { const tg = autoTarget(); if (tg) { mouse.x = tg.x - cam.x; mouse.y = tg.y - cam.y; } else { mouse.x = mouse.rx; mouse.y = mouse.ry; } }
   P.angle = Math.atan2(mouse.y + cam.y - P.y, mouse.x + cam.x - P.x);
   P.aimX = mouse.x + cam.x; P.aimY = mouse.y + cam.y;
-  if (P.moving && !P.dash) {     // polvo al caminar
+  if (P.moving && !P.dash && P.c.id !== 'umbrarca') {     // polvo al caminar
     P.dustT = (P.dustT || 0) - dt;
     if (P.dustT <= 0) { P.dustT = 0.13; particles.push({ x: P.x + rand(-6, 6), y: P.y + P.r - 2, vx: -mx * 30 + rand(-15, 15), vy: rand(-20, -5), t: 0, life: 0.45, color: 'rgba(148,163,184,.5)', size: 7 }); }
   }

@@ -10,7 +10,8 @@ def jade(): return mat('jaderb', .16, noise=.12, nscale=4, ao=.4, coat=1, trans=
 def telar(): return mat('telarb', .85, noise=.14, nscale=6, bump=.35, bscale=50, ao=.7)
 def lana(): return mat('lanarb', .92, noise=.2, nscale=8, bump=.5, bscale=40, ao=.7)
 OR, OR2, JA, HI = '#e2a92e', '#f7d15a', '#2fbf8b', '#2b2d38'
-MO = ['#b98d4e', '#cfa565', '#9d743d', '#dcb87c']   # dorado ceniza
+MO = ['#8a5a2e', '#a87340', '#6f4522', '#c08c52']   # castaño: el oro queda para la diadema y los ribetes, y así no se funde con la arena
+def laca(): return mat('lacarb', .28, noise=.1, nscale=5, ao=.6, coat=.7)
 def pelo(x, y, z, a, b, c, cols, n, L=.26, r=.045, ang=math.pi, ab=.7, sube=.12, rot=0, arr=.12):   # mechones tumbados sobre una bola, siguiendo la dirección del pelo
     for _ in range(n):
         u, h = R(0, TAU), math.sqrt(R(arr, 1)); k = math.sqrt(1-h*h) if h < 1 else 0; k = R(0, 1)**.5; px, py, pz = math.cos(u)*k*a, math.sin(u)*k*b, math.sqrt(max(0, 1-k*k))*c; q = math.cos(rot), math.sin(rot); X, Y = x+px*q[0]-py*q[1], y+px*q[1]+py*q[0]
@@ -22,22 +23,22 @@ def diadema(x, y, z, a, b, w=.07, gema=True, rot=0):
     if gema: E(x+a, y, z+.04, .1, .13, .09, OR, oro()); E(x+a+.04, y, z+.08, .07, .09, .07, JA, jade())
 # ---- el guerrero mono
 def tronco():
-    bola(-.1, 0, .42, .5, .62, .36, MO, 30); E(-.02, 0, .52, .5, .64, .36, '#7d5a1c', oro())
+    bola(-.1, 0, .42, .5, .62, .36, MO, 30); E(-.02, 0, .52, .5, .64, .36, '#1c2136', laca())
     for i in range(-5, 6):   # cota ligera de escamas
         for j in range(-6, 7):
             x, y = -.02+i*.095, j*.1+(i % 2)*.05; k = (x+.02)**2/.25+y*y/.41
-            if k < .9: E(x, y, .52+.36*math.sqrt(1-k), .075, .06, .03, pick([OR, '#c98f22', OR2], .06), oro(), n=8)
+            if k < .9: E(x, y, .52+.36*math.sqrt(1-k), .075, .06, .03, pick(['#2b3556', '#354168', '#222a47'], .06), laca(), n=8)
     for d in (-1, 1):
-        bola(-.1, d*.86, .56, .4, .34, .34, MO, 46, .24); E(-.08, d*.78, .74, .34, .27, .2, OR, oro(), rot=d*.2); E(-.08, d*.8, .86, .2, .16, .12, '#8b2f22', telar(), rot=d*.2); E(-.08, d*.8, .96, .09, .09, .06, JA, jade())
-        T([(-.5, d*.55, .7), (-.1, d*.42, .93), (.36, d*.5, .72)], .06, '#a5332a', telar())   # correas
+        bola(-.1, d*.86, .56, .4, .34, .34, MO, 46, .24); E(-.08, d*.78, .72, .37, .3, .18, OR, oro(), rot=d*.2); E(-.08, d*.78, .77, .32, .25, .2, '#a8241c', laca(), rot=d*.2); E(-.08, d*.78, .97, .11, .11, .05, OR2, oro()); E(-.08, d*.78, 1.0, .08, .08, .06, JA, jade())
+        T([(-.5, d*.55, .7), (-.1, d*.42, .93), (.36, d*.5, .72)], .07, '#d23a2a', telar()); T([(.3, d*.5, .74), (.44, d*.2, .8), (.46, 0, .82)], .05, OR2, oro())   # correas y ribete del peto
     T([(-.52, -.2, .74), (-.3, 0, .9), (-.52, .2, .74)], .07, '#c9402f', telar()); pelo(-.3, 0, .62, .4, .5, .3, MO, 24, .3)
 def cabeza():
     for d in (-1, 1): E(.02, d*.62, .74, .16, .18, .1, '#e8bd95', piel(), rot=d*.5); E(.03, d*.64, .8, .09, .1, .06, '#c98a6a', piel(), rot=d*.5)   # orejas
     bola(-.24, 0, .8, .52, .56, .44, MO, 100, .27); bola(-.26, 0, .96, .34, .4, .3, MO, 40, .25, sube=.14)
-    E(.24, 0, .86, .44, .46, .4, '#f4d6b2', piel()); E(.6, 0, .78, .24, .27, .24, '#fbe9d0', piel())   # cara clara y hocico
-    E(.33, 0, 1.13, .2, .11, .14, '#c23a26', piel()); T([(.36, 0, 1.2), (.56, 0, 1.06), (.7, 0, .97)], .075, '#c23a26', piel(), r1=.03)   # marca roja de la ópera china: un corazón entre los ojos
+    E(.26, 0, .87, .47, .5, .4, '#ffe6c8', piel()); E(.62, 0, .78, .26, .29, .24, '#fff3e0', piel())   # cara clara y hocico
+    E(.35, 0, 1.19, .24, .14, .14, '#c8301f', piel()); T([(.38, 0, 1.28), (.6, 0, 1.12), (.76, 0, .98)], .085, '#c23a26', piel(), r1=.03)   # marca roja de la ópera china: un corazón entre los ojos
     for d in (-1, 1):
-        E(.38, d*.21, 1.11, .2, .16, .13, '#c23a26', piel(), rot=d*.35); E(.42, d*.205, 1.2, .15, .115, .08, '#fffdf4', glow(.9), rot=-d*.3); E(.46, d*.195, 1.255, .09, .08, .045, '#ff9a1e', glow(1.6)); E(.49, d*.185, 1.29, .036, .04, .03, '#140a04', gloss())
+        E(.4, d*.23, 1.14, .25, .2, .14, '#c8301f', piel(), rot=d*.35); E(.42, d*.205, 1.2, .15, .115, .08, '#fffdf4', glow(.9), rot=-d*.3); E(.46, d*.195, 1.255, .09, .08, .045, '#ff9a1e', glow(1.6)); E(.49, d*.185, 1.29, .036, .04, .03, '#140a04', gloss())
         T([(.2, d*.38, 1.15), (.32, d*.27, 1.28), (.47, d*.08, 1.26)], .06, '#4a2a12', lana(), r1=.03); E(.8, d*.06, .94, .035, .03, .02, '#5a3422', piel())
         for i in range(9): a = d*(.75+i*.16); T([(.16+.1*math.cos(a), d*.38, .86), (.12+.3*math.cos(a)*1, d*.52+.05*math.sin(a), .8), (.0-.1*i*.4, d*(.66+.02*i), .7)], .06, pick(MO[1:], .05), lana(), r1=.01, n=7)   # patillas
     T([(.66, -.2, .92), (.82, 0, .84), (.68, .22, .95)], .028, '#6a2a1e', piel()); T([(-.3, -.5, 1.04), (-.04, -.43, 1.2), (.13, -.2, 1.3), (.17, 0, 1.33), (.13, .2, 1.3), (-.04, .43, 1.2), (-.3, .5, 1.04)], .075, OR2, oro()); E(.18, 0, 1.38, .11, .14, .09, OR, oro()); E(.19, 0, 1.45, .07, .09, .06, JA, jade())

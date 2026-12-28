@@ -1943,6 +1943,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
   } else if (z.type === 'evoz' && z.fx === 'shroom') {   // seta del Jardinero: la dibuja 63-jardinero.js
   } else if (z.type === 'evoz' && z.fx === 'amp') { drawAmpZone(z, cx, cy);
   } else if (z.type === 'evoz' && z.fx && SKZ[z.fx]) { SKZ[z.fx](z, x, y, fade);   // zonas propias de las skins (108-skins.js)
+  } else if (z.type === 'evoz' && (z.fx === 'umesp' || z.fx === 'rbdob')) {   // espectros y dobles: los pinta acAire (164-umbrarca.js)
   } else if (z.type === 'evoz' && z.fx === 'dmbanana') { dmBanana(z, x, y, fade);   // piel de plátano del Mono (107-mono.js)
   } else if (z.type === 'evoz') {
     if (!efZona(ctx, z, x, y, fade)) efAura(ctx, x, y, z.r, z.col, Math.min(1, z.t * 4) * fade, z.t, z.x * 0.01);

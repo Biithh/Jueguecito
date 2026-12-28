@@ -947,7 +947,7 @@ function drawAvatar(c, x, y, a, o) {
     const t = o.t || 0; { const V = vdPose(o); o.scale *= 1 + 0.018 * (1 - V.m) * Math.sin(t * 2.6); } y -= alto;
     const R = c.r * o.scale;   // halo oscuro: separa al personaje del suelo
     if (!(HF && HF.cuerpo)) { ctx.fillStyle = 'rgba(0,0,0,.38)'; ctx.beginPath(); ctx.arc(x, y, R + 2.6, 0, TAU); ctx.fill(); }
-    if (o.moving && o.pl && alto < 4 && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
+    if (o.moving && o.pl && alto < 4 && c.id !== 'umbrarca' && OPT.fx !== 'bajo' && Math.random() < 0.18 && particles.length < 500) particles.push({ x: o.pl.x - Math.cos(a) * c.r + rand(-5, 5), y: o.pl.y - Math.sin(a) * c.r + c.r * 0.5, vx: rand(-20, 20), vy: rand(-25, -5), t: 0, life: 0.4, color: 'rgba(214,211,209,.5)', size: rand(3, 5) });
   }
   if (HF && HF.bajo) { ctx.save(); ctx.translate(x, y); ctx.scale(o.scale || 1, o.scale || 1); HF.bajo(c.r, a, o, alto); ctx.restore(); }   // lo que asoma fuera del recuadro que se esculpe (el bastón del Rey)
   if (!(HF && HF.sinVo) && !(o.pl && o.pl.megaMech > 0) && !(o.big && !big) && voFicha(x, y, c.r * (o.scale || 1), () => drawAvatarRaw(c, x, y, a, o))) return;   // figura con volumen (151-volumen.js)

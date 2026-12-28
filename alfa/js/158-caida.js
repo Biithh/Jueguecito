@@ -36,13 +36,14 @@ function caeCuerpo(Q, cx, cy, t) {
     const ua = clamp((t - CAE_VUELO) / 0.72, 0, 1), ea = easeOut(ua), la = a0 + Math.PI + 1.02, da = r * 2.7 * ea, alto = Math.sin(Math.PI * ua), bo = ua >= 1 ? Math.max(0, Math.sin(Math.min(1, (t - CAE_VUELO - 0.72) / 0.18) * Math.PI)) * 0.08 : 0, X = Q.x - cx + Math.cos(la) * da, Y = Q.y - cy + Math.sin(la) * da, ga = a0 + ea * (TAU * 1.5 + 0.9), za = (1 + 0.4 * alto + bo) * 320 / 2.2, sm = r * 1.5; ctx.save();
     ctx.globalAlpha = 0.34 - 0.16 * alto; ctx.translate(X + 2, Y + 4 + 22 * alto); ctx.rotate(ga); ctx.drawImage(cdSoft('4,4,14'), r * 0.75 - sm, -sm * 0.5 + r * 0.3, sm * 2, sm); ctx.restore(); ctx.save(); ctx.globalAlpha = 1; ctx.translate(X, Y); ctx.rotate(ga); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(h.w, -za / 2, -za / 2, za, za); ctx.restore();
   }
-  ctx.globalAlpha = 1; ctx.translate(x, y); ctx.rotate(a0 + e * (TAU + 0.55)); ctx.scale(1, 1 - 0.1 * tend); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(h.c, -z / 2, -z / 2, z, z);
+  const fun = Q.c.id === 'umbrarca' && !Q.c.skin ? acSuave(t, CAE_SUELO, CAE_SUELO + 1.1) : 0; if (fun > 0) { const q = r * (0.8 + 2.1 * fun); ctx.save(); ctx.globalAlpha = 0.85 * Math.min(1, fun * 4); ctx.translate(x, y); ctx.rotate(a0); ctx.drawImage(umMancha(), -q, -q * 0.86, q * 2, q * 1.72); ctx.restore(); }   // la sombra no se queda como un muñeco: se escurre en el suelo
+  ctx.globalAlpha = 1 - 0.72 * fun; ctx.translate(x, y); ctx.rotate(a0 + e * (TAU + 0.55)); if (fun) ctx.scale(1 + 0.22 * fun, 1 - 0.3 * fun); ctx.scale(1, 1 - 0.1 * tend); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(h.c, -z / 2, -z / 2, z, z);
   const luz = t < CAE_VUELO ? 1 : Math.max(0, 1 - (t - CAE_VUELO) / 0.14); if (luz > 0) { ctx.globalAlpha = luz * 0.9; ctx.drawImage(h.b, -z / 2, -z / 2, z, z); }
   ctx.restore();
   if (t > CAE_SUELO + 0.1) {   // se le escapa la energía de su color y le dan vueltas las estrellas
     const k = clamp((t - CAE_SUELO - 0.1) / 0.5, 0, 1), s = cdSoft(efRGB(Q.c.color)), w = cdSoft('255,250,235'); ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < (OPT.fx === 'bajo' ? 5 : 11); i++) { const v = (t * (0.28 + 0.16 * srnd(i, 31)) + srnd(i, 32)) % 1, X = x + (srnd(i, 33) - 0.5) * r * 2.2 + Math.sin(t * 1.7 + i * 2) * 5, Y = y - v * 64, m = (2.2 + 2.6 * srnd(i, 34)) * (1 - v * 0.6); ctx.globalAlpha = k * Math.sin(Math.PI * v) * 0.85; ctx.drawImage(s, X - m * 2, Y - m * 2, m * 4, m * 4); ctx.drawImage(w, X - m * 0.7, Y - m * 0.7, m * 1.4, m * 1.4); }
-    ctx.restore(); ctx.save(); ctx.globalAlpha = k; efAturde(ctx, x, y - r * 1.15); ctx.restore();
+    ctx.restore(); ctx.save(); ctx.globalAlpha = k; if (Q.c.id !== 'umbrarca') efAturde(ctx, x, y - r * 1.15); ctx.restore();
   }
 }
 function caeVuelta(Q, cx, cy) {   // al volver, la energía de su color se le junta de golpe y estalla en haces
