@@ -1,0 +1,7 @@
+// Cómo cae cada personaje: node pruebas/cae.js --id escopetera,mago --salida x.png
+const { abre, partida, arg } = require('./base');
+(async () => { const e = await abre({ dpr: 1 }), p = e.p, ids = String(arg('id', 'escopetera')).split(','), T = [0.1, 0.3, 0.55, 0.9, 1.6], F = [];
+  for (const id of ids) { await partida(p, id, 'bosque', { semilla: 5 }); await p.evaluate(() => { me.hp = me.maxHp; for (let i = 0; i < 110; i++) { __asedio.tick(1 / 60); if (i % 10 === 0) render(); } }); await p.waitForTimeout(700);
+    F.push(await p.evaluate(T => { const o = document.createElement('canvas'), W = 300; o.width = W * T.length; o.height = W; const g = o.getContext('2d'), cv = document.querySelector('canvas'); let h = 0; me.hurtCd = 0; me.hp = 1; hurt(9999); T.forEach((t, i) => { while (h < t) { __asedio.tick(1 / 60); h += 1 / 60; render(); } const k = cv.width / VW; g.drawImage(cv, cv.width / 2 - 120 * k, cv.height / 2 - 120 * k, 240 * k, 240 * k, i * W, 0, W, W); }); return o.toDataURL(); }, T)); }
+  const u = await p.evaluate(async F => { const I = await Promise.all(F.map(async f => { const i = new Image(); i.src = f; await i.decode(); return i; })), o = document.createElement('canvas'); o.width = I[0].width; o.height = I[0].height * I.length; I.forEach((i, k) => o.getContext('2d').drawImage(i, 0, k * i.height)); return o.toDataURL('image/png'); }, F);
+  require('fs').writeFileSync(arg('salida', 'cae.png'), Buffer.from(u.split(',')[1], 'base64')); console.log(e.errores); await e.cierra(); process.exit(); })();

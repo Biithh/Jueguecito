@@ -4,7 +4,7 @@
 // [habilidad (clic derecho), ulti (Q), 2ª habilidad (C)]. null = sin gesto (lo hace con su arma o ya tiene su propia animación).
 // Con '!' el gesto es solo visual (la habilidad ya tiene su propia preparación); sin '!', el efecto sale en el momento del golpe.
 const ANIMS = {
-  recluta: ['plant', null, 'throw'], escopetera: [null, null, null], mago: ['cast', 'call', 'cast'], kaiju: [null, 'power', 'spin'], rockera: ['notes', 'notes', 'plant'],
+  recluta: ['plant', null, 'throw'], escopetera: [null, 'racion', 'culata'], mago: ['toca', 'mete', 'lanzaf'], kaiju: [null, 'power', 'spin'], rockera: ['notes', 'notes', 'plant'],
   mono: [null, 'throw', 'throw'], sombra: [null, 'power', 'throw'], tinta: [null, null, null], centella: [null, 'spin', null], caballerito: ['castp', 'spin', 'stomp'],
   espina: ['throw', null, null], chef: ['slam', 'plant', 'throw'], forjadora: [null, 'force', 'force'], titan: [null, null, 'punch'], jardinero: ['notes', 'notes', 'throw'],
   cazador: [null, 'roar', 'throw'], acechador: ['vanish', 'roar', 'lunge'], guerrero: [null, null, 'vanish'], prodigio: ['punch', null, 'punch'], boxeador: ['punch', 'power', 'punch'],
@@ -31,7 +31,7 @@ const ANIMS = {
 };
 // duración del gesto y segundo exacto del golpe
 const KIND = { castp: [0.55, 0.22], clap: [0.85, 0.5], slam: [0.85, 0.45], stomp: [0.7, 0.36], punch: [0.45, 0.12], throw: [0.45, 0.2], slash: [0.4, 0.14], force: [0.6, 0.2], cast: [0.7, 0.3], call: [0.8, 0.4],
-  charge: [0.8, 0.6], roar: [0.75, 0.15], power: [1.0, 0.32], snap: [0.95, 0.57], spin: [0.55, 0], vanish: [0.5, 0.15], buff: [0.6, 0.12], plant: [0.5, 0.25], notes: [0.8, 0], lunge: [0.4, 0], summon: [0.85, 0.35], eclip: [1.05, 0.52], orden: [0.5, 0.16], clava: [1.0, 0.5], sopla: [0.55, 0.3] };
+  charge: [0.8, 0.6], roar: [0.75, 0.15], power: [1.0, 0.32], snap: [0.95, 0.57], spin: [0.55, 0], vanish: [0.5, 0.15], buff: [0.6, 0.12], plant: [0.5, 0.25], notes: [0.8, 0], lunge: [0.4, 0], summon: [0.85, 0.35], eclip: [1.05, 0.52], orden: [0.5, 0.16], culata: [0.62, 0], racion: [0.75, 0], toca: [0.7, 0.3], lanzaf: [0.7, 0.3], mete: [0.8, 0.4], clava: [1.0, 0.5], sopla: [0.55, 0.3] };
 const SLAM_W = { paladin: 'hammer', chef: 'pan', cole: 'fist', perrito: 'fist' };
 const HAND_OV = { kaiju: '#475569', topo: '#e8a79a', come: '#f97316', esponja: '#fde047', thanos: '#d4a017', forjadora: '#111827', giro: '#e8b88a', verdugo: '#4d7c0f', escarcha: '#e0f2fe', espartano: '#dcd3cb', ritmo: '#8d5524', lobo: '#465162', motosierra: '#f8fafc', remolino: '#ffffff', triplet: '#c08140', cazador: '#4d4a30' };   // la mano del guantelete
 // arranca el gesto y devuelve los segundos que faltan para el golpe (0 = el efecto va ya)
@@ -150,6 +150,7 @@ function drawAnimFx(Q, x, y, layer) {
   ctx.save();
   if (layer === 'under') {
     switch (A.k) {
+      case 'toca': case 'lanzaf': case 'mete': runeCircle(x, y + 4, r * (A.k === 'mete' ? 2.3 : 1.8) * easeOut(Math.min(1, p * 3)), A.k === 'toca' ? col : '#fb923c', t * 2, Math.sin(p * Math.PI)); break;   // Mago (169-piezas.js)
       case 'cast': case 'summon': if (AN_MAGO.has(c.id)) runeCircle(x, y + 4, r * (A.k === 'summon' ? 2.6 : 1.9) * easeOut(Math.min(1, p * 3)), c.id === 'hechicero' ? '#fb923c' : col, t * 2, Math.sin(p * Math.PI)); else if (c.id !== 'shinobi') { const k = Math.sin(p * Math.PI), R = r * (4.4 - 2.6 * easeOut(p)); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 * k; ctx.drawImage(cdSoft(efRGB(col)), x - r * 3, y - r * 3, r * 6, r * 6); ctx.globalCompositeOperation = 'source-over'; efOnda(ctx, x, y + 4, R, 0.2 + p * 0.45, col, k * 0.75, true, c.id); ctx.globalAlpha = 1; } break;   // quien no es mago no dibuja runas: su poder se recoge hacia él
       case 'power': if (hit) { dustRing(x, y, r * (1.2 + post * 2.4), (1 - post) * 0.8); efOnda(ctx, x, y, r * (1.2 + easeOut(post) * 4), post * 0.95, col, (1 - post) * 0.95, true, c.id); ctx.globalAlpha = 1; } break;
       case 'stomp': case 'slam': if (hit) { const fx = A.k === 'slam' ? x + Math.cos(a) * r * 2.6 : x, fy = A.k === 'slam' ? y + Math.sin(a) * r * 2.6 : y + 6;

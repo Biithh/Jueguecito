@@ -106,9 +106,9 @@ function shootGun() {
   }
   stats.shots++;
   P.recoil = 1;
-  if (c.bstyle === 'tracer' || dragon) for (let i = 0; i < 3; i++) {
+  const sd = salidaDe(P); if (c.bstyle === 'tracer' || dragon) for (let i = 0; i < 3; i++) {   // chispas en la boca del arma que se ve
     const a = P.angle + rand(-0.4, 0.4), s = rand(80, 220);
-    particles.push({ x: gx, y: gy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: 0.12, color: dragon ? '#f97316' : '#fff7c2', size: 3 });
+    particles.push({ x: sd ? sd.x : gx, y: sd ? sd.y : gy, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, life: 0.12, color: dragon ? '#f97316' : '#fff7c2', size: 3 });
   }
   sfx(c.sound); if (c.id === 'visor') vsShotFx(P); if (c.id === 'angel') agMuzzle(); if (c.id === 'ingeniero') enMuzzle(); if (c.id === 'mecamaru') mmMuzzle(); if (c.id === 'bola') wbMuzzle();
   if (!infinite && P.ammo <= 0) startReload();

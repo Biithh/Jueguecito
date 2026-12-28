@@ -866,7 +866,7 @@ function drawHero(c, x, y, a, o) {
   const H = HEROES[c.hero || c.id], r = c.r, hurt = o.hurtFlash > 0;
   FN_ANG = a; const g = { c, r, a, t: o.t || 0, rc: o.recoil || 0, o, swing: o.swing || 1 };
   const V = vdPose(o), stp = V.S ? vdOnda(V) : Math.sin(V.ph), breath = Math.sin(g.t * 2.6) * (1 - V.m);   // postura del cuerpo (131-vida.js)
-  g.V = V; if (H.cuerpo) { const al = ctx.globalAlpha; if (o.blink) ctx.globalAlpha = al * 0.55; ctx.save(); ctx.translate(x, y); ctx.rotate(a); if (o.tend !== 2) H.cuerpo(g, V); ctx.restore(); ctx.globalAlpha = al; return; }   // fichas por piezas que se dibujan enteras (164 y 165)
+  g.V = V; if (H.cuerpo) { const al = ctx.globalAlpha; if (o.blink) ctx.globalAlpha = al * 0.55; ctx.save(); ctx.translate(x, y); ctx.rotate(a); if (o.tend !== 2) H.cuerpo(g, V); else if (H.suelta) H.suelta(g); ctx.restore(); ctx.globalAlpha = al; return; }   // fichas por piezas que se dibujan enteras (164 y 165)
   y -= Math.abs(stp) * 1.7 * V.m * (V.S && (V.S.hop || !V.pie) ? 0 : 1 - V.h);   // pequeño rebote en cada paso
   if (o.tend === 2) { ctx.save(); ctx.translate(x, y); ctx.rotate(a); HAND_BUSY = 2; if (c.kind === 'strum') drawGuitar(0, 0, 0, 0); else if (H.weapon) H.weapon(g); HAND_BUSY = 0; ctx.restore(); return; }   // solo el arma, la que se le escapa al caer (158-caida.js)
   const a0 = ctx.globalAlpha, fade = o.blink ? 0.55 : 1;
@@ -2422,7 +2422,7 @@ function render() {
   jdCuerpo(cx, cy);   // el jefe que acaba de caer
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));
-  for (const b of bullets) asP(b.o || P, () => { const l = balaLado(b), v = l ? Math.hypot(b.vx, b.vy) || 1 : 1; drawBullet(b, cx + b.vy / v * l, cy + balaAlto(b) - b.vx / v * l); });
+  for (const b of bullets) asP(b.o || P, () => { const f = balaDesde(b); if (f) { const X = b.x - cx + f[0], Y = b.y - cy - balaAlto(b) + f[1]; ctx.save(); ctx.translate(X, Y); ctx.scale(f[2], f[2]); ctx.translate(-X, -Y); drawBullet(b, cx - f[0], cy + balaAlto(b) - f[1]); ctx.restore(); return; } const l = balaLado(b), v = l ? Math.hypot(b.vx, b.vy) || 1 : 1; drawBullet(b, cx + b.vy / v * l, cy + balaAlto(b) - b.vx / v * l); });
   for (const b of ebullets) {
     const x = b.x - cx, y = b.y - cy;
     if (x < -20 || y < -20 || x > VW + 20 || y > VH + 20) continue;
@@ -2465,7 +2465,7 @@ function render() {
 
     efVidaAliado(ctx, x, ry, 42, al.hp / al.maxHp, al.imp ? '#ef4444' : al.nieve ? '#4fb4ee' : '#a95cff', al.imp || !al.badeline && allies.filter(o => o.c && al.c && o.c.name === al.c.name && !o.badeline).length > 1 ? '' : `${al.badeline ? 'Badeline' : al.hallu ? 'Alucinación' : al.nieve ? 'Muñeco de nieve' : al.golemita ? 'Golemita' : al.c.name} · ${Math.ceil(al.t)} s`);
   }
-  acAire(cx, cy);   // espectros del Maestro y dobles del Rey (164-umbrarca.js)
+  acAire(cx, cy); fpAire(cx, cy);   // espectros del Maestro y dobles del Rey (164-umbrarca.js)
   for (const Q of drawOrder()) asP(Q, () => drawPlayerOver(cx, cy));
   if (curBiome === 'base') cdAir(cx, cy);   // copas de los árboles de la ciudadela (134-ciudadela.js)
   drawHazards(cx, cy, true);

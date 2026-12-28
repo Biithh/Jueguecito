@@ -66,7 +66,7 @@ function vdBody(Q, V) {
   return R;
 }
 // Quien ataca con las manos desnudas adelanta la palma en cada tiro, una y luego la otra; y los tiros nacen de la mano, del cañón o de la punta del bastón (solo dibujo)
-const VD_MANO = new Set('armadura claude chatgpt grok gemini copilot perplexity metaai psiquico embaucador hechicero infinito glacial reyhielo zane bakugo piccolo saltarin gambito mrbeast balatro escarcha aang guerrero vegeta prodigio shinobi mono conejo caos huesos jardinero aracnido madeline gunter sombra tahur lich mago'.split(' '));
+const VD_MANO = new Set('armadura claude chatgpt grok gemini copilot perplexity metaai psiquico embaucador hechicero infinito glacial reyhielo zane bakugo piccolo saltarin gambito mrbeast balatro escarcha aang guerrero vegeta prodigio shinobi mono conejo caos huesos jardinero aracnido madeline gunter sombra tahur lich'.split(' '));
 const VD_CANON = { angel: -0.85, doraemon: 0.9 };   // arma en una sola mano: a qué lado sale el tiro
 function vdLado(Q) { const c = Q && Q.c; if (!c || !(VD_CANON[c.id] || VD_MANO.has(c.id))) return 0; const V = Q._vd ? vdTick(Q) : null; const k = VD_CANON[c.id] !== undefined ? VD_CANON[c.id] : V && VD_MANO.has(c.id) ? 0.5 * (V.tm || 1) : 0; return k * (c.r || 16) * VIS_SCALE; }
 function balaLado(b) {   // la bala sale de la mano y enseguida se mete en su línea

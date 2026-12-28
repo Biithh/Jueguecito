@@ -403,10 +403,11 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
    }
  }
  const SOLO=new Set(['umbrarca','reybestias']);   // todos sus efectos son propios (164 y 165)
+ const PROPIA_C=new Set(['escopetera','mago']);   // su C ya enseña lo que lanza y de dónde sale (169-piezas.js): las llamas genéricas parecían otro disparo que nacía del cuerpo
  const PROPIA=new Set(['lobo','cibernetico','psiquico','come']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
  function cast(q,s){
    if(s===2&&q?.c&&!q.dead)ftClaro(q);   // las copas de los árboles se apartan de la definitiva
-   if(!q?.c||q.dead||SOLO.has(q.c.id)||s===0&&PROPIA.has(q.c.id)&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
+   if(!q?.c||q.dead||SOLO.has(q.c.id)||(s===0&&PROPIA.has(q.c.id)||s===1&&PROPIA_C.has(q.c.id))&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';
    const p=palette(q,s); if(s===1)q._fcC=game.t;
@@ -1484,7 +1485,7 @@ nyan >1h153282946457z =1a164281956437z !1h2132768818z/335375/4546 @5m14439285663
      const [c,h]=e.p,o=sat((1-f)*1.75),r=e.r;
      at(e.x,e.y,0);
      if(e.s===3){
-       ctx.save();ctx.rotate(e.a);if(e._l===undefined)e._l=vdLado(e.q);ctx.translate(24,e._l);
+       ctx.save();ctx.rotate(e.a);if(e._l===undefined){e._l=vdLado(e.q);e._x=24;const s=salidaDe(e.q);if(s){const dx=s.x-e.x,dy=s.y-e.y;e._x=dx*Math.cos(e.a)+dy*Math.sin(e.a);e._l=dy*Math.cos(e.a)-dx*Math.sin(e.a);e._p=!!FP[e.id].aire}}if(e._p){ctx.restore();ctx.restore();continue}ctx.translate(e._x,e._l);
        const tiro=boca.has(e.id)?boca.get(e.id):(boca.set(e.id,(CHARS.find(q=>q.id===e.id)||{}).kind!=='melee'),boca.get(e.id)),hoja=artGet('fx-boca');
        if(!hoja)star(0,0,r*(1-f)*.56,c,.58*o,e.salt);else if(tiro)efBoca(ctx,-3,0,0,c,Math.min(1,f*1.25),60);   // fogonazo con cuerpo; los de cuerpo a cuerpo ya llevan su tajo
        sparks(44,f,c,h,.6*o,few?2:4,e.salt,1.9);ctx.restore()
