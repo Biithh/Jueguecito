@@ -2001,7 +2001,7 @@ const sa = Math.min(1, z.t / 0.28), bx = x + 36 * sa, by = y + 22 * sa, bo = 2 +
   } else if (z.type === 'tnt') {
     const h = 16, fl = Math.floor(z.t * (z.t > z.life - 0.6 ? 14 : 5)) % 2;
     ctx.translate(x, y);
-    if (efEnser(ctx, 'tnt', 0, 0, 54)) { if (fl) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8; ctx.drawImage(cdSoft('255,120,90'), -34, -34, 68, 68); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } } else {
+    if (rzCaja(ctx, z, 0, 0)) {} else if (efEnser(ctx, 'tnt', 0, 0, 54)) { if (fl) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8; ctx.drawImage(cdSoft('255,120,90'), -34, -34, 68, 68); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; } } else {
     ctx.fillStyle = fl ? '#fecaca' : '#dc2626'; ctx.fillRect(-h, -h, h * 2, h * 2);
     ctx.fillStyle = '#f8fafc'; ctx.fillRect(-h, -5, h * 2, 10);
     ctx.fillStyle = '#111'; ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('TNT', 0, 0.5);

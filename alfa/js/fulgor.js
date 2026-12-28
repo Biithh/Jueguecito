@@ -404,7 +404,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  }
  const SOLO=new Set(['umbrarca','reybestias']);   // todos sus efectos son propios (164 y 165)
  const PROPIA_C=new Set(['escopetera','mago','medico']);   // su C ya enseña lo que lanza y de dónde sale (169-piezas.js): las llamas genéricas parecían otro disparo que nacía del cuerpo
- const PROPIA=new Set(['lobo','cibernetico','psiquico','come','rockera','medico','escopetera','chef']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
+ const PROPIA=new Set(['lobo','cibernetico','psiquico','come','rockera','medico','escopetera','chef','garras','thanos','remolino','embaucador']);   // su primera habilidad ya tiene escena propia (162-alardes.js): el motivo genérico la ensuciaba
  const id2=q=>q.c.id==='mago'||q.c.id==='medico';   // su sello se abre donde cae el meteorito (efSelloCae), no a sus pies
  function cast(q,s){
    if(s===2&&q?.c&&!q.dead)ftClaro(q);   // las copas de los árboles se apartan de la definitiva

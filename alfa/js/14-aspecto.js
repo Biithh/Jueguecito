@@ -1966,6 +1966,7 @@ function drawBullet(b, cx, cy) {
     case 'gem': if (P && P.c.id === 'omni') { efDiamante(ctx, b, x, y, a); break; } drawMlGem(b, x, y, a); break;   // cristal de Madeline (86-madeline.js)
     case 'laser': {
       if (P && (P.c.id === 'armadura' && b.r > 12 || P.c.id === 'visor' && b.r === 8)) break;   // el Unirrayo ya se dibuja entero, del pecho a la punta
+      if (P && P.c.id === 'thanos' && b.r === 8) { rzHaz(ctx, b, x, y, a); break; }
       if (P && P.c.id === 'omni') { drawOmLaser(b, x, y, a, b.r > 6); break; }   // Circuito y Alien X (89-omni.js)
       if (efDardo(ctx, b, x, y, a, b.r > 6 ? 74 : 40, Math.max(5, b.r * 1.5), b.color || '#ef4444')) break;
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';

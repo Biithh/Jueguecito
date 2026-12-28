@@ -376,7 +376,7 @@ function updateCharExtras(dt) {
     if (P.ultimate > 0) { P.ultimate -= dt; if (P.alienX) alienXTick(dt); if (P.ultimate <= 0) { P.alienX = 0; addText(P.x, P.y - 50, 'Fin de Alien X', '#e2e8f0', 14, true, 1); } }
     if (P.alien >= 0 && ALIENS[P.alien].id === 'llama' && Math.random() < 0.3) particles.push({ x: P.x + rand(-10, 10), y: P.y + rand(-10, 10), vx: 0, vy: -50, t: 0, life: 0.4, color: '#f97316', size: 3 });
   }
-  if (P.c.id === 'garras') { P.hp = Math.min(P.maxHp, P.hp + (P.berserkW > 0 ? 18 : 6) * dt); if (P.berserkW > 0) { P.berserkW -= dt; if (Math.random() < 0.4) particles.push({ x: P.x + rand(-12, 12), y: P.y + rand(-12, 12), vx: 0, vy: -50, t: 0, life: 0.35, color: '#ef4444', size: 3 }); } }
+  if (P.c.id === 'garras') { rzRush(P); P.hp = Math.min(P.maxHp, P.hp + (P.berserkW > 0 ? 18 : 6) * dt); if (P.berserkW > 0) { P.berserkW -= dt; if (Math.random() < 0.4) particles.push({ x: P.x + rand(-12, 12), y: P.y + rand(-12, 12), vx: 0, vy: -50, t: 0, life: 0.35, color: '#ef4444', size: 3 }); } }
   if (P.c.id === 'rayo') {   // arrolla a los que toca y deja fuego
     const fast = P.champ > 0 || (P.rush && P.rush.fire) || P.alwaysFire;
     if (P.champ > 0) P.champ -= dt;
@@ -565,7 +565,7 @@ function updateCharExtras(dt) {
   } else if (id === 'mancha') {
     const max = P.paintMax || 100, was = P.submerged;
     P.submerged = P.diveHold && !P.dash && onPaint(P);
-    if (P.submerged !== was) { burst(P.x, P.y, P.c.color, 12, 160, 4); sfx('paint'); }
+    if (P.submerged !== was) { rzChof(P, P.submerged); sfx('paint'); }
     if (P.submerged) {
       P.paint = Math.min(max, P.paint + 70 * dt * (max / 100));
       if (P.diveHeal && P.hp < P.maxHp) P.hp = Math.min(P.maxHp, P.hp + P.diveHeal * dt);

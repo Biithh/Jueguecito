@@ -257,6 +257,15 @@ Peces y enemigos rojos de Chihiro, «¡GRAAAH!» de Broly, «30!» de Meta AI y 
 - **Coste** (sin tarjeta gráfica, 40 enemigos): los efectos nuevos de la Escopetera, 9 ms de 92 por fotograma. Los demás, dentro del ruido de la medida.
 - **Sin comprobar**: móvil y tarjeta gráfica reales, y las dos pantallas en línea a ojo (solo por datos y errores).
 
+## Mapas y remates pendientes (28-12-2026, 2.ª tanda)
+Cierra la lista de fallos leves de `../PROGRESO.md` (apartado «Cierre»).
+- **Mapas**: Cristal, los tres cristales caídos son monolitos partidos de verdad (`mono`/`caido` en `arte/cristal.py`; adiós al «lápiz»); Colegio, fuego en una parrilla que asoma del hogar con tres llamas distintas, poción abombada con brillo y torre de ajedrez con la rotura a la vista; Estación, rótulo claro sobre banda azul; Fin del mundo, agujas de hierro negro con la punta al rojo (`hierro` en `147-epocas.js`); Tren, el pasajero del ajedrez se sienta en su butaca; Halloween, el árbol que nacía dentro de la casa morada está al lado.
+- **Mirado y dado por bueno**: números y fotomatón del Súper, puntas de las vetas de Cristal, coches de la época futura, huecos entre rocas (se entra y se sale: `recorre.js` y `choques.js` limpios).
+- **`arte/pega_trozo.py`**: pega en la foto solo lo que cambia de un trozo renderizado aparte, sin costura.
+- **`js/171-remates.js`** (`rz`): la caja de Crash vuela desde sus manos y cae a plomo; la roca de Cole, Hulk y Gólem golpea y se parte (la de Cole deja cráter); los discos de Tron deshacen en cubos lo que tocan; Lobezno abre seis surcos; Thanos sin gemas lanza una cuña de energía; Inkling salpica al entrar y salir de la pintura y, en seco, avisa «¡Pinta el suelo primero!». Lobezno, Thanos, Crash y Reigen ya no llevan el motivo genérico (`PROPIA`). Mismos daños.
+- **Fallo mío corregido**: `gpFrena` daba error al acabar un impulso sin carga con la Escopetera (lo encontró `choques.js`).
+- Visto en Nieve y Coliseo, en calidad baja y en la pantalla del invitado. El resto de habilidades de la lista de ideas (Reinhardt, Gigante de Hierro, Jake, Mario, Chainsaw Man, Capitán América, Mercy, Rey Hielo) se miraron y están bien.
+
 ## Limpieza de fallos leves (28-12-2026)
 Encargo del dueño: seguir de autónomo, con sus comprobaciones para el final.
 - **En línea, enemigo arrastrado** (Scorpion, Jake): el anfitrión avisa en `enemyDyn` (banderas 8192 y 16384) y el invitado lo ve viajar con la cadena; antes, un salto de 220 en un fotograma.

@@ -77,7 +77,7 @@ function zoCuenta(g, z, x, y) {   // la cuenta atrás de la caja de Crash: cifra
   g.font = '900 20px Segoe UI, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = c; g.fillText(n, 0, 1); g.restore();
 }
 function zoAire(cx, cy) {   // jirones de la niebla por encima de los enemigos: velan sin tapar
-  for (const z of zones) if (z.type === 'tnt' && z.count) { const x = z.x - cx, y = z.y - cy; if (x > -60 && y > -60 && x < VW + 60 && y < VH + 90) zoCuenta(ctx, z, x, y); } else if (z.type === 'shamak') { const x = z.x - cx, y = z.y - cy, R = z.r * (0.25 + 0.75 * zoEntra(z.t, 0.55)); if (x < -R || y < -R || x > VW + R || y > VH + R) continue; ctx.save(); zoNiebla(ctx, x, y, R, z.t * 1.5 + 40, 0.3 * Math.min(1, z.t * 3) * clamp((z.life - z.t) * 2, 0, 1), ['#241339', '#3a2360'], OPT.fx === 'bajo' ? 5 : 11, 0.42); ctx.restore(); }
+  for (const z of zones) if (z.type === 'tnt' && z.count && !(z.sx !== undefined && z.t < RZ_VUELO)) { const x = z.x - cx, y = z.y - cy; if (x > -60 && y > -60 && x < VW + 60 && y < VH + 90) zoCuenta(ctx, z, x, y); } else if (z.type === 'shamak') { const x = z.x - cx, y = z.y - cy, R = z.r * (0.25 + 0.75 * zoEntra(z.t, 0.55)); if (x < -R || y < -R || x > VW + R || y > VH + R) continue; ctx.save(); zoNiebla(ctx, x, y, R, z.t * 1.5 + 40, 0.3 * Math.min(1, z.t * 3) * clamp((z.life - z.t) * 2, 0, 1), ['#241339', '#3a2360'], OPT.fx === 'bajo' ? 5 : 11, 0.42); ctx.restore(); }
 }
 function zoTomate(g, z, x, y, fin) {   // tomatazo del público del Coliseo: llega girando desde la grada, revienta y deja pulpa, pepitas y piel
   const v = 0.42, sd = zoSd(z);
