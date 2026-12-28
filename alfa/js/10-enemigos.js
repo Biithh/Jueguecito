@@ -150,7 +150,7 @@ function kamikazeBoom(e) {
   killEnemy(e);
 }
 let agresor = null;   // quién pega ahora mismo cuando no pasa por curAttacker (jefes, estallidos, zonas): solo para contar quién te ha derribado
-function golpeDe() { const e = curAttacker || agresor; return e && e.type ? { k: e.type === 'jefe' ? 'jefe:' + (e.kind || 'guardian') : e.type } : null; }
+function golpeDe() { const e = curAttacker || agresor; return e && e.type ? { k: e.type === 'jefe' ? 'jefe:' + (e.kind || 'guardian') : e.type, a: Math.round(Math.atan2(e.y - P.y, e.x - P.x) * 100) / 100, d: Math.round(Math.hypot(e.x - P.x, e.y - P.y)), t: Math.round(game.t * 100) / 100 } : null; }
 function hurt(dmg) {
   P.golpe = golpeDe();
   if (game.lobby) { dmg = Math.min(dmg, Math.max(0, P.hp - 1)); P.lobbyHurtT = game.t; if (dmg <= 0) return; }
@@ -191,7 +191,7 @@ function hurt(dmg) {
   if (P.c.id === 'subaru' && P.hp - d * (rule('cristal') ? 2 : 1) <= 0 && (P.parryT > 0 || (P.autoRbd && !(P.rbdCd > 0)))) { returnByDeath(); return; }
   P.hurtWave = true;
   if (P.extraHp > 0) { const ab = Math.min(P.extraHp, d); P.extraHp -= ab; d -= ab; if (d <= 0) { P.hurtCd = Math.max(P.hurtCd || 0, 0.3); return; } }   // la salud adicional se gasta antes
-  P.hp -= d * (rule('cristal') ? 2 : 1);
+  P.hp -= d * (rule('cristal') ? 2 : 1); caHerida(d * (rule('cristal') ? 2 : 1));
   if (P.thorns) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 30) ** 2) damageEnemy(e, P.thorns * P.wDmg);   // espinas
   if (P.hp <= 0 && P.revive) { P.revive = false; P.reviveUsed = true; P.hp = Math.round(P.maxHp * 0.5); P.shield = Math.max(P.shield || 0, 2); banner('¡Segunda oportunidad!', 'Te levantas otra vez'); rings.push({ x: P.x, y: P.y, r: 0, max: 160, t: 0, life: 0.6, color: '#fde68a' }); }
   addEmo(d * 1.2);

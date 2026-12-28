@@ -10,7 +10,7 @@ const playerName = Q => Q.idx ? `Jugador ${Q.idx + 1}` : 'Anfitrión';
 const grOf = Q => net.peers.find(g => g.idx === Q.idx);
 const TYPES = Object.keys(ETYPES);
 let enemyIdSeq = 0, entSeq = 0;
-const PERSONAL_SFX = new Set(['ready', 'hurt', 'level', 'reload', 'gem', 'pickup']);   // sonidos que solo oye su dueño
+const PERSONAL_SFX = new Set(['ready', 'hurt', 'level', 'reload', 'gem', 'pickup', 'ui', 'uicartas', 'uielige', 'uiabre', 'uicierra']);   // sonidos que solo oye su dueño
 function netOn() { return net.role === 'host' ? net.peers.some(g => g.conn.open) : !!(net.conn && net.conn.open); }
 function netStatus(t) { const el = $('netStatus'); if (el) el.textContent = t; }
 // la conexión no admite mensajes de más de ~16 KB: los grandes se mandan en trozos y se juntan al llegar
@@ -447,9 +447,9 @@ function guestFx(l) { if (state !== 'netguest' || !game || game.waiting) return;
 // guarda los sonidos para el invitado
 function netRecordSfx(type, arg) {
   if (net.role !== 'host' || !netOn() || players.length < 2) return;
-  const now = performance.now();
-  if (net.sfxT[type] && now - net.sfxT[type] < 45) return;
-  net.sfxT[type] = now;
+  const now = performance.now(), k = type + '·' + (P ? P.idx : 0);   // la cuenta es de cada jugador: el disparo de uno no se come el aviso del otro
+  if (net.sfxT[k] && now - net.sfxT[k] < 45) return;
+  net.sfxT[k] = now;
   const ev = [type, arg === undefined ? null : arg, P ? P.idx : 0];
   for (const g of net.peers) { const q = g.sfx || (g.sfx = []); if (q.length < 60) q.push(ev); }
 }
@@ -603,7 +603,7 @@ function netApply(sn) {
   for (const q of sn.de) { if (decals.length > 220) decals.shift(); decals.push({ x: q[0], y: q[1], r: q[2], color: q[3], t: 0, rot: q[4] }); }
   for (const q of sn.mk) { q.o = ownerOf(q); if (q.tid) q.target = enemies.find(e => e._id === q.tid); markers.push(q); }
   for (const q of sn.gh) ghosts.push(Object.assign(q, { o: ownerOf(q) }));
-  for (const q of sn.sf) if (!(PERSONAL_SFX.has(q[0]) && q[2] !== me.idx)) sfx(q[0], q[1] === null ? undefined : q[1]);
+  for (const q of sn.sf) if (!(PERSONAL_SFX.has(q[0]) && q[2] !== me.idx)) { MX.de = q[2] !== me.idx ? q[2] + 1 : 0; const Q = MX.de && players.find(p => p.idx === q[2]); if (Q && Q.c) asP(Q, () => sfx(q[0], q[1] === null ? undefined : q[1])); else sfx(q[0], q[1] === null ? undefined : q[1]); MX.de = 0; }
 }
 // ---------- predicción: tu personaje se mueve en tu pantalla al instante; el anfitrión manda dónde está de verdad
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
@@ -773,6 +773,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
   $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
   $('tbUse').classList.toggle('off', !(game.lobby ? stationNear(me) : usarCerca(me))); { const u = me.ult >= 1 ? 'ULTI' : Math.floor(me.ult * 100) + ' %', k = me.secCd > 0 ? Math.ceil(me.secCd) + ' s' : 'Segunda', s2 = $('tbSec').querySelector('span'), s1 = $('tbUlt').querySelector('span'); if (s1.textContent !== u) s1.textContent = u; if (s2.textContent !== k) s2.textContent = k; }
+  $('tbSec').classList.toggle('estrena', withPlayer(me, caNueva) > 0);   // recién conseguida: el botón late hasta que se usa (167-cartas.js)
   tbIcono('tbAb', 0, me.abCd > 0 ? me.abCd / (withPlayer(me, () => abilityCd()) || 1) : 0, !(me.abCd > 0)); tbIcono('tbUlt', 2, 1 - me.ult, me.ult >= 1); tbIcono('tbSec', 1, me.secCd > 0 ? Math.min(1, me.secCd / 8) : 0, !(me.secCd > 0));
   if (!me.autoAim) me.autoAim = true;
   const Q = me; let tg = null;

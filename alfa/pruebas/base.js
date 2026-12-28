@@ -14,7 +14,7 @@ function sirve() {
 }
 async function abre(o = {}) {
   const srv = await sirve(), url = `http://127.0.0.1:${srv.address().port}/alfa/index.html`;
-  const nav = await chromium.launch({ headless: !arg('ver', false), args: ['--mute-audio', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
+  const nav = await chromium.launch({ headless: !arg('ver', false), args: ['--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-renderer-backgrounding', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows'] });
   const movil = o.movil || arg('movil', false);
   const ctx = await nav.newContext(movil ? { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : { viewport: { width: o.w || 1280, height: o.h || 720 }, deviceScaleFactor: o.dpr || 1 });
   await ctx.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());

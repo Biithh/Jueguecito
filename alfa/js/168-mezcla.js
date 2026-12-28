@@ -1,0 +1,39 @@
+// ==========================================================================
+// MEZCLA DEL SONIDO (prefijo mx): qué se oye primero, qué se aparta y qué se cansa. Las recetas siguen en 156-sonido.js; aquí se decide cuándo y cómo salen.
+// - Lo que se repite se va apartando: cada familia lleva la cuenta de lo reciente y baja de fuerza y de brillo; al callarse, vuelve a salir entera.
+// - Peligro, daño propio y avisos van por su propio camino y abren hueco al resto durante un instante.
+// - Lo que hace un compañero suena más bajo, desde su lado, y nunca tapa ni descarta un sonido tuyo.
+// Con el estilo «Clásico» nada de esto actúa.
+// ==========================================================================
+const MX = { e: {}, ult: {}, vivos: [], de: 0, cad: 0, cadT: 0, on: true };
+// familia: cuánto se aparta al repetirse, segundos que tarda en olvidarlo, separación mínima, prioridad (0 fondo … 3 peligro) y cuánto varía de tono
+const MX_FAM = {
+  peligro: { k: 0.05, tau: 1, sep: 0.09, p: 3, j: 0.05 }, aviso: { k: 0.25, tau: 1.6, sep: 0.12, p: 2, j: 0 }, menu: { k: 0.12, tau: 0.7, sep: 0.05, p: 1, j: 0 }, musica: { k: 0, tau: 1, sep: 0.03, p: 1, j: 0 },
+  acierto: { k: 0.2, tau: 0.8, sep: 0.055, p: 0, j: 0.09 }, baja: { k: 0.26, tau: 1.1, sep: 0.06, p: 0, j: 0.09 }, recoge: { k: 0.3, tau: 1.2, sep: 0.075, p: 0, j: 0 }, moneda: { k: 0.3, tau: 1.2, sep: 0.09, p: 1, j: 0.02 },
+  estalla: { k: 0.22, tau: 1, sep: 0.07, p: 1, j: 0.08 }, basico: { k: 0.055, tau: 1.5, sep: 0.045, p: 0, j: 0.06 }, resto: { k: 0.1, tau: 0.8, sep: 0.045, p: 0, j: 0.05 },
+};
+const MX_DE = {}; for (const [f, l] of Object.entries({ peligro: 'hurt latido umaviso', aviso: 'ready level jackpot', menu: 'ui uiabre uicierra uielige uicartas uientra uiparte uicompra uino card', musica: 'strum strumperfect strummiss bajo0 bajo1 bajo2 bajo3 nota0 nota1 nota2 nota3 nota4 nota5', acierto: 'hit', baja: 'kill', recoge: 'gem', moneda: 'coin pickup', estalla: 'boom meteor metralla' })) for (const n of l.split(' ')) MX_DE[n] = f;
+const MX_ESC = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 5 / 3, 3 / 2, 5 / 4, 9 / 8];   // las gemas en cadena suben y vuelven a bajar por una escala, no trinan siempre en lo más agudo
+function mxPide(n, propio) {   // decide si suena ahora y cómo: null = se junta con el anterior
+  const F = MX_FAM[MX_DE[n] || (propio ? 'basico' : 'resto')], otro = MX.de || (P && me && P !== me && !game.lobby) ? 1 : 0, clave = (MX_DE[n] || n) + (otro ? '·2' : ''), t = SFX.ctx.currentTime, E = MX.e[clave] || (MX.e[clave] = { v: 0, t }), sep = F.sep * (F.p > 1 ? 1 : 1 + Math.min(1.4, 0.16 * E.v));
+  const uno = n + (otro ? '·2' : ''), ya = MX.ult[uno];   // la separación es de cada sonido y el cansancio, de la familia entera
+  if (ya !== undefined && t - ya < sep && t >= ya) return null; MX.ult[uno] = t; E.v = E.v * Math.exp(-Math.max(0, t - E.t) / F.tau) + 1; E.t = t; const K = OPT.rep || 1, x = Math.max(0, E.v - 1), o = { v: Math.max(K > 2 ? 0.2 : 0.36, 1 / (1 + F.k * K * x)), r: 1 + (Math.random() * 2 - 1) * F.j, p: F.p, lp: F.p < 1 && x > 1.5 ? Math.max(2600, 15000 / (1 + 0.22 * K * x)) : 0, pan: 0 };
+  if (n === 'gem') { MX.cad = t - MX.cadT < 0.7 ? MX.cad + 1 : 0; MX.cadT = t; o.r = MX_ESC[MX.cad % MX_ESC.length]; }
+  if (otro) { const q = MX.de ? players.find(q => q.idx === MX.de - 1) : P; o.p = 0; o.v *= 0.5; if (q && me) { const dx = q.x - me.x; o.pan = clamp(dx / 520, -0.65, 0.65); o.v *= clamp(1.25 - Math.hypot(dx, q.y - me.y) / 1300, 0.25, 1); } }
+  return o;
+}
+function mxSuena(n, L, vol, ritmo, dest, o) {   // pone en marcha una versión distinta de la última y, si hay demasiadas voces, despide a la más vieja de menos prioridad
+  const a = SFX.ctx, s = a.createBufferSource(), g = a.createGain(), t = a.currentTime, p = o ? o.p : 0; let i = Math.floor(Math.random() * L.length); if (L.length > 1 && i === MX.ult['#' + n]) i = (i + 1 + Math.floor(Math.random() * (L.length - 1))) % L.length; MX.ult['#' + n] = i;
+  s.buffer = L[i]; s.playbackRate.value = (ritmo || 1) * (o ? o.r : 0.96 + Math.random() * 0.08); g.gain.value = vol * (o ? o.v : 1); let f = s; if (o && o.lp) { const q = a.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = o.lp; q.Q.value = 0.4; f.connect(q); f = q; } f.connect(g); f = g;
+  if (o && o.pan && a.createStereoPanner) { const q = a.createStereoPanner(); q.pan.value = o.pan; f.connect(q); f = q; } auSalida(a); f.connect(dest || (p >= 2 ? SFX.pri : SFX.out)); if (p >= 2) mxHueco(p);
+  const V = MX.vivos, z = { n, g, s, p, t }; V.push(z); s.onended = () => { const k = V.indexOf(z); if (k >= 0) V.splice(k, 1); }; s.start(); const tope = MOBILE ? 18 : 28; let igual = 0; for (const q of V) if (q.n === n) igual++;
+  if (igual > 5 || V.length > tope) { let v = null; for (const q of V) if (q !== z && (igual > 5 ? q.n === n : !v || q.p < v.p)) { v = q; if (igual > 5) break; } if (v) { v.g.gain.setTargetAtTime(0, t, 0.018); try { v.s.stop(t + 0.09); } catch (e) { } const k = V.indexOf(v); if (k >= 0) V.splice(k, 1); } }
+}
+function mxHueco(p) { const G = SFX.out.gain, t = SFX.ctx.currentTime, h = p > 2 ? 0.5 : 0.7; G.cancelScheduledValues(t); G.setTargetAtTime(h, t, 0.014); G.setTargetAtTime(1, t + (p > 2 ? 0.17 : 0.24), 0.13); }   // el resto se aparta un instante para que se oiga lo importante
+function mxRacha(n) {   // racha de bajas: marca el arranque y cada quinta; antes añadía dos pitidos a cada baja
+  if (n < 3 || (n > 4 && n % 5)) return; const a = audio(); if (!a) return; if (a.currentTime - (MX.raT || -9) < 0.45) return; MX.raT = a.currentTime; const v = OPT.vol / 70 * AU_VOL; if (v > 0) auToca('racha', v * (n > 4 ? 1 : 0.6), MX_ESC[Math.min(5, n < 5 ? n - 3 : 1 + Math.floor(n / 5))], null, { v: 1, r: 1, p: 1, lp: 0, pan: 0 });
+}
+// ---------------------------------------------------------------- menús: una familia corta de madera y campana grave, distinta de los premios del combate
+addEventListener('click', e => {   // botones que no tienen sonido propio
+  if (OPT.snd === 'clasico' || !e.isTrusted) return; const b = e.target.closest && e.target.closest('button, .char, .maprow, [data-p]'); if (!b || b.disabled || b.closest('#touchUI') || MX.suena > performance.now() - 60) return; sfx('ui');
+});

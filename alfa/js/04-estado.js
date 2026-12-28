@@ -380,7 +380,7 @@ function buildModeButtons() {
     if (MODES[k].dev && !isDev()) continue;   // el laboratorio solo con el modo developer
     const b = document.createElement('button'); b.textContent = MODES[k].name; b.style.color = curMode === k ? MODES[k].col : '';
     if (curMode === k) b.classList.add('sel');
-    b.addEventListener('click', () => { curMode = k; store('asedio_modo', k); buildMapButtons(); sfx('pickup'); });
+    b.addEventListener('click', () => { curMode = k; store('asedio_modo', k); buildMapButtons(); sfx(OPT.snd === 'clasico' ? 'pickup' : 'uielige'); });
     wrap.appendChild(b);
   }
   const M = MODES[curMode], az = curMode === 'diario', ms = az ? [] : MAP_SYN.filter(q => q.map === OPT.map); $('modeDesc').innerHTML = `<div class="mm"><b style="color:${curMode === 'normal' ? '#ffd676' : M.col}">${M.name}</b>${az ? dailyText() : M.desc}</div>` + ms.map(q => { const c = CHARS.find(c => c.id === q.char); return `<div class="ms"><canvas width="120" height="120" data-cara="${c.id}"></canvas><div><em>Sinergia en este mapa</em><b>${c.name} · ${q.name}</b>${q.desc}</div></div>`; }).join('');

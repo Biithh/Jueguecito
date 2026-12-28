@@ -66,3 +66,25 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 - **Cambio**: las oleadas 2 y 7 llegan por dos lados opuestos y se avisa del hueco (a mitad cambian de eje); en la 4 y la 8 unos tiradores se apostan junto al objeto que tocaba y se decide si ir a por ellos. En los descansos se dice qué viene después, también el jefe. Mismos enemigos, misma cantidad y mismo ritmo.
 - **Medido** (seis semillas en Bosque y Nieve): el resultado de la partida es parecido; dar vueltas sin mirar se castiga igual que antes y el hueco es más estrecho y está señalado. Un jugador automático no mide diversión: falta que lo prueben personas.
 - **Para quitarlo**: `OL_ON = false` en `js/166-oleadas.js`. En pasillos sin sitio para el hueco la oleada sale como siempre.
+
+### Cartas, primera C, daño y final de partida
+- **Cartas**: la línea de abajo dice el valor real que cambia («+15 % de daño», «1 de 3») y separa lo que se nota siempre de lo que cambia el clic derecho, la ulti o añade la tecla C.
+- **Al conseguir la C**: un globo junto a su barra (en móvil, «Nueva» sobre el botón) hasta que la usas o pasan 25 s. No abre ningún cuadro.
+- **Daño desde lejos**: una garra roja señala alrededor del personaje de dónde ha venido el golpe.
+- **Final**: «Lo que más te ha herido» con sus porcentajes y una sola pista sacada de la partida (mejoras sin elegir, ulti cargada sin usar, vida perdida de golpe o el punto débil de quien más daño hizo). Repetir sigue siendo inmediato.
+- Todo en `js/167-cartas.js`.
+
+### Sonido: menos cansancio
+- **Medido** con `pruebas/sonido.js`, que graba la mezcla de verdad y cuenta lo que se pide, suena y se descarta. Antes → ahora, en 6 s:
+
+| Escena | Antes | Ahora |
+| --- | --- | --- |
+| Gemas en cadena | 88 pitidos, 73 % de la energía en agudos | 31 toques en escala, 9 % |
+| Racha de 72 bajas | 72 golpes y 144 pitidos añadidos | 37 golpes y un toque cada cinco bajas |
+| Ulti de Escopetera | misma versión seguida 21 veces | ninguna |
+
+- **Cómo**: lo que se repite se va apartando (fuerza y brillo) y vuelve entero al callarse; daño propio y avisos abren un hueco breve en la mezcla; los golpes de un compañero suenan más bajos y desde su lado; ya no se pierde un aviso porque el otro jugador hizo sonar lo mismo. Los sonidos del personaje se calculan antes del primer toque.
+- **Corregido de paso**: el tono de la Rockera variaba al azar en cada nota; ahora sale afinado.
+- **Menús**: familia propia (abrir, cerrar, elegir, cartas, entrar y partir). La portada ya no usa la fanfarria de subir de nivel ni el portal mezcla ulti y magia; abrir las cartas tampoco repite la fanfarria.
+- **Ajuste nuevo**: Opciones → «Sonidos que se repiten» (Vivos, Medidos, Discretos). El estilo Clásico queda como estaba.
+- **Sin comprobar**: no puedo escuchar. Las medidas comparan niveles y repeticiones, pero falta que lo juzgue un oído, sobre todo en una sesión larga.

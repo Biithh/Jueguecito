@@ -2608,6 +2608,7 @@ function render() {
   ctx.textAlign = 'center';
   efTextos(cx, cy);   // 150-efectos.js
   ctx.globalAlpha = 1;
+  caRumbo();   // de dónde ha venido el golpe si llega de lejos (167-cartas.js)
   if (P.hurtFlash > 0) {
     const g = ctx.createRadialGradient(VW / 2, VH / 2, Math.min(VW, VH) * 0.3, VW / 2, VH / 2, Math.max(VW, VH) * 0.7);
     g.addColorStop(0, 'rgba(220,38,38,0)'); g.addColorStop(1, `rgba(220,38,38,${P.hurtFlash * 1.4})`);
@@ -3405,6 +3406,7 @@ function drawUltBar() {
   if (c.id === 'paragon') hudBarraC(x, y - 30, w, P.secCd > 0 ? 1 - P.secCd / (8 * (P.cdMult || 1)) : 1, 'Soplido helado', P.secCd, '140,205,250');
   if (P.evoSec && EVO[c.id] && EVO[c.id].sec && c.id !== 'paragon') {   // segunda habilidad (tecla C)
     const ev = EVO[c.id]; hudBarraC(x, y - 30, w, P.secCd > 0 ? 1 - P.secCd / (ev.sec[1] * P.cdMult) : 1, ev.sec[0], P.secCd, '192,132,252');
+    caHud(x, y - 30);
   }
 }
 const HUD_CL = {}; function hudClaro(col) {   // color de un personaje para escribir sobre los paneles oscuros: si es muy oscuro (Cole, Joker…) se aclara lo justo para leerse

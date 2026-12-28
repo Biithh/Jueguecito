@@ -14,7 +14,7 @@ function ptPinta(g, W, H, t) {   // vuelo: cada mapa se cruza despacio y se fund
   g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 46; k++) { const v = (t * (0.03 + 0.05 * srnd(k, 921)) + srnd(k, 922)) % 1, x = W * srnd(k, 923) + Math.sin(t * 0.6 + k) * 22, y = H * (1.05 - v * 1.1), r = (2 + 5 * srnd(k, 924)) * H / 720; g.globalAlpha = 0.7 * Math.sin(v * Math.PI) * (0.6 + 0.4 * Math.sin(t * 5 + k * 2)); g.drawImage(cdSoft(k % 3 ? '255,186,90' : '255,120,70'), x - r, y - r, r * 2, r * 2); } g.restore();
 }
 function ptFuera(el) {   // se levanta la portada y se entra en la base
-  if (!portadaOn) return; portadaOn = false; el.classList.add('fuera'); sfx('level'); keys.clear(); mouse.down = false; setTimeout(() => el.remove(), 620);
+  if (!portadaOn) return; portadaOn = false; el.classList.add('fuera'); sfx('uientra'); keys.clear(); mouse.down = false; setTimeout(() => el.remove(), 620);
 }
 if (portadaOn) {
   const el = document.createElement('div'); el.id = 'portada'; el.innerHTML = `<canvas></canvas><div class="ptc"><img src="img/arte/logo.webp" alt="Asedio" draggable="false">${location.protocol === 'file:' ? '' : '<i></i>'}</div><div class="ptb"><button class="ptj">Jugar</button><button class="pto">Opciones</button></div>`; document.body.appendChild(el);

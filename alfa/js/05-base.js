@@ -28,7 +28,7 @@ function spawnDummies() {
 function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } return best; }
 function openPanel(id) {
   if (id === 'menu' && tuto && tuto.i === 1) { tuto.i = 2; tuto.flash = 1; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; }
-  lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
+  if (OPT.snd !== 'clasico') sfx('uiabre'); lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
   if (id === 'menu') { buildMenu(); showDetail(lastCharIdx || 0); }
   if (id === 'mapsPanel') buildMapButtons();
   if (id === 'netPanel') refreshNetPanel();
@@ -65,7 +65,7 @@ function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu()
   $('menuTitle').style.touchAction = 'manipulation';
   $('menuTitle').addEventListener('pointerup', () => { const now = performance.now(); taps = taps.filter(t => now - t < 5000); taps.push(now);
     if (taps.length >= 7) { taps = []; askDevPassword(); } else if (taps.length >= 4) $('bestText').textContent = `…${7 - taps.length}`; }); }
-function closePanel() { lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); teclasVuelven(); }
+function closePanel() { if (lobbyPanel && OPT.snd !== 'clasico') sfx('uicierra'); lobbyPanel = null; keys.clear(); mouse.down = false; showOverlay(null); teclasVuelven(); }
 // teclas que de verdad están pulsadas: al cerrar un panel, quitar la pausa o empezar otra partida se sigue andando sin tener que volver a pulsar
 const fisicas = new Set();
 function teclasVuelven() { for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']) if (fisicas.has(c)) keys.add(c); if (joy.on) joyKeys(); }
@@ -185,7 +185,7 @@ function lobbyUpdate(dt) {
   }
   // portal de batalla: el anfitrión (o tú jugando solo) entra y empieza la partida en el mapa elegido
   const S = LOBBY.start;
-  if (!lobbyAnim && net.role !== 'guest' && me && !me.dead && d2(me.x, me.y, S.x, S.y) < 55 * 55) { lobbyAnim = { phase: 'war', t: 0, sx: me.x, sy: me.y }; sfx('ult'); sfx('magic'); }
+  if (!lobbyAnim && net.role !== 'guest' && me && !me.dead && d2(me.x, me.y, S.x, S.y) < 55 * 55) { lobbyAnim = { phase: 'war', t: 0, sx: me.x, sy: me.y }; if (OPT.snd === 'clasico') { sfx('ult'); sfx('magic'); } else sfx('uiparte'); }
 }
 function doorFrac() {   // 0 = puerta abierta, 1 = cerrada
   const A = lobbyAnim; if (!A) return 0;
@@ -373,7 +373,7 @@ function rollChoices() {
         const lv = P.perkLv[ch.p.id] || 0, tier = ch.p.tier || 2, gold = tier === 3, evo = tier === 4, ik = iconFor(ch.p.name, ch.p.desc);
         return { border: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, gold, label: gold ? `★ Legendaria de ${P.c.name}` : evo ? `◆ Evolución · ${ch.p.kind === 'Segunda ulti' ? '2.ª ulti' : ch.p.kind}` : tier === 1 ? `Mejora menor de ${P.c.name}` : `Mejora de ${P.c.name}`,
                  labelCol: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, name: ch.p.name, nameCol: P.c.color, desc: tacTx(ch.p.desc),
-                 change: ch.p.max > 1 ? `Nivel ${lv} → <b>${lv + 1}</b> (máx. ${ch.p.max})` : '<b>Nueva</b>', ik, ic: ICON_COLOR[ik] || P.c.color };
+                 change: caCambio(ch.p, lv), ik, ic: ICON_COLOR[ik] || P.c.color };
       }
       const [a, b] = ch.u.show(ch.v), ik = iconFor(ch.u.name);
       return { border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: esTxt(ch.u.desc(ch.v)), change: `${esTxt(a)} → <b>${esTxt(b)}</b>`, ik, ic: ICON_COLOR[ik] };
@@ -416,12 +416,12 @@ function openLevelUp() {
 }
 function offerChoices(Q) {
   const data = withPlayer(Q, rollChoices);
-  if (Q === me) { showCards(data, i => chooseUpgrade(i)); sfx('level'); }
+  if (Q === me) { showCards(data, i => chooseUpgrade(i)); sfx(OPT.snd === 'clasico' ? 'level' : 'uicartas'); }
   else netSendTo(grOf(Q), { k: 'lu', d: data });
 }
 function chooseUpgrade(i) {
   if (state !== 'levelup' || performance.now() < cardsReadyAt || !me.choices) return;
-  applyChoice(me, i);
+  if (OPT.snd !== 'clasico') sfx('uielige'); applyChoice(me, i);
 }
 function applyChoice(Q, i) {
   const ch = Q.choices && Q.choices[i];
@@ -429,7 +429,7 @@ function applyChoice(Q, i) {
   Q.choices = null;
   withPlayer(Q, () => {
     let name, color, icon, gold = false;
-    if (ch.type === 'perk') { ch.p.apply(); P.perkLv[ch.p.id] = (P.perkLv[ch.p.id] || 0) + 1; name = ch.p.name; color = P.c.color; icon = iconFor(ch.p.name, ch.p.desc); gold = ch.p.tier === 3; }
+    if (ch.type === 'perk') { ch.p.apply(); P.perkLv[ch.p.id] = (P.perkLv[ch.p.id] || 0) + 1; if (ch.p.id === 'evo_sec') P.secNew = game.t; name = ch.p.name; color = P.c.color; icon = iconFor(ch.p.name, ch.p.desc); gold = ch.p.tier === 3; }
     else { ch.u.apply(ch.v); name = ch.u.name; color = null; icon = iconFor(ch.u.name); }
     const prev = P.upgrades[name];
     P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: ICON_COLOR[icon] || '#facc15', gold };
@@ -627,20 +627,20 @@ function showGameOver(quit) {
   $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]};--n:${Math.max(6, g[4](g[3]).length)}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
   $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
   $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
-  $('overList').innerHTML = upgradesHtml(true); iconPinta($('overList'));
+  $('overList').innerHTML = upgradesHtml(true); iconPinta($('overList')); caFinal(quit);   // 167-cartas.js
   finEscena(quit, gk, record); showOverlay('over');
 }
 function opSegmentos() {   // cada desplegable de Opciones pasa a ser una fila de botones; el <select> sigue debajo y guarda el valor
-  for (const s of document.querySelectorAll('.opts select')) { let d = s.nextElementSibling; if (!d) { d = document.createElement('div'); d.className = 'seg'; for (const o of s.options) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent; b.addEventListener('click', ev => { ev.preventDefault(); s.value = b.dataset.v; s.dispatchEvent(new Event('input')); opSegmentos(); sfx('pickup'); }); d.appendChild(b); } s.after(d); } for (const b of d.children) b.classList.toggle('on', b.dataset.v === s.value); }
+  for (const s of document.querySelectorAll('.opts select')) { let d = s.nextElementSibling; if (!d) { d = document.createElement('div'); d.className = 'seg'; for (const o of s.options) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent; b.addEventListener('click', ev => { ev.preventDefault(); s.value = b.dataset.v; s.dispatchEvent(new Event('input')); opSegmentos(); if (!['optVol', 'optSnd'].includes(s.id)) sfx(OPT.snd === 'clasico' ? 'pickup' : 'uielige'); }); d.appendChild(b); } s.after(d); } for (const b of d.children) b.classList.toggle('on', b.dataset.v === s.value); }
   for (const v of [$('optVol'), $('optAmb')]) v.style.setProperty('--v', v.value + '%');
 }
 function openOptions() {
-  $('optVol').value = OPT.vol; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = OPT.fx || 'alto';
+  $('optVol').value = OPT.vol; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optRep').value = String(OPT.rep || 1); $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = OPT.fx || 'alto';
   opSegmentos(); openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
-for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optVoices', 'voices', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
-  $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); opSegmentos(); if (key === 'vol' || key === 'snd') sfx('pickup'); });
+for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optRep', 'rep', true], ['optVoices', 'voices', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optFx', 'fx', false]]) {
+  $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); opSegmentos(); if (key === 'vol' || key === 'snd') sfx(OPT.snd === 'clasico' ? 'pickup' : 'uielige'); });
 }
 $('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !== 'netguest') { tutoStart(); closePanel(); } });
 $('btnExport').addEventListener('click', () => {

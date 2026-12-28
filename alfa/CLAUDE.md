@@ -55,3 +55,7 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 - Arena del jefe (`js/163-choques.js`): `arSitio` elige el hueco, `arAbre` apaga los muros de dentro y `arCierra` los devuelve; todo lo que rehaga `mapWalls` pasa por `arLimpia`.
 - Enemigos y rutas: chocan con `chqCuerpo(r)`; `PF_HUECO` (102-rutas) es el hueco más estrecho por el que se les manda.
 - Laboratorio → «Ver los choques» enseña lo que choca encima de la foto. Mirarlo antes de dar por bueno un mapa.
+- Oleadas con plan: `js/166-oleadas.js` (`ol`; `OL_ON = false` las quita). Se miden con `node alfa/pruebas/ritmo.js`.
+- Cartas, estreno de la C, garra de daño y pista del final: `js/167-cartas.js` (`ca`).
+- Mezcla de sonido: `js/168-mezcla.js` (`mx`). Sonido nuevo: receta en `156-sonido.js` y su familia en `MX_DE`; si es una nota musical, en `musica` (sin variación de tono). Se compara con
+  `node alfa/pruebas/sonido.js --id <id> --escena aire,acierto,ulti --salida <carpeta>`. Los de menú empiezan por `ui`.

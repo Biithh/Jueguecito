@@ -137,6 +137,7 @@ const SOUNDS = {
 let curAttacker = null, curEnemyStep = null;   // quién está atacando ahora mismo (para devolver el daño)
 // campanita al matar: sube de tono con la racha (escala pentatónica), muy suave
 function killChime(n) {
+  if (OPT.snd !== 'clasico') { mxRacha(game.streak); return; }   // 168-mezcla.js
   const a = audio(); if (!a) return; const now = a.currentTime; if (SFX.lastChime && now - SFX.lastChime < 0.05) return; SFX.lastChime = now;
   const sc = [0, 2, 4, 7, 9], f = 523 * Math.pow(2, (sc[(n - 1) % 5] + 12 * Math.floor((n - 1) / 5)) / 12);
   try { tone(a, 'sine', f, f * 1.01, 0.12, 0.022); tone(a, 'triangle', f * 2, f * 2, 0.07, 0.008); } catch (e) { }
