@@ -83,7 +83,7 @@ function umPaso() {
 function umCorte() {
   const S = P.umS || 0, mas = Math.min(2, Math.floor(S / 3)); for (const z of acMios('umesp')) if (!z.dom) z.life = z.t; P.umS = S - mas * 3;
   for (let i = 0; i <= mas; i++) { const a = P.angle + (i - mas / 2) * 1.1; acPon('umesp', P.x + Math.cos(a) * 40, P.y + Math.sin(a) * 40, 6, { sd: i }); }
-  rfx({ k: 'umorden', x: P.x, y: P.y, a: P.angle, n: mas + 1, life: 0.5 }); sfx('umorden');
+  rfx({ k: 'umorden', x: P.x, y: P.y, a: P.angle, n: mas + 1, life: 0.36 }); sfx('umorden');
 }
 function umEclipse() { P.umQ = 8; P.umQ0 = game.t; P.umQx = 0; kfx({ k: 'umtoca', x: P.x, y: P.y, r: UM_R, life: 0.7 }); game.shake = Math.max(game.shake, 9); sfx('umecl'); }
 function umFin(Q, todo) {   // al caer o cambiar de mapa no queda nada pendiente: ni marcas, ni espectros, ni golpes en camino
@@ -210,6 +210,6 @@ aiReg('um', {
       const [px, py] = pt(u); g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, 2.4, 0, TAU); g.fill(); if (f > 0.9) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 9; g.drawImage(rkGlowSpr('214,206,255'), px - 26, py - 26, 52, 52); } g.restore();
     } else if (o.k === 'umvia') {   // tres hilos de sombra unen el sitio que deja con el que ocupa
       const dx = o.x0 - o.x, dy = o.y0 - o.y, d = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx), v = 1 - acSuave(f); g.save(); g.fillStyle = '#0a0716'; g.strokeStyle = `rgba(${UM_LUZ},.8)`; g.lineWidth = 1; g.globalAlpha = Math.min(1, v * 1.6); withCtx(g, () => { for (const s of [-1, 0, 1]) { const q = s * 8 * v, X = x - dy / d * q, Y = y + dx / d * q, L = d * v * (s ? 0.8 : 1); for (const [w, c] of [[7, '#7b6af0'], [4.4, '#0a0716']]) { ctx.strokeStyle = c; ctx.lineWidth = w * v; efPua(ctx, X, Y, X + dx / d * L, Y + dy / d * L); } }; }); g.restore();
-    } else if (o.k === 'umorden') { g.save(); g.translate(x, y); g.rotate(o.a); const v = 1 - (1 - f) ** 2; for (let i = 0; i < 3; i++) efZarpa(g, -14, 0, 38 + i * 13 + v * 34, -0.62 + i * 0.05, 0.62 - i * 0.05, 5 - i, i ? '#7b6af0' : '#d9d3ff', (1 - f) * (1 - i * 0.22)); g.restore(); }
+    } else if (o.k === 'umorden') { g.save(); g.translate(x, y); g.rotate(o.a); const v = 1 - (1 - f) ** 2; for (let i = 0; i < 3; i++) efZarpa(g, -14, 0, 30 + i * 13 + v * 62, -0.62 + i * 0.05, 0.62 - i * 0.05, 5 - i, i ? '#7b6af0' : '#d9d3ff', (1 - f) * (1 - i * 0.22)); g.restore(); }
   }
 });
