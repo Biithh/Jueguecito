@@ -11,7 +11,7 @@ def foto(name, png, q=84, techo=0):   # techo: comprime los blancos (p. ej. 0.88
     def go(a): s, w, c = a; (im if w >= im.width else im.resize((w, round(im.height*w/im.width)), Image.LANCZOS)).save(os.path.join(OUT, name+s+'.webp'), 'WEBP', quality=c, method=5)
     with ThreadPoolExecutor(3) as e: list(e.map(go, [('', 99999, q), ('-m', 2048, 82), ('-s', 480, 72)]))
 RINCON = {'jurasico': [[1316, 1130, 22]]}   # esquinas entre un muro y un poste donde se quedaban clavados los enemigos: se redondean
-AFINA = {'ooo': [(490, 2970, 500, 2984, 0)], 'estrella': [(2150, 2900, 2260, 3200, 10)]}   # [caja, radio máximo]: choques más gordos que su dibujo en un paso obligado (0 = se pisa: la punta de la cola del esqueleto)
+AFINA = {'ooo': [(490, 2970, 500, 2984, 0)], 'estrella': [(2150, 2900, 2260, 3200, 10)], 'cristal': [(172, 1332, 186, 1346, 6)], 'hogwarts': [(1180, 1270, 1200, 1420, 44), (2000, 1270, 2020, 1420, 44)]}   # [caja, radio máximo]: choques más gordos que su dibujo en un paso obligado (0 = se pisa: la punta de la cola del esqueleto). En el Colegio, los bancos de las dos mesas de fuera; en Cristal, una piedra en la boca del puente
 def rincon(D, n): 
     for x0, y0, x1, y1, r in AFINA.get(n, []): D['sol'] = [[x, y, min(q, r)] if x0 < x < x1 and y0 < y < y1 else [x, y, q] for x, y, q in D['sol']]; D['sol'] = [s for s in D['sol'] if s[2] > 0]
     D['sol'] = D['sol']+[q for q in RINCON.get(n, []) if q not in D['sol']]; return D

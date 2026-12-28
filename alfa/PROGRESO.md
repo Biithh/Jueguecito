@@ -174,3 +174,12 @@ Agente nuevo, sin notas previas. Notas suyas **antes** de corregir (silueta / mo
 - **Partidas** (`equilibrio.js`, tres semillas por personaje, 200 s): daño medio de los cuatro 20 900 ahora, 21 300 antes: no se nota en el total, porque depende de la ulti y de si había un obstáculo. En línea: `red-ocho.js --id karateka`, bien.
 ### Regresiones de las rondas 39 y 40
 Vistas otra vez en el juego y siguen bien: avisos rojos de los meteoritos por encima del fuego del Dragón (nieve, arena y volcán); cifra del golpe arriba y daño por segundo en la placa de los pies en los muñecos; habilidades de Thanos, Shang-Chi, Jay y Capitán América sobre nieve y arena; Vestuario vertical y Opciones, Canje, Sinergias y Dificultad a 390×844 y 844×390 (`teclado.js`, `menus.js`).
+
+### Informe de `movilidad` y corrección (28-12-2026)
+Persecuciones, hordas y saltos en siete mapas: nadie queda encerrado y los saltos del Rey y del Maestro acaban siempre fuera de los objetos. Fallos encontrados y qué se ha hecho:
+- **Enemigos que no llegaban nunca** (Estrella, Cristal, Colegio). Cuatro causas en `js/102-rutas.js` y `js/11-bucle.js`: desde una casilla tapada salían hacia el otro lado de la valla; los postes de radio 2 o 3 no contaban como valla; el punto de destino podía caer dentro de un poste pequeño; y el borde del mapa estrechaba el paso a los enemigos grandes. Persecuciones al azar de 40 s (unas 100 por mapa, 14 mapas): ningún enemigo clavado, salvo tres en el Colegio que golpean puertas cerradas. En Cristal, antes, 3 de 124.
+- **Puente oeste de Cristal**: el personaje grande no cabía por una piedra de la boca. Afinada (`AFINA` en `arte/empaquetar.py`); cruza en los dos sentidos.
+- **Gran Comedor del Colegio**: dos rincones parecían libres y no se entraba. Los bancos de las mesas ya no chocan, las mesas sí.
+- **Puestos rectangulares estrechos** (Shibuya): el jugador resbala por el lado, como con un tronco (`chqResbala`).
+- Queda: huecos de un cuerpo entre rocas en Cristal y Shibuya (se entra y se sale) y dos Reyes en línea que se molestan si caen en el mismo sitio.
+

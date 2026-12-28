@@ -78,8 +78,11 @@ function chqEmpuja(o, ajeno) {   // `ajeno`: lo ha movido otra cosa (no sus paso
 function chqResbala(o, px, py, paso) {
   if (!o.moving || o._mdx === undefined || paso < 0.01) return;
   let s = null, ux = 0, uy = 0; for (const q of chqCerca(o.x, o.y, o.r)) if (q.solid !== undefined) { const dx = o.x - q.x, dy = o.y - q.y, d = Math.hypot(dx, dy); if (d < q.solid + o.r + 0.05) { s = q; ux = dx / (d || 1); uy = dy / (d || 1); break; } }
+  let lado = 0; if (!s) for (const q of chqCerca(o.x, o.y, o.r)) if (q.w !== undefined && (q.w <= 64 || q.h <= 64)) {   // un puesto o un poste rectangular y estrecho se rodea igual; un muro largo, no
+    const nx = clamp(o.x, q.x, q.x + q.w), ny = clamp(o.y, q.y, q.y + q.h), dx = o.x - nx, dy = o.y - ny, d = Math.hypot(dx, dy); if (d > o.r + 0.05 || d < 0.01) continue;
+    const enX = Math.abs(dy) > Math.abs(dx); if ((enX ? q.w : q.h) > 64) continue; s = q; ux = dx / d; uy = dy / d; lado = enX ? (o.x - q.x - q.w / 2) * -uy : (o.y - q.y - q.h / 2) * ux; break; }
   if (!s || -(ux * o._mdx + uy * o._mdy) <= 0.9) return;
-  const t0 = -uy * o._mdx + ux * o._mdy; if (o._slT === undefined || Math.abs(game.t - o._slT) > 0.25) { o._sl = t0 >= 0 ? 1 : -1; o._slF = 0; } o._slT = game.t;
+  const t0 = -uy * o._mdx + ux * o._mdy; if (o._slT === undefined || Math.abs(game.t - o._slT) > 0.25) { o._sl = (Math.abs(t0) < 0.05 && lado ? lado : t0) >= 0 ? 1 : -1; o._slF = 0; } o._slT = game.t;
   if (o._slF === 2) return;   // rincón: solo se apoya
   const x = o.x, y = o.y, hecho = Math.hypot(x - px, y - py) * Math.sign(((x - px) * -uy + (y - py) * ux) * o._sl || 1), falta = Math.min(paso, 0.9 * paso - hecho); if (falta <= 0) return;
   const prueba = l => { o.x = x - uy * l * falta; o.y = y + ux * l * falta; const h = chqSaca(o, true), X = o.x, Y = o.y; let ok = h >= 0 && h <= 1 && Math.hypot(X - x, Y - y) > falta * 0.5;

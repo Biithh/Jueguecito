@@ -605,7 +605,7 @@ function enemyStep(e, dt) {
     if (e.stun > 0) { e.stun -= dt; return; }
     e.x += fx / fd * sp * dt; e.y += fy / fd * sp * dt;
     if (game.arena) keepInArena(e, game.arena);
-    e.x = clamp(e.x, e.r, WORLD.w - e.r); e.y = clamp(e.y, e.r, WORLD.h - e.r);
+    const bR = e.type === 'jefe' ? e.r : e._rc || chqCuerpo(e.r); e.x = clamp(e.x, bR, WORLD.w - bR); e.y = clamp(e.y, bR, WORLD.h - bR);   // con el cuerpo que choca: el borde no estrecha un paso
     pushOutSolids(e);
     return;
   }
@@ -764,7 +764,7 @@ function separate() {
         } else if (dd <= 0.0001) { e.x += rand(-1, 1); e.y += rand(-1, 1); }
       }
     }
-    e.x = clamp(e.x, e.r, WORLD.w - e.r); e.y = clamp(e.y, e.r, WORLD.h - e.r);
+    const bR = e.type === 'jefe' ? e.r : e._rc || chqCuerpo(e.r); e.x = clamp(e.x, bR, WORLD.w - bR); e.y = clamp(e.y, bR, WORLD.h - bR);   // con el cuerpo que choca: el borde no estrecha un paso
     if (e._okx !== undefined && !e.air && e.type !== 'murcielago' && e.type !== 'fantasma' && Math.abs(e.x - e._okx) + Math.abs(e.y - e._oky) > 0.3) pushOutSolids(e);   // la horda no mete a nadie dentro de un muro
   }
 }

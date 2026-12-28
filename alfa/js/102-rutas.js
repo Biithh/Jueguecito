@@ -33,13 +33,13 @@ function pfBuildBlocked() {
   for (const w of mapWalls) if (!w.nocol && !w.door) mark(w.x - M, w.y - M, w.x + w.w + M, w.y + w.h + M);
   // las puertas cerradas no son pared para la ruta: son un paso caro (el mob va hasta la puerta y la aporrea)
   for (const w of mapWalls) if (w.door) mark(w.x - M, w.y - M, w.x + w.w + M, w.y + w.h + M, null, pfDoor);
-  for (const s of solids) { const J = s.solid + 15; if (s.solid >= 17) mark(s.x - J, s.y - J, s.x + J, s.y + J, (x, y) => (x - s.x) ** 2 + (y - s.y) ** 2 < J * J, pfJus);   // casillas muy justas: se puede, pero mejor por otro lado
+  for (const s of solids) { const J = s.solid + 15; if (s.solid >= 6) mark(s.x - J, s.y - J, s.x + J, s.y + J, (x, y) => (x - s.x) ** 2 + (y - s.y) ** 2 < J * J, pfJus);   // casillas muy justas: se puede, pero mejor por otro lado
     const R = s.solid * 0.85 + 12; if (R < 26) continue;   // los sólidos muy pequeños se rodean solos al empujarlos
     mark(s.x - R, s.y - R, s.x + R, s.y + R, (x, y) => (x - s.x) ** 2 + (y - s.y) ** 2 < R * R);
   }
   if (pfPar && pfParS === solids && pfParN === solids.length && pfParW === mapWalls.length - mapDoors.filter(d => !d.open).length && pfPar.length === n) { for (let k = 0; k < n; k++) if (pfPar[k]) pfBlk[k] = 1; }
   else {   // dos obstáculos con un hueco por el que no cabe un cuerpo (una valla de postes, dos rocas juntas) son una pared: se tapa la línea que los une
-    pfPar = new Uint8Array(n); pfParS = solids; pfParN = solids.length; pfParW = mapWalls.length - mapDoors.filter(d => !d.open).length; const L = solids.filter(s => s.solid > 3).sort((a, b) => a.x - b.x), mx = L.reduce((q, s) => Math.max(q, s.solid), 0);
+    pfPar = new Uint8Array(n); pfParS = solids; pfParN = solids.length; pfParW = mapWalls.length - mapDoors.filter(d => !d.open).length; const L = solids.filter(s => s.solid > 0).sort((a, b) => a.x - b.x), mx = L.reduce((q, s) => Math.max(q, s.solid), 0);
     for (let i = 0; i < L.length; i++) { const a = L[i]; for (let j = i + 1; j < L.length; j++) { const b = L[j]; if (b.x - a.x > a.solid + mx + PF_HUECO + 1) break; const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d < 1 || d - a.solid - b.solid > PF_HUECO) continue; const l2 = d * d;
       mark(Math.min(a.x, b.x) - 17, Math.min(a.y, b.y) - 17, Math.max(a.x, b.x) + 17, Math.max(a.y, b.y) + 17, (x, y) => { const f = clamp(((x - a.x) * dx + (y - a.y) * dy) / l2, 0, 1); return (a.x + dx * f - x) ** 2 + (a.y + dy * f - y) ** 2 < 272; }, pfPar); } }
     const E = 60, bordes = [{ x: -E, y: -E, w: E, h: WORLD.h + 2 * E }, { x: WORLD.w, y: -E, w: E, h: WORLD.h + 2 * E }, { x: -E, y: -E, w: WORLD.w + 2 * E, h: E }, { x: -E, y: WORLD.h, w: WORLD.w + 2 * E, h: E }];
@@ -131,6 +131,12 @@ function pfBest(k) {
   }
   return nb;
 }
+// ¿se interpone un obstáculo suelto entre el mob y ese punto? (el cuerpo no cabe)
+function pfRoza(e, X, Y) {
+  const dx = X - e.x, dy = Y - e.y, l2 = dx * dx + dy * dy || 1, r = (e._rc || chqCuerpo(e.r)) * 0.8;
+  for (const s of chqCerca(e.x + dx / 2, e.y + dy / 2, Math.sqrt(l2) / 2 + r)) { if (s.solid === undefined) continue; const ax = s.x - e.x, ay = s.y - e.y, f = (ax * dx + ay * dy) / l2; if (f <= 0) continue; const g = Math.min(1, f); if (Math.hypot(ax - dx * g, ay - dy * g) < s.solid + r) return true; }
+  return false;
+}
 // dirección hacia la que tiene que andar el mob (o null si le vale ir recto)
 function pfSteer(e, dStraight) {
   if (!pfOn || !pfDist) return null;
@@ -140,13 +146,14 @@ function pfSteer(e, dStraight) {
     let best = -1, bv = PF_INF; const x = k % W;
     for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
       const q = k + oy * W + ox; if ((!ox && !oy) || q < 0 || q >= pfDist.length || (x + ox < 0) || (x + ox >= W)) continue;
-      if (pfDist[q] < bv && !losBlocked(e.x, e.y, (q % W + 0.5) * PF_C, (Math.floor(q / W) + 0.5) * PF_C)) { bv = pfDist[q]; best = q; }   // sin atravesar la pared
+      if (pfDist[q] >= PF_INF) continue; const X = (q % W + 0.5) * PF_C, Y = (Math.floor(q / W) + 0.5) * PF_C, v = pfDist[q] + (pfRoza(e, X, Y) ? 1e6 : 0);
+      if (v < bv && !losBlocked(e.x, e.y, X, Y)) { bv = v; best = q; }   // sin atravesar la pared y, si se puede, sin querer salir por entre dos postes
     }
     if (best < 0) return null;   // no hay camino: va recto (y rompe puertas o bloques)
-    k = best; dv = bv; stuck = true;
+    k = best; dv = pfDist[best]; stuck = true;
   }
   e.pfT = (e.pfT || 0) - 1;
-  if (e.pfT <= 0 || e.pfLK !== k) { e.pfLK = k; e.pfLos = pfClear(e.x, e.y, P.x, P.y, e.r); if (e.pfLos) e.pfT = 6; }   // ¿te ve sin nada en medio?
+  if (e.pfT <= 0 || e.pfLK !== k) { e.pfLK = k; const D = Math.hypot(P.x - e.x, P.y - e.y), f = Math.min(1, 110 / (D || 1)); e.pfLos = pfClear(e.x, e.y, P.x, P.y, e.r) && (D < 60 || !pfRoza(e, e.x + (P.x - e.x) * f, e.y + (P.y - e.y) * f)); if (e.pfLos) e.pfT = 6; }   // ¿te ve sin nada en medio?
   if (e.pfLos) return null;
   if (e.pfK === k && e.pfT > 0 && e.pfX !== undefined) return [e.pfX, e.pfY];
   // baja por la ruta hasta 10 casillas y se queda con la más lejana que ve en línea recta
@@ -155,7 +162,7 @@ function pfSteer(e, dStraight) {
     const nb = pfBest(cur); if (nb < 0) break;
     cur = nb;
     const cx = (cur % W + 0.5) * PF_C, cy = (Math.floor(cur / W) + 0.5) * PF_C;
-    if (step === 0 || pfClear(e.x, e.y, cx, cy, e.r)) { tx = cx; ty = cy; } else break;
+    if (step === 0 || pfClear(e.x, e.y, cx, cy, e.r) && !pfRoza(e, cx, cy)) { tx = cx; ty = cy; } else break;
     if (pfDist[cur] === 0) break;
   }
   e.pfK = k; e.pfT = 8; e.pfX = tx; e.pfY = ty;   // se reaprovecha unos fotogramas mientras siga en la misma casilla
