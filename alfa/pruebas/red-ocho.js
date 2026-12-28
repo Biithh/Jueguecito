@@ -1,0 +1,28 @@
+'use strict';
+// Un personaje usado por el invitado (y por los dos a la vez): el daño lo decide el anfitrión y las dos pantallas enseñan lo mismo, sin errores de dibujo.
+// node alfa/pruebas/red-ocho.js --id medico [--con mago] [--salida captura.png]
+const { abre, pareja, comprueba, acaba, arg } = require('./base'), fs = require('fs');
+const espera = ms => new Promise(r => setTimeout(r, ms)), id = arg('id', 'mago'), con = arg('con', id);
+(async () => {
+  const e = await abre(), { A, B } = await pareja(e, con, id, 'nieve', { retraso: 60, perdida: 0.05 });
+  for (const q of [A, B]) await q.evaluate(() => { props.length = 0; solids.length = 0; mapWalls.length = 0; buildSolidGrid(); let n = 0; const R = window.render; window._R = R; window.render = () => { if (++n % 8 === 0) R(); }; });   // campo abierto; se dibuja de vez en cuando: así salen los errores del dibujo sin perder el tiempo real
+  const limpia = () => A.evaluate(() => { enemies.length = bullets.length = zones.length = 0; for (const q of players) { q.hp = q.maxHp = 1e6; q.evoSec = true; q.fireCd = q.abCd = q.secCd = 0; q.ultLockT = 0; q.reloading = false; if (q.magSize) q.ammo = q.magSize; } game.spawnT = game.phaseT = game.evT = game.portalT = 1e9; });
+  const malos = L => A.evaluate(L => { const q = players[1]; for (const [x, y] of L) { const m = withPlayer(q, () => __asedio.spawn('zombi', x, y)); m.x = q.x + x; m.y = q.y + y; m.hp = m.maxHp = 1e6; m.speed = 0; m.elite = false; } }, L);
+  const dano = () => A.evaluate(() => enemies.reduce((s, m) => s + 1e6 - m.hp, 0)), g = await B.evaluate(() => players.indexOf(me));
+  const en = (p, i) => p.evaluate(i => { const q = players[i] || me; return { x: q.x, y: q.y, a: q.anim ? q.anim.k : '', u: +(q.uber || 0).toFixed(1), b: q.beamIdx, ub: q.ultBuff ? q.ultBuff.id : '', so: !!q.solo, dead: !!q.dead, z: zones.filter(z => z.t < z.life).length, al: allies.length }; }, i);
+  const junto = (u, v) => Math.hypot(u.x - v.x, u.y - v.y) < 16;
+  await limpia(); await A.evaluate(() => { players[0].x = 1210; players[0].y = 900; players[1].x = 1300; players[1].y = 900; }); await espera(500); await B.evaluate(() => { OPT.autoaim = false; me.autoAim = false; }); await B.mouse.move(640 + 110, 360); const tomas = [];
+  const foto = async t => { for (const [p, i, n] of [[A, 1, 'anfitrión'], [B, g, 'invitado']]) tomas.push([t + ' · ' + n, await p.evaluate(i => { _R(); const q = players[i] || me, c = document.querySelector('canvas'), k = c.width / VW, o = document.createElement('canvas'); o.width = o.height = 300; o.getContext('2d').drawImage(c, (q.x - cam.x - 110) * k, (q.y - cam.y - 110) * k, 220 * k, 220 * k, 0, 0, 300, 300); return o.toDataURL('image/jpeg', 0.85); }, i)]); };
+  const L = [[70, 0], [105, 22], [105, -22], [150, 0]];
+  for (const [t, tecla, antes, ms] of [['básico', '', 450, 700], ['habilidad', 'Space', 330, 1100], ['segunda', 'KeyC', 420, 1100], ['ulti', 'KeyQ', 500, 1900]]) {
+    await limpia(); if (tecla === 'KeyQ') await A.evaluate(() => { players[1].ult = 1; }); await malos(L); await espera(300); if (tecla) await B.keyboard.press(tecla); else await B.mouse.down(); let vio = 0, hizo = 0; const mira = async n => { const t0 = Date.now(); while (Date.now() - t0 < n) { const [u, v] = await Promise.all([en(A, 1), en(B, g)]); hizo = hizo || u.a; vio = vio || v.a; await espera(30); } }; await mira(antes); await foto(t); await mira(ms - 200); if (!tecla) await B.mouse.up();
+    await espera(350); const d = await dano(), u = await en(A, 1), v = await en(B, g); console.log(`  ${t}: gesto ${hizo || '—'} / ${vio || '—'}, daño ${Math.round(d)}, zonas ${u.z}/${v.z}, aliados ${u.al}/${v.al}`);
+    comprueba(`${t}: mismo sitio y mismo estado en las dos pantallas`, junto(u, v) && u.ub === v.ub && u.so === v.so && Math.abs(u.u - v.u) < 0.6 && u.al === v.al && (!tecla || !hizo || !!vio), `${Math.round(u.x)},${Math.round(u.y)} / ${Math.round(v.x)},${Math.round(v.y)}`);
+    if (t === 'básico') comprueba('el básico del invitado hace daño', d > 0, Math.round(d)); await espera(t === 'ulti' ? 0 : 500);
+  }
+  if (id === 'medico') { const [u, v] = [await en(A, 1), await en(B, g)]; comprueba('cura al compañero en las dos pantallas', u.b === v.b && u.b === 0, `${u.b}/${v.b}`); }
+  await A.evaluate(() => { const q = players[0]; if (!q.c) return; q.angle = 0; withPlayer(q, () => { P.abCd = 0; useAbility(); }); }); await B.keyboard.press('Space'); await espera(700); await foto('los dos a la vez'); let u, v, w, x; const t1 = Date.now(); do { [u, v, w, x] = await Promise.all([en(A, 1), en(B, g), en(A, 0), en(B, 0)]); if (junto(u, v) && junto(w, x)) break; await espera(60); } while (Date.now() - t1 < 2500); comprueba('los dos a la vez acaban en el mismo sitio en las dos pantallas', junto(u, v) && junto(w, x), `a los ${Date.now() - t1 + 700} ms`);
+  await A.evaluate(() => { const q = players[1]; q.hp = 0; q.uber = 0; playerDown(q); }); await espera(900); await foto('caído'); const m = await en(B, g); comprueba('cae en las dos pantallas', m.dead);
+  const f = arg('salida', ''); if (f) { const u = await A.evaluate(async T => { const o = document.createElement('canvas'), n = T.length / 2; o.width = n * 300; o.height = 632; const c = o.getContext('2d'); c.fillStyle = '#0b1020'; c.fillRect(0, 0, o.width, o.height); c.fillStyle = '#cbd5e1'; c.font = '12px sans-serif'; for (let i = 0; i < T.length; i++) { const im = new Image(); im.src = T[i][1]; await im.decode(); const X = (i >> 1) * 300, Y = (i & 1) * 316; c.drawImage(im, X, Y + 16); c.fillText(T[i][0], X + 4, Y + 12); } return o.toDataURL('image/png'); }, tomas); fs.writeFileSync(f, Buffer.from(u.split(',')[1], 'base64')); }
+  await acaba(e);
+})().catch(e => { console.error(e); process.exit(2); });
