@@ -249,7 +249,11 @@ def ajedrez():
         else: inclina(lambda: grupo(en, 0, 0, 0, r*(.35 if k == 'c' else 1)), x, y+8, 12, .52, .94)
         sol(x, y, 27)
     for k, i, j, c in (('t', 0, 0, 1), ('a', 2, 0, 1), ('r', 4, 0, 1), ('t', 7, 0, 1), ('p', 1, 1, 1), ('p', 5, 1, 1), ('p', 6, 2, 1), ('c', 1, 3, 1), ('p', 7, 4, 0), ('c', 6, 5, 0), ('a', 2, 5, 0), ('p', 1, 6, 0), ('p', 5, 6, 0), ('t', 0, 7, 0), ('r', 4, 7, 0), ('t', 7, 7, 0)): ficha(k, i, j, c, math.pi/2 if c else -math.pi/2, (i, j) == (6, 2))
-    [B(mar(), True).add(tr(rock(RNG.uniform(5, 11), .7), x0+(3.5+RNG.gauss(0, .5))*t, y0+(3.4+RNG.gauss(0, .4))*t, 6), pick(['#f0e6d0', '#3a3548'])) for _ in range(20)]; [(cx_ and (candelabro(cx_, cy_, 0, 6, 17), sol(cx_, cy_, 18))) for cx_, cy_ in ((2380, 2390), (3080, 2390), (2380, 3090), (3080, 3090))]
+    RR = random.Random(12); CXR, CYR = x0+3.5*t, y0+3.4*t   # una torre blanca hecha pedazos: la base entera, el fuste partido, las almenas sueltas y esquirlas
+    B(mar(), True).add(tr(lathe([(25, 0), (25, 8), (17, 13), (15, 22), (9, 19), (0, 20)], 32), CXR-26, CYR+16, 6), '#fbf3e0'); B(gold(), True).add(tr(torus(23.4, 1.8, 40, 6), CXR-26, CYR+16, 14), LAT)
+    B(mar(), True).add(tr(tr(lathe([(0, 0), (15, 2), (16, 26), (22, 32), (23, 42), (15, 43), (0, 40)], 28), 0, 0, 0, tilt=('X', 1.45)), CXR+14, CYR+4, 22), '#fbf3e0')
+    [B(mar()).add(tr(cbox(RR.uniform(8, 11), RR.uniform(8, 11), 9, 1.2), *pol(CXR+12, CYR-8, a, RR.uniform(24, 58)), 6, rot=RR.uniform(0, 3)), '#efe5cf') for a in (.3, 1.4, 2.5, 3.6, 5)]
+    [B(mar()).add(tr(prism([(-q, -q*.5), (q*.7, -q*.7), (q, q*.3), (-q*.2, q*.8)], 0, q*.7, .8), *pol(CXR, CYR, RR.uniform(0, TAU), RR.uniform(18, 74)), 6, rot=RR.uniform(0, 6)), RR.choice(['#fbf3e0', '#e4d8c0', '#d6c8ae'])) for q in [RR.uniform(2.4, 6) for _ in range(20)]]; [(cx_ and (candelabro(cx_, cy_, 0, 6, 17), sol(cx_, cy_, 18))) for cx_, cy_ in ((2380, 2390), (3080, 2390), (2380, 3090), (3080, 3090))]
 def antorchas():   # al final: cada una busca un tramo de pared sin muebles debajo
     for (i, j), R in SA.items():
         x0, y0, x1, y1 = R.bounds; my = MED[j]
@@ -325,9 +329,11 @@ def vest_():
     B(gold(), True).add(tr(cyl(17, 3, 32, 1), x, y, 32), '#c9952f'); [B(gold(), True).add(tube(cur([(*pol(x, y, a, 16), 35), (*pol(x, y, a, 16), 54), (*pol(x, y, a, 9), 68), (x, y, 72)]), .9, 6), LAT) for a in np.arange(12)*TAU/12]; B(gold(), True).add(tr(torus(4, 1, 16, 6), x, y, 73), LAT); el(x, y, 46, 9, 8, 9, '#f0ece4'); solcaja(x, y, 70, 44); B(wood(), True).add(tube([(x-62, y+16, 3), (x-10, y+34, 3)], 2.6, 8), '#8a5a34'); [B(cloth(), True).add(tube([(x-62, y+16, 4), (x-92+q*3, y+6-q*4, 3)], 2.2, 6, 1), pick(['#c89a50', '#b8883e', '#d8ac60'])) for q in range(-3, 4)]
 def pociones_():
     # frasco roto y poción derramada que aún brilla
-    x, y = 2420, 596; P = irreg(affinity_(Point(x, y).buffer(36)), -13, 13, 21, 13, 7); slab(P.buffer(2.4), .2, 1.2, '#3a1c4a', mat('mojadop', .1, noise=0, ao=0, coat=1), .1); slab(P, .8, 2.4, '#b04ae8', mat('caldo', .12, noise=.06, coat=1, ao=.2, emit=.75), .8); luz(x, y, 100, '200,110,255', .16); R = random.Random(4)
+    x, y = 2420, 596; P = irreg(affinity_(Point(x, y).buffer(36)), -13, 13, 21, 13, 7); slab(P.buffer(2.4), .2, 1.2, '#3a1c4a', mat('mojadop', .1, noise=0, ao=0, coat=1), .1); liq = lambda e: mat(f'poc{e}', .1, noise=.1, ao=.3, coat=1, emit=e); lente = lambda b, z, h, c, e: [slab(q, z, z+h, c, liq(e), h*.8) for q in polys(b)]
+    lente(P, .8, 5, '#6a1f9c', .2); lente(P.buffer(-4.5), 5, 2.4, '#9238cc', .3); [lente(irreg(affinity_(Point(x+u, y+v).buffer(r)), -6, 6, 11, 4, sd), 7.2, 1, c, e) for u, v, r, c, e, sd in ((-13, 5, 11, '#c26af0', .45, 3), (10, -9, 9, '#c26af0', .45, 5), (12, 14, 5, '#dca0ff', .6, 9))]   # charco con cuerpo: borde oscuro, centro claro y la luz resbalando encima
+    [lente(Point(x+u, y+v).buffer(r), .6, r*.55, '#7a28b0', .25) for u, v, r in ((54, -8, 5), (61, 4, 3), (-46, 26, 4.4), (-52, 14, 2.6), (14, 50, 4), (24, 56, 2.4))]; luz(x, y, 100, '200,110,255', .16); R = random.Random(4)
     for _ in range(11): a = R.uniform(0, TAU); q = R.uniform(3, 7); B(glass('#e8f8ff')).add(tr(prism([(-q, -q*.4), (q, -q*.2), (q*.1, q*.7)], 0, 2, .3), *pol(x+30, y-24, a, R.uniform(3, 24)), 1.4, rot=a), '#dff4ff')
-    B(glass('#e8f8ff'), True).add(tr(tr(lathe([(3, 0), (3, 12), (11, 22), (12, 28)], 20), 0, 0, 0, tilt=('X', 1.4)), x+30, y-24, 8), '#dff4ff'); [B(mat('caldo', .12, noise=.06, coat=1, ao=.2, emit=.75), True).add(tr(ball(R.uniform(2, 5), 12, half=True), *pol(x, y, R.uniform(0, TAU), R.uniform(4, 26)), 2), '#d89aff') for _ in range(9)]
+    B(glass('#e8f8ff'), True).add(tr(tr(lathe([(3, 0), (3, 12), (11, 22), (12, 28)], 20), 0, 0, 0, tilt=('X', 1.4)), x+30, y-24, 8), '#dff4ff'); [B(glass('#f2dcff'), True).add(tr(ball(R.uniform(1.6, 4), 14, half=True), *pol(x, y, R.uniform(0, TAU), R.uniform(4, 26)), 7), '#ecc8ff') for _ in range(9)]
     # calderos apilados, sin estrenar
     for px, py, z, r in ((2362, 790, 0, 22), (2404, 806, 0, 18), (2366, 788, 22, 17)): B(mat('hierro', .34, metal=.8, noise=.12, ao=.6), True).add(tr(lathe([(r*.6, 0), (r, r*.4), (r*1.04, r*.8), (r*.9, r*1.1), (r, r*1.2), (r*.84, r*1.2), (r*.7, r*.8), (.2, r*.5)], 36), px, py, z), '#363d46')
     sol(2362, 790, 24); sol(2404, 806, 19)

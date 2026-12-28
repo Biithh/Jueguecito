@@ -621,7 +621,7 @@ function newMapsEvents(dt) {
       if (J.x < -1600 || J.x > WORLD.w + 1600) { game.jr = null; for (const Q of players) Q.jrHit = 0; } } }
   }
   if (curBiome === 'super') {
-    if (!game.carts || game.cartProps !== props) { game.cartProps = props; game.carts = []; for (let k = 0; k < 9; k++) game.carts.push({ x: 300 + k * 330 + 140, y: k % 2 ? 1600 : 3100 - 220, vx: 0, vy: 0, a: 0 }); }
+    if (!game.carts || game.cartProps !== props) { game.cartProps = props; game.carts = []; for (let k = 0; k < 9; k++) game.carts.push({ x: 440 + k * 330 - (k % 2 ? 0 : 165), y: k % 2 ? 1600 : 2796, vx: 0, vy: 0, a: 0 }); }
     for (const c of game.carts) {   // carritos que se empujan y atropellan
       for (const Q of players) { if (Q.dead) continue; const dx = c.x - Q.x, dy = c.y - Q.y, d = Math.hypot(dx, dy); if (d < 34 + Q.r && d > 0) { c.vx = dx / d * 520; c.vy = dy / d * 520; c.owner = Q; } }
       c.x += c.vx * dt; c.y += c.vy * dt; const sp = Math.hypot(c.vx, c.vy); if (sp > 1) c.a = Math.atan2(c.vy, c.vx);
