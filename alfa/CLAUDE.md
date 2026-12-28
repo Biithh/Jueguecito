@@ -64,3 +64,10 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
   `pruebas/ficha.js` (en grande), `pruebas/gesto.js` (tiras: `--que basico,habilidad,segunda,ulti,recarga,dano,anda --mapa <mapa>`)
   y `pruebas/cae.js` (caída).
 - Sonido de una ulti: receta `ul<id>` en `156-sonido.js`; si no existe suena el sintetizador antiguo.
+- Paneles: se abren con `openPanel`/`showOverlay` y se van con la clase `.sale` (ya no reciben entradas mientras se van). Lista larga → `conMas(el)`. Al rehacer
+  una lista tras pulsar, conservar `scrollTop` y foco. Nada que solo se explique al pasar el ratón: en el móvil no existe.
+- Llegada por el portal: `PASO` y `pasoAbre` (`146-fotos.js`), con las motas del destino (`cdMota`, `CD_TEMAS`); se corta al moverse o atacar. Retratos de los menús:
+  `retrato(cv, c, lista)`, por tandas. Huellas propias: `hlTipo` (`154-huellas.js`).
+- Aliados (`updateAllies`): cada uno tiene su sitio en el corro y se separan solos. No darles a todos el mismo destino.
+- Pruebas de recorrido: `entrada.js` (portal, modos, repetir, viajar; `--parte 2`, invitado), `menus.js` (`--parte 1|2`), `bocas.js --id X` (salida del proyectil y paredes)
+  y `red-ocho.js --id X` (el invitado usa todo). `red.js` juega solo con Escopeteras. Las de red van en tiempo real: dos navegadores a la vez como mucho.
