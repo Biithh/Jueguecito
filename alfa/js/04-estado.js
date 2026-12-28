@@ -343,7 +343,7 @@ function buildSynPanel() {
       b.style.setProperty('--c', CHARS[i].color); b.innerHTML = `<canvas width="136" height="136"></canvas><span style="color:color-mix(in srgb,${CHARS[i].color} 70%,#fff)">${CHARS[i].name}</span>`;
       b.addEventListener('click', () => { if (!isUnlocked(id)) { addText(me.x, me.y - 40, `${CHARS[i].name} está bloqueado (vestuario)`, '#fca5a5', 14, true, 1.2); return; } if (state === 'netguest') { closePanel(); lastCharIdx = i; guestJoin(i); return; } lobbyPick(i); });
       icons.appendChild(b);
-      const pc = b.querySelector('canvas').getContext('2d'); pc.setTransform(2, 0, 0, 2, 0, 0); avCabe(pc, CHARS[i], 34, 34, 60);
+      retrato(b.querySelector('canvas'), CHARS[i], wrap);
     });
     const info = document.createElement('div'); info.className = 'syninfo'; info.innerHTML = `<b>${S.name}</b><span>${esTxt(S.desc).replace(/ · /g, '\u00a0· ')}</span>`;
     row.appendChild(icons); row.appendChild(info); wrap.appendChild(row);
@@ -679,6 +679,17 @@ const ROLE_OF = {};
 for (const id of ['paladin', 'coloso', 'verde', 'kaiju', 'pilota', 'garras', 'thanos', 'paragon', 'espartano', 'motosierra', 'bola', 'estrella', 'golem', 'mechakaiju', 'broly', 'cole']) ROLE_OF[id] = 'tanque';
 for (const id of ['chef', 'gema', 'jardinero', 'forjadora', 'hechicero', 'cazaespectros', 'rockera', 'embaucador', 'angel', 'medico', 'ingeniero', 'ritmo', 'escudera', 'claude', 'copilot', 'metaai', 'miku', 'mecamaru', 'doraemon', 'aang', 'frieren']) ROLE_OF[id] = 'apoyo';
 const roleOf = id => ROLE_OF[id] || 'dano';
+// Retratos de los menús: el panel se abre al momento y las fichas se van pintando, primero las que se ven. Lo pintado se guarda y, si a uno le faltaba un dibujo por cargar, se repite cuando llega
+const RET = new Map(); let retCola = [], retRaf = 0;
+function retrato(cv, c, lista) { const k = c.id + '|' + (c.skin || (c.id === 'kaiju' ? gzStyle() : '')), o = RET.get(k); if (o) cv.getContext('2d').drawImage(o, 0, 0, cv.width, cv.height); else { retCola.push({ cv, c, k, lista, n: 0 }); if (!retRaf) retRaf = requestAnimationFrame(retPinta); } }
+function retPinta() {
+  const t0 = performance.now(), ve = q => { const a = q.cv.getBoundingClientRect(), b = q.lista.getBoundingClientRect(); return a.width && a.bottom > b.top && a.top < b.bottom ? 0 : 1; }; retCola = retCola.filter(q => q.cv.isConnected); for (const q of retCola) q.f = ve(q) + q.n * 2; retCola.sort((a, b) => a.f - b.f);
+  while (retCola.length && performance.now() - t0 < 9) {
+    const q = retCola.shift(), o = RET.get(q.k) || document.createElement('canvas'), g = o.getContext('2d'); if (!RET.has(q.k)) { o.width = o.height = 192; g.setTransform(2, 0, 0, 2, 0, 0); ART_FALTA = 0; avCabe(g, q.c, 48, 47, 82); if (!ART_FALTA || q.n > 5) RET.set(q.k, o); else { q.n++; setTimeout(() => { retCola.push(q); if (!retRaf) retRaf = requestAnimationFrame(retPinta); }, 250 * q.n); } }
+    const d = q.cv.getContext('2d'); d.clearRect(0, 0, q.cv.width, q.cv.height); d.drawImage(o, 0, 0, q.cv.width, q.cv.height); q.cv.classList.add('ya');
+  }
+  retRaf = retCola.length ? requestAnimationFrame(retPinta) : 0;
+}
 function buildMenu() {
   const wrap = $('tiles'), alto = wrap.scrollTop;
   wrap.innerHTML = '';
@@ -692,9 +703,7 @@ function buildMenu() {
     // al hacer clic solo se elige: el botón de jugar está en la ficha de al lado
     el.addEventListener('click', () => { showDetail(i); $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     wrap.appendChild(el);
-    const pc = el.querySelector('canvas').getContext('2d');
-    pc.setTransform(2, 0, 0, 2, 0, 0);
-    avCabe(pc, Object.assign(Object.create(skView(c)), { id: c.id }), 48, 47, 82);
+    retrato(el.querySelector('canvas'), Object.assign(Object.create(skView(c)), { id: c.id }), wrap);
   });
   wrap.scrollTop = alto; showDetail(menuSel);
   const best = parseFloat(store('asedio_mejor') || '0');

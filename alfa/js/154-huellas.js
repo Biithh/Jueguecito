@@ -21,6 +21,7 @@ function hlSello(suelo, tipo, k) {   // la huella ya con su luz, girada a uno de
     if (tipo === 'bota') { g.ellipse(1.8, 0, 4.4, 2.5, 0, 0, TAU); g.ellipse(-4.4, 0, 2.1, 2, 0, 0, TAU); }
     else if (tipo === 'zarpa') { g.ellipse(-1.6, 0, 2.6, 2.4, 0, 0, TAU); for (const q of [-0.62, 0, 0.62]) { g.moveTo(5.6 * Math.cos(q), 5.6 * Math.sin(q)); g.ellipse(3.6 * Math.cos(q), 3.6 * Math.sin(q), 2.2, 1.05, q, 0, TAU); } }
     else if (tipo === 'casco') { g.arc(0, 0, 4.8, -2.4, 2.4); g.arc(-0.7, 0, 2.7, 2.1, -2.1, true); g.closePath(); }   // herradura, abierta por detrás
+    else if (tipo === 'losa') { [[-6, -3.4], [-1, -4.8], [4.6, -4], [6.8, -0.6], [5.2, 3.6], [-0.4, 4.7], [-5.4, 3.6], [-7, 0.4]].forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }   // pie de roca
     else g.rect(-7, -2, 14, 4);
     g.restore();
   };
@@ -28,6 +29,10 @@ function hlSello(suelo, tipo, k) {   // la huella ya con su luz, girada a uno de
   g.save(); F(0, 0, 1.04); g.clip(); F(2.6, 3, 1); g.fillStyle = `rgba(${T.luz},.42)`; g.fill(); g.restore();
   if (tipo === 'rueda') { g.save(); g.translate(36, 36); g.rotate(a); g.fillStyle = `rgba(${T.luz},.4)`; for (let i = -18; i <= 18; i += 6) g.fillRect(i, -6, 2, 12); g.restore(); }
   HL.spr.set(id, c); return c;
+}
+function hlTipo(Q) {   // qué deja cada uno; '' = no pisa el suelo
+  const id = Q.c.id; if (id === 'reybestias') return Q.rbQ > 0 ? 'casco' : Q.rbT > 0 && Q.rbF > 2 ? '' : 'zarpa'; if (id === 'umbrarca') return '';
+  return id === 'golem' && !Q.c.skin ? 'losa' : id === 'rayo' ? 'rueda' : id === 'tusk' || id === 'gyro' ? 'casco' : HL_ZARPA.test(id) ? 'zarpa' : 'bota';
 }
 function hlPaso(o, r, tipo) {   // o ha avanzado un paso: se marca un pie y luego el otro
   const dx = o.x - o._hx, dy = o.y - o._hy, d = Math.hypot(dx, dy), rueda = tipo === 'rueda', z = rueda ? 13 : Math.max(9, r * 0.82);
@@ -50,7 +55,7 @@ function hlOnda(g, h) {   // pisar un charco: dos ondas que se abren, con la luz
 }
 function hlPisadas(g) {   // se llama con el mundo ya colocado, justo encima de la foto del suelo
   if (OPT.fx === 'bajo' || !(game.lobby || HL_DURO[curBiome] || HL_AGUA[curBiome])) { HL.L.length = 0; return; }
-  for (const Q of players) if (!Q.dead && Q.tunnel === undefined && !(Q._vd && Q._vd.h > 0.35)) hlPaso(Q, Q.c.r || 16, Q.c.id === 'rayo' ? 'rueda' : Q.c.id === 'tusk' || Q.c.id === 'gyro' ? 'casco' : HL_ZARPA.test(Q.c.id) ? 'zarpa' : 'bota');
+  for (const Q of players) if (!Q.dead && Q.tunnel === undefined && !(Q._vd && Q._vd.h > 0.35)) { const h = hlTipo(Q); if (h) hlPaso(Q, (Q.c.r || 16) * (h === 'losa' ? 1.5 : 1), h); }
   if (!game.lobby) { let n = 0; for (const e of enemies) { if (HL_VUELAN.has(e.type) || !cdSee(e.x, e.y, 40)) continue; if (++n > 40) break; hlPaso(e, e.r || 14, e.type === 'arana' || e.type === 'jefe' ? 'zarpa' : 'bota'); } }
   if (HL.L.length > 340) HL.L.splice(0, HL.L.length - 340); let v = 0;
   if (!game.lobby && HL_AGUA[curBiome]) for (const Q of players) if (!Q.dead && Q.tunnel === undefined && cdSee(Q.x, Q.y, 40) && hlCharco(Q.x, Q.y)) {   // parado dentro del charco: el agua le rodea los pies
