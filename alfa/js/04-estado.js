@@ -157,6 +157,7 @@ function newGame(idx, lobby, inspect) {
   if (lobby) { game.banner = 0; game.phase = 'rest'; game.phaseT = 1e9; spawnDummies(); }
   else if (tuto) tutoEnd();   // al entrar en batalla el tutorial se da por hecho
   if (!lobby && !inspect) startMode(daily);
+  if (!lobby && !inspect && !daily && OPT.map === 'aleatorio' && game.mode === 'normal') { game.bannerText = BIOMES[curBiome].name; game.bannerSub = 'Oleada 1'; }   // al azar: aquí se descubre qué mapa ha tocado
   if (inspect) achFlag('inspector');
   keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false; teclasVuelven();
   mapExtras();
@@ -189,7 +190,14 @@ function initPlayerExtras(Q) {
 
 // =============================================================== pantallas
 const overlays = ['menu', 'levelup', 'pause', 'over', 'forge', 'options', 'mapsPanel', 'netPanel', 'achPanel', 'perkPanel', 'synPanel', 'gachaPanel'];
-function showOverlay(id) { for (const o of overlays) $(o).classList.toggle('show', o === id); }
+const ovSale = {};   // paneles que se están yendo: la salida es solo dibujo; desde el primer instante ya no reciben clics ni teclas
+function ovFin(o) { clearTimeout(ovSale[o]); delete ovSale[o]; $(o).classList.remove('sale'); $(o).inert = false; }
+function showOverlay(id) {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for (const o of overlays) { const e = $(o), v = e.classList.contains('show');
+    if (o === id) { if (!v) { ovFin(o); e.classList.add('show'); e.tabIndex = -1; e.focus({ preventScroll: true }); } }
+    else if (v) { e.classList.remove('show'); if (e.contains(document.activeElement)) document.activeElement.blur(); if (!quieto) { e.classList.add('sale'); e.inert = true; ovSale[o] = setTimeout(ovFin, 190, o); } } }
+}
 
 let menuSel = 0, konami = [];
 // ---------- monedas y personajes bloqueados
@@ -375,13 +383,13 @@ function dailySpec() {   // lo mismo para todo el mundo el mismo día
 }
 function dailyText() { const d = dailySpec(); return `Hoy juegas con <b>${CHARS[d.idx].name}</b> en <b>${BIOMES[d.map].name}</b> con dos reglas: <b>${CHAOS[d.rules[0]].name}</b> (${CHAOS[d.rules[0]].desc.toLowerCase()}) y <b>${CHAOS[d.rules[1]].name}</b> (${CHAOS[d.rules[1]].desc.toLowerCase()}). La primera partida del día da el doble de monedas. Mejor de hoy: ${fmtTime(parseFloat(store('asedio_diario_' + d.seed) || '0'))}.`; }
 function buildModeButtons() {
-  const wrap = $('modeButtons'); if (!wrap) return; wrap.innerHTML = '';
+  const wrap = $('modeButtons'), foco = wrap && wrap.contains(document.activeElement); if (!wrap) return; wrap.innerHTML = '';
   for (const k in MODES) {
     if (MODES[k].dev && !isDev()) continue;   // el laboratorio solo con el modo developer
     const b = document.createElement('button'); b.textContent = MODES[k].name; b.style.color = curMode === k ? MODES[k].col : '';
     if (curMode === k) b.classList.add('sel');
     b.addEventListener('click', () => { curMode = k; store('asedio_modo', k); buildMapButtons(); sfx(OPT.snd === 'clasico' ? 'pickup' : 'uielige'); });
-    wrap.appendChild(b);
+    wrap.appendChild(b); if (foco && curMode === k) b.focus({ preventScroll: true });
   }
   const M = MODES[curMode], az = curMode === 'diario', ms = az ? [] : MAP_SYN.filter(q => q.map === OPT.map); $('modeDesc').innerHTML = `<div class="mm"><b style="color:${curMode === 'normal' ? '#ffd676' : M.col}">${M.name}</b>${az ? dailyText() : M.desc}</div>` + ms.map(q => { const c = CHARS.find(c => c.id === q.char); return `<div class="ms"><canvas width="120" height="120" data-cara="${c.id}"></canvas><div><em>Sinergia en este mapa</em><b>${c.name} · ${q.name}</b>${q.desc}</div></div>`; }).join('');
   $('modeDesc').querySelectorAll('[data-cara]').forEach(k => k.getContext('2d').drawImage(hudCara(CHARS.find(c => c.id === k.dataset.cara), 120, 1), 0, 0)); $('mapaNom').textContent = az ? 'Desafío diario' : OPT.map === 'aleatorio' ? 'Mapa al azar' : BIOMES[OPT.map].name; mapaVivo();
@@ -589,13 +597,22 @@ function mapThumb(k) {
 }
 function buildMapButtons() {
   buildModeButtons();
-  const wrap = $('mapButtons'); wrap.innerHTML = '';
+  const wrap = $('mapButtons'); if (wrap.childElementCount === BIOME_KEYS.length) { mapaMarca(); mapaMini('aleatorio', wrap.lastElementChild.firstChild.getContext('2d'), 300); return; }   // la cuadrícula se hace una vez: después solo cambia la marca, y no se pierden ni el foco ni el desplazamiento
+  wrap.innerHTML = '';
   for (const k of BIOME_KEYS) {
-    const b = document.createElement('button'), cv2 = document.createElement('canvas'), lb = document.createElement('span'); b.className = 'mapbtn' + (OPT.map === k ? ' sel' : ''); cv2.width = cv2.height = 300; mapaMini(k, cv2.getContext('2d'), 300);
+    const b = document.createElement('button'), cv2 = document.createElement('canvas'), lb = document.createElement('span'); b.className = 'mapbtn'; b.dataset.k = k; cv2.width = cv2.height = 300; mapaMini(k, cv2.getContext('2d'), 300);
     lb.textContent = k === 'aleatorio' ? 'Mapa al azar' : BIOMES[k].name; b.append(cv2, lb);
-    b.addEventListener('click', () => { const y = wrap.scrollTop; OPT.map = k; saveOpt(); buildMapButtons(); wrap.scrollTop = y; if (k !== 'aleatorio' && !game) curBiome = k; });   // en la base solo se guarda la elección
+    b.addEventListener('click', () => { const nuevo = OPT.map !== k; OPT.map = k; saveOpt(); buildModeButtons(); mapaMarca(); if (nuevo) mapaVuela(cv2); if (k !== 'aleatorio' && !game) curBiome = k; });   // en la base solo se guarda la elección
     wrap.appendChild(b);
   }
+  mapaMarca();
+}
+function mapaMarca() { for (const b of $('mapButtons').children) { const s = b.dataset.k === OPT.map; b.classList.toggle('sel', s); b.setAttribute('aria-pressed', s); } }
+let mapaAnim = null;
+function mapaVuela(cv) {   // la tarjeta elegida vuela hasta la vista grande: se ve de dónde sale. Otra elección a medio camino corta la anterior
+  if (mapaAnim) { mapaAnim.cancel(); mapaAnim = null; } const M = $('mapaCv'), a = cv.getBoundingClientRect(), b = M.getBoundingClientRect(); if (!b.width || !a.width || !M.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').drawImage(cv, 0, 0); c.className = 'mvuela'; c.style.cssText = `left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px`; $('mapsPanel').appendChild(c);
+  const z = b.width / a.width, h = b.height / a.height, A = mapaAnim = c.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${z},${h})`, opacity: 0.95, offset: 0.72 }, { transform: `translate(${b.left - a.left}px,${b.top - a.top}px) scale(${z},${h})`, opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.3,.05,.2,1)' }), fin = () => { c.remove(); if (mapaAnim === A) mapaAnim = null; }; A.onfinish = A.oncancel = fin;
 }
 function mapaMini(k, g, S) {   // miniatura: la foto del mapa; «al azar» es un mosaico de nueve con una interrogación
   if (k !== 'aleatorio') { if (ftOn(k)) ftThumb(k, g, S); else g.drawImage(mapThumb(k), 0, 0, S, S); return; }
@@ -607,7 +624,7 @@ function mapaVivo() {   // vista grande del mapa elegido: un vuelo lento por enc
   cancelAnimationFrame(mapaRaf); const cv = $('mapaCv'), g = cv.getContext('2d'), W = cv.width, H = cv.height, az = OPT.map === 'aleatorio' || curMode === 'diario', t0 = performance.now(), L = az ? MAP_KEYS.filter(ftOn) : [OPT.map]; let last = 0;
   const foto = (k, t, al) => { const im = (!az && !MOBILE && artGet(ftNom(k) + '-m')) || artGet(ftNom(k) + '-s'); if (!im) return; const N = im.naturalWidth, C = FT_DATA[k].caja ? im.naturalHeight : N, z = 0.62 - 0.05 * Math.cos(t * 0.21), w = N * z, h = Math.min(C, w * H / W), x = (N - w) * (0.5 + 0.42 * Math.sin(t * 0.17)), y = (C - h) * (0.5 + 0.42 * Math.sin(t * 0.13 + 1)); g.globalAlpha = al; g.drawImage(im, x, y, w, h, 0, 0, W, H); };
   const paso = now => { if (!$('mapsPanel').classList.contains('show')) return; mapaRaf = requestAnimationFrame(paso); if (now - last < 30) return; last = now; const t = (now - t0) / 1000, i = Math.floor(t / 1.6), f = (t / 1.6) % 1; g.globalAlpha = 1; g.imageSmoothingQuality = 'high'; g.fillStyle = '#0c1018'; g.fillRect(0, 0, W, H); if (!ftOn(L[0])) { g.drawImage(mapThumb(L[0]), 0, -(W - H) / 2, W, W); return; }
-    foto(L[(i * 7) % L.length], t, 1); if (az && f > 0.75) foto(L[((i + 1) * 7) % L.length], t, (f - 0.75) * 4); g.globalAlpha = 1; const G = g.createLinearGradient(0, H * 0.62, 0, H); G.addColorStop(0, 'rgba(6,8,16,0)'); G.addColorStop(1, 'rgba(6,8,16,.88)'); g.fillStyle = G; g.fillRect(0, 0, W, H); }; mapaRaf = requestAnimationFrame(paso);
+    foto(L[(i * 7) % L.length], t, 1); if (az && f > 0.75) foto(L[((i + 1) * 7) % L.length], t, (f - 0.75) * 4); g.globalAlpha = 1; const G = g.createLinearGradient(0, H * 0.62, 0, H); G.addColorStop(0, 'rgba(6,8,16,0)'); G.addColorStop(1, 'rgba(6,8,16,.88)'); g.fillStyle = G; g.fillRect(0, 0, W, H); if (!az) { const [rgb, tipo] = CD_TEMAS[OPT.map] || ['255,150,60', 'brasa']; for (let i = 0; i < 16; i++) { const f = (t * (0.05 + 0.03 * srnd(i, 31)) + srnd(i, 32)) % 1, s = 1.1 + 1.1 * srnd(i, 33); g.save(); g.globalAlpha = 0.9 * Math.sin(Math.PI * f); g.translate(W * (srnd(i, 34) + 0.12 * Math.sin(t * 0.6 + i)), H * (f * 1.15 - 0.07)); g.rotate(t * (i % 2 ? 0.9 : -0.7) + i); g.scale(s, s); withCtx(g, () => cdMota(g, tipo, i, t, rgb)); g.restore(); } } }; mapaRaf = requestAnimationFrame(paso);
 }
 const TAC_TX = [[/ ?[:;,]? se recarga con R/i, ''], [/(el )?clic derecho( ?\(o Espacio\)| o Espacio| ?\/ ?Espacio)?/gi, 'el botón de habilidad'], [/Al hacer clic/g, 'Al atacar'], [/Haz clic/g, 'Toca el botón de ataque'], [/haz clic/g, 'toca el botón de ataque'], [/el clic( izquierdo)?/g, 'el botón de ataque'], [/ con C\b/g, ' con la segunda'], [/\(tecla C\)/g, '(botón C)'], [/con la tecla (<b>)?C/g, 'con el botón $1C'], [/con la C\b/g, 'con el botón C'], [/mueve el ratón/g, 'mueve el dedo']];
 function tacTx(s) { if (!(typeof MOBILE !== 'undefined' && MOBILE) || !s) return s; for (const [a, b] of TAC_TX) s = s.replace(a, b); return s.replace(/a el botón/g, 'al botón'); }   // en táctil no hay clic ni teclas: los textos nombran los botones de la pantalla

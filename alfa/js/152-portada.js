@@ -14,12 +14,12 @@ function ptPinta(g, W, H, t) {   // vuelo: cada mapa se cruza despacio y se fund
   g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 46; k++) { const v = (t * (0.03 + 0.05 * srnd(k, 921)) + srnd(k, 922)) % 1, x = W * srnd(k, 923) + Math.sin(t * 0.6 + k) * 22, y = H * (1.05 - v * 1.1), r = (2 + 5 * srnd(k, 924)) * H / 720; g.globalAlpha = 0.7 * Math.sin(v * Math.PI) * (0.6 + 0.4 * Math.sin(t * 5 + k * 2)); g.drawImage(cdSoft(k % 3 ? '255,186,90' : '255,120,70'), x - r, y - r, r * 2, r * 2); } g.restore();
 }
 function ptFuera(el) {   // se levanta la portada y se entra en la base
-  if (!portadaOn) return; portadaOn = false; el.classList.add('fuera'); sfx('uientra'); keys.clear(); mouse.down = false; setTimeout(() => el.remove(), 620);
+  if (!portadaOn) return; portadaOn = false; if (me) { el.style.setProperty('--px', (me.x - cam.x) / VW * 100 + '%'); el.style.setProperty('--py', (me.y - cam.y) / VH * 100 + '%'); } el.inert = true; document.activeElement.blur(); el.classList.add('fuera'); sfx('uientra'); keys.clear(); mouse.down = false; setTimeout(() => el.remove(), 640);
 }
 if (portadaOn) {
   const el = document.createElement('div'); el.id = 'portada'; el.innerHTML = `<canvas></canvas><div class="ptc"><img src="img/arte/logo.webp" alt="Asedio" draggable="false">${location.protocol === 'file:' ? '' : '<i></i>'}</div><div class="ptb"><button class="ptj">Jugar</button><button class="pto">Opciones</button></div>`; document.body.appendChild(el);
   const cv2 = el.querySelector('canvas'), g = cv2.getContext('2d'), t0 = performance.now(); let last = 0; for (const k of ['mousedown', 'pointerdown', 'touchstart']) el.addEventListener(k, e => e.stopPropagation());
   const paso = now => { if (!el.isConnected) return; requestAnimationFrame(paso); if (now - last < 15) return; last = now; const K = Math.min(1.5, devicePixelRatio || 1) * (OPT.fx === 'bajo' ? 0.7 : 1), W = Math.round(innerWidth * K), H = Math.round(innerHeight * K); if (cv2.width !== W || cv2.height !== H) { cv2.width = W; cv2.height = H; } ptPinta(g, W, H, (now - t0) / 1000); }; requestAnimationFrame(paso);
   el.querySelector('.ptj').addEventListener('click', () => ptFuera(el)); el.querySelector('.pto').addEventListener('click', () => openOptions());
-  addEventListener('keydown', e => { if (!portadaOn || $('options').classList.contains('show')) return; e.stopImmediatePropagation(); if (!e.repeat && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space')) { e.preventDefault(); ptFuera(el); } }, true);
+  addEventListener('keydown', e => { if (!portadaOn || $('options').classList.contains('show')) return; e.stopImmediatePropagation(); if (!e.repeat && (e.code === 'Enter' || e.code === 'NumpadEnter' || e.code === 'Space') && !document.activeElement.classList.contains('pto')) { e.preventDefault(); ptFuera(el); } }, true);
 }

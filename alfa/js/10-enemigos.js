@@ -416,6 +416,7 @@ function pickType(w) {
   return pickWeighted(list).k;
 }
 function spawnTick(dt) {
+  if (pasoEspera()) { game.phaseT += dt; return; }   // con el telón echado no corre el reloj de la oleada
   olTick(dt);
   game.spawnT -= dt;
   if (game.spawnT > 0) return;

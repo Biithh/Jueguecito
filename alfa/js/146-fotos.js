@@ -23,10 +23,31 @@ function ftThumb(k, g, S) { const q = ftNom(k) + '-s'; artGet(q); const im = ART
 const FT_TEL = { v: 1, t: null };
 function ftTelon(cx, cy) {   // telón de entrada: el mapa se descubre desde quien juega en cuanto su foto y sus piezas están listas (como mucho, segundo y medio)
   const T = FT_TEL, t = game.t; if (T.v >= 1) return; if (game.lobby || !ftOn() || !me) { T.v = 1; return; } if (T.t === null || t < T.t) { T.t = T.u = t; } const d = clamp(t - T.u, 0, 0.1); T.u = t; if (t - T.t > 3) { T.v = 1; return; }
-  if (T.v > 0 || t - T.t > 1.5 || (FT[curBiome].sinfoto || ftArt(curBiome)) && (!FT_HOJA.has(curBiome) || artGet(curBiome + '-piezas'))) T.v += d / 0.7; const v = clamp(T.v, 0, 1), e = v * v * (3 - 2 * v), x = me.x - cx, y = me.y - cy, R = Math.hypot(Math.max(x, VW - x), Math.max(y, VH - y)) * 1.15 * e; if (v >= 1) return;
+  if (T.v > 0 || t - T.t > 1.5 || (FT[curBiome].sinfoto || ftArt(curBiome)) && (!FT_HOJA.has(curBiome) || artGet(curBiome + '-piezas'))) { if (!T.v) pasoAbre(); T.v += d / (PASO.rep ? 0.42 : 0.7); } const v = clamp(T.v, 0, 1), e = v * v * (3 - 2 * v), x = me.x - cx, y = me.y - cy, R = Math.hypot(Math.max(x, VW - x), Math.max(y, VH - y)) * 1.15 * e; if (v >= 1) return;
   const g = ctx; g.save(); g.globalAlpha = 1; if (R < 2) { g.fillStyle = '#0a0c16'; g.fillRect(0, 0, VW, VH);
     const w = clamp((t - T.t - 0.15) / 0.3, 0, 1); if (w > 0) { const N = (BIOMES[curBiome] || {}).name || '', y0 = VH * 0.5; g.globalAlpha = 0.5 * w; g.drawImage(cdSoft('96,118,190'), VW / 2 - 330, y0 - 150, 660, 300); g.globalAlpha = w; g.font = `italic 900 ${Math.min(44, VW / 15)}px Segoe UI, sans-serif`; g.textAlign = 'center'; g.fillStyle = '#ffe9b0'; g.fillText(N, VW / 2, y0 + 8); const L = Math.min(260, VW * 0.4), q = (t * 0.9) % 1; g.globalAlpha = 0.25 * w; g.fillStyle = '#ffe9b0'; g.fillRect(VW / 2 - L / 2, y0 + 28, L, 2.5); g.globalAlpha = w; const G = g.createLinearGradient(VW / 2 - L / 2 + (q * 1.4 - 0.4) * L, 0, VW / 2 - L / 2 + q * 1.4 * L, 0); G.addColorStop(0, 'rgba(255,196,80,0)'); G.addColorStop(0.5, '#ffcf6a'); G.addColorStop(1, 'rgba(255,196,80,0)'); g.fillStyle = G; g.fillRect(VW / 2 - L / 2, y0 + 28, L, 2.5); }   // mientras llega la foto: el nombre del sitio y una veta de luz
   } else { const G = g.createRadialGradient(x, y, R * 0.72, x, y, R); G.addColorStop(0, 'rgba(10,12,22,0)'); G.addColorStop(1, '#0a0c16'); g.fillStyle = G; g.fillRect(0, 0, VW, VH); } g.restore();
+}
+// --- del portal al mapa: el remolino se traga lo que lleva el aire de tu destino, un iris oscuro se cierra y se abre ya en el mapa, y eso mismo se posa a tu alrededor
+const PASO = { portal: false, rep: false, t: -9, x: 0, y: 0, n: 0, corta: 1, ult: '' };
+function pasoAbre() {   // el telón empieza a abrirse. Solo hay llegada al estrenar partida: ni al viajar entre mapas ni al inspeccionar
+  const nueva = game.wave === 1 && game.t < 3 && !game.inspect && !game.lobby; PASO.rep = nueva && !PASO.portal && PASO.ult === curBiome; PASO.portal = false; if (!nueva) { PASO.t = -9; return; }
+  PASO.ult = curBiome; PASO.t = game.t; PASO.x = me.x; PASO.y = me.y; PASO.corta = 1; PASO.n = OPT.fx === 'bajo' ? 12 : PASO.rep ? 14 : 30;
+}
+const pasoEspera = () => FT_TEL.v <= 0 && FT_TEL.t !== null && game.wave === 1 && game.t < 1.6 && !game.inspect && ftOn();
+function pasoZ(Q) {   // cuánto falta para que asome del todo: se despliega en un cuarto de segundo; moverse o atacar lo termina al momento
+  if (Q !== me || PASO.t < 0 || game.lobby) return 1; const u = game.t - PASO.t; if (u < 0 || u > 0.3 || PASO.corta < 1) return 1; const v = clamp(u / 0.26, 0, 1); return 0.25 + 0.75 * (1 - (1 - v) ** 3) + 0.1 * Math.sin(Math.PI * v);
+}
+function pasoSuelo(cx, cy) {   // las motas salen girando de donde apareces y se quedan un momento en el suelo
+  if (PASO.t < 0 || game.lobby || !me) return; const t = game.t, u = t - PASO.t, L = PASO.rep ? 0.9 : 1.7; if (u < 0 || u > L) { PASO.t = -9; return; }
+  if (PASO.corta === 1 && u > 0.05 && (Math.hypot(me.x - PASO.x, me.y - PASO.y) > 5 || mouse.down || me.anim)) PASO.corta = 0.999; if (PASO.corta < 1) PASO.corta = Math.max(0, PASO.corta - 0.05); if (PASO.corta <= 0) { PASO.t = -9; return; }
+  const [rgb, tipo] = CD_TEMAS[curBiome] || ['255,150,60', 'brasa'], g = ctx, X = PASO.x - cx, Y = PASO.y - cy, al = Math.min(1, (L - u) / 0.45) * PASO.corta;
+  for (let i = 0; i < PASO.n; i++) { const q = clamp(u / (0.55 + 0.35 * srnd(i, 61)), 0, 1), e = 1 - (1 - q) ** 3, a = i * 2.39996 + e * (2.4 + srnd(i, 62)), d = 14 + (54 + 120 * srnd(i, 63)) * e, s = 0.75 + 0.5 * srnd(i, 64); g.save(); g.globalAlpha = 0.95 * al; g.translate(X + Math.cos(a) * d, Y + Math.sin(a) * d - Math.sin(Math.PI * q) * 20); g.rotate(i + e * 5); g.scale(s, s); cdMota(g, tipo, i, PASO.t + e * 0.6, rgb); g.restore(); } g.globalAlpha = 1;
+}
+function pasoRemolino(cx, cy) {   // en el portal: mientras te traga, el aire del destino entra en espiral y el iris se cierra sobre ti
+  const A = game.lobby && lobbyAnim; if (!A || A.phase !== 'war') return; const g = ctx, f = clamp(A.t / 0.55, 0, 1), S = LOBBY.start, x = S.x - cx, y = S.y - cy, [rgb, tipo] = cdTema(), t = game.t;
+  const c = clamp((f - 0.42) / 0.55, 0, 1); if (c > 0) { const R = Math.max(1, Math.hypot(Math.max(x, VW - x), Math.max(y, VH - y)) * 1.15 * (1 - c * c * (3 - 2 * c))), G = g.createRadialGradient(x, y, R * 0.72, x, y, R); G.addColorStop(0, 'rgba(10,12,22,0)'); G.addColorStop(1, '#0a0c16'); g.fillStyle = G; g.fillRect(0, 0, VW, VH); }
+  for (let i = 0, n = OPT.fx === 'bajo' ? 12 : 30; i < n; i++) { const q = clamp(f * 1.5 - srnd(i, 65) * 0.5, 0, 1); if (q <= 0 || q >= 1) continue; const a = i * 2.39996 + q * q * 5, d = (90 + 90 * srnd(i, 66)) * (1 - q * q), s = (0.8 + 0.6 * srnd(i, 67)) * (1 - 0.6 * q); g.save(); g.globalAlpha = Math.min(1, q * 5) * 0.95; g.translate(x + Math.cos(a) * d, y + Math.sin(a) * d); g.rotate(a + i); g.scale(s, s); cdMota(g, tipo, i, t, rgb); g.restore(); } g.globalAlpha = 1;
 }
 function ftFloor(cx, cy) {
   const g = ctx, F = FT[curBiome], big = ftArt(curBiome), sm = F.sinfoto ? null : artGet(ftNom() + '-s'), t = game.t, low = OPT.fx === 'bajo';

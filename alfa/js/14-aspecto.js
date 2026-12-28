@@ -1314,6 +1314,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   if (game.lobby && lobbyAnim && P === me && doorFrac() > 0.85) return;   // dentro de la máquina, con la puerta cerrada
   if (game.lobby && lobbyAnim && lobbyAnim.phase === 'war' && P === me && !lobbyAnim.dr) { const A = lobbyAnim, k = Math.max(0.02, 1 - (A.t / 0.55) ** 2 * 0.95), X = P.x - cx, Y = P.y - cy; A.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); drawPlayer(cx, cy); ctx.restore(); A.dr = 0; return; }   // el portal te traga
   if (P.tunnel) return;   // bajo tierra
+  { const z = pasoZ(P); if (z !== 1 && !PASO.dr) { const X = P.x - cx, Y = P.y - cy; PASO.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(z, z); ctx.translate(-X, -Y); try { drawPlayer(cx, cy); } finally { ctx.restore(); PASO.dr = 0; } return; } }   // recién salido del portal (146-fotos.js)
   if (P.c.id === 'tron' && tzCuerpo(cx, cy)) return;   // aún viaja hecho cubos (162-alardes.js)
   if (game.lobby && !P._sentado) {   // sentado en un banco de la base (134-ciudadela.js): silba si se queda un rato
     const s = cdSienta(P); if (s) { P._sentado = 1; ctx.save(); ctx.translate(s[0], s[1]); const z = 1 + 0.05 * Math.sin(Math.PI * s[2]); ctx.translate(P.x - cx, P.y - cy); ctx.scale(z, z); ctx.translate(cx - P.x, cy - P.y); drawPlayer(cx, cy); ctx.restore(); P._sentado = 0;
@@ -2297,6 +2298,7 @@ function render() {
   drawMapWalls(cx, cy);
   if (curBiome === 'base') { drawLobby(cx, cy); }
   arMuros(cx, cy);
+  pasoSuelo(cx, cy);
   for (const z of zones) if (z.type === 'scorch' || z.type === 'paint' || z.type === 'hellgate' || z.type === 'rift') drawZone(z, cx, cy);
   drawHazards(cx, cy, false);
   drawPortal(cx, cy);
@@ -2625,7 +2627,7 @@ function render() {
   jdRecoge(cx, cy);   // objetos recién cogidos (159-derrota.js)
   if (!vignette || vignette.width !== Math.max(1, VW)) makeVignette();
   ctx.drawImage(vignette, 0, 0, VW, VH);
-  drawAtmosphere(); ftTelon(cx, cy);
+  drawAtmosphere(); ftTelon(cx, cy); pasoRemolino(cx, cy);
   if (me && me.pendingUps > 0 && !game.lobby && state !== 'levelup' && !(game.banner > 0 && !game.bannerWho)) {   // aviso de mejoras guardadas
     const n = me.pendingUps, txt = `${n} mejora${n > 1 ? 's' : ''} lista${n > 1 ? 's' : ''} · ${MOBILE ? 'toca Mejoras' : 'pulsa V'}`, pu = 0.5 + 0.5 * Math.sin(game.t * 5); ctx.font = 'bold 15px "Segoe UI Emoji", Segoe UI, sans-serif'; const w = ctx.measureText(txt).width + 30, xa = hudEst() ? VW - 14 - w / 2 : VW / 2, x = xa - w / 2, y = hudEst() ? (game.boss && !game.boss.dead ? 166 : 116) : 78;
     ctx.save(); ctx.shadowColor = '#facc15'; ctx.shadowBlur = 8 + pu * 14; ctx.fillStyle = 'rgba(30,24,6,.92)'; rrect(x, y, w, 32, 16); ctx.fill(); ctx.restore(); ctx.strokeStyle = '#facc15'; ctx.lineWidth = 2; rrect(x, y, w, 32, 16); ctx.stroke(); ctx.fillStyle = '#fde68a'; ctx.textAlign = 'center'; ctx.fillText(txt, xa, y + 21); ctx.textAlign = 'left';

@@ -177,9 +177,8 @@ function lobbyUpdate(dt) {
       if (Math.random() < 0.8) particles.push({ x: M.x + rand(-30, 30), y: M.y + rand(-50, 50), vx: 0, vy: -rand(100, 300), t: 0, life: 0.5, color: Math.random() < 0.5 ? '#e9d5ff' : '#c084fc', size: 5 });
       if (A.t > 0.7) { lobbyAnim = null; game.flash = 1; guestJoin(lastCharIdx); net.waitMsg = 'Entrando en la base de tu amigo…'; return; }
     } else if (A.phase === 'war') {   // el remolino te traga: giras hacia el centro mientras encoges y todo se vuelve luz
-      const S = LOBBY.start, f = Math.min(1, A.t / 0.55), k = 1 - f * f, a = Math.atan2(A.sy - S.y, A.sx - S.x) - f * f * 5, d = Math.hypot(A.sx - S.x, A.sy - S.y) * k; me.x = S.x + Math.cos(a) * d; me.y = S.y + Math.sin(a) * d; me.angle = a - 1.8; me.vx = me.vy = 0; game.flash = Math.max(game.flash, Math.max(0, f - 0.45) * 1.5);
-      if (Math.random() < 0.9) { const q = Math.random() * TAU, R = 60 + Math.random() * 30; particles.push({ x: S.x + Math.cos(q) * R, y: S.y + Math.sin(q) * R, vx: -Math.cos(q) * 170 - Math.sin(q) * 110, vy: -Math.sin(q) * 170 + Math.cos(q) * 110, t: 0, life: 0.38, color: Math.random() < 0.5 ? '#ffd27a' : '#ff8a35', size: 4 }); }
-      if (f >= 1) { lobbyAnim = null; newGame(lastCharIdx); game.flash = 1; return; }
+      const S = LOBBY.start, f = Math.min(1, A.t / 0.55), k = 1 - f * f, a = Math.atan2(A.sy - S.y, A.sx - S.x) - f * f * 5, d = Math.hypot(A.sx - S.x, A.sy - S.y) * k; me.x = S.x + Math.cos(a) * d; me.y = S.y + Math.sin(a) * d; me.angle = a - 1.8; me.vx = me.vy = 0;
+      if (f >= 1) { lobbyAnim = null; PASO.portal = true; newGame(lastCharIdx); return; }
     } else if (A.phase === 'fail') { if (A.t > 0.6) { me.y = M.y + 74; lobbyAnim = null; } }
     else if (A.phase === 'arrive') { if (A.t > 0.6) lobbyAnim = null; }
   }

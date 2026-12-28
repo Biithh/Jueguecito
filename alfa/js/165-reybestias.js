@@ -166,7 +166,8 @@ function rbQuil(g, V) {
   ctx.save(); ctx.rotate(V.sh); RP(22, 0, 0, r, 0, 1 + 0.03 * Math.sin(ph) * V.m, 1); ctx.restore(); ctx.save(); ctx.translate(r * (1.02 + 0.14 * k), 0); ctx.rotate(-V.sh * 0.4 + V.cl * 0.12 + (V.m ? 0 : 0.07 * Math.sin(t))); RP(23, 0, 0, r * 0.98); ctx.globalCompositeOperation = 'lighter'; const a0 = ctx.globalAlpha, l = r * (0.42 + 0.5 * k); ctx.globalAlpha = a0 * (0.4 + 0.12 * Math.sin(t * 7) + 0.5 * k); for (const e of [-1, 1]) ctx.drawImage(rkGlowSpr('120,255,215'), r * 0.2 - l, e * r * 1.05 - l, l * 2, l * 2); ctx.globalAlpha = a0; ctx.restore();
 }
 const RB_PINTA = [rbBase, rbTigre, rbGorila, rbAguila, rbDragon, rbQuil];
-HEROES.reybestias = { sinBola: true, head: '#cfa565', suit: '#c98f22', line: '#3a2410', fist: '#cfa565',
+HEROES.reybestias = { suelta(g) { rbVara(-1.9 * g.r, 1.9 * g.r, g.r); },   // caído: el bastón, suelto a un lado
+  sinBola: true, head: '#cfa565', suit: '#c98f22', line: '#3a2410', fist: '#cfa565',
   cuerpo(g, V) {
     const o = g.o, r = g.r, Q = o.preview ? null : o.pl, F = rbForma(o), u = Q ? game.t - Math.max(Q.rbFt === undefined ? -9 : Q.rbFt, Q.rbQt === undefined ? -9 : Q.rbQt) : 9, z = u < 0.24 && !F ? 1.3 - 0.3 * easeOut(clamp(u / 0.22, 0, 1)) : u < 0.24 ? 0.62 + 0.38 * easeOut(clamp(u / 0.2, 0, 1)) + 0.12 * Math.sin(Math.PI * clamp(u / 0.24, 0, 1)) : 1;
     if (!artGet('fx-reybestias')) { hcirc(0, 0, r, '#cfa565', '#3a2410', 2); heyes(r, o); return; } if (z !== 1) ctx.scale(z, z); RB_PINTA[F](g, V);
