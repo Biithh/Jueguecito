@@ -59,3 +59,8 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 - Cartas, estreno de la C, garra de daño y pista del final: `js/167-cartas.js` (`ca`).
 - Mezcla de sonido: `js/168-mezcla.js` (`mx`). Sonido nuevo: receta en `156-sonido.js` y su familia en `MX_DE`; si es una nota musical, en `musica` (sin variación de tono). Se compara con
   `node alfa/pruebas/sonido.js --id <id> --escena aire,acierto,ulti --salida <carpeta>`. Los de menú empiezan por `ui`.
+- Fichas de los ocho por piezas: `js/169-piezas.js` (`fp`; `fpRegistra(id, { hoja, pose, pinta, sal })`), hojas `fx-p-<id>.webp` de
+  `arte/ocho.py`. `salidaDe(Q)` es la punta visible del arma y `emisorDe(Q)` la de la pistola de curación. Se miran con
+  `pruebas/ficha.js` (en grande), `pruebas/gesto.js` (tiras: `--que basico,habilidad,segunda,ulti,recarga,dano,anda --mapa <mapa>`)
+  y `pruebas/cae.js` (caída).
+- Sonido de una ulti: receta `ul<id>` en `156-sonido.js`; si no existe suena el sintetizador antiguo.

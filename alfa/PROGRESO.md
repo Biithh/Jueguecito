@@ -88,3 +88,12 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 - **Menús**: familia propia (abrir, cerrar, elegir, cartas, entrar y partir). La portada ya no usa la fanfarria de subir de nivel ni el portal mezcla ulti y magia; abrir las cartas tampoco repite la fanfarria.
 - **Ajuste nuevo**: Opciones → «Sonidos que se repiten» (Vivos, Medidos, Discretos). El estilo Clásico queda como estaba.
 - **Sin comprobar**: no puedo escuchar. Las medidas comparan niveles y repeticiones, pero falta que lo juzgue un oído, sobre todo en una sesión larga.
+
+## Prioridad 6 · Presentación
+### Los ocho por parejas
+- **Cómo**: cada ficha son piezas modeladas (`arte/ocho.py` → `fx-p-<id>.webp`) que `js/169-piezas.js` mueve por separado: tronco, cabeza, brazos con codo, arma y pies. Balas, fogonazos y rayos nacen a la vista en la punta del arma (`salidaDe`, `emisorDe`); daño, alcance y momento del golpe no cambian.
+- **Pareja 1**: Escopetera (retroceso, corredera, recarga cartucho a cartucho, dragón) y Mago (bastón, canalización, vara clavada en el Meteorito).
+- **Pareja 2**: Chef (cuchillo, sartén, bandeja) y Gólem (peso, pisotón, golemitas con la misma ficha).
+- **Pareja 3**: Rockera (lleva el pulso con la cabeza; acierto perfecto en dorado, fallo gris con notas que se caen; ondas de cuerda en vez de rayos; el Solo ya no tapa al personaje) y Médico (curadora en la izquierda, siempre hacia el paciente; jeringas en la derecha; sierra; la Supercarga marca a los protegidos con un aro que se vacía y parpadea al final, con aviso sonoro).
+- **Ultis**: las de Escopetera, Mago, Chef, Gólem, Rockera y Médico tienen sonido por capas; seguían con el sintetizador antiguo. Falta que lo juzgue un oído.
+- **Caída**: los de ficha por piezas caen con sus mangas, guantes y botas; antes salían negros.

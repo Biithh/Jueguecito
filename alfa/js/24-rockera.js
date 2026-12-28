@@ -164,37 +164,32 @@ function rkHitEnemiesInCone(s) {   // impacto en cada mob alcanzado (se lanza un
   }
 }
 function drawStrumFx(s, x, y, f) {
-  const g = ctx, perf = s.perfect, R = s.range, full = s.arc >= TAU - 0.01, a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2;
+  const g = ctx, perf = s.perfect, mal = !!s.fallo, R = s.range, full = s.arc >= TAU - 0.01, a0 = s.ang - s.arc / 2, a1 = s.ang + s.arc / 2;
   if (!s._fxd) {   // primer fotograma: impactos, notas que salen del mástil y chispa de la púa
     s._fxd = true; s._seed = Math.floor(Math.random() * 5); rkHitEnemiesInCone(s);
-    const hx = s.x + Math.cos(s.ang) * 18, hy = s.y + Math.sin(s.ang) * 18;
-    rkGlow(hx, hy, perf ? 60 : 34, 0.18, perf ? RK_GOLD : RK_PINK);
-    const nn = perf ? 4 : 2; for (let i = 0; i < nn; i++) rkNote(hx, hy, s.ang + rand(-s.arc * 0.35, s.arc * 0.35), rand(260, 380), RK_FRET_RGB[(s._seed + i) % 5]);
+    const Q = players.find(o => o.c.id === 'rockera' && Math.abs(o.x - s.x) + Math.abs(o.y - s.y) < 40), S = Q && salidaDe(Q), hx = S ? S.x : s.x + Math.cos(s.ang) * 18, hy = S ? S.y : s.y + Math.sin(s.ang) * 18; s._hx = hx - s.x; s._hy = hy - s.y;   // de las cuerdas de su guitarra
+    if (!mal) rkGlow(hx, hy, perf ? 46 : 30, 0.18, perf ? RK_GOLD : RK_PINK); else for (let i = 0; i < 2; i++) rfx({ k: 'note', x: hx, y: hy, z: 12, vz: 30, g: 260, vx: Math.cos(s.ang + i - 0.5) * 70, vy: Math.sin(s.ang + i - 0.5) * 70, drag: 0.05, life: 0.7, rgb: '148,150,170', rot: 1.2, vr: 5, two: false, s: 1.1 });   // fuera de ritmo: notas apagadas que se caen
+    const nn = mal ? 0 : perf ? 4 : 2; for (let i = 0; i < nn; i++) rkNote(hx, hy, s.ang + rand(-s.arc * 0.35, s.arc * 0.35), rand(260, 380), RK_FRET_RGB[(s._seed + i) % 5]);
     if (perf) { rkRing(s.x, s.y, 20, R * 1.05, 0.42, 7, RK_GOLD, 5); rkSparks(hx, hy, 10, 380, RK_GOLD, s.ang, s.arc * 0.5); }
   }
-  const col = perf ? RK_GOLD : RK_PINK, col2 = perf ? '255,255,255' : RK_VIO;
+  const col = perf ? RK_GOLD : mal ? '150,146,176' : RK_PINK, col2 = perf ? '255,255,255' : mal ? '110,106,140' : RK_VIO, fz = mal ? 0.5 : 1;
   g.globalCompositeOperation = 'lighter';
   // 1. presión del aire: cono que se abre rápido y se desvanece
   const pf = rkOut(f * 2.2), rr = R * (0.2 + 0.85 * pf);
   const gs = cdSoft(col), ng = Math.max(3, Math.round(s.arc * 3.2)), sg = R * 0.42 * (0.6 + 0.4 * pf);   // bocanadas de aire a lo ancho del cono: sin bordes rectos
-  for (let i = 0; i <= ng; i++) { const u = i / ng, a = a0 + (a1 - a0) * (0.08 + 0.84 * u), d = rr * (0.74 + 0.06 * Math.sin(i * 2.4 + s._seed)), z = sg * (0.85 + 0.25 * Math.sin(i * 1.7 + s._seed * 2)); g.globalAlpha = 0.34 * (1 - f) * (0.55 + 0.45 * Math.sin(Math.PI * u)); g.drawImage(gs, x + Math.cos(a) * d - z, y + Math.sin(a) * d - z, z * 2, z * 2); } g.globalAlpha = 1;
+  for (let i = 0; i <= ng; i++) { const u = i / ng, a = a0 + (a1 - a0) * (0.08 + 0.84 * u), d = rr * (0.74 + 0.06 * Math.sin(i * 2.4 + s._seed)), z = sg * (0.85 + 0.25 * Math.sin(i * 1.7 + s._seed * 2)); g.globalAlpha = 0.34 * fz * (1 - f) * (0.55 + 0.45 * Math.sin(Math.PI * u)); g.drawImage(gs, x + Math.cos(a) * d - z, y + Math.sin(a) * d - z, z * 2, z * 2); } g.globalAlpha = 1;
   // 2. frentes de onda: arcos ondulados (la cuerda vibra) que salen uno tras otro
-  const waves = perf ? 4 : 3;
+  const waves = perf ? 4 : mal ? 1 : 3;
   for (let k = 0; k < waves; k++) {
     const ff = clamp(f * 1.5 - k * 0.13, 0, 1); if (ff <= 0 || ff >= 1) continue;
     const r = R * (0.22 + 0.82 * rkOut(ff)), amp = (perf ? 7 : 5) * (1 - ff), al = Math.pow(1 - ff, 1.2);
-    const span = full ? TAU : s.arc * (0.75 + 0.25 * ff), b0 = full ? 0 : s.ang - span / 2, N = Math.max(14, Math.round(span * r / 9));
-    const path = () => { g.beginPath(); for (let i = 0; i <= N; i++) { const a = b0 + span * i / N, w = r + Math.sin(i * 1.7 + ff * 25 + k) * amp * Math.sin(Math.PI * i / N); i ? g.lineTo(x + Math.cos(a) * w, y + Math.sin(a) * w) : g.moveTo(x + Math.cos(a) * w, y + Math.sin(a) * w); } };
-    path(); g.lineCap = 'round';
-    g.globalAlpha = al * 0.45; g.strokeStyle = `rgb(${k % 2 ? col2 : col})`; g.lineWidth = (perf ? 13 : 9) * (1 - ff * 0.5); g.stroke();
-    g.globalAlpha = al; g.strokeStyle = `rgb(${col})`; g.lineWidth = (perf ? 4.5 : 3.2) * (1 - ff * 0.4); g.stroke();
-    g.globalAlpha = al * 0.9; g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.stroke();
+    const span = full ? TAU : s.arc * (0.75 + 0.25 * ff), b0 = full ? 0 : s.ang - span / 2, N = Math.max(20, Math.round(span * r / 3.5)), nv = Math.max(3, Math.round(span * 3.6));
+    // cada frente es una cuerda que vibra: curva suave, gruesa en el centro y afilada en las puntas (si falla el ritmo sale rota)
+    const cinta = w => { const A = [], B = []; for (let i = 0; i <= N; i++) { const u = i / N, a = b0 + span * u, q = full ? 1 : Math.sin(Math.PI * u) ** 0.6, d = r + Math.sin(u * nv * TAU + ff * 14 + k * 1.7) * amp * q, h = w * q * (mal && Math.sin(u * 23 + k) < -0.2 ? 0.1 : 1) / 2, c = Math.cos(a), z = Math.sin(a); A.push([x + c * (d + h), y + z * (d + h)]); B.push([x + c * (d - h), y + z * (d - h)]); } g.beginPath(); for (const p of A) g.lineTo(p[0], p[1]); for (let i = B.length - 1; i >= 0; i--) g.lineTo(B[i][0], B[i][1]); g.fill(); };
+    g.fillStyle = `rgb(${k % 2 ? col2 : col})`; g.globalAlpha = al * 0.4 * fz; cinta((perf ? 17 : 12) * (1 - ff * 0.5)); g.fillStyle = `rgb(${col})`; g.globalAlpha = al * fz; cinta((perf ? 7 : 5) * (1 - ff * 0.4)); if (!mal) { g.fillStyle = '#fff'; g.globalAlpha = al * 0.9; cinta(2); }
   }
   // 3. cuerdas de la guitarra que vibran justo delante del mástil
-  if (f < 0.45) {
-    const fl = 1 - f / 0.45; g.globalAlpha = fl * 0.85; g.lineWidth = 1.3; g.strokeStyle = `rgb(${col})`;
-    for (let i = 0; i < 4; i++) { const off = (i - 1.5) * 4, ca = Math.cos(s.ang), sa = Math.sin(s.ang); g.beginPath(); for (let j = 0; j <= 10; j++) { const d = 14 + j * 4.2, w = off + Math.sin(j * 2.1 + f * 80 + i) * 2.2 * fl; const px = x + ca * d - sa * w, py = y + sa * d + ca * w; j ? g.lineTo(px, py) : g.moveTo(px, py); } g.stroke(); }
-  }
+  if (f < 0.45 && !mal) { const fl = 1 - f / 0.45, z = (perf ? 26 : 18) * (0.6 + 0.4 * fl); g.globalAlpha = fl; g.drawImage(rkGlowSpr(col), x + (s._hx || 0) - z, y + (s._hy || 0) - z, z * 2, z * 2); }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
 }
 
@@ -216,7 +211,7 @@ function drawSoloAura(Q, cx, cy, lay) {   // alrededor de la rockera mientras du
   const on = !!Q.solo, k = on ? Math.min(1, (game.t - st.t0) / 0.3) : Math.max(0, 1 - (game.t - st.t1) / 0.4); if (k <= 0) return;
   const x = Q.x - cx, y = Q.y - cy, t = game.t, bl = 60 / ((Q.c.bpm || 120) + (Q.bpmBonus || 0)), beat = 1 - ((t % bl) / bl);
   if (lay === 0) {   // foco sobre ella y pentagrama circular en el suelo
-    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.35 * k; g.drawImage(rkGlowSpr(RK_PINK), x - 95, y - 95, 190, 190);
+    g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.16 * k; g.drawImage(rkGlowBig(RK_PINK), x - 95, y - 95, 190, 190);
     const R = 58 + 6 * rkBack(Math.min(1, (game.t - st.t0) / 0.4)) * (on ? 1 : 0) + beat * 3, rot = t * 1.6;
     g.globalAlpha = 0.75 * k; g.lineWidth = 1.2; g.strokeStyle = `rgb(${RK_PINK})`;
     { const L = TAU * 0.78 * k, n = 72, low = OPT.fx === 'bajo'; if (!low) { g.save(); g.lineCap = 'round'; g.globalAlpha = 0.13 * k; g.lineWidth = 30; efCurvo(g, x, y, R, rot, rot + L); g.restore(); }   // banda de luz bajo el pentagrama
@@ -240,7 +235,7 @@ function drawAmpZone(z, cx, cy) {
   // sucesos (una vez): aterrizaje, cada pulso, avería y explosión final
   if (!z._rk) z._rk = { land: false, beat: beatN, boom: false, spark: 0 };
   const st = z._rk;
-  if (landed && !st.land) { st.land = true; rkRing(z.x, z.y, 18, R * 0.75, 0.45, 9, RK_PINK, 0); rkGlow(z.x, z.y, 120, 0.3, RK_PINK); for (let i = 0; i < 9; i++) { const v = i * TAU / 9, sx = z.x + z.ax + Math.cos(v) * 34, sy = z.y + z.ay + Math.sin(v) * 30; if (Math.hypot(sx - z.x, sy - z.y) > 36) rkSmoke(sx, sy, rand(13, 19), rand(0.5, 0.75), 10); } rkSparks(z.x, z.y, 10, 320, RK_VIO); if (game.shake !== undefined) game.shake = Math.max(game.shake, 5); }
+  if (landed && !st.land) { st.land = true; rkRing(z.x, z.y, 18, R * 0.75, 0.45, 9, RK_PINK, 0); rkGlow(z.x + z.ax, z.y + z.ay, 90, 0.3, RK_PINK); for (let i = 0; i < 9; i++) { const v = i * TAU / 9, sx = z.x + z.ax + Math.cos(v) * 34, sy = z.y + z.ay + Math.sin(v) * 30; if (Math.hypot(sx - z.x, sy - z.y) > 36) rkSmoke(sx, sy, rand(13, 19), rand(0.5, 0.75), 10); } rkSparks(z.x, z.y, 10, 320, RK_VIO); if (game.shake !== undefined) game.shake = Math.max(game.shake, 5); }
   if (landed && !dying && beatN !== st.beat) { st.beat = beatN; rkRing(z.x, z.y, 36, R, 0.5, 6, beatN % 2 ? RK_VIO : RK_PINK, 4); let m = 0; for (const e of enemies) { if (e.dead || m > 12 || (e.x - z.x) ** 2 + (e.y - z.y) ** 2 > (R + e.r) ** 2) continue; m++; const a = Math.atan2(e.y - z.y, e.x - z.x); rkRing(e.x, e.y, e.r * 0.5, e.r + 12, 0.25, 3, RK_PINK, 2); rkSparks(e.x - Math.cos(a) * e.r, e.y - Math.sin(a) * e.r, 2, 160, RK_PINK, a, 0.5); } if (Math.random() < 0.7) rkNote(z.x + rand(-20, 20), z.y + rand(-20, 20), Math.random() * TAU, rand(40, 90), RK_FRET_RGB[beatN % 5], 24); }
   if (dying && Math.random() < 0.18) { const ax = z.x + z.ax, ay = z.y + z.ay, a = Math.random() * TAU; rkBolt(ax, ay, ax + Math.cos(a) * rand(30, 60), ay + Math.sin(a) * rand(30, 60), 0.15, Math.random() < 0.5 ? RK_VIO : '255,255,255'); }
   if (dying && Math.random() < 0.3) { rkSparks(z.x + z.ax + rand(-22, 22), z.y + z.ay + rand(-22, 22), 2, 200, RK_GOLD); rkSmoke(z.x + z.ax + rand(-15, 15), z.y + z.ay + rand(-15, 15), 14, 0.7, 40); }
@@ -296,7 +291,7 @@ function rkConcertState(Q) {   // devuelve el estado visual del concierto de un 
   if (on && !Q._rkCon) {
     Q._rkCon = { t0: game.t, beat: -1, end: 0 };
     // acorde de arranque: destello, onda doble, rayos desde la guitarra y confeti
-    rkGlow(Q.x, Q.y, 220, 0.45, RK_PINK); rkGlow(Q.x, Q.y, 110, 0.3, '255,255,255');
+    rkGlow(Q.x, Q.y, 220, 0.3, RK_PINK);
     rkRing(Q.x, Q.y, 24, 330, 0.7, 14, RK_PINK, 8); rkRing(Q.x, Q.y, 10, 230, 0.5, 6, RK_GOLD, 0);
     for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + rand(-0.2, 0.2), L = rand(90, 170); rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * L, Q.y + Math.sin(a) * L, rand(0.25, 0.4), i % 2 ? RK_VIO : RK_PINK); }
     rkConfetti(Q.x, Q.y, 40); rkSparks(Q.x, Q.y, 18, 420, RK_GOLD);
@@ -372,7 +367,7 @@ function drawRockGround(cx, cy) {
   rfxTick();
   for (const Q of players) {
     if (Q.dead) continue;
-    if (Q.solo && !(Q._rkSolo && !Q._rkSolo.t1)) { Q._rkSolo = { t0: game.t, t1: 0 }; rkRing(Q.x, Q.y, 20, 170, 0.5, 9, RK_PINK, 6); rkGlow(Q.x, Q.y, 120, 0.3, RK_PINK); for (let i = 0; i < 6; i++) rkNote(Q.x, Q.y, i / 6 * TAU, 160, RK_FRET_RGB[i % 5]); }
+    if (Q.solo && !(Q._rkSolo && !Q._rkSolo.t1)) { Q._rkSolo = { t0: game.t, t1: 0 }; rkRing(Q.x, Q.y, 20, 170, 0.5, 9, RK_PINK, 6); for (let i = 0; i < 6; i++) rkNote(Q.x + Math.cos(i / 6 * TAU) * 44, Q.y + Math.sin(i / 6 * TAU) * 44, i / 6 * TAU, 320, RK_FRET_RGB[i % 5]); }
     if (!Q.solo && Q._rkSolo && !Q._rkSolo.t1) Q._rkSolo.t1 = game.t;
     if (Q._rkSolo && Q._rkSolo.t1 && game.t - Q._rkSolo.t1 > 0.5) Q._rkSolo = null;
     drawSoloAura(Q, cx, cy, 0);

@@ -264,3 +264,113 @@ fpRegistra('golem', { hoja: GO, pose: goPose, largo: 0, junta: 0.12, sal: K => K
     { const q = X(0.15, 1.2), x = r * 0.26 + tx * 1.1 + q[0], a = K.ca - n * 0.1 + K.ro * 0.5; ctx.save(); ctx.globalAlpha *= 0.5; ctx.drawImage(cdSoft('0,0,0'), x - r * 1.05, q[1] - r * 0.95, r * 2.2, r * 2); ctx.restore(); fpC(GO, 1, x, q[1], r * 0.86, a); const c = Math.cos(a), s = Math.sin(a); for (const e of [-1, 1]) goGrieta(x + (0.62 * c - e * 0.19 * s) * r, q[1] + (0.62 * s + e * 0.19 * c) * r, r * 0.34, 0.35 + L * 0.4); }
     if (pe && pe[4] <= 0.5) fpP(GO, 6, pe[0] * r, 0, r * 0.62 * pe[2], pe[3]);
   } });
+
+// ================================================================ Rockera
+const RQ = 'fx-p-rockera', RQ_Z = 0.72;   // tamaño de la guitarra; en su celda: pastillas en x = -0,85, mástil hasta 1,3 y clavijero en 1,85
+const rqEn = (K, x, y = 0) => { const c = Math.cos(K.a), s = Math.sin(K.a); return [K.x + K.em * 0.8 + (c * x - s * y) * RQ_Z * K.zg, K.y + (s * x + c * y) * RQ_Z * K.zg]; };
+// postura: x, y, a = guitarra; ras = mano derecha a lo ancho de las cuerdas (-1 arriba, 1 abajo); mas = mano izquierda a lo largo del mástil; mo = mano derecha suelta [x, y, tamaño] y cuánto; cu = cuernos
+function rqPose(o, Q, V, F, t) {
+  const K = { x: 1.1, y: 0.12, a: -0.86, zg: 1, gi: 0.16, em: 0, ca: 0, sc: 1, ras: 0.1, mas: 0.62, mo: null, cu: 0, vib: 0, cal: 1, gira: 0, ab: 0.05, cr: 0, ped: 0, pie: 0 };
+  const bl = Q ? 60 / ((Q.c.bpm || 120) + (Q.bpmBonus || 0)) : 0.5, ph = ((t % bl) + bl) % bl / bl, bn = Math.floor(t / bl), nod = (1 - ph) ** 2.2, pt = o.preview ? t % 8 : -1, s = V.S ? vdOnda(V) : Math.sin(V.ph);
+  let u = Q ? t - F.s : 9, q = Q ? Q.rkQ === undefined ? 1 : Q.rkQ : 3; if (o.preview) u = pt > 2 && pt < 5.8 ? (pt - 2) % bl : 9;
+  K.ca += 0.05 * nod * (bn & 1 ? 1 : -1); K.cab = 0.07 * nod; K.gi += 0.04 * nod * (bn & 1 ? 1 : -1); K.cr = 0.2 * nod;   // la cabeza lleva el pulso: es el metrónomo del personaje
+  // rasgueo: la mano cruza las cuerdas de un golpe y sigue de largo; después vuelve sin prisa
+  const FZ = q >= 3 ? 1 : q === 2 ? 0.8 : q === 0 ? 0.75 : 0.62;
+  if (u < 0.5) {
+    const cae = clamp(u / 0.05, 0, 1), vu = fpS(u, 0.12, 0.34), g = 1 - fpS(u, 0.05, 0.36); K.ras = fpMez(fpMez(-0.9, 1.05 + 0.35 * (FZ - 0.6), cae), 0.1, vu); K.vib = (1 - u / 0.5) ** 1.5 * FZ; K.cal = q;
+    if (q === 0) { K.ras += 0.7 * g; K.a += 0.2 * g; K.y += 0.1 * g; K.ca += 0.26 * Math.sin(u * 24) * (1 - u / 0.5); K.em -= 0.1 * g; K.vib = 0; K.mas += 0.35 * g; }   // fuera de ritmo: se le va la mano, encoge la guitarra y niega con la cabeza
+    else { K.a += (q >= 3 ? 0.34 : 0.14) * g; K.gi += (q >= 3 ? 0.3 : 0.14) * g; K.em += (q >= 3 ? 0.16 : 0.06) * g; if (q >= 3) { K.zg += 0.09 * g; K.sc += 0.05 * fpGolpe(u, 0.05, 0.2); K.cr += 0.7 * g; K.ca += 0.12 * Math.sin(u * 13) * g; K.ab += 0.2 * g; } }
+  }
+  const esp = Q && Q.queuedStrum; if (esp) { if (F.qs === undefined || F.qs < 0) F.qs = t; } else F.qs = -1;
+  const pre = o.preview ? (pt > 2 && pt < 5.8 ? fpS(ph, 0.6, 0.95) : 0) : esp ? fpS(t - F.qs, 0, 0.05) : u > bl * 0.5 && u < bl * 1.15 ? 0.75 * fpS(u, bl * 0.55, bl * 0.95) : 0;   // brazo en alto antes del pulso: el toque adelantado se ve preparado
+  if (pre > 0) { K.ras = fpMez(K.ras, -1.25, pre); K.a -= 0.1 * pre; K.gi -= 0.12 * pre; K.em -= 0.05 * pre; }
+  if (Q && Q.solo) {   // solo: arquea la espalda, sube el mástil y puntea a toda velocidad con la izquierda bajando por los trastes
+    const f = fpS(5 + (Q.soloExtra || 0) - Q.solo.t, 0, 0.18) * fpS(Q.solo.t, 0, 0.15), n = t / bl * 4, k = Math.floor(n), z = srnd(k, 7), z2 = srnd(k + 1, 7); K.a = fpMez(K.a, -0.42 + 0.16 * Math.sin(t * TAU / bl / 4), f); K.y = fpMez(K.y, 0.22, f); K.x = fpMez(K.x, 1.06, f); K.em -= 0.16 * f; K.ras = fpMez(K.ras, 0.42 * Math.sin(n * TAU), u < 0.12 ? 0 : f); K.mas = fpMez(K.mas, 0.05 + 1.0 * fpMez(z, z2, fpS(n % 1, 0.5, 1)), f); K.vib = Math.max(K.vib, 0.7 * f); K.gi += 0.14 * Math.sin(t * TAU / bl / 2) * f; K.ca += (-0.12 + 0.1 * Math.sin(t * TAU / bl / 2)) * f; K.ab += 0.3 * f; K.zg += 0.05 * f; K.cr += 0.35 * f; K.solo = f; }
+  const gP = acGesto(o, 'punteo'), gC = acGesto(o, 'concierto'), gM = acGesto(o, 'molino'), con = Q && Q.ultBuff && Q.ultBuff.id === 'concert' ? Q.ultBuff.t : -1;
+  const aspa = (w, f, z = 1) => { const a = Math.PI * w; K.mo = [0.66 - 0.95 * (1 - Math.cos(2 * a)) / 2 + 0.1 * Math.sin(2 * a), 0.52 + 0.98 * Math.sin(a) + 0.24 * Math.sin(2 * a), 1 + 0.3 * Math.sin(a) * z, f]; };   // molinete: la mano sale de las cuerdas, da la vuelta por fuera y vuelve a caer en ellas
+  if (con > -1) {   // concierto: un molinete por compás que cae justo en el pulso, salto y melenazo
+    const f = gC >= 0 ? fpS(gC * 0.8, 0.42, 0.62) : Math.min(1, con * 4), w = fpMez(ph, ph * ph, 0.55); if (f > 0) aspa(w, f * (u < 0.1 ? 0 : 1)); const g = nod * f; K.a = fpMez(K.a, -0.66 + 0.3 * nod, f); K.vib = Math.max(K.vib, nod * f); K.cal = 3; K.sc += 0.1 * Math.sin(Math.PI * clamp((ph - 0.45) / 0.5, 0, 1)) * f; K.em += 0.2 * g; K.gi += 0.26 * g; K.cr += 0.8 * g; K.ca += 0.2 * nod * (bn & 1 ? 1 : -1) * f; K.cab += 0.12 * g; K.ab += 0.34 * f; K.zg += 0.08 * f;
+    if (gC >= 0 && gC < 0.8) { const h = fpS(gC * 0.8, 0, 0.12) * (1 - fpS(gC * 0.8, 0.44, 0.6)); if (f < 0.5) { K.mo = [1.3, 1.2, 1.16, h]; K.cu = h > 0.4 ? 1 : 0; } K.gi += 0.35 * h; K.ca += 0.2 * h; } }   // y antes, los cuernos al público
+  if (gP >= 0) { const w = gP * 0.8, f = fpGolpe(w, 0.1, 0.5); K.gira = TAU * fpS(w, 0, 0.42); K.sc += 0.08 * f; }   // el solo empieza con una vuelta entera
+  if (gM >= 0) {   // amplificador: pisa el pedal con la izquierda y remata con un molinete
+    const w = gM * 0.5; aspa(clamp(w / 0.25, 0, 1) ** 1.5, 1 - fpS(w, 0.27, 0.36)); K.ped = fpS(w, 0, 0.06) * (1 - fpS(w, 0.4, 0.5)); K.pie = fpS(w, 0, 0.12) * (1 - fpS(w, 0.21, 0.25)); K.pis = 1 - fpS(w, 0.32, 0.48); const g = w > 0.25 ? 1 - fpS(w, 0.25, 0.5) : 0; K.vib = Math.max(K.vib, g); if (g) K.cal = 3; K.em += 0.2 * g - 0.12 * K.pie; K.gi += 0.3 * g; K.cr += 0.6 * g; K.sc -= 0.06 * g; }
+  const z = o.preview ? fpS(pt, 0.2, 0.6) * (1 - fpS(pt, 1.6, 1.95)) + fpS(pt, 6, 6.3) * (1 - fpS(pt, 7.6, 7.95)) : fpS(F.q, 3, 3.5) * (Q && Q.solo || con > 0 ? 0 : 1);
+  if (z > 0) { const y = (o.preview ? pt : t) % 6; if (y < 3) { K.mas = fpMez(K.mas, 1.62, z); K.ras = fpMez(K.ras, 0.25 * Math.sin(t * TAU), z); K.ca += (-0.3 + 0.05 * Math.sin(t * 2)) * z; K.vib = Math.max(K.vib, 0.3 * z * nod); } else { K.mo = [1.28 + 0.05 * nod, 1.12 - 0.08 * nod, 1.1, z]; K.cu = z > 0.5 ? 1 : 0; K.ca += 0.22 * z; } }   // rato quieta: afina con el oído en el clavijero o saca los cuernos
+  if (Q && Q.dash) K.em += 0.2; if (Q && F.mu > 0.02) { K.a -= 0.5 * Math.min(1, F.mu); K.x -= 0.3 * F.mu; }
+  const hit = V.hit || 0; K.em -= 0.2 * hit; K.ca -= 0.2 * hit; K.a -= 0.12 * hit; K.x += 0.03 * s * V.m; K.a += 0.05 * s * V.m; K.gi += 0.07 * s * V.m; K.u = u; return K;
+}
+function rqGuitarra(K, r) {
+  const [x, y] = rqEn(K, 0); fpP(RQ, 6, x * r, y * r, r * RQ_Z * K.zg, K.a); if (fpPlano || K.vib < 0.04) return; const [bx, by] = rqEn(K, -0.3), a0 = ctx.globalAlpha, col = K.cal >= 3 ? '255,214,90' : '255,130,200', L = r * RQ_Z * K.zg;
+  ctx.save(); ctx.translate(bx * r, by * r); ctx.rotate(K.a); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a0 * Math.min(1, K.vib * 1.2); ctx.drawImage(rkGlowSpr(col), -L * 1.4, -L * 0.3, L * 2.8, L * 0.6); ctx.globalAlpha = a0 * K.vib; ctx.strokeStyle = '#fff'; ctx.lineWidth = L * 0.035; const n = game ? game.t * 70 : 0;
+  for (let i = -1; i <= 1; i++) { ctx.beginPath(); for (let k = 0; k <= 10; k++) { const v = k / 10, e = Math.sin(Math.PI * v) * L * 0.09 * K.vib * Math.sin(n + i * 2 + k * 1.3); ctx.lineTo((-1.1 + 2.6 * v) * L, i * L * 0.075 + e); } ctx.stroke(); } ctx.restore(); }
+fpRegistra('rockera', { hoja: RQ, pose: rqPose, largo: 2.2, junta: 0.2, sal: K => { const p = rqEn(K, -0.5); return [p[0], p[1], 0]; },
+  arma(g) { fpP(RQ, 6, 0, 0, g.r * 0.8, 0); },
+  pinta(g, V, K) {
+    const r = g.r * K.sc, t = g.t, o = g.o, tx = K.em * r, run = V.run, n = V.cl, br = 1 + 0.02 * Math.sin(t * 2.6) * (1 - V.m);
+    if (K.ped > 0.02) { fpP(RQ, 8, r * 1.18, -r * 0.72, r * 0.36 * K.ped, 0.12); if (K.pis > 0 && K.pie < 0.02 && !fpPlano) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= K.pis; ctx.drawImage(rkGlowSpr(RK_PINK), r * 0.3, -r * 1.6, r * 1.8, r * 1.8); ctx.restore(); }
+      fpC(RQ, 4, -r * 0.12, r * 0.44, r, 0.15, 1, 1); fpC(RQ, 4, r * (0.4 + 0.62 * K.ped), -r * 0.66, r * (1 + 0.26 * K.pie), 0.1, 1, -1); } else fpPies(RQ, 4, V, r, { sep: 0.38, k: 0.96, abre: K.ab * (1 - V.m * 0.7) });
+    for (const q of [-1, 1]) acCinta(RQ, 4, 5, fpCurva(-r * 0.36 + tx * 0.5, q * r * 0.2, Math.PI + q * (0.5 - 0.3 * run) + n * 0.8, r * (0.74 + 0.3 * run), -n * 1.6 + 0.16 * Math.sin(t * 1.8 + q) * (1 - run) - q * K.cr * 0.4, 0.1 + 0.18 * run, t * (2 + 8 * run) + q * 2, 7), r * 0.24, r * 0.36, 0.17);
+    fpC(RQ, 9, -r * 0.08 + tx * 0.4, 0, r * 0.98, K.gi * 0.4);
+    ctx.save(); ctx.translate(tx, 0); ctx.rotate(K.gi); fpC(RQ, 0, -r * 0.02, 0, r, 0, 1, br); ctx.restore();
+    const [ax, ay] = fpRot(-0.02, -0.72, K.gi), [bx, by] = fpRot(-0.02, 0.72, K.gi), cx = r * (0.08 + K.em * 0.9 + (K.cab || 0)), cg = K.ca - n * 0.12;
+    if (!o.tend) {
+      rqGuitarra(K, r); const m = rqEn(K, K.mas, 0.02), q = rqEn(K, -0.78, K.ras * 0.5); let h = q, z = 1; if (K.mo) { const f = K.mo[3]; h = [fpMez(q[0], K.mo[0] + K.em, f), fpMez(q[1], K.mo[1], f)]; z = fpMez(1, K.mo[2], f); }
+      fpBrazo(RQ, 2, 3, ax * r + tx, ay * r, m[0] * r, m[1] * r, r, -1, 0.74, 0.84, 0.42); fpBrazo(RQ, 2, K.cu ? 11 : 10, bx * r + tx, by * r, h[0] * r, h[1] * r, r, 1, 0.74 * z, 0.84 * z, 0.42 * z);
+    }
+    ctx.save(); ctx.translate(cx, 0); ctx.rotate(cg); fpC(RQ, 1, 0, 0, r * 0.94); const w = -n * 0.9 + 0.07 * Math.sin(t * 2.1) + 0.1 * Math.sin(V.ph) * V.m - K.ca * 0.5 + 0.35 * K.cr * Math.sin(t * 9), L = 1 + 0.12 * run + 0.16 * K.cr; ctx.translate(r * 0.24, 0); ctx.rotate(w); fpP(RQ, 7, -r * 0.52 * L, 0, r * 0.52, 0, L, 0.92); ctx.restore();
+  } });
+
+// ================================================================ Médico
+const ME = 'fx-p-medico', ME_J = 0.52, ME_C = 0.44, ME_S = 0.62;   // tamaño de la pistola de jeringas, de la curadora y de la sierra
+// postura: md = mano derecha y a = ángulo de la pistola de jeringas; mi = mano izquierda; em = curadora [x, y, ángulo]; su = cuánto cuelga de la cadera; sie = sierra [ángulo, tamaño]
+function mePose(o, Q, V, F, t) {
+  const s = V.S ? vdOnda(V) : Math.sin(V.ph), mv = V.m, pt = o.preview ? t % 8 : -1, K = { md: [0.92 + 0.05 * s * mv, 0.74], a: -0.07, gi: -0.04, em: 0, ca: 0, sc: 1, mi: null, cur: null, su: 0, sie: null, fr: null, ab: 0.04, luz: 0.35, br: 0 };
+  // curadora: apunta siempre al paciente; sin paciente la lleva baja, vuelta hacia sí mismo
+  let T = null; if (Q && Q.beamIdx >= 0) T = players.find(p => p.idx === Q.beamIdx && !p.dead); else if (Q && Q.beamAlly) T = { x: Q.beamAlly[0], y: Q.beamAlly[1] };
+  let ag = -0.5 - 0.05 * Math.sin(t * 1.7), al = 0.62; if (o.preview) { ag = -0.35 + 0.2 * Math.sin(t * 0.8); al = 0.9; } if (T) { ag = angDiff(Math.atan2(T.y - Q.y, T.x - Q.x), Q.angle); if (ag > 1.75) ag -= TAU; al = 1; }
+  if (Q) { const dt = clamp(t - (F.mt2 === undefined ? t : F.mt2), 0, 0.1); if (F.ag === undefined || F.mt2 > t) { F.ag = ag; F.al = al; } F.mt2 = t; const k = 1 - Math.exp(-(T ? 26 : 12) * dt); F.ag += (ag - F.ag) * k; F.al += (al - F.al) * k; ag = F.ag; al = F.al; }
+  const vue = clamp((-ag - 1.9) / 1.2, 0, 1) - clamp((ag - 0.5) / 1.2, 0, 1); K.gi -= 0.34 * vue; const hx = 0.05 + Math.cos(clamp(ag, -2.5, 0.9)) * 1.02 * al, hy = -0.72 + Math.sin(clamp(ag, -2.5, 0.9)) * 0.86 * al - 0.18; let C = [hx, hy, ag]; K.T = T; K.luz += T ? 0.35 : 0;
+  // pistola de jeringas: tiembla a cada tiro y va girando el depósito
+  let u = Q ? t - F.s : 9; if (o.preview) u = pt > 2 && pt < 3.6 ? (pt - 2) % 0.111 : 9; if (u < 0.2) { const g = fpGolpe(u, 0.012, 0.1); K.md[0] -= 0.12 * g; K.a -= 0.035 * g * (F.n & 1 ? 1 : -1); K.gi += 0.05 * g; K.em -= 0.03 * g; K.br = g; }
+  const rel = Q ? Q.reloading && Q.reloadTotal > 0 ? clamp(1 - Q.reloadT / Q.reloadTotal, 0, 1) : -1 : pt > 3.9 && pt < 5.4 ? (pt - 3.9) / 1.5 : -1, gS = o.preview ? (pt > 5.8 && pt < 6.2 ? (pt - 5.8) / 0.4 : -1) : acGesto(o, 'serrucho'), gU = acGesto(o, 'uber'), gG = acGesto(o, 'gorda');
+  let M = null;   // mano izquierda cuando suelta la curadora
+  if (rel >= 0 && gS < 0) {   // recarga: deja la curadora colgada, saca el depósito vacío, coge otro del cinturón y lo encaja de una palmada
+    const f = fpS(rel, 0, 0.12) * (1 - fpS(rel, 0.86, 1)); K.md[0] = fpMez(K.md[0], 0.86, f); K.md[1] = fpMez(K.md[1], 0.72, f); K.a = fpMez(K.a, -0.95, f); K.gi += 0.16 * f; K.ca += 0.24 * f; K.su = f; const d = [0.86 + Math.cos(K.a) * 0.55 - 0.05, 0.72 + Math.sin(K.a) * 0.55], b = [-0.1, -0.86], q1 = fpS(rel, 0.12, 0.26), q2 = fpS(rel, 0.32, 0.46), q3 = fpS(rel, 0.52, 0.7); const c = q1 - q2 + q3; M = [fpMez(b[0], d[0], c), fpMez(b[1], d[1], c)]; M.f = f; K.fr = rel > 0.26 && rel < 0.44 ? [0.75, 1] : rel > 0.5 && rel < 0.74 ? [1, 1] : null; K.vac = rel > 0.26 && rel < 0.72; K.md[0] -= 0.1 * fpGolpe(rel - 0.72, 0.02, 0.1); K.a += 0.1 * fpGolpe(rel - 0.72, 0.02, 0.1); }
+  if (gS >= 0) {   // sierra: la saca del costado, la lleva atrás y siega de izquierda a derecha con todo el cuerpo
+    const w = gS * 0.4, sa = fpS(w, 0, 0.05), at = fpS(w, 0.01, 0.09), sw = clamp((w - 0.1) / 0.1, 0, 1), re = fpS(w, 0.28, 0.4), a = fpMez(-1.3, -2.1, at) + (1 - (1 - sw) ** 1.7) * 3.05, f = 1 - re; K.su = Math.max(K.su, sa * f); K.sie = [a, fpS(w, 0, 0.05) * (1 - fpS(w, 0.33, 0.4)), sw]; const q = [0.1 + Math.cos(a) * 1.0, -0.42 + Math.sin(a) * 0.95]; M = [q[0], q[1]]; M.f = sa * f; K.gi += (-0.4 * at * (1 - sw) + 0.62 * sw) * f; K.em += (-0.12 * at * (1 - sw) + 0.36 * sw) * f; K.md[0] = fpMez(K.md[0], 0.2, sa * f); K.md[1] = fpMez(K.md[1], 1.12, sa * f); K.a += 0.5 * sa * f; K.ca += (a * 0.12) * f; }
+  if (gG >= 0) { const w = gG * 0.6, g = fpGolpe(w, 0.03, 0.4), h = fpS(w, 0, 0.03) * (1 - fpS(w, 0.34, 0.6)); K.md[0] -= 0.5 * g; K.a -= 0.42 * g; K.em -= 0.28 * g; K.gi += 0.34 * g; K.ca -= 0.12 * g; K.sc += 0.04 * g; K.go = h; K.gG = w; }   // jeringa gorda: el culatazo le echa atrás
+  const ub = Q ? Q.uber || 0 : 0; if (ub > 0) { K.ub = Math.min(1, ub * 3); K.ab += 0.24 * K.ub; K.luz = 1.4; C[0] += 0.02 * Math.sin(t * 61); C[1] += 0.02 * Math.cos(t * 53); K.gi -= 0.08 * K.ub; }
+  if (gU >= 0) { const w = gU * 0.8, up = fpS(w, 0, 0.1) * (1 - fpS(w, 0.45, 0.8)); C[0] = fpMez(C[0], 1.0, up); C[1] = fpMez(C[1], -1.3, up); K.zc = 1 + 0.34 * up; K.md[1] += 0.36 * up; K.a += 0.3 * up; K.sc += 0.08 * fpGolpe(w, 0.08, 0.4); K.em += 0.1 * up; K.ca -= 0.16 * up; }   // supercarga: alza la curadora y tira de la palanca
+  const z = o.preview ? fpS(pt, 0.2, 0.6) * (1 - fpS(pt, 1.5, 1.9)) + fpS(pt, 6.6, 6.9) * (1 - fpS(pt, 7.6, 7.95)) : T || ub ? 0 : fpS(F.q, 3, 3.5);
+  if (z > 0) { const q = (o.preview ? pt : t) % 5, g = fpS(q, 0.4, 0.75) * (1 - fpS(q, 1.5, 1.85)) * z, d = fpS(q, 2.4, 2.8) * (1 - fpS(q, 4.2, 4.6)) * z; if (g > 0.01) { K.su = Math.max(K.su, g); M = [0.86, -0.34 + 0.02 * Math.sin(q * 30)]; M.f = g; K.ca -= 0.1 * g; } K.md[0] -= 0.1 * d; K.md[1] -= 0.2 * d; K.a -= 0.7 * d; K.ca += 0.3 * d; if (d > 0.5) K.golpea = 1; K.a += 0.05 * Math.sin(q * 26) * d; }   // rato quieto: se sube las gafas y le da golpecitos al depósito
+  const hit = V.hit || 0; K.em -= 0.2 * hit; K.ca += 0.2 * hit; K.md[0] -= 0.12 * hit; C[0] -= 0.12 * hit; if (Q && F.mu > 0.02) { const q = Math.min(0.75, F.mu); K.md[0] -= q; K.a -= 0.2 * q; }
+  const cad = [-0.36, -0.98, -2.1]; let dA = C[2]; const n = K.su; K.cur = [fpMez(C[0], cad[0], n), fpMez(C[1], cad[1], n), fpMez(dA, cad[2], n)]; const lib = [C[0], C[1]]; K.mi = M ? [fpMez(lib[0], M[0], M.f), fpMez(lib[1], M[1], M.f)] : lib; K.suelta = !!(M && M.f > 0.5); K.gi += 0.05 * s * mv; K.u = u; return K;
+}
+const meBoca = K => { const L = (1.87 + 1.32) * ME_J, c = Math.cos(K.a), s = Math.sin(K.a); return [K.md[0] + K.em + c * L, K.md[1] + s * L]; };
+const meEmi = K => { const L = (1.8 + 0.5) * ME_C * (K.zc || 1), a = K.cur[2]; return [K.cur[0] + K.em + Math.cos(a) * L, K.cur[1] + Math.sin(a) * L]; };
+function emisorDe(Q) {   // boca de la pistola de curación, en el mundo
+  const D = FP.medico; if (!D || Q.c.id !== 'medico' || Q.c.skin || !fpHay(ME)) return null; const V = Q._vd || VD_0, F = fpEstado(Q, V); if (!F) return null; const K = mePose({ pl: Q, t: game.t }, Q, V, F, game.t), [x, y] = meEmi(K), A = Q.angle + (Q._vd && Q._vd.S ? vdGiro(Q._vd) : 0), z = Q.c.r * VIS_SCALE * K.sc, c = Math.cos(A), s = Math.sin(A); return [Q.x + (x * c - y * s) * z, Q.y + (x * s + y * c) * z];
+}
+function meTubo(r, K, tx) {   // manguera de la mochila a la curadora
+  const c = K.cur, L = (1.85 - 0.5) * ME_C, ex = (c[0] - Math.cos(c[2]) * L) * r + tx, ey = (c[1] - Math.sin(c[2]) * L) * r, x0 = tx - r * 0.72, y0 = -r * 0.42, g = ctx; g.lineCap = 'round'; for (const [w, col] of [[0.24, '#3a0d10'], [0.16, K.ub ? '#f0b83c' : '#c9302a'], [0.05, 'rgba(255,220,210,.75)']]) { g.strokeStyle = col; g.lineWidth = r * w; g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(x0 - r * 0.2, y0 - r * 0.75, ex - Math.cos(c[2]) * r * 0.7, ey - Math.sin(c[2]) * r * 0.7 - r * 0.16, ex, ey); g.stroke(); } g.lineCap = 'butt';
+}
+fpRegistra('medico', { hoja: ME, palma: 10, pose: mePose, largo: 2.5, junta: 0.12, sal: K => { const p = meBoca(K); return [p[0], p[1], K.a]; },
+  arma(g) { fpP(ME, 6, 0, 0, g.r * 0.7, 0); },
+  pinta(g, V, K) {
+    const r = g.r * K.sc, t = g.t, o = g.o, tx = K.em * r, run = V.run, n = V.cl, br = 1 + 0.02 * Math.sin(t * 2.2) * (1 - V.m), luz = (x, y, R, col, al) => { if (fpPlano || al <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha *= Math.min(1, al); ctx.drawImage(rkGlowSpr(col), x - R, y - R, R * 2, R * 2); ctx.restore(); };
+    fpPies(ME, 4, V, r, { sep: 0.38, k: 0.96, abre: K.ab * (1 - V.m * 0.7) });
+    for (const [y, a, l] of [[-0.4, 0.26, 1.06], [0.4, -0.26, 1.06], [0, 0, 1.16]]) acCinta(ME, 4, 5, fpCurva(-r * 0.14 + tx * 0.5, y * r, Math.PI + a * (1 - 0.7 * run) + n * 0.75, r * (l + 0.24 * run), -n * 1.5 + 0.1 * Math.sin(t * 1.6 + y * 5) * (1 - run), 0.08 + 0.18 * run, t * (1.8 + 8 * run) + y * 3, 8), r * 0.44, r * 0.54, 0.2);
+    fpC(ME, 9, -r * 0.05 + tx * 0.4, 0, r * 0.96, K.gi * 0.4);
+    ctx.save(); ctx.translate(tx, 0); ctx.rotate(K.gi); fpC(ME, 0, 0, 0, r, 0, 1, br); for (const e of [-1, 1]) luz(-r * 0.6, e * r * 0.32, r * 0.42, K.ub ? MD_GOLD : MD_RED, K.luz * (0.55 + 0.25 * Math.sin(t * (K.ub ? 14 : 4) + e))); ctx.restore();
+    const [ax, ay] = fpRot(0, -0.74, K.gi), [bx, by] = fpRot(0, 0.74, K.gi), cx = r * (0.1 + K.em * 0.9), cg = K.ca - n * 0.12;
+    if (!o.tend) {
+      meTubo(r, K, tx); const c = K.cur, zc = ME_C * (K.zc || 1), cura = () => { fpP(ME, 7, c[0] * r + tx + Math.cos(c[2]) * 0.5 * zc * r, c[1] * r + Math.sin(c[2]) * 0.5 * zc * r, r * zc, c[2]); const [ex, ey] = meEmi(K); luz(ex * r, ey * r, r * (K.ub ? 0.85 : 0.6), K.ub ? MD_GOLD : MD_RED, K.T || K.ub ? 0.9 : 0.3); };
+      if (K.suelta) cura();
+      const ca = Math.cos(K.a), sa = Math.sin(K.a), gx = (K.md[0] + ca * 1.32 * ME_J) * r + tx, gy = (K.md[1] + sa * 1.32 * ME_J) * r; fpP(ME, 6, gx, gy, r * ME_J, K.a); if (K.go) luz(meBoca(K)[0] * r, meBoca(K)[1] * r, r * 1.1, MD_BLUE, K.go); if (K.br > 0.05) luz(meBoca(K)[0] * r, meBoca(K)[1] * r, r * 0.5, '190,235,255', K.br);
+      fpBrazo(ME, 2, 3, bx * r + tx, by * r, K.md[0] * r + tx, K.md[1] * r, r, 1, 0.74, 0.84, 0.43);
+      if (K.sie && K.sie[1] > 0.03) { const [a, z] = K.sie, q = ME_S * z; fpP(ME, 8, K.mi[0] * r + tx + Math.cos(a) * 1.25 * q * r, K.mi[1] * r + Math.sin(a) * 1.25 * q * r, r * q, a); }
+      if (!K.suelta) cura(); if (K.fr) fpP(ME, 11, K.mi[0] * r + tx + r * 0.1, K.mi[1] * r, r * 0.3, K.a);
+      fpBrazo(ME, 2, K.suelta && !K.sie && !K.fr ? 10 : 3, ax * r + tx, ay * r, K.mi[0] * r + tx, K.mi[1] * r, r, -1, 0.74, 0.84, 0.43);
+    }
+    ctx.save(); ctx.translate(cx, 0); ctx.rotate(cg); fpC(ME, 1, 0, 0, r * 0.94); ctx.restore();
+  } });

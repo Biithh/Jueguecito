@@ -17,6 +17,11 @@ const CAE_ARMA = new Set(['recluta', 'escopetera', 'mago', 'rockera', 'tinta', '
 function caeMiembros(c, m, r) {   // tendido: los brazos abiertos con la palma hacia arriba y las piernas flojas, una más doblada que la otra
   const suit = animSuit(c), col = fistColor(c), pant = shade(suit, -0.32), bota = shade(suit, -0.62), w = r * 0.42;
   for (const [s, a, L] of [[1, 2.72, 1.75], [-1, -2.86, 1.62]]) { const x0 = m + Math.cos(a) * r * 0.5, y0 = m + s * r * 0.36, x1 = m + Math.cos(a) * r * L, y1 = m + Math.sin(a) * r * L; animArm(x0, y0, x1, y1, w * 1.1, pant, pant); drawFist(x1, y1, a, r * 0.3, bota); }
+  const D = !c.skin && FP[c.id];
+  if (D && fpHay(D.hoja)) {   // con ficha por piezas: sus propias botas, mangas y guantes
+    ctx.save(); ctx.translate(m, m); for (const [a, L] of [[2.72, 1.8], [-2.86, 1.67]]) fpC(D.hoja, 4, Math.cos(a) * r * L, Math.sin(a) * r * L, r, a, 1, a > 0 ? 1 : -1);
+    for (const [s, a, L] of [[1, 1.32, 1.95], [-1, -1.72, 1.9]]) fpBrazo(D.hoja, 2, D.palma || 3, 0, s * r * 0.55, Math.cos(a) * r * L, Math.sin(a) * r * L, r, s, 0.8, 0.9); ctx.restore(); return;
+  }
   for (const [s, a, L] of [[1, 1.32, 1.72], [-1, -1.72, 1.66]]) { const x1 = m + Math.cos(a) * r * L, y1 = m + Math.sin(a) * r * L; animArm(m, m + s * r * 0.6, x1, y1, w, suit, col); drawPalm(x1 + Math.cos(a) * r * 0.12, y1 + Math.sin(a) * r * 0.12, a + s * 0.3, r * 0.34, col); }
 }
 function caeCuerpo(Q, cx, cy, t) {

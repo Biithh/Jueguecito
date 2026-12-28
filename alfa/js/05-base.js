@@ -861,7 +861,7 @@ function healBeamTick(dt) {
     Q.healAcc = (Q.healAcc || 0) + (Q.hp - b); if (Q.healAcc >= 12) { addText(Q.x, Q.y - 30, '+' + Math.round(Q.healAcc), '#4ade80', 13); Q.healAcc = 0; }
   }
   if (P.c.id === 'angel' && P.valk > 0) { P.valk -= dt; if (P.valk <= 0) P.valk = 0; }
-  if (P.c.id === 'medico') { if (P.uber > 0) { P.uber -= dt; if (P.kritzUber) { P.bDmg = Math.max(P.bDmg || 0, 0.3); if (!self && T) T.bDmg = Math.max(T.bDmg || 0, 0.3); } if (!self && T) T.shield = Math.max(T.shield || 0, Math.min(P.uber, 0.3)); if (P.uber < 0) P.uber = 0; } }
+  if (P.c.id === 'medico') { if (P.uber > 0) { const u0 = P.uber; P.uber -= dt; if (u0 > 0 && P.uber <= 0) sfx('ulmedfin'); else if ((u0 > 2 && P.uber <= 2) || (u0 > 1 && P.uber <= 1)) sfx('ulmedtic'); if (P.kritzUber) { P.bDmg = Math.max(P.bDmg || 0, 0.3); if (!self && T) T.bDmg = Math.max(T.bDmg || 0, 0.3); } if (!self && T) T.shield = Math.max(T.shield || 0, Math.min(P.uber, 0.3)); if (P.uber < 0) P.uber = 0; } }
   if (healed > 0 && !self && !ultLocked(P)) P.ult = Math.min(1, P.ult + healed / (P.c.id === 'medico' ? 700 / (P.uberFast || 1) : 1100) * P.ultMult);
 }
 
@@ -969,13 +969,13 @@ function drawHealBeams(cx, cy) {
   for (const Q of players) {
     if (!Q.dead && Q.beamAlly) { const sx = Q.x - cx, sy = Q.y - cy, tx = Q.beamAlly[0] - cx, ty = Q.beamAlly[1] - cy, col = Q.c.id === 'angel' ? '#fde047' : '#ef4444'; ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (const [w, a] of [[12, 0.18], [6, 0.4], [2.5, 0.95]]) { ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.quadraticCurveTo((sx + tx) / 2 + Math.sin(game.t * 5) * 14, (sy + ty) / 2, tx, ty); ctx.stroke(); } ctx.restore(); }
     if (Q.dead || (Q.c.id !== 'angel' && Q.c.id !== 'medico') || !Q.beamTs) continue;
-    const ang = Q.c.id === 'angel', sx = Q.x - cx + Math.cos(Q.angle) * 18, sy = Q.y - cy + Math.sin(Q.angle) * 18;
+    const ang = Q.c.id === 'angel', sx = Q.x - cx + Math.cos(Q.angle) * 18, sy = Q.y - cy + Math.sin(Q.angle) * 18, E = ang ? null : emisorDe(Q);
     for (const ti of Q.beamTs) {
       const T = ti < 0 ? Q : players.find(o => o.idx === ti); if (!T || T.dead) continue;
       const col = ang ? (Q.beamDmgMode && T === players.find(o => o.idx === Q.beamIdx) ? '#60a5fa' : '#fde047') : (Q.uber > 0 ? '#fde68a' : '#ef4444');
       const tx = T.x - cx, ty = T.y - cy;
       if (ang) { drawAgBeam(Q, T, sx, sy, tx, ty, col === '#60a5fa'); continue; }   // 65-angel.js
-      drawMdBeam(Q, T, sx, sy, tx, ty);   // pistola de curación del Médico (66-medico.js)
+      drawMdBeam(Q, T, E ? E[0] - cx : sx, E ? E[1] - cy : sy, tx, ty);   // pistola de curación del Médico (66-medico.js)
     }
   }
 }

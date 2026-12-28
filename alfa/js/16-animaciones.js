@@ -4,7 +4,7 @@
 // [habilidad (clic derecho), ulti (Q), 2ª habilidad (C)]. null = sin gesto (lo hace con su arma o ya tiene su propia animación).
 // Con '!' el gesto es solo visual (la habilidad ya tiene su propia preparación); sin '!', el efecto sale en el momento del golpe.
 const ANIMS = {
-  recluta: ['plant', null, 'throw'], escopetera: [null, 'racion', 'culata'], mago: ['toca', 'mete', 'lanzaf'], kaiju: [null, 'power', 'spin'], rockera: ['notes', 'notes', 'plant'],
+  recluta: ['plant', null, 'throw'], escopetera: [null, 'racion', 'culata'], mago: ['toca', 'mete', 'lanzaf'], kaiju: [null, 'power', 'spin'], rockera: ['punteo', 'concierto', 'molino'],
   mono: [null, 'throw', 'throw'], sombra: [null, 'power', 'throw'], tinta: [null, null, null], centella: [null, 'spin', null], caballerito: ['castp', 'spin', 'stomp'],
   espina: ['throw', null, null], chef: ['sarten', 'sirve', 'tarta'], forjadora: [null, 'force', 'force'], titan: [null, null, 'punch'], jardinero: ['notes', 'notes', 'throw'],
   cazador: [null, 'roar', 'throw'], acechador: ['vanish', 'roar', 'lunge'], guerrero: [null, null, 'vanish'], prodigio: ['punch', null, 'punch'], boxeador: ['punch', 'power', 'punch'],
@@ -22,7 +22,7 @@ const ANIMS = {
   omni: ['buff', 'power', null], garras: [null, 'roar', null], rayo: [null, null, null], esponja: [null, 'roar', 'roar'], verde: [null, 'clap', 'throw'],
   furia: [null, null, null], sonrisa: ['summon', 'power', null], aura: [null, 'power', null], tusk: ['force', 'force', 'force'], gyro: ['throw', 'throw', null],
   blaster: [null, 'power', null], proyector: [null, null, 'throw'], impostor: ['vanish', null, null], isaac: ['plant', null, null], thanos: ['force', 'snap', null],
-  angel: [null, 'power', null], medico: ['slash', null, null], ingeniero: ['plant', 'plant', 'throw'], ritmo: [null, 'stomp', null], escudera: [null, 'roar', null],
+  angel: [null, 'power', null], medico: ['serrucho', 'uber', 'gorda'], ingeniero: ['plant', 'plant', 'throw'], ritmo: [null, 'stomp', null], escudera: [null, 'roar', null],
   bola: [null, 'plant', null], estrella: ['throw', 'roar', 'roar'], golem: ['pisa', 'estalla', 'arranca'], mechakaiju: [null, null, null], glacial: [null, 'cast', 'throw'],
   subaru: [null, 'cast', 'force'], enten: ['buff', 'power', null], doraemon: [null, 'power', 'buff'], claude: [null, null, null], chatgpt: [null, null, null], grok: [null, null, null], gemini: [null, null, null], copilot: [null, null, null], perplexity: [null, null, null], metaai: [null, null, null], duo: ['roar', 'power', null],
   vegeta: ['force', null, null], mecamaru: [null, null, null], broly: [null, 'power', 'roar'], balatro: ['throw', 'throw', null], madeline: [null, null, null],
@@ -31,7 +31,7 @@ const ANIMS = {
 };
 // duración del gesto y segundo exacto del golpe
 const KIND = { castp: [0.55, 0.22], clap: [0.85, 0.5], slam: [0.85, 0.45], stomp: [0.7, 0.36], punch: [0.45, 0.12], throw: [0.45, 0.2], slash: [0.4, 0.14], force: [0.6, 0.2], cast: [0.7, 0.3], call: [0.8, 0.4],
-  charge: [0.8, 0.6], roar: [0.75, 0.15], power: [1.0, 0.32], snap: [0.95, 0.57], spin: [0.55, 0], vanish: [0.5, 0.15], buff: [0.6, 0.12], plant: [0.5, 0.25], notes: [0.8, 0], lunge: [0.4, 0], summon: [0.85, 0.35], eclip: [1.05, 0.52], orden: [0.5, 0.16], culata: [0.62, 0], racion: [0.75, 0], toca: [0.7, 0.3], lanzaf: [0.7, 0.3], mete: [0.8, 0.4], clava: [1.0, 0.5], sopla: [0.55, 0.3], sarten: [0.85, 0.45], tarta: [0.45, 0.2], sirve: [0.5, 0.25], pisa: [0.7, 0.36], arranca: [0.45, 0.2], estalla: [1.0, 0.32] };
+  charge: [0.8, 0.6], roar: [0.75, 0.15], power: [1.0, 0.32], snap: [0.95, 0.57], spin: [0.55, 0], vanish: [0.5, 0.15], buff: [0.6, 0.12], plant: [0.5, 0.25], punteo: [0.8, 0], concierto: [0.8, 0], molino: [0.5, 0.25], serrucho: [0.4, 0.14], uber: [0.8, 0], gorda: [0.6, 0], notes: [0.8, 0], lunge: [0.4, 0], summon: [0.85, 0.35], eclip: [1.05, 0.52], orden: [0.5, 0.16], culata: [0.62, 0], racion: [0.75, 0], toca: [0.7, 0.3], lanzaf: [0.7, 0.3], mete: [0.8, 0.4], clava: [1.0, 0.5], sopla: [0.55, 0.3], sarten: [0.85, 0.45], tarta: [0.45, 0.2], sirve: [0.5, 0.25], pisa: [0.7, 0.36], arranca: [0.45, 0.2], estalla: [1.0, 0.32] };
 const SLAM_W = { paladin: 'hammer', chef: 'pan', cole: 'fist', perrito: 'fist' };
 const HAND_OV = { kaiju: '#475569', topo: '#e8a79a', come: '#f97316', esponja: '#fde047', thanos: '#d4a017', forjadora: '#111827', giro: '#e8b88a', verdugo: '#4d7c0f', escarcha: '#e0f2fe', espartano: '#dcd3cb', ritmo: '#8d5524', lobo: '#465162', motosierra: '#f8fafc', remolino: '#ffffff', triplet: '#c08140', cazador: '#4d4a30' };   // la mano del guantelete
 // arranca el gesto y devuelve los segundos que faltan para el golpe (0 = el efecto va ya)

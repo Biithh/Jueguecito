@@ -377,7 +377,7 @@ function strum(quality) {
   if (quality !== 'miss') Fulgor.cast(P,3);
   if (P.autoPerfect) quality = 'perfect';
   const c = P.c;
-  P.strumCd = beatLen() * 0.55;
+  P.strumCd = beatLen() * 0.55; P.rkQ = quality === 'perfect' ? 3 : quality === 'good' ? 2 : quality === 'miss' ? 0 : 1;   // cómo ha salido: lo lee la postura (169-piezas.js), también en el invitado
   let mult = 1, label = '', col = '#fff';
   if (quality === 'perfect') {
     P.combo++; mult = 1.5; label = '¡Perfecto!'; col = '#facc15'; stats.perfects++;
@@ -391,7 +391,7 @@ function strum(quality) {
   const bonus = 1 + Math.min(P.comboCap, P.combo * 0.05);
   const range = c.reach * P.reachMult;
   coneHit(range, c.arc, c.dmg * mult * bonus, c.knock, P.strumFull);
-  slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: P.strumFull ? TAU : c.arc, range, t: 0, life: 0.35, style: 'strum', perfect: quality === 'perfect' });
+  slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: P.strumFull ? TAU : c.arc, range, t: 0, life: 0.35, style: 'strum', perfect: quality === 'perfect', fallo: quality === 'miss' });
   if (label) addText(P.x, P.y - 34, label + (quality === 'perfect' && P.combo > 1 ? ` x${P.combo}` : ''), col, quality === 'perfect' ? 17 : 13, true, 0.6);
   stats.shots++;
   P.recoil = 1;

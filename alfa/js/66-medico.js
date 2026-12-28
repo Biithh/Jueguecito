@@ -27,12 +27,13 @@ function drawMdBeam(Q, T, sx, sy, tx, ty) {
 }
 
 // ---------------------------------------------------------------- Supercarga: brillo metálico en el médico y su paciente
-function mdUberShine(Q, cx, cy) {
-  const g = ctx, x = Q.x - cx, y = Q.y - cy, R = Q.r + 3, sw = ((game.t * 1.3) % 1) * 2 - 1;
-  g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.globalCompositeOperation = 'lighter';
-  g.fillStyle = 'rgba(253,230,138,.12)'; g.fillRect(x - R, y - R, R * 2, R * 2);
-  g.translate(x + sw * R * 1.6, y); g.rotate(0.6); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(-3, -R * 2, 6, R * 4); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-9, -R * 2, 18, R * 4); g.restore();   // destello que barre
-  g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.5 + 0.2 * Math.sin(game.t * 12); g.strokeStyle = `rgb(${MD_GOLD})`; g.lineWidth = 2.5; efCirc(g, x, y, R + 3); g.globalAlpha = 0.2; g.drawImage(rkGlowSpr(MD_RED), x - R * 2.4, y - R * 2.4, R * 4.8, R * 4.8); g.restore();
+const mdProtege = Q => players.some(M => M.c.id === 'medico' && M.uber > 0 && !M.dead && (M === Q || M.beamIdx === Q.idx));   // la Supercarga lleva su propio dibujo: con el escudo azul encima no se veía a quién protegía
+function mdUberShine(Q, cx, cy, ub = 0) {   // quién está protegido y cuánto le queda: destello que barre, cruz dorada y aro que se vacía; los dos últimos segundos parpadea en rojo
+  const g = ctx, x = Q.x - cx, y = Q.y - cy, R = Q.r + 3, t = game.t, sw = ((t * 1.3) % 1) * 2 - 1, k = clamp(ub / 8, 0, 1), fin = ub < 2, on = !fin || (t * (ub < 1 ? 7 : 4)) % 1 < 0.6, W = Q.r + 24;
+  g.save(); g.beginPath(); g.arc(x, y, R, 0, TAU); g.clip(); g.globalCompositeOperation = 'lighter'; g.translate(x + sw * R * 1.6, y); g.rotate(0.6); g.fillStyle = 'rgba(255,240,190,.5)'; g.fillRect(-3, -R * 2, 6, R * 4); g.fillStyle = 'rgba(255,230,150,.22)'; g.fillRect(-9, -R * 2, 18, R * 4); g.restore();
+  g.save(); efBurbuja(g, x, y, W - 3, fin ? '#ff8a5c' : '#ffc857', on ? 0.42 : 0.15, t); g.restore();
+  g.save(); g.globalAlpha = 0.5; g.strokeStyle = '#2a1503'; g.lineWidth = 6.5; g.beginPath(); g.arc(x, y, W, 0, TAU); g.stroke(); g.globalAlpha = on ? 1 : 0.35; g.strokeStyle = fin ? '#ff4b3a' : '#ffc53d'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, W, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, k)); g.stroke(); g.strokeStyle = '#fff6cf'; g.lineWidth = 1.3; g.beginPath(); g.arc(x, y, W + 0.8, -Math.PI / 2, -Math.PI / 2 + TAU * Math.max(0.01, k)); g.stroke();
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = on ? 0.32 : 0.1; g.drawImage(rkGlowBig(fin ? MD_RED : '255,190,60'), x - W * 1.5, y - W * 1.5, W * 3, W * 3); g.restore(); mdCruz(g, x, y - W, 8 + (fin && on ? 1.5 : 0), 1, 0, !fin); g.globalAlpha = 1;
 }
 
 // ---------------------------------------------------------------- jeringas, sierra y C
@@ -70,7 +71,7 @@ function mdCharco(g, o, x, y) {   // la medicina de la jeringa: charco translúc
 function drawMedicoGround(cx, cy) { for (const o of KFX) if (o.k === 'mdsplat') mdCharco(ctx, o, o.x - cx, o.y - cy); }
 function drawMedicoAir(cx, cy) {
   const g = ctx;
-  for (const Q of players) if (Q.c.id === 'medico' && Q.uber > 0 && !Q.dead) { mdUberShine(Q, cx, cy); const T = Q.beamIdx >= 0 ? players.find(o => o.idx === Q.beamIdx) : null; if (T && !T.dead && T !== Q) mdUberShine(T, cx, cy); }
+  for (const Q of players) if (Q.c.id === 'medico' && Q.uber > 0 && !Q.dead) { mdUberShine(Q, cx, cy, Q.uber); const T = Q.beamIdx >= 0 ? players.find(o => o.idx === Q.beamIdx) : null; if (T && !T.dead && T !== Q) mdUberShine(T, cx, cy, Q.uber); }
   for (const o of RFX) {
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 100) continue;   // solo las 'md…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
