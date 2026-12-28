@@ -5,7 +5,7 @@ function update(dt) {
   game.stamp = performance.now();
   const prevT = game.t - dt;
 
-  labTick();
+  dfUsa(); labTick();
   if (!game.lobby && !game.inspect && game.mode !== 'hielo') modeTick(dt);
   synergyUpdate(dt);
   if (game.lobby) lobbyUpdate(dt);

@@ -233,3 +233,10 @@ Un caso = una pantalla, un mapa con una prueba, un aspecto de un personaje… Co
 
 ### Aparte: otros personajes (fuera de los porcentajes)
 Peces y enemigos rojos de Chihiro, «¡GRAAAH!» de Broly, «30!» de Meta AI y corazón del Joker. Rey Hielo, candidato a rehacer.
+
+## Decisiones del dueño (28-12-2026)
+- **Rareza del Maestro y del Rey**: pendiente hasta que los pruebe. Siguen abiertos y fuera del gachapón (sin entrada en `PRICES`). No ponerles rareza sin que lo diga.
+- **Monedas**: cuentan la dificultad más baja con la que se ha jugado la partida (antes, la que hubiera al terminar). Cada jugador apunta la suya (`dfUsa` y `dfPaga` en `js/04-estado.js`; `game.dfMin`, sin claves nuevas en el guardado). Cambiarla en la pausa sin volver a jugar no cuenta. La pantalla final dice cuál se ha usado y Opciones lo avisa.
+  - El invitado antes cobraba siempre ×1; ahora cobra según su dificultad (×0,7, ×1 o ×1,5). La vida y el daño de los enemigos los sigue poniendo el anfitrión.
+  - Si se gastó en torretas más de lo ganado, la cifra final sale «−50» y no «+-50».
+  - Prueba: `node alfa/pruebas/monedas.js --parte 1|2|3`.

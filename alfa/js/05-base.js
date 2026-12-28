@@ -625,7 +625,7 @@ function showGameOver(quit) {
   fichaHtml('over'); $('over').classList.toggle('record', record);
   $('overGrandes').innerHTML = grandes.map(g => `<div style="--c:${g[2]};--n:${Math.max(6, g[4](g[3]).length)}">${iconHtml(g[1], g[2], false)}<b></b><em>${g[0]}</em></div>`).join(''); [...$('overGrandes').querySelectorAll('b')].forEach((el, i) => cuentaHasta(el, grandes[i][3], grandes[i][4], 700 + i * 200));
   $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
-  $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
+  $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas${game.mode === 'lab' ? '' : `<small>Dificultad ${dfTexto()}${game.dfVar ? ' · la más baja que has usado' : ''}</small>`}`; cuentaHasta($('overEarn').querySelector('b'), earned, v => (v < 0 ? '−' : '+') + Math.abs(Math.round(v)), 1300);
   $('overList').innerHTML = upgradesHtml(true); iconPinta($('overList')); caFinal(quit);   // 167-cartas.js
   finDesde = performance.now(); finEscena(quit, gk, record); showOverlay('over');
 }

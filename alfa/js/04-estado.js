@@ -551,9 +551,17 @@ function drawAchToasts(dt) {
   ctx.textAlign = 'left'; ctx.font = '700 12px Segoe UI, sans-serif'; ctx.fillStyle = T.best ? '#86efac' : '#facc15'; ctx.fillText(cab, x + 56, y + 20); ctx.font = '900 16px Segoe UI, sans-serif'; ctx.fillStyle = '#fff'; ctx.fillText(tx, x + 56, y + 40, w - 68); ctx.restore();
 }
 
+// las monedas cuentan la dificultad más baja con la que se ha jugado la partida. Cada jugador apunta la suya, y solo mientras juega: mirar las opciones en pausa no cuenta
+function dfUsa() {
+  if (game.lobby || game.inspect) { game.dfMin = undefined; game.dfVar = false; return; }
+  const k = DIFF[OPT.diff] ? OPT.diff : 'normal', m = game.dfMin; if (m === undefined) { game.dfMin = k; return; }
+  if (k !== m) { game.dfVar = true; if (DIFF[k].coins < DIFF[m].coins) game.dfMin = k; }
+}
+const dfPaga = () => DIFF[game && game.dfMin || OPT.diff] || DIFF.normal;
+const dfTexto = () => { const d = dfPaga(); return `${d.name} ×${String(d.coins).replace('.', ',')}`; };
 function runCoins() {
   if (!game || !stats) return 0;
-  const df = DIFF[OPT.diff] || DIFF.normal;
+  const df = dfPaga();
   const mm = { jefes: 1.3, horda: 1.25, caos: 1.25, diario: game.dailyFirst ? 2 : 1 }[game.mode] || 1;
   return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins * mm);
 }

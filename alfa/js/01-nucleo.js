@@ -344,5 +344,5 @@ function sfx(type, arg) {
 // =============================================================== opciones guardadas
 const OPT = Object.assign({ vol: 70, shake: 1, nums: 'all', diff: 'normal', dark: 1, map: 'bosque', fx: 'alto' }, (() => { try { return JSON.parse(store('asedio_opciones') || '{}'); } catch (e) { return {}; } })());
 function saveOpt() { store('asedio_opciones', JSON.stringify(OPT)); }
-const DIFF = { facil: { hp: 0.75, dmg: 0.7, coins: 0.7 }, normal: { hp: 1, dmg: 1, coins: 1 }, dificil: { hp: 1.35, dmg: 1.3, coins: 1.5 } };
+const DIFF = { facil: { name: 'Fácil', hp: 0.75, dmg: 0.7, coins: 0.7 }, normal: { name: 'Normal', hp: 1, dmg: 1, coins: 1 }, dificil: { name: 'Difícil', hp: 1.35, dmg: 1.3, coins: 1.5 } };
 
