@@ -55,7 +55,7 @@ function skHookEvo(charId) {
 // ---------------------------------------------------------------- vestuario: botones con la ficha de cada skin
 function skStyleHtml(charId) {
   const L = SKINS[charId], cur = skChosen(charId), d = L.find(q => q.id === cur);
-  return `<div class="asp${L.length > 4 ? ' seis' : ''}">${L.map(q => `<button class="${q.id === cur ? 'on' : ''}" data-sk="${q.id}"><canvas width="132" height="132" data-skc="${q.id}"></canvas><span>${q.name.replace('francotirador', 'franco\u00adtirador')}</span></button>`).join('')}</div><div class="aspd">${d.desc}</div>`;
+  return `<div class="asp${L.length > 4 ? ' seis' : ''}">${L.map(q => `<button class="${q.id === cur ? 'on' : ''}" data-sk="${q.id}"><canvas width="132" height="132" data-skc="${q.id}"></canvas><span>${q.name.replace('francotirador', 'franco\u00adtirador')}</span></button>`).join('')}</div><div class="aspd">${tacTx(d.desc)}</div>`;
 }
 function skStyleBind(charId) {
   const base = CHARS.find(c => c.id === charId);

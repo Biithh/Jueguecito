@@ -80,7 +80,7 @@ function umPaso() {
   const t = umDestino(P), sx = P.x, sy = P.y; if (t.d < 14) { P.abCd = 0.25; addText(P.x, P.y - 44, t.mal ? 'La marca está al otro lado' : 'No hay sitio para pasar', '#c9c2ff', 14, true, 0.8); return; }
   P.x = t.x; P.y = t.y; P._okx = t.x; P._oky = t.y; P.umJ = game.t; P.umJX = sx; P.umJY = sy;
   if (t.k === 1) P.umT = 0; P.umRX = sx; P.umRY = sy; P.umRT = UM_MARCA + (P.umMem || 0);
-  const R = UM_GOLPE * (P.evoAb ? 1.3 : 1), dmg = 26 * P.wDmg * (P.evoAb ? 1.4 : 1); kfx({ k: 'umcae', x: t.x, y: t.y, r: R, life: 0.62, s: Math.floor(Math.random() * 99) }); rfx({ k: 'umvia', x: t.x, y: t.y, x0: sx, y0: sy, a: P.angle, life: 0.42 });
+  const R = UM_GOLPE * (P.evoAb ? 1.3 : 1), dmg = 26 * P.wDmg * (P.evoAb ? 1.4 : 1); kfx({ k: 'umcae', x: t.x, y: t.y, r: R, life: 0.62, s: Math.floor(Math.random() * 99) }); kfx({ k: 'umvia', x: t.x, y: t.y, x0: sx, y0: sy, a: P.angle, life: 0.42 });
   for (const e of enemies.slice()) { if (!umVale(e)) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d - e.r > R || losBlocked(P.x, P.y, e.x - dx / d * e.r * 0.8, e.y - dy / d * e.r * 0.8)) continue; umDa(e, dmg, dx / d, dy / d, 14); if (P.evoAb && !e.dead) e.slow = Math.max(e.slow || 0, 1.2); }
   game.shake = Math.max(game.shake, 3); sfx('umpaso');
 }
@@ -103,7 +103,7 @@ function umTick(dt) {
   const L = acMios('umesp'); if (L.length) acMueve(L, dt, { ve: 340, al: 40, cd: 0.62, dmg: 13 * (P.umEsp || 1) * (P.evoUlt ? 1.15 : 1), lejos: 300, n: 1, son: 'umgolpe' });
 }
 AIX.umbrarca = { shoot: umGarra, ab: umPaso, sec: umCorte, ult: umEclipse, tick: umTick, corta: umFin,
-  bar() { const n = P.umS || 0; return [n / 6, n === 6 ? '#ffffff' : '#a99cff', `Sombras ${n}/6 · C: ${1 + Math.min(2, Math.floor(n / 3))} ${n < 3 ? 'espectro' : 'espectros'}`]; } };
+  bar() { const n = P.umS || 0; return [n / 6, n === 6 ? '#ffffff' : '#a99cff', `Sombras ${n}/6${P.evoSec ? ` · ${MOBILE ? 'Segunda' : 'C'}: ${1 + Math.min(2, Math.floor(n / 3))} ${n < 3 ? 'espectro' : 'espectros'}` : ''}`]; } };
 
 // ---------------------------------------------------------------- dibujo común de las fichas por piezas (las usa también 165-reybestias.js)
 let AC_HOJA = null;   // hoja cambiada mientras se dibuja una copia teñida (los dobles de pelo)
@@ -114,6 +114,7 @@ function acCinta(n, cols, i, pts, w0, w1, banda = 0.13) {   // una tira modelada
     for (let j = 0; j < m; j++) { const u = (k + (j + 0.5) / m) / N, w = w0 + (w1 - w0) * u; ctx.drawImage(im, X + q * (k + j / m) / N, Y + q * (0.5 - banda), q / N / m, q * banda * 2, L * j / m - 0.5, -w, L / m + 1, w * 2); } ctx.restore(); }
 }
 const acSuave = (u, a = 0, b = 1) => { u = clamp((u - a) / (b - a), 0, 1); return u * u * (3 - 2 * u); };
+function acDano(o, r) { if (!(o.hurtFlash > 0) || o.preview) return; const h = clamp(o.hurtFlash / 0.25, 0, 1); ctx.translate(-r * 0.5 * h * h, 0); ctx.rotate(0.2 * h * Math.sin(h * 9)); ctx.scale(1 - 0.1 * h, 1 + 0.05 * h); }   // el golpe le echa el cuerpo atrás y lo tuerce
 function acGesto(o, k) { const A = o.pl && !o.preview && o.pl.anim; return A && A.k === k ? clamp((game.t - A.s) / A.d, 0, 1) : -1; }
 
 // ---------------------------------------------------------------- ficha del Maestro: piezas de arte/umbrarca.py
@@ -137,9 +138,14 @@ function umLuces(o) {   // cuánto brilla cada fisura: se enciende con un fogona
 function umBrazo(i, x, y, r, a, k, s, luz, fl) {   // hombro en (x, y); k alarga el brazo
   UP(i, x + Math.cos(a) * r * 1.5 * k, y + Math.sin(a) * r * 1.5 * k, r, a, k, s); umFisura(x + Math.cos(a) * r * (i === 3 ? 1.1 : 0.85) * k, y + Math.sin(a) * r * (i === 3 ? 1.1 : 0.85) * k, a, r * 0.74 * k, luz, fl);
 }
+let UM_CV = null; function umFilo(g, V) {   // durante el eclipse es negro sobre negro: un filo de luz violeta alrededor de su silueta de ese instante
+  const c = UM_CV || (UM_CV = Object.assign(document.createElement('canvas'), { width: 240, height: 240 })), h = c.getContext('2d'), H = g.r * 3.75; h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-over'; h.globalAlpha = 1; h.clearRect(0, 0, 240, 240); h.setTransform(120 / H, 0, 0, 120 / H, 120, 120);
+  withCtx(h, () => { ctx.save(); HEROES.umbrarca.cuerpo(Object.assign({}, g, { canto: 1 }), V); ctx.restore(); }); h.setTransform(1, 0, 0, 1, 0, 0); h.globalCompositeOperation = 'source-in'; h.globalAlpha = 1; h.fillStyle = '#b9adff'; h.fillRect(0, 0, 240, 240);
+  ctx.save(); ctx.globalAlpha *= 0.55; ctx.drawImage(rkGlowSpr('128,104,255'), -H * 0.9, -H * 0.9, H * 1.8, H * 1.8); ctx.restore(); for (let i = 0; i < 8; i++) ctx.drawImage(c, Math.cos(i * TAU / 8) * 1.7 - H, Math.sin(i * TAU / 8) * 1.7 - H, H * 2, H * 2);
+}
 HEROES.umbrarca = { sinBola: true, sinVo: true, head: '#15121f', suit: '#0c0a14', line: '#05040a', fist: '#15121f',
   cuerpo(g, V) {
-    const o = g.o, r = g.r, t = g.t, pl = o.preview ? null : o.pl, S = umLuces(o), q = pl && pl.umQ > 0, sale = pl ? clamp((game.t - (pl.umJ || -9)) / 0.2, 0, 1) : 1, ec = acGesto(o, 'eclip'), or = acGesto(o, 'orden'), un = o.preview ? acSuave(t % 9, 0, 0.9) : acSuave(sale), a0 = ctx.globalAlpha, lleno = S.n >= 6;
+    const o = g.o, r = g.r, t = g.t, pl = o.preview ? null : o.pl, S = umLuces(o), q = pl && pl.umQ > 0; if (!g.canto) { acDano(o, r); if (q && !o.tend) umFilo(g, V); } const sale = pl ? clamp((game.t - (pl.umJ || -9)) / 0.2, 0, 1) : 1, ec = acGesto(o, 'eclip'), or = acGesto(o, 'orden'), un = o.preview ? acSuave(t % 9, 0, 0.9) : acSuave(sale), a0 = ctx.globalAlpha, lleno = S.n >= 6;
     ctx.globalAlpha = a0 * (0.25 + 0.75 * un); const baja = ec < 0 ? 0 : acSuave(ec, 0.34, 0.5) * (1 - acSuave(ec, 0.72, 1)), es = (0.45 + 0.55 * un) * (1 - 0.07 * baja), tb = lleno ? Math.sin(t * 47) * 0.35 : 0; ctx.translate(tb - V.m * r * 0.02, tb); ctx.scale(es * (1 + 0.5 * (1 - un)), es);
     const u = pl ? game.t - (pl.umA || -9) : 9, k = u < 0.34 ? Math.min(1, u / 0.05) * (1 - acSuave(u, 0.13, 0.34)) : 0, As = pl && pl.umAs || 1, giro = V.sh + As * k * -0.2;
     // jirones: cortos y quietos en reposo; al moverse se quedan atrás y al parar se recogen
@@ -190,7 +196,7 @@ AIX.umbrarca.air = function (Q, cx, cy) {   // la oscuridad que se le escapa por
 };
 function umCanto(i) {   // la pieza con un canto de luz violeta por fuera y el cuerpo algo más claro: se lee sobre la noche del eclipse y sobre el suelo oscuro
   if (!artGet('fx-umbrarca')) return null; return efEstHoja('umcanto' + i, 192, (h, H) => { const pieza = () => withCtx(h, () => acPieza('fx-umbrarca', 4, i, 0, 0, H / 2)); const c = document.createElement('canvas'); c.width = c.height = 192; const q = c.getContext('2d'); q.translate(96, 96); withCtx(q, () => acPieza('fx-umbrarca', 4, i, 0, 0, H / 2)); q.globalCompositeOperation = 'source-in'; q.fillStyle = '#cfc6ff'; q.fillRect(-96, -96, 192, 192);
-    for (let k = 0; k < 12; k++) h.drawImage(c, Math.cos(k * TAU / 12) * 4.6 - 96, Math.sin(k * TAU / 12) * 4.6 - 96); pieza(); h.globalCompositeOperation = 'source-atop'; h.fillStyle = 'rgba(104,82,232,.42)'; h.fillRect(-96, -96, 192, 192); });
+    for (let k = 0; k < 12; k++) h.drawImage(c, Math.cos(k * TAU / 12) * 4.6 - 96, Math.sin(k * TAU / 12) * 4.6 - 96); pieza(); h.globalCompositeOperation = 'source-atop'; h.fillStyle = 'rgba(80,62,190,.24)'; h.fillRect(-96, -96, 192, 192); });
 }
 function umEspectro(g, z, cx, cy) {   // más pequeño y simple que él, violeta, sin fisuras
   const s = acLee(z), x = s.x - cx, y = s.y - cy, na = acSuave(z.t, 0, 0.28), fi = acSuave(z.life - z.t, 0, 0.35), u = z.t - s.at, k = u < 0.26 ? Math.sin(Math.PI * Math.min(1, u / 0.26)) : 0, al = na * fi; if (al < 0.02) return; const r = 15 * (0.5 + 0.5 * na);
@@ -199,18 +205,23 @@ function umEspectro(g, z, cx, cy) {   // más pequeño y simple que él, violeta
 }
 
 // ---------------------------------------------------------------- efectos sueltos
-function umRaja(g, P2, w, v, al) {   // grieta abierta hasta la fracción v: hueco negro con el canto encendido
+function umRaja(g, P2, w, v, al, luz) {   // grieta abierta hasta la fracción v: hueco negro con el canto encendido
   const n = P2.length - 1, m = v * n, L = [], R = []; for (let i = 0; i <= n && i <= m + 1; i++) { let [x, y] = P2[i]; if (i > m) { const q = m - i + 1, [a, b] = P2[i - 1]; x = a + (x - a) * q; y = b + (y - b) * q; } const [a, b] = P2[Math.max(0, i - 1)], [c, d] = P2[Math.min(n, i + 1)], l = Math.hypot(c - a, d - b) || 1, h = w * Math.min(1, 0.35 + i * 0.5) * (i >= m ? 0 : 0.6 + 0.4 * Math.sin(i * 2.3)) * Math.min(1, (m - i) * 0.5 + 0.1); L.push([x - (d - b) / l * h, y + (c - a) / l * h]); R.push([x + (d - b) / l * h, y - (c - a) / l * h]); }
-  g.beginPath(); L.concat(R.reverse()).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.lineJoin = 'round'; g.globalAlpha = al * 0.5; g.strokeStyle = '#6d5bff'; g.lineWidth = 3.6; g.stroke(); g.globalAlpha = al; g.strokeStyle = '#d9d3ff'; g.lineWidth = 1.3; g.stroke(); g.fillStyle = '#05030c'; g.fill();
+  g.beginPath(); L.concat(R.reverse()).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.lineJoin = 'round'; g.globalAlpha = al * (luz ? 0.8 : 0.5); g.strokeStyle = luz ? '#8f7cff' : '#6d5bff'; g.lineWidth = luz ? 7 : 3.6; g.stroke(); g.globalAlpha = al; g.strokeStyle = '#d9d3ff'; g.lineWidth = luz ? 2.8 : 1.3; g.stroke(); g.fillStyle = '#05030c'; g.fill();
 }
 aiReg('um', {
   ground(o, f, x, y, g) {
     if (o.k === 'umgri') {   // la grieta corre desde la mano hasta donde brotan las garras y luego se cierra
       const dx = o.x1 - o.x, dy = o.y1 - o.y, d = Math.hypot(dx, dy), v = clamp(o.t / (0.04 + d / 1250), 0.05, 1); if (!o._p) o._p = efRayoPts(0, 0, dx, dy, o.s, Math.min(16, d * 0.12), clamp(Math.round(d / 13), 3, 16));
       if (o.q && o.t < 0.24) { const [X, Y] = umMano(o.q, o.m || 1), D = o._d || (o._d = [0, 0]), q = Math.min(1, d * 0.7 / (Math.hypot(X - o.x, Y - o.y) || 1)); D[0] = (X - o.x) * q; D[1] = (Y - o.y) * q; }   // mientras los dedos están abajo, la grieta sale de ellos aunque él corra
-      const D = o._d, n = o._p.length - 1, L = D ? o._p.map(([X, Y], i) => { const w = 1 - i / n; return [X + D[0] * w, Y + D[1] * w]; }) : o._p; g.save(); g.translate(x, y); umRaja(g, L, 4.2 * (1 - acSuave(f, 0.45, 1)), v, 1 - acSuave(f, 0.55, 1)); g.restore();
+      const D = o._d, n = o._p.length - 1, L = D ? o._p.map(([X, Y], i) => { const w = 1 - i / n; return [X + D[0] * w, Y + D[1] * w]; }) : o._p; g.save(); g.translate(x, y); umRaja(g, L, 4.2 * (1 - acSuave(f, 0.45, 1)), v, 1 - acSuave(f, 0.55, 1), o.q && o.q.umQ > 0); g.restore();
     } else if (o.k === 'umcae') {   // sale del suelo: charco de sombra que se abre en lenguas hasta donde llega el golpe
-      const q = 1 - (1 - Math.min(1, f * 3.4)) ** 3, al = 1 - acSuave(f, 0.4, 1), k = o.r * q; g.save(); g.translate(x, y); g.rotate(o.s); g.globalAlpha = 0.62 * al; g.drawImage(umMancha(), -k * 0.62, -k * 0.62, k * 1.24, k * 1.24); for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + 0.25 * srnd(i, o.s), L = k * (0.8 + 0.2 * srnd(i, o.s + 1)); if (!o._r) o._r = []; if (!o._r[i]) o._r[i] = efRayoPts(o.r * 0.42 * Math.cos(a), o.r * 0.42 * Math.sin(a), o.r * Math.cos(a), o.r * Math.sin(a), o.s + i, 7, 7); if (L > 8) umRaja(g, o._r[i], 3 * al, q * (0.8 + 0.2 * srnd(i, o.s + 1)), al); } g.restore();
+      const q = 1 - (1 - Math.min(1, f * 3.4)) ** 3, al = 1 - acSuave(f, 0.4, 1), k = o.r * q; g.save(); g.translate(x, y); g.rotate(o.s); g.globalAlpha = 0.62 * al; g.drawImage(umMancha(), -k * 0.62, -k * 0.62, k * 1.24, k * 1.24); for (let i = 0; i < 9; i++) { const a = i * TAU / 9 + 0.25 * srnd(i, o.s), L = k * (0.8 + 0.2 * srnd(i, o.s + 1)); if (!o._r) o._r = []; if (!o._r[i]) o._r[i] = efRayoPts(o.r * 0.2 * Math.cos(a), o.r * 0.2 * Math.sin(a), o.r * Math.cos(a), o.r * Math.sin(a), o.s + i, 7, 7); if (L > 8) umRaja(g, o._r[i], 3 * al, q * (0.8 + 0.2 * srnd(i, o.s + 1)), al); } g.restore();
+    } else if (o.k === 'umvia') {   // donde estaba, su silueta se hunde en un charco; por el suelo corre una sola sombra que ondula hasta donde sale
+      const dx = o.x - o.x0, dy = o.y - o.y0, d = Math.hypot(dx, dy) || 1, X0 = o.x0 - o.x + x, Y0 = o.y0 - o.y + y, h = acSuave(f, 0, 0.42), s = umSil(); g.save();
+      if (h < 1) { const z = 30 * (1 - 0.3 * h); g.globalAlpha = 0.85 * (1 - h); g.drawImage(umMancha(), X0 - z, Y0 - z * 0.9, z * 2, z * 1.8); if (s) { const q = 34 * (1 - 0.72 * h); g.save(); g.translate(X0, Y0 + 3 * h); g.rotate((o.a || 0) + h * 0.9); g.globalAlpha = 1 - 0.55 * h; g.drawImage(s, -q, -q * (1 - 0.35 * h), q * 2, q * 2 * (1 - 0.35 * h)); g.restore(); } }
+      const lim = Math.max(0.1, 1 - 15 / d), v1 = acSuave(f, 0, 0.2) * lim, v0 = acSuave(f, 0.08, 0.34) * lim; if (v1 - v0 > 0.02) { const n = 16, L = [], R = [], nx = -dy / d, ny = dx / d; for (let i = 0; i <= n; i++) { const u = i / n, v = v0 + (v1 - v0) * u, w = 7.5 * Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.1)) ** 0.8, c = Math.sin(v * 9 + 1) * Math.min(9, d * 0.08) * Math.sin(Math.PI * v), px = X0 + dx * v + nx * c, py = Y0 + dy * v + ny * c; L.push([px + nx * w, py + ny * w]); R.push([px - nx * w, py - ny * w]); }
+        g.globalAlpha = 0.95; g.beginPath(); L.concat(R.reverse()).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.lineJoin = 'round'; g.strokeStyle = '#7b6af0'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#0a0716'; g.fill(); } g.restore();
     } else if (o.k === 'umtoca') { const q = Math.min(1, f * 2.2); g.save(); g.translate(x, y); for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + 0.2 * srnd(i, 5); if (!o._r) o._r = []; if (!o._r[i]) o._r[i] = efRayoPts(0, 0, o.r * Math.cos(a), o.r * Math.sin(a), i + 3, 14, 10); umRaja(g, o._r[i], 4 * (1 - f), q, 1 - acSuave(f, 0.5, 1)); } g.restore(); }
   },
   air(o, f, x, y, g) {
@@ -220,11 +231,6 @@ aiReg('um', {
       const Q = o.q; if (!Q) return; const u = acSuave(f, 0.08, 0.94), a = Q.angle + (Q.umAs || 1) * 0.35, hx = Q.x - o.x + Math.cos(a) * 24, hy = Q.y - o.y + Math.sin(a) * 24, d = Math.hypot(hx, hy) || 1, cu = (o.s % 2 ? 1 : -1) * Math.min(46, d * 0.3), pt = v => { const b = Math.sin(Math.PI * v) * cu; return [x + hx * v - hy / d * b, y + hy * v + hx / d * b - Math.sin(Math.PI * v) * 12]; };
       g.save(); g.lineCap = 'round'; for (let i = 7; i >= 0; i--) { const [px, py] = pt(Math.max(0, u - i * 0.035)), s = (9 - i * 0.9) * (1 - 0.4 * u); g.globalAlpha = (1 - i / 9) * Math.min(1, (1 - f) * 8); g.fillStyle = '#6d5bff'; g.beginPath(); g.arc(px, py, s * 0.62 + 1.6, 0, TAU); g.fill(); } for (let i = 7; i >= 0; i--) { const [px, py] = pt(Math.max(0, u - i * 0.035)), s = (9 - i * 0.9) * (1 - 0.4 * u); g.fillStyle = '#0a0716'; g.beginPath(); g.arc(px, py, s * 0.6, 0, TAU); g.fill(); }
       const [px, py] = pt(u); g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, 2.4, 0, TAU); g.fill(); if (f > 0.9) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 9; g.drawImage(rkGlowSpr('214,206,255'), px - 26, py - 26, 52, 52); } g.restore();
-    } else if (o.k === 'umvia') {   // donde estaba, su silueta se hunde en un charco; por el suelo corre una sola sombra que ondula hasta donde sale
-      const dx = o.x - o.x0, dy = o.y - o.y0, d = Math.hypot(dx, dy) || 1, X0 = o.x0 - o.x + x, Y0 = o.y0 - o.y + y, h = acSuave(f, 0, 0.42), s = umSil(); g.save();
-      if (h < 1) { const z = 30 * (1 - 0.3 * h); g.globalAlpha = 0.85 * (1 - h); g.drawImage(umMancha(), X0 - z, Y0 - z * 0.9, z * 2, z * 1.8); if (s) { const q = 34 * (1 - 0.72 * h); g.save(); g.translate(X0, Y0 + 3 * h); g.rotate((o.a || 0) + h * 0.9); g.globalAlpha = 1 - 0.55 * h; g.drawImage(s, -q, -q * (1 - 0.35 * h), q * 2, q * 2 * (1 - 0.35 * h)); g.restore(); } }
-      const v1 = acSuave(f, 0, 0.2), v0 = acSuave(f, 0.1, 0.52); if (v1 - v0 > 0.02) { const n = 16, L = [], R = [], nx = -dy / d, ny = dx / d; for (let i = 0; i <= n; i++) { const u = i / n, v = v0 + (v1 - v0) * u, w = 7.5 * Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.1)) ** 0.8, c = Math.sin(v * 9 + 1) * Math.min(9, d * 0.08) * Math.sin(Math.PI * v), px = X0 + dx * v + nx * c, py = Y0 + dy * v + ny * c; L.push([px + nx * w, py + ny * w]); R.push([px - nx * w, py - ny * w]); }
-        g.globalAlpha = 0.95; g.beginPath(); L.concat(R.reverse()).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.lineJoin = 'round'; g.strokeStyle = '#7b6af0'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#0a0716'; g.fill(); } g.restore();
     } else if (o.k === 'umorden') { g.save(); g.translate(x, y); g.rotate(o.a); const v = 1 - (1 - f) ** 2; for (let i = 0; i < 3; i++) efZarpa(g, -14, 0, 30 + i * 13 + v * 62, -0.62 + i * 0.05, 0.62 - i * 0.05, 5 - i, i ? '#7b6af0' : '#d9d3ff', (1 - f) * (1 - i * 0.22)); g.restore(); }
   }
 });

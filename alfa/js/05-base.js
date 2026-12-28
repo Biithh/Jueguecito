@@ -627,7 +627,7 @@ function showGameOver(quit) {
   $('overStats').innerHTML = rows.filter(r => !fuera.has(r[0]) && r[1] !== 0 && r[1] !== '0 veces').map(r => `<div>${r[0]} <b>${r[1]}</b></div>`).join('');
   $('overEarn').innerHTML = `${iconHtml('moneda', '#facc15', true)}<b></b> monedas`; cuentaHasta($('overEarn').querySelector('b'), earned, v => '+' + Math.round(v), 1300);
   $('overList').innerHTML = upgradesHtml(true); iconPinta($('overList')); caFinal(quit);   // 167-cartas.js
-  finEscena(quit, gk, record); showOverlay('over');
+  finDesde = performance.now(); finEscena(quit, gk, record); showOverlay('over');
 }
 function opSegmentos() {   // cada desplegable de Opciones pasa a ser una fila de botones; el <select> sigue debajo y guarda el valor
   for (const s of document.querySelectorAll('.opts select')) { let d = s.nextElementSibling; if (!d) { d = document.createElement('div'); d.className = 'seg'; for (const o of s.options) { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = o.value; b.textContent = o.textContent; b.addEventListener('click', ev => { ev.preventDefault(); s.value = b.dataset.v; s.dispatchEvent(new Event('input')); opSegmentos(); if (!['optVol', 'optSnd'].includes(s.id)) sfx(OPT.snd === 'clasico' ? 'pickup' : 'uielige'); }); d.appendChild(b); } s.after(d); } for (const b of d.children) b.classList.toggle('on', b.dataset.v === s.value); }
@@ -635,6 +635,7 @@ function opSegmentos() {   // cada desplegable de Opciones pasa a ser una fila d
 }
 function openOptions() {
   $('optVol').value = OPT.vol; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optRep').value = String(OPT.rep || 1); $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = OPT.fx || 'alto';
+  $('btnTuto').hidden = !(game && game.lobby && state !== 'netguest');   // en mitad de una partida no se puede repetir
   opSegmentos(); openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
@@ -661,13 +662,20 @@ $('btnOptBack').addEventListener('click', () => { if (lobbyPanel === 'options') 
 $('btnResume').addEventListener('click', resumeGame);
 $('btnPauseOpt').addEventListener('click', () => { openOptions(); lobbyPanel = null; });   // desde la pausa: «Volver» regresa a la pausa
 $('btnQuit').addEventListener('click', () => { if (game && P && !game.rewarded) showGameOver(true); else goMenu(); });
-$('btnAgain').addEventListener('click', () => newGame(lastCharIdx));
-$('btnMenu').addEventListener('click', goMenu);
+let finDesde = 0;   // cuándo salieron los resultados: medio segundo sin hacer caso, para que un clic o una tecla del combate no se los salte
+const finListo = () => state !== 'gameover' || performance.now() - finDesde > 550;
+$('btnAgain').addEventListener('click', () => { if (finListo()) newGame(lastCharIdx); });
+$('btnMenu').addEventListener('click', () => { if (finListo()) goMenu(); });
 
 // =============================================================== controles
+let conTab = false; window.addEventListener('pointerdown', () => { conTab = false; }, true);   // ¿se está moviendo por el menú con el tabulador?
 window.addEventListener('keydown', e => {
   fisicas.add(e.code);
-  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
+  const pan = document.querySelector('.overlay.show'), foco = pan && document.activeElement, enBot = foco && foco !== pan && pan.contains(foco);
+  if (e.code === 'Tab') conTab = !!pan;
+  if (pan && conTab && enBot && ['Enter', 'NumpadEnter', 'Space'].includes(e.code)) return;   // con el foco puesto a tabulador, Intro y Espacio pulsan ese botón y nada más
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code) && !(pan && e.code !== 'Space')) e.preventDefault();   // en un menú, el tabulador y las flechas hacen lo suyo: moverse, desplazar la lista y mover los controles
+  if (pan && e.code.startsWith('Arrow') && !enBot) { const l = [pan, ...pan.querySelectorAll('*')].find(q => q.scrollHeight > q.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(q).overflowY)); if (l && (e.code === 'ArrowUp' || e.code === 'ArrowDown')) { l.scrollBy({ top: e.code === 'ArrowDown' ? 90 : -90 }); e.preventDefault(); } }
   if (e.code === 'KeyM') { SFX.muted = !SFX.muted; store('asedio_mute', SFX.muted ? '1' : '0'); }
   const num = { Digit1: 0, Digit2: 1, Digit3: 2, Digit4: 3, Digit5: 4, Digit6: 5, Digit7: 6, Digit8: 7, Digit9: 8, Digit0: 9,
                 Numpad1: 0, Numpad2: 1, Numpad3: 2, Numpad4: 3, Numpad5: 4, Numpad6: 5, Numpad7: 6, Numpad8: 7, Numpad9: 8, Numpad0: 9 }[e.code];
@@ -690,7 +698,7 @@ window.addEventListener('keydown', e => {
   } else if (state === 'forge') {
     if (e.code === 'Escape') closeForge();
   } else if (state === 'paused') {
-    if (e.code === 'Escape') resumeGame();
+    if (e.code === 'Escape') { if ($('options').classList.contains('show')) $('btnOptBack').click(); else resumeGame(); }   // de Opciones se vuelve a la pausa, no al combate
   } else if (state === 'levelup') {
     if (e.code === 'Escape' && players.length < 2 && net.role !== 'host') { me.choices = null; showOverlay(null); state = 'playing'; return; }   // guardar las mejoras para luego
     if (num !== undefined && num < 3 && !e.repeat && levelUpPick && performance.now() >= cardsReadyAt) levelUpPick(num);
@@ -705,6 +713,7 @@ window.addEventListener('keydown', e => {
     if (num !== undefined && !e.repeat && num < CHARS.length) { showDetail(num); }
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat && $('btnPlay') && !$('btnPlay').disabled) $('btnPlay').click();
   } else if (state === 'gameover') {
+    if (!finListo()) return;
     if ((e.code === 'Enter' || e.code === 'NumpadEnter') && !e.repeat) newGame(lastCharIdx);
     if (e.code === 'Escape' && !e.repeat) goMenu();
   }
@@ -740,6 +749,7 @@ function autoFire(on) {
 }
 cv.addEventListener('mousemove', e => { mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM; if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; if (mouse.down && !(e.buttons & 1) && state !== 'netguest') mouse.down = false; } });   // si se perdió el «soltar» (menú contextual, cambio de ventana), el botón real manda
 cv.addEventListener('mousedown', e => {
+  if (performance.now() < ptSorda) return;   // el doble clic en la portada no dispara en la base
   mouse.rx = e.clientX / ZOOM; mouse.ry = e.clientY / ZOOM;
   if (!(P && P.autoAim)) { mouse.x = mouse.rx; mouse.y = mouse.ry; }
   if (emoteWheel) return;

@@ -1554,8 +1554,9 @@ function buildForgeCards(sel, onPick) {
     el.addEventListener('click', () => onPick(i));
     wrap.appendChild(el);
   });
-  showOverlay('forge'); conMas(wrap);
+  $('btnForge').hidden = !tac; showOverlay('forge'); conMas(wrap);
 }
+$('btnForge').addEventListener('click', () => closeForge());
 function closeForge() { if (state === 'forge') state = 'playing'; if ($('forge').classList.contains('show')) showOverlay(null); }
 
 // Titán: cae donde está el ratón con una gran explosión

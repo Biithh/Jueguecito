@@ -13,8 +13,9 @@ function ptPinta(g, W, H, t) {   // vuelo: cada mapa se cruza despacio y se fund
   let G = g.createRadialGradient(W / 2, H * 0.42, H * 0.1, W / 2, H * 0.5, Math.hypot(W, H) * 0.56); G.addColorStop(0, 'rgba(10,8,30,.34)'); G.addColorStop(0.5, 'rgba(10,8,30,.14)'); G.addColorStop(1, 'rgba(5,4,16,.64)'); g.fillStyle = G; g.fillRect(0, 0, W, H); G = g.createLinearGradient(0, H * 0.55, 0, H); G.addColorStop(0, 'rgba(6,5,18,0)'); G.addColorStop(1, 'rgba(6,5,18,.62)'); g.fillStyle = G; g.fillRect(0, 0, W, H);
   g.save(); g.globalCompositeOperation = 'lighter'; for (let k = 0; k < 46; k++) { const v = (t * (0.03 + 0.05 * srnd(k, 921)) + srnd(k, 922)) % 1, x = W * srnd(k, 923) + Math.sin(t * 0.6 + k) * 22, y = H * (1.05 - v * 1.1), r = (2 + 5 * srnd(k, 924)) * H / 720; g.globalAlpha = 0.7 * Math.sin(v * Math.PI) * (0.6 + 0.4 * Math.sin(t * 5 + k * 2)); g.drawImage(cdSoft(k % 3 ? '255,186,90' : '255,120,70'), x - r, y - r, r * 2, r * 2); } g.restore();
 }
+let ptSorda = 0;
 function ptFuera(el) {   // se levanta la portada y se entra en la base
-  if (!portadaOn) return; portadaOn = false; if (me) { el.style.setProperty('--px', (me.x - cam.x) / VW * 100 + '%'); el.style.setProperty('--py', (me.y - cam.y) / VH * 100 + '%'); } el.inert = true; document.activeElement.blur(); el.classList.add('fuera'); sfx('uientra'); keys.clear(); mouse.down = false; setTimeout(() => el.remove(), 640);
+  if (!portadaOn) return; portadaOn = false; ptSorda = performance.now() + 450; if (me) { el.style.setProperty('--px', (me.x - cam.x) / VW * 100 + '%'); el.style.setProperty('--py', (me.y - cam.y) / VH * 100 + '%'); } el.inert = true; document.activeElement.blur(); el.classList.add('fuera'); sfx('uientra'); keys.clear(); mouse.down = false; setTimeout(() => el.remove(), 640);
 }
 if (portadaOn) {
   const el = document.createElement('div'); el.id = 'portada'; el.innerHTML = `<canvas></canvas><div class="ptc"><img src="img/arte/logo.webp" alt="Asedio" draggable="false">${location.protocol === 'file:' ? '' : '<i></i>'}</div><div class="ptb"><button class="ptj">Jugar</button><button class="pto">Opciones</button></div>`; document.body.appendChild(el);

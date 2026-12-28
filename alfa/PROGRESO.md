@@ -122,6 +122,12 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
   - **Leves sin tocar**: dos Reyes pegados se enredan a la vista; el giro de 180° es inmediato (la puntería manda).
 - **Coste de dibujo**: `pruebas/coste.js --id X` (tamaño de móvil, sin tarjeta gráfica: solo sirve para comparar). Mediana de «todo a la vez» en ms: Goku 242, Hulk 175, Escopetera 105, Rockera 142, Mago 216, Médico 178, Chef 227, Gólem 155, Maestro 222, Rey 199. Ninguno de los ocho cuesta más que los personajes de siempre.
 
+### Segunda mirada al Maestro y al Rey (agente `arte`) y revisión de menús (agente `interfaz`)
+- **Maestro y Rey**, sin fallos graves. Corregido lo medio: la vara enlaza un golpe con el siguiente sin saltos y su estela empieza con el barrido; el Maestro lleva un filo violeta dentro de su eclipse; el Quilin no dispara hasta que se le ve y su cráter se abre en vez de aparecer; si el Rey cae transformado, la nube no se queda parada; la sombra del Paso va por debajo y se corta antes de llegar; el golpe recibido echa el cuerpo atrás en los dos; la vara gira por encima de la cabeza en reposo; espectros menos teñidos por dentro.
+- **Menús corregidos**: los resultados ya no se saltan con un clic o una tecla del combate (0,55 s sordos); Esc en Opciones vuelve a la pausa; tabulador, flechas e Intro funcionan en todos los menús y se ve qué botón tiene el foco; «Repetir tutorial» solo sale en la base; textos de ratón y teclas fuera de las fichas y la forja en táctil; la forja tiene Cerrar en táctil; botones y deslizadores con 36 px o más de zona de toque; el doble clic en la portada no dispara; la barra del Maestro solo habla de la C cuando la tiene; ficha del vestuario con letra mayor en móvil apaisado.
+- **Prueba nueva**: `node alfa/pruebas/teclado.js`. Repetidas y bien: `menus.js` 1-2, `entrada.js` 1-2, `red-nuevos.js` 2-3, `nuevos.js`.
+- **Propuesta sin hacer** (es economía): las monedas se calculan con la dificultad elegida al acabar, así que se puede pasar a Difícil justo antes de rendirse. Se arreglaría contando la más baja que se haya usado en la partida.
+
 ## Prioridad 7 · Evaluación final
 ### Cambio de regla: las bolas gigantes de las ultis no se pierden contra un poste
 - **Problema** (`pruebas/bolas.js`): las ultis de Naruto, Ryu, Johnny y Gyro acaban en un estallido, pero si la bola tocaba un tronco, un poste o una pared se deshacía sin hacer nada. La ficha de Naruto dice «estalla al final». Es un fallo de ejecución, no de fuerza.

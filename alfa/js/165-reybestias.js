@@ -46,6 +46,7 @@ function rbCono(R, arco, n) {   // rivales del cono a los que se llega sin nada 
 }
 function rkDebrisSafe(x, y) { for (let i = 0; i < (OPT.fx === 'bajo' ? 3 : 8); i++) { const a = Math.random() * TAU; rkChunk(x + Math.cos(a) * 46, y + Math.sin(a) * 46, a, rand(90, 210), '#6b5a44'); }; }
 function rbRayo() {
+  if (game.t - (P.rbQt || -9) < 0.3) return false;   // hasta que se ve al quilin no dispara
   rbGolpe(8); P.fireCd *= 1.5; const h = rbBoca(P, 34), a = P.angle, L = rbCono(RB_R.quilin * P.reachMult, 1.1, 99); L.sort((p, q) => (p[3] + 160 * Math.abs(angDiff(Math.atan2(p[2], p[1]), a))) - (q[3] + 160 * Math.abs(angDiff(Math.atan2(q[2], q[1]), a))));
   const pts = [h.x, h.y], visto = new Set(); let e = L[0] && L[0][0], x = P.x, y = P.y, d = P.c.dmg * 2.2 * P.wDmg;
   if (!e) { const l = rayClip(P.x, P.y, a, 170); pts.push(P.x + Math.cos(a) * l, P.y + Math.sin(a) * l); }
@@ -67,8 +68,7 @@ function rbCae() { kfx({ k: 'rbpisa', x: P.x, y: P.y, r: P.rbF === 2 ? 44 : 32, 
   if (P.evoAb) for (const e of enemies.slice()) { if (!umVale(e)) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d - e.r < 64 && !losBlocked(P.x, P.y, e.x, e.y)) onHit(e, 28 * P.wDmg, dx / d, dy / d, 12); } }
 function rbPelos() { for (const z of acMios('rbdob')) z.life = z.t; for (const s of [-1, 1]) { const a = P.angle + s * 1.1; acPon('rbdob', P.x + Math.cos(a) * 44, P.y + Math.sin(a) * 44, 6, { sd: s }); rfx({ k: 'rbpelo', x: P.x + Math.cos(P.angle) * 21, y: P.y + Math.sin(P.angle) * 21, x1: P.x + Math.cos(a) * 44, y1: P.y + Math.sin(a) * 44, life: 0.5 }); } sfx('rbsopla'); }
 function rbQuilin() { P.rbQ = 10; P.rbQt = game.t; P.rbT = 0; P.rbF = 0; P.rbA = -9; P.rbAk = 0; kfx({ k: 'rbclava', x: P.x, y: P.y, r: 120, life: 1.2 }); rfx({ k: 'rbluz', x: P.x, y: P.y, q: P, life: 0.62 }); game.shake = Math.max(game.shake, 10); sfx('rbquilin'); }
-function rbFin(Q, todo) { if (todo && (Q.rbT > 0 || Q.rbQ > 0)) rfx({ k: 'rbmuda', x: Q.x, y: Q.y, n: 0, life: 0.5 });   // si cae transformado, vuelve a ser él dentro de la nube
-  Q.rbJt = 0; Q.rbA = -9; Q.rbAk = 0; Q.rbFu = -9; for (const z of zones) if (z.fx === 'rbdob' && z.o === Q) z.life = z.t; if (todo) { Q.rbF = Q.rbT = Q.rbQ = 0; } }
+function rbFin(Q, todo) { Q.rbJt = 0; Q.rbA = -9; Q.rbAk = 0; Q.rbFu = -9; for (const z of zones) if (z.fx === 'rbdob' && z.o === Q) z.life = z.t; if (todo) { Q.rbF = Q.rbT = Q.rbQ = 0; } }
 function rbTick(dt) {
   if (P.rbN === undefined) P.rbN = 1;
   if (P.rbJt > 0) { const d = Math.min(dt, P.rbJt); mueveCuerpo(P, Math.cos(P.rbJa) * P.rbJv * d, Math.sin(P.rbJa) * P.rbJv * d); P.rbJt = Math.max(0, P.rbJt - dt); if (P.rbJt <= 0) rbCae(); }
@@ -97,7 +97,11 @@ function rbTope(Q, o, G, r) {   // la vara se para en la pared que tenga delante
   return Math.max(0.9, Math.min(G.s1, (C.d + 3) / es - G.x));
 }
 const RB_ESP = { a: 1.12, x: -0.66, y: 0, s0: -2.35, s1: 2.35 };
-function rbPose(o, r) {
+function rbPose(o, r) {   // la postura que toca, enlazada con la que se veía al empezar el golpe: la vara nunca salta de sitio
+  const R = rbPosa(o, r), Q = o.preview || o.tend ? null : o.pl; if (!Q) return R; if (Q._rbPA !== Q.rbA) { Q._rbPA = Q.rbA; Q._rbP0 = Q._rbP; } const A = Q._rbP0;
+  if (A && R.k && R.u < 0.045) { const f = acSuave(R.u, 0, 0.045); R.a = A.a + angDiff(R.a, A.a) * f; for (const n of ['x', 'y', 's0', 's1']) R[n] = A[n] + (R[n] - A[n]) * f; } Q._rbP = { a: R.a, x: R.x, y: R.y, s0: R.s0, s1: R.s1 }; return R;
+}
+function rbPosa(o, r) {
   const Q = o.preview ? null : o.pl, u = rbU(o), k = Q ? Q.rbAk || 0 : 0, t = o.t || 0, es = o.scale || 1, mez = (A, B, f) => ({ a: A.a + (B.a - A.a) * f, x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, s0: A.s0 + (B.s0 - A.s0) * f, s1: A.s1 + (B.s1 - A.s1) * f, e: f });
   const cl = acGesto(o, 'clava'); if (cl >= 0) {   // lo levanta con las dos manos y lo clava: visto desde arriba se acorta hasta quedar de punta
     const al = acSuave(cl, 0.02, 0.3), ca = acSuave(cl, 0.36, 0.5), P0 = { a: 0.2, x: 0.95, y: 0, s0: -1.1 + 0.5 * al, s1: 1.7 - 0.9 * al - 0.55 * ca }; return Object.assign(mez(RB_ESP, P0, Math.min(1, al * 1.6)), { cl: 1, al: al * (1 - ca) }); }
@@ -119,8 +123,8 @@ function rbBase(g, V) {
   const o = g.o, r = g.r, t = g.t, P0 = rbPose(o, r), u = rbU(o), so = acGesto(o, 'sopla'), s = V.S ? vdOnda(V) : Math.sin(V.ph), gol = P0.k ? Math.sin(Math.PI * clamp(P0.u / 0.3, 0, 1)) : 0, gi = V.sh + (P0.k ? (P0.k === 3 ? 0.12 : clamp(P0.a, -0.9, 0.9) * 0.42) * P0.e : 0) + s * 0.06 * V.m, em = (P0.k === 3 ? 0.3 : 0.2) * gol - (P0.k ? 0.16 * Math.sin(Math.PI * clamp(P0.u / 0.07, 0, 1)) : 0);   // recoge el cuerpo y se echa encima
   const Q = o.preview ? null : o.pl; if (Q) { const d = clamp(game.t - (Q._rbIt || game.t), 0, 0.1); Q._rbIt = game.t; Q._rbI = V.m > 0.05 || u < 1 || Q.anim || Q.hurtFlash > 0 ? 0 : (Q._rbI || 0) + d; }
   RC(26, rbCurva(-r * 0.95, 0, Math.PI + V.cl * 0.8 - gi * 0.6, r * 2.3, 0.9 * Math.sin(t * 0.9) - V.cl * 1.4 + (gol ? -gi * 1.5 : 0), 0.5 + V.run * 0.4, t * (2.2 + V.run * 4)), r * 0.6, r * 0.13);   // cola
-  const vara = !o.tend && (!o.big || !(P0.k && P0.e > 0.5)), atras = P0.e < 0.5 && !P0.k;   // a la espalda se cruza por encima del tronco; en guardia va bajo el cuerpo
-  if (vara && !atras) rbPintaVara(P0, r);
+  const vara = !o.tend && (!o.big || !(P0.k && P0.e > 0.5)), encima = P0.gira > 0.25, atras = P0.e < 0.5 && !P0.k && !encima;   // a la espalda se cruza por encima del tronco; en guardia va bajo el cuerpo
+  if (vara && !atras && !encima) rbPintaVara(P0, r);
   const ft = Math.atan2(V.fy, V.fx), bk = Math.abs(ft) > 1.75 ? ft + Math.PI : ft; for (const e of [-1, 1]) RP(4, V.fx * s * e * r * 0.75 * V.m + r * (gol ? e * 0.42 * gol : 0.05), e * r * 0.42 + V.fy * s * e * r * 0.75 * V.m, r * 0.94, bk * V.m, 1, e);
   ctx.save(); ctx.translate(r * em, 0); ctx.rotate(gi * 0.4 + V.cl * 0.18); RP(3, -r * 0.18, 0, r * 0.86, 0, 1 + V.run * 0.1, 1); ctx.restore();
   ctx.save(); ctx.translate(r * em, 0); ctx.rotate(gi); const br = 1 + 0.018 * Math.sin(t * 2.4) * (1 - V.m); RP(0, -r * 0.06, 0, r * 1.06, 0, 1, br); ctx.restore(); if (vara && atras) rbPintaVara(P0, r);
@@ -137,6 +141,7 @@ function rbBase(g, V) {
   }
   const cx = r * (0.36 + em * 0.8 + (so >= 0 ? 0.1 * acSuave(so, 0.3, 0.5) * (1 - acSuave(so, 0.6, 0.9)) : 0)), ca = -gi * 0.45 + V.cl * 0.1 + (o.preview ? 0.12 * Math.sin(t * 0.9) : V.m ? 0 : 0.07 * Math.sin(t * 0.8)); ctx.save(); ctx.translate(cx, 0); ctx.rotate(ca); RP(1, 0, 0, r * 0.84);
   for (const e of [-1, 1]) RC(5, rbCurva(-r * 0.2, e * r * 0.32, Math.PI - e * (0.62 - 0.4 * V.run), r * (2.7 + 0.35 * V.run), e * 0.85 * (1 - 0.8 * V.run) - V.cl * 1.5 + gi * 0.8, 0.18 + 0.12 * V.run, t * (1.8 + V.run * 5) + e, 12), r * 0.2, r * 0.17, 0.1); for (const e of [-1, 1]) hcirc(-r * 0.18, e * r * 0.32, r * 0.075, '#4fe0ae', '#0c5a40', 0.8); ctx.restore();
+  if (vara && encima) rbPintaVara(P0, r);   // la hace girar por encima de la cabeza
   if (soplo) { const [hx, hy, tx, ty] = soplo; rbBrazo(2, hx, hy, tx, ty, r, -1); if (so > 0.18 && so < 0.55) { ctx.save(); ctx.lineWidth = 2.2; for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.3; ctx.strokeStyle = i % 2 ? '#ffd873' : '#fff4cf'; efPua(ctx, tx, ty, tx + Math.cos(a) * r * 0.62, ty + Math.sin(a) * r * 0.62); } ctx.restore(); } }
 }
 function rbTigre(g, V) {
@@ -180,17 +185,17 @@ HEROES.reybestias = { suelta(g) { rbVara(-1.9 * g.r, 1.9 * g.r, g.r); },   // ca
     const o = g.o, r = g.r, Q = o.preview ? null : o.pl, F = rbForma(o); let D = F, z = 1, w = 0, col = '#fff1cf';
     if (Q && !o.tend) {   // cambia dentro de la nube: la forma de antes se enciende y encoge, y la nueva sale de esa misma luz
       if (Q._rbM === undefined || game.t < Q._rbMt) { Q._rbM = Q._rbMa = F; Q._rbMt = -9; } if (Q._rbM !== F) { Q._rbMa = Q._rbM; Q._rbM = F; Q._rbMt = game.t; } const u = game.t - Q._rbMt, qi = F === 5, a = qi ? 0.14 : 0.09, b = qi ? 0.5 : 0.28;
-      if (u < b) { if (qi) col = '#c9fff0'; if (u < a) { D = Q._rbMa; w = acSuave(u, 0, a * 0.8); z = 1 - 0.22 * w; } else { const v = (u - a) / (b - a); w = 1 - acSuave(v, 0.15, 1); z = 0.74 + 0.26 * easeOut(clamp(v * 1.5, 0, 1)) + 0.1 * Math.sin(Math.PI * v); } }
+      if (u < b) { if (qi) col = '#c9fff0'; if (u < a) { D = Q._rbMa; w = qi ? 0.6 + 0.4 * acSuave(u, 0, a * 0.6) : acSuave(u, 0, a * 0.8); z = 1 - 0.22 * w; } else { const v = (u - a) / (b - a); w = 1 - acSuave(v, 0.15, 1); z = 0.74 + 0.26 * easeOut(clamp(v * 1.5, 0, 1)) + 0.1 * Math.sin(Math.PI * v); } }
       else { const le = F === 5 ? Q.rbQ : F ? Q.rbT : 9; if (le < 0.9) w = 0.42 * Math.max(0, Math.sin(le * 22)) ** 2; const cl = acGesto(o, 'clava'); if (cl > 0) { w = 0.6 * acSuave(cl, 0.16, 0.5); col = '#c9fff0'; } }   // avisa de que la forma se le va, y se carga de luz antes de ser quilin
     }
-    if (!artGet('fx-reybestias')) { hcirc(0, 0, r, '#cfa565', '#3a2410', 2); heyes(r, o); return; } if (z !== 1) ctx.scale(z, z); if (o.hurtFlash > 0) ctx.translate(-r * 0.6 * o.hurtFlash, r * 0.5 * o.hurtFlash * Math.sin((o.t || 0) * 60)); RB_PINTA[D](g, V); if (w > 0.01 && VO.on) { ctx.save(); ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha *= w; ctx.fillStyle = col; ctx.fillRect(-r * 6, -r * 6, r * 12, r * 12); ctx.restore(); }
-    if (o.hurtFlash > 0) { ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha *= 0.4; ctx.fillStyle = '#ff9a8a'; if (VO.on) ctx.fillRect(-r * 6, -r * 6, r * 12, r * 12); ctx.globalCompositeOperation = 'source-over'; }
+    if (!artGet('fx-reybestias')) { hcirc(0, 0, r, '#cfa565', '#3a2410', 2); heyes(r, o); return; } if (z !== 1) ctx.scale(z, z); acDano(o, r); RB_PINTA[D](g, V); if (w > 0.01 && VO.on) { ctx.save(); ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha *= w; ctx.fillStyle = col; ctx.fillRect(-r * 6, -r * 6, r * 12, r * 12); ctx.restore(); }
+    if (o.hurtFlash > 0) { ctx.globalCompositeOperation = 'source-atop'; ctx.globalAlpha *= 0.75 * clamp(o.hurtFlash / 0.25, 0, 1) ** 2; ctx.fillStyle = '#fff'; if (VO.on) ctx.fillRect(-r * 6, -r * 6, r * 12, r * 12); ctx.globalCompositeOperation = 'source-over'; }
   },
   alto(Q) { return Q.rbJt > 0 && Q.rbJd > 0 ? Math.sin(Math.PI * (1 - Q.rbJt / Q.rbJd)) * (Q.rbF === 3 ? 30 : 17) : Q.rbT > 0 && Q.rbF === 3 && !(Q.rbQ > 0) ? 7 + 2 * Math.sin(game.t * 4) : 0; },
   bajo(r, a, o, alto) {   // el bastón va aparte: extendido no cabe en el recuadro que se esculpe
     if (!o.big || o.tend || rbForma(o) || !artGet('fx-reybestias')) return; const P0 = rbPose(o, r), s = P0.k ? 9 : 5;
     ctx.save(); ctx.translate(s * 0.7, s + alto * 0.5); ctx.rotate(a); ctx.translate(P0.x * r, P0.y * r); ctx.rotate(P0.a); ctx.strokeStyle = 'rgba(0,0,0,.3)'; ctx.lineCap = 'round'; ctx.lineWidth = r * 0.34; ctx.beginPath(); ctx.moveTo(P0.s0 * r + 3, 0); ctx.lineTo(P0.s1 * r - 3, 0); ctx.stroke(); ctx.restore(); if (!P0.k || P0.e <= 0.5) return;
-    ctx.save(); ctx.rotate(a); if (P0.k && P0.k < 3 && P0.u < 0.24) { const s2 = P0.k === 2 ? -1 : 1, f = clamp(P0.u / 0.24, 0, 1), R = P0.s1 * r * 0.93; ctx.save(); efZarpa(ctx, P0.x * r, 0, R, P0.a - s2 * 1.5 * (1 - f * 0.6), P0.a, r * 0.62 * (1 - f), '#e8b53a', 0.62 * (1 - f)); ctx.restore(); }
+    ctx.save(); ctx.rotate(a); if (P0.k && P0.k < 3 && P0.u > 0.045 && P0.u < 0.24) { const s2 = P0.k === 2 ? -1 : 1, f = clamp((P0.u - 0.045) / 0.195, 0, 1), R = P0.s1 * r * 0.93; ctx.save(); efZarpa(ctx, P0.x * r, 0, R, P0.a - s2 * Math.min(1.5 * (1 - f * 0.6), Math.max(0.05, s2 * P0.a + 1.3)), P0.a, r * 0.62 * (1 - f), '#e8b53a', 0.62 * (1 - f)); ctx.restore(); }
     rbPintaVara(P0, r); if (P0.k === 3 && P0.u > 0.05 && P0.u < 0.24) { const f = (P0.u - 0.05) / 0.19, X = P0.s1 * r + 2; ctx.globalAlpha = 1 - f; ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(rkGlowSpr('255,214,120'), X - 26, -24, 48, 48); ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = '#fff3c8'; ctx.lineWidth = 3; for (const e of [-1, 1]) efPua(ctx, X - 10, e * 9, X - 62 - 30 * f, e * (13 + 6 * f)); } ctx.restore();
   } };
 VD_DE.reybestias = Object.assign({}, VD_ST.ninja || VD_ST.paso);
@@ -226,18 +231,21 @@ AIX.reybestias.air = function (Q, cx, cy) {
 };
 AIB.rbpluma = { draw(b, x, y, a) { const u = b.t === undefined ? 0 : b.t; ctx.save(); ctx.strokeStyle = '#ffe9b8'; ctx.lineWidth = 3; ctx.globalAlpha = 0.5; efPua(ctx, x - Math.cos(a) * 6, y - Math.sin(a) * 6, x - Math.cos(a) * 40, y - Math.sin(a) * 40); ctx.globalAlpha = 1; ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x + 5, y + 10, 12, 3, a, 0, TAU); ctx.fill(); RP(17, x, y, 12, a, 1, Math.cos(game.t * 26 + (b.side || 0) * 2) * 0.35 + 0.75); ctx.restore(); },
   hit(b, e) { rfx({ k: 'rbplum', x: b.x, y: b.y, a: Math.atan2(b.vy, b.vx), life: 0.4, s: Math.floor(Math.random() * 99) }); } };
+function rbNube(g, X, Y, f, c) {   // la nube que lo tapa mientras cambia de forma
+  const n = OPT.fx === 'bajo' ? 7 : 14, q = 1 - (1 - f) ** 2.6; for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.5, d = 3 + 10 * q; efBocanada(g, X + Math.cos(a) * d, Y + Math.sin(a) * d, 45, 0.02 + f * 0.8, '#efe0bd', 0.8 * (1 - acSuave(f, 0.14, 0.62)), i); }   // la nube lo tapa mientras cambia
+      for (let i = 0; i < n; i++) { const a = i / n * TAU + srnd(i, 91), d = 12 + 34 * q * (0.6 + 0.5 * srnd(i, 92)); if (i % 2) efBocanada(g, X + Math.cos(a) * d * 0.8, Y + Math.sin(a) * d * 0.8, 9 + 10 * q, 0.15 + f * 0.75, '#f6e3b4', 0.75 * (1 - f), i); else { g.globalAlpha = 1 - f; g.strokeStyle = i % 4 ? '#ffe08a' : c; g.lineWidth = 2.6; efPua(g, X + Math.cos(a) * d, Y + Math.sin(a) * d, X + Math.cos(a + 0.25) * (d + 14 + 8 * q), Y + Math.sin(a + 0.25) * (d + 14 + 8 * q)); } }
+}
 aiReg('rb', {
   ground(o, f, x, y, g) {
     if (o.k === 'rbsismo') { efGrietaDe({ c: { id: 'reybestias' } }, g, x, y, o.r * 0.7, 0.85 * (1 - acSuave(f, 0.5, 1)), o.s, Math.min(1, f * 9)); if (f < 0.5) { const n = OPT.fx === 'bajo' ? 6 : 10, q = 1 - (1 - f * 2) ** 2.6; for (let i = 0; i < n; i++) { const a = i / n * TAU + o.s, d = o.r * (0.28 + 0.72 * q) * (0.9 + 0.14 * srnd(i, o.s)); efBocanada(g, x + Math.cos(a) * d, y + Math.sin(a) * d, 46 + 8 * q, 0.3 + f * 1.4, EF_FIRME[curBiome] && EF_FIRME[curBiome] !== 'tierra' || curBiome === 'bosque' ? '#b9b4a6' : null, 0.3 * (1 - f * 2) * acSuave(q, 0.05, 0.35), i + o.s); } } }
     else if (o.k === 'rbpisa') { const n = o.s === 2 ? 8 : 5, q = 1 - (1 - f) ** 2.4; for (let i = 0; i < n; i++) { const a = i / n * TAU + o.x * 0.1; efBocanada(g, x + Math.cos(a) * o.r * q * 0.9, y + Math.sin(a) * o.r * q * 0.7 + 4, 7 + 9 * q, f * 0.9, null, 0.62 * (1 - f), i); } }
-    else if (o.k === 'rbclava') { efGrietaDe({ c: { id: 'reybestias' } }, g, x, y, 78, 1 - acSuave(f, 0.5, 1), 1.3, 1 - (1 - Math.min(1, f * 4.5)) ** 2); }
+    else if (o.k === 'rbclava') { efGrietaDe({ c: { id: 'reybestias' } }, g, x, y, 78 * (0.22 + 0.78 * (1 - (1 - Math.min(1, f * 5)) ** 2.4)), Math.min(1, f * 14 + 0.15) * (1 - acSuave(f, 0.5, 1)), 1.3); }
   },
   air(o, f, x, y, g) {
     if (o.k === 'rbzarpa') {   // un solo zarpazo, abierto desde las uñas y hasta donde llega: va con él aunque corra
       const Q = o.q, X = Q ? Q.x - o.x + x : x, Y = Q ? Q.y - o.y + y : y, b = clamp(o.t / 0.09, 0, 1), al = 1 - acSuave(f, 0.38, 1), s = o.s || 1, a0 = o.a + s * 0.95, a1 = o.a + s * (0.95 - 1.75 * b); for (let i = 0; i < 3; i++) { const R = o.r - 5 - i * 10; if (R > 26) efZarpa(g, X, Y, R, Math.min(a0, a1), Math.max(a0, a1), 6 - Math.abs(i - 1) * 1.6, '#ff8a2a', al * (1 - i * 0.12)); } }
     else if (o.k === 'rbtoque') efImpacto(g, x, y, o.a, o.z ? '#ff8a2a' : '#ffc648', f, o.g ? 40 : 25, x * 0.1, o.g);
-    else if (o.k === 'rbmuda') { const Q = o.q, X = Q ? Q.x - o.x + x : x, Y = Q ? Q.y - o.y + y : y, c = RB_COL[o.n] || RB_COL[0], n = OPT.fx === 'bajo' ? 7 : 14, q = 1 - (1 - f) ** 2.6; for (let i = 0; i < 5; i++) { const a = i * 1.257 + 0.5, d = 5 + 13 * q; efBocanada(g, X + Math.cos(a) * d, Y + Math.sin(a) * d, 45, 0.02 + f * 0.8, '#efe0bd', 0.8 * (1 - acSuave(f, 0.14, 0.62)), i); }   // la nube lo tapa mientras cambia
-      for (let i = 0; i < n; i++) { const a = i / n * TAU + srnd(i, 91), d = 12 + 34 * q * (0.6 + 0.5 * srnd(i, 92)); if (i % 2) efBocanada(g, X + Math.cos(a) * d * 0.8, Y + Math.sin(a) * d * 0.8, 9 + 10 * q, 0.15 + f * 0.75, '#f6e3b4', 0.75 * (1 - f), i); else { g.globalAlpha = 1 - f; g.strokeStyle = i % 4 ? '#ffe08a' : c; g.lineWidth = 2.6; efPua(g, X + Math.cos(a) * d, Y + Math.sin(a) * d, X + Math.cos(a + 0.25) * (d + 14 + 8 * q), Y + Math.sin(a + 0.25) * (d + 14 + 8 * q)); } } }
+    else if (o.k === 'rbmuda') { const Q = o.q; rbNube(g, Q ? Q.x - o.x + x : x, Q ? Q.y - o.y + y : y, f, RB_COL[o.n] || RB_COL[0]); }
     else if (o.k === 'rbluz') { const Q = o.q, X = Q ? Q.x - o.x + x : x, Y = Q ? Q.y - o.y + y : y, q = 1 - (1 - f) ** 2.4; g.save(); efOnda(g, X, Y, 120, f, '#7ff0c8', 0.9 * (1 - f)); g.globalCompositeOperation = 'lighter'; const v = 1 - acSuave(f, 0.1, 0.9), R = 46 + 60 * q; g.globalAlpha = 0.9 * v; g.drawImage(rkGlowSpr('150,255,220'), X - R, Y - R, R * 2, R * 2); g.translate(X, Y); efHaces(g, 60 + 80 * q, 11, '120,255,210', '235,255,248', 0.9 * v, f * 0.6); g.restore(); }
     else if (o.k === 'rbpelo') { const X = o.x1 - o.x, Y = o.y1 - o.y; g.lineWidth = 1.8; for (let i = 0; i < 9; i++) { const v = clamp(f * 4.6 - i * 0.05, 0, 1), px = X * v + Math.sin(v * 5 + i * 2) * 9 * (1 - v), py = Y * v + Math.cos(v * 4 + i * 3) * 9 * (1 - v); g.globalAlpha = Math.min(1, (1 - f * 1.9) * 4); if (f > 0.5) break; g.strokeStyle = i % 3 ? '#ffd873' : '#fff4cf'; const a = Math.atan2(Y, X) + Math.sin(v * 9 + i) * 0.9; efPua(g, x + px - Math.cos(a) * 6, y + py - Math.sin(a) * 6, x + px + Math.cos(a) * 7, y + py + Math.sin(a) * 7); } if (f > 0.14) for (let i = 0; i < 6; i++) { const a = i * 1.05, q = (f - 0.14) / 0.86; efBocanada(g, x + X + Math.cos(a) * 16 * q, y + Y + Math.sin(a) * 16 * q, 13 + 9 * q, 0.2 + q * 0.7, '#fbe7b0', 0.8 * (1 - q), i); } }
     else if (o.k === 'rbplum') { for (let i = 0; i < 4; i++) { const a = o.a + Math.PI + (srnd(i, o.s) - 0.5) * 2.4, d = 6 + 22 * (1 - (1 - f) ** 2) * (0.5 + srnd(i, o.s + 1)); g.globalAlpha = 1 - f; RP(17, x + Math.cos(a) * d, y + Math.sin(a) * d + f * 6, 4.6, a + f * 5 * (i % 2 ? 1 : -1), 1, Math.cos(f * 9 + i)); } }
