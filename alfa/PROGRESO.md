@@ -121,3 +121,9 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
   - Comprobado: `nuevos.js`, `red-nuevos.js 1|2|3`, `bocas.js` de los dos y `cae.js`.
   - **Leves sin tocar**: dos Reyes pegados se enredan a la vista; el giro de 180° es inmediato (la puntería manda).
 - **Coste de dibujo**: `pruebas/coste.js --id X` (tamaño de móvil, sin tarjeta gráfica: solo sirve para comparar). Mediana de «todo a la vez» en ms: Goku 242, Hulk 175, Escopetera 105, Rockera 142, Mago 216, Médico 178, Chef 227, Gólem 155, Maestro 222, Rey 199. Ninguno de los ocho cuesta más que los personajes de siempre.
+
+## Prioridad 7 · Evaluación final
+### Cambio de regla: las bolas gigantes de las ultis no se pierden contra un poste
+- **Problema** (`pruebas/bolas.js`): las ultis de Naruto, Ryu, Johnny y Gyro acaban en un estallido, pero si la bola tocaba un tronco, un poste o una pared se deshacía sin hacer nada. La ficha de Naruto dice «estalla al final». Es un fallo de ejecución, no de fuerza.
+- **Antes → ahora**, a quien está junto al obstáculo: Ryu 0 → 260, Gyro 0 → 260, Naruto 0 → 200, Johnny 0 → 120. Son los mismos daños y radios que ya tenían al acabar su recorrido; tiro libre igual que antes. Estalla una sola vez y no alcanza a quien esté detrás del obstáculo (`bolaChoca`, `07-ultis.js`).
+- **Partidas** (`equilibrio.js`, tres semillas por personaje, 200 s): daño medio de los cuatro 20 900 ahora, 21 300 antes: no se nota en el total, porque depende de la ulti y de si había un obstáculo. En línea: `red-ocho.js --id karateka`, bien.

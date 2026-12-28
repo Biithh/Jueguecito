@@ -430,6 +430,11 @@ function useUlt() {
   }
 }
 
+function bolaChoca(b) {   // la bola gigante de una ulti topa con un obstáculo: suelta ahí su estallido final, una sola vez y solo a quien no tenga nada en medio
+  const v = Math.hypot(b.vx, b.vy) || 1, B = b.endBoom; let x = b.x, y = b.y; for (let i = 0; i < 12 && obstacleAt(x, y); i++) { x -= b.vx / v * 6; y -= b.vy / v * 6; }
+  rings.push({ x, y, r: 0, max: B.r, t: 0, life: 0.4, color: b.color }); sfx('boom'); game.shake = Math.max(game.shake, B.r > 110 ? 8 : 3);
+  for (const e of enemies.slice()) { if (e.dead || d2(e.x, e.y, x, y) >= (B.r + e.r) ** 2) continue; const d = Math.hypot(e.x - x, e.y - y) || 1, k = Math.max(0, d - e.r * 0.8) / d; if (!losBlocked(x, y, x + (e.x - x) * k, y + (e.y - y) * k)) damageEnemy(e, B.dmg * P.wDmg); }
+}
 function explosionAt(x, y, base, radius, color, quiet) {
   radius = radius || 95;
   rings.push({ x, y, r: 0, max: radius, t: 0, life: EF_BOOM, color: color || '#fb923c', pj: P && P.c ? P.c.id : '' });
