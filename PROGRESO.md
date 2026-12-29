@@ -3,6 +3,13 @@
 Historial de trabajo. El progreso del encargo actual de la alfa se lleva en `alfa/PROGRESO.md`. Herramienta de grabación:
 `herramientas/LEEME.md`.
 
+## Fallos, oleadas con plan, información y sonido (29-12-2026, beta)
+- [x] Fallos comprobados y arreglados: el agua dejaba lento para siempre (Namek, Ooo…), la carga de Goku se quedaba pillada si soltabas en pausa, la moto de Tron seguía al caer, y las bolas gigantes de Ryu, Johnny y Gyro se deshacían sin estallar.
+- [x] De la alfa, adaptado: choques sin engancharse ni atravesar, embestidas y teletransportes que nunca acaban en un muro, jefe siempre con sitio, rutas, corte de estados al caer o viajar, teclas que no se quedan pulsadas, corrección en línea más rápida, monedas por la dificultad más baja, objetos siempre alcanzables y ventana en la tarjeta final de Joker.
+- [x] Quitadas las frases de los personajes y de los habitantes de la base (petición del usuario).
+- [x] Oleadas con plan (`oleadas.js`), cartas con valores reales, marca del golpe y pista al caer (`pistas.js`), mezcla de sonido (`mezcla.js`).
+- **Sin comprobar**: cómo suena de oído (solo se ha medido), móvil y dos ordenadores de verdad.
+
 ## 72 personajes retirados (29-12-2026, beta)
 - [x] Los 72 que eligió el usuario ya no salen en el juego; quedan 255. No se ha borrado nada: la lista está en `beta/js/retirados.js` y la ficha de cada uno en `personajes-desechados/`.
 - Lo que cada jugador tuviera (personajes y variantes) sigue en su guardado: si vuelven, los conserva. El último personaje usado (`asedio_pj`, que guarda la posición) se recoloca solo cuando cambia la lista.

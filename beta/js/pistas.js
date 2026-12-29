@@ -43,7 +43,7 @@ const Pistas = (() => {
     const k = clave(e); P.golpe = { k, n: bestiaryName(k), t: round(game.t * 100) / 100, a: round(atan2(e.y - P.y, e.x - P.x) * 100) / 100, d: round(hypot(e.x - P.x, e.y - P.y)) };
   }
   function herida(d) {   // al restar la vida
-    if (!(d > 0) || game.lobby || game.vs) return; const k = P.golpe && game.t - P.golpe.t < .05 ? P.golpe.k : 'otro', H = P._her || (P._her = {}), L = P._heL || (P._heL = []);
+    if (!(d > 0) || game.lobby || game.vs) return; const k = P.golpe && game.t - P.golpe.t < .05 ? P.golpe.k : 'otro', H = P.her || (P.her = {}), L = P._heL || (P._heL = []);
     H[k] = (H[k] || 0) + d; L.push([game.t, d]); while (L.length && (game.t - L[0][0] > 8 || game.t < L[0][0])) L.shift();
   }
   let GA = null; function garra() {   // media luna de punta fina, de tres tonos planos
@@ -62,10 +62,10 @@ const Pistas = (() => {
     if (Q.ult >= 1 && ulti(Q)) return `Has caído con «${ulti(Q)}» cargada: suéltala en cuanto te rodeen.`;
     const L = Q._heL || [], fin = L.length ? L[L.length - 1][0] : 0; let s = 0, seg = 0; for (let i = L.length - 1; i >= 0 && s < Q.maxHp * .6; i--) { s += L[i][1]; seg = fin - L[i][0]; }
     if (s >= Q.maxHp * .6 && seg < 3.2) return `Perdiste más de media vida en ${max(1, round(seg))} s: guarda «${Q.c.ability.name}» para salir de esos corros.`;
-    const T = Object.entries(Q._her || {}).filter(([k]) => BESTIARY[k]).sort((a, b) => b[1] - a[1])[0]; return T ? `${bestiaryName(T[0])}: ${baja(BESTIARY[T[0]][1])}` : '';
+    const T = Object.entries(Q.her || {}).filter(([k]) => BESTIARY[k]).sort((a, b) => b[1] - a[1])[0]; return T ? `${bestiaryName(T[0])}: ${baja(BESTIARY[T[0]][1])}` : '';
   }
   function final(Q) {   // elemento para el panel, o null
-    if (!Q._her) return null; const E = Object.entries(Q._her), tot = E.reduce((a, q) => a + q[1], 0), L = E.filter(([k]) => BESTIARY[k]).sort((a, b) => b[1] - a[1]).slice(0, 3), co = consejo(Q); if (tot < 1 || (!L.length && !co)) return null;
+    if (!Q.her) return null; const E = Object.entries(Q.her), tot = E.reduce((a, q) => a + q[1], 0), L = E.filter(([k]) => BESTIARY[k]).sort((a, b) => b[1] - a[1]).slice(0, 3), co = consejo(Q); if (tot < 1 || (!L.length && !co)) return null;
     const el = document.createElement('div'); el.className = 'finp'; if (L.length) { const f = document.createElement('div'); f.className = 'finh'; f.innerHTML = '<em>Lo que más te ha herido</em>'; for (const [k, v] of L) { const s = document.createElement('span'), i = bestiaryIcon(k, true); i.title = bestiaryName(k); s.append(i); s.insertAdjacentHTML('beforeend', `${bestiaryName(k)} <b>${max(1, round(v / tot * 100))} %</b>`); f.append(s); } el.append(f); }
     if (co) el.insertAdjacentHTML('beforeend', `<p><b>Para la próxima</b> ${dedos(co)}</p>`); return el;
   }

@@ -1,4 +1,13 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Arreglado: el agua ya no te deja lento para siempre en Namek y otros mapas, la carga de Goku no se queda pillada al pausar, la moto de Tron se apaga al caer y las bolas gigantes de Ryu, Johnny y Gyro estallan al chocar en vez de desaparecer.
+- Ya no te quedas enganchado en esquinas ni acabas dentro de una pared al embestir, teletransportarte o cambiar de mapa, y al volver a la ventana del juego no se queda ninguna tecla pulsada.
+- El jefe sale siempre en un sitio con espacio: si hay muros sueltos en medio, se apartan mientras dura el combate.
+- Oleadas con plan: unas llegan por dos lados a la vez y otras ponen tiradores a vigilar un objeto. Te avisan antes con flechas y un cartel.
+- Las cartas de mejora dicen lo que cambia de verdad («Alcance 100 % → 115 %») y te avisan cuando ganas una acción nueva.
+- Una marca roja enseña de dónde ha venido un golpe de lejos, y al caer ves qué enemigos te han hecho más daño y un consejo.
+- Sonido más limpio: lo que se repite mucho baja solo y los avisos y los golpes que recibes se oyen siempre. Se ajusta en Opciones.
+- Las monedas cuentan la dificultad más baja que hayas usado en la partida, también en línea.
+- Los personajes ya no sueltan frases al aterrizar ni en la base.
 - El juego se queda con 255 personajes: 72 se retiran por ahora para centrarnos en mejorar los demás. Si tenías alguno, lo conservas para cuando vuelva.
 - Arreglado: al volver a la base después de una partida, a veces la isla quedaba tapada por un color rosa.
 - Doce personajes con técnicas rehechas: Hornet lanza su aguja con un hilo de seda, la Escopetera suelta llamaradas en su ulti, Doom Slayer saca la BFG de verdad, y Kratos, Aang, Shang-Chi, Gemini, Invencible, Superman, Linterna Verde, Eren y Depredador estrenan armas y efectos.
