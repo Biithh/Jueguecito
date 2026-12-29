@@ -75,7 +75,7 @@ const DH_WORLDS = [
       say: ['«WENK.»', '«Me comeré vuestro planeta.»', '«He visto nacer estrellas.»', '«Arrodillaos ante ORGALORG.»', '«…wenk.»'], win: ['¡Has vencido a ORGALORG!', 'Vuelve a ser un pingüino. «Wenk.»'] },
     end: 'Las sombras se han roto en mil pedazos y ORGALORG vuelve a ser Gunter, el pingüino.' },
   { name: 'Glaciar Eterno', short: 'Glaciar', icon: '🧊', mat: 'hielo eterno', hard: 'Hielo eterno muy duro', prog: 'Glaciar derretido', seed: 4409, sseed: 55555, nz: [13, 29], E: 7.9, got: 0.6,
-    start: { x: 1200, y: 1600 }, castle: { x: 1200, y: 760 }, mobs: ['golem', 'blindado', 'tanque', 'arquero', 'zombi', 'fantasma', 'nigromante', 'mortero'], heroes: [['reyhielo', 0.4], ['escarcha', 0.64]],
+    start: { x: 1200, y: 1600 }, castle: { x: 1200, y: 760 }, mobs: ['golem', 'blindado', 'tanque', 'arquero', 'zombi', 'fantasma', 'nigromante', 'mortero'], heroes: [['reyhielo', 0.4], ['zane', 0.64]],
     pages: ['«El Glaciar Eterno no se derrite. Lleva así diez mil años.»', '«Quien quiera romperlo tendrá que golpear más fuerte que el invierno.»', '«El Rey Hielo vino una vez a pedir hielo prestado. Le dijimos que no.»', '«Sub-Zero vigila el templo. No le hables de su hermano.»', '«Bajo el hielo duermen guerreros. Algunos roncan.»', '«Cuando caiga el último bloque, la primavera volverá a todo Ooo.»'], diary: 'Pergaminos del Lin Kuei',
     trophy: ['🐉', 'Medallón del Lin Kuei'], intro: ['¡El Glaciar Eterno!', 'El hielo más duro de Ooo: el último reino'],
     weak: DH_FIRE, wkI: '🔥', wkT: 'Los de fuego rompen el doble',

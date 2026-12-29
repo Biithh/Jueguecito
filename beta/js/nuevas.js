@@ -102,7 +102,7 @@ const Nuevas = (() => {
   function estrella(r1, r2, n, c, o, w, rot) { const g = ctx; g.beginPath(); for (let i = 0; i < n * 2; i++) { const a = (rot || 0) + PI * i / n, r = i % 2 ? r2 : r1; g.lineTo(cos(a) * r, sin(a) * r); } g.closePath(); if (c) { g.fillStyle = c; g.fill(); } if (o) { g.lineJoin = 'round'; g.strokeStyle = o; g.lineWidth = w || 1.5; g.stroke(); } }
   // ficha de un personaje (o de una skin) para acompañantes; filtro: matiz ya pre-dibujado
   const fichas = new Map();
-  function personaje(id, piel) { const c = CHARS.find(q => q.id === id) || Variantes.PERS[id]; return piel && SKD[piel] ? skMake(c, piel) : c; }
+  function personaje(id, piel) { const c = CHARS.find(q => q.id === id) || Variantes.PERS[id] || GUARDADOS.get(id); return piel && SKD[piel] ? skMake(c, piel) : c; }
   function ficha(id, piel, x, y, a, k, o) { const key = id + (piel || ''); let c = fichas.get(key); if (!c) { c = personaje(id, piel); if (!c) return; fichas.set(key, c); } drawAvatar(c, x, y, a, Object.assign({ t: game.t, scale: k || 1, noShadow: true }, o)); }
   const tenidas = new Map();
   function tenida(id, piel, filtro) {   // la ficha en otro color, guardada mirando a la derecha (96 px = 48 unidades por lado)

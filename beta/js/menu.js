@@ -88,7 +88,7 @@ const Menu = (() => {
   // ---------------------------------------------------------------- personajes que saltan de una grieta a la isla
   const boca = () => { const o = letra(5); return [o.x, o.y]; };
   function nace() {
-    const libres = GENTE.map(id => charById(id)).filter(c => c && !M.H.some(h => h.c === c)), c = M.n === 0 && me ? me.c : libres[floor(sd(M.n, 61 + M.sem) * libres.length)]; if (!c) return;
+    const libres = GENTE.map(id => CHARS.find(c => c.id === id)).filter(c => c && !M.H.some(h => h.c === c)), c = M.n === 0 && me ? me.c : libres[floor(sd(M.n, 61 + M.sem) * libres.length)]; if (!c) return;
     const G = grietas(), i = M.n % 4, porO = i === 0; M.n++; const [x, y] = porO ? boca() : G[i - 1], d = [[560, 520], [1700, 560], [560, 1240], [1700, 1240], [1980, 860], [1040, 480], [2300, 1000]][floor(sd(M.n, 62 + M.sem) * 7)];
     M.H.push({ c, gr: porO ? 0 : G[i - 1][4], x, y, d: [d[0] + (sd(M.n, 63) - .5) * 160, d[1] + (sd(M.n, 64) - .5) * 100], f: 0, dur: 1.75 + sd(M.n, 65) * .5, lado: (sd(M.n, 66) - .5) * 1.3, giro: sd(M.n, 67) > .6 ? 1 : 0, cola: [] }); if (porO) M.luz = 1;
   }

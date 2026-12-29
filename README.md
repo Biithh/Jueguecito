@@ -1,6 +1,6 @@
 # Asedio
 
-Juego de acción para el navegador (HTML5 Canvas y JavaScript, sin instalar nada): elige entre más de 300 personajes y aguanta oleadas de enemigos y jefes, solo o con un amigo.
+Juego de acción para el navegador (HTML5 Canvas y JavaScript, sin instalar nada): elige entre 255 personajes y aguanta oleadas de enemigos y jefes, solo o con un amigo.
 
 ## Jugar
 
@@ -12,5 +12,7 @@ Juego de acción para el navegador (HTML5 Canvas y JavaScript, sin instalar nada
 El modo online (jugar con un amigo con un código) usa PeerJS y necesita conexión a internet.
 
 ## Para desarrollar
+
+Los personajes que se han retirado por ahora están en [`personajes-desechados/`](personajes-desechados/).
 
 Lee `CLAUDE.md` (organización del código, cómo probar, decisiones tomadas) y `NOTAS-REY-HIELO.md` (cómo se hacen efectos de calidad).

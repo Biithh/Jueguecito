@@ -3,12 +3,11 @@
 Historial de trabajo. El progreso del encargo actual de la alfa se lleva en `alfa/PROGRESO.md`. Herramienta de grabación:
 `herramientas/LEEME.md`.
 
-## Lista de cosas por hacer (beta) — no empezar hasta que el usuario lo pida
-
-- [ ] **Quitar 72 personajes** (elegidos por el usuario el 27-12-2026; se quedan 255). Las variantes de los que se van se van con ellos; del resto no se quita ninguna.
-  - Ids: `escarcha lobo topo giro mecamaru medusa anubis orfeo atlas_0 atlas_1 atlas_2 atlas_3 atlas_4 atlas_5 atlas_6 atlas_7 madara sanji zenitsu rengoku inosuke levi genos gon jinwoo yor lucario tails ratchet lara geralt dante sefirot ezio yorha jett leon zagreus patricio stitch zuko toph gumball harry gandalf neo ghostface deepseek gatobotas duende octopus vegetto meruem hisoka pain alucard edward escanor akaza rimuru zero bayonetta snake sekiro charizard gengar metaknight yasuo maul skellington walle eva`
-  - Ojo: `asedio_pj` guarda la posición en `CHARS`, no el id; el script en línea de `index.html` cuenta con `deepseek` para mover a Siri, Alexa y Gato; la fusión Vegito usa la ficha `vegetto` (tiene que seguir); repasar sinergias, parejas, charlas, logros y minijuegos que los nombren.
-  - Propuesto, sin respuesta: devolver en fragmentos los personajes retirados que alguien ya tuviera.
+## 72 personajes retirados (29-12-2026, beta)
+- [x] Los 72 que eligió el usuario ya no salen en el juego; quedan 255. No se ha borrado nada: la lista está en `beta/js/retirados.js` y la ficha de cada uno en `personajes-desechados/`.
+- Lo que cada jugador tuviera (personajes y variantes) sigue en su guardado: si vuelven, los conserva. El último personaje usado (`asedio_pj`, que guarda la posición) se recoloca solo cuando cambia la lista.
+- Arreglado de paso: la Galería dependía de posiciones fijas de `CHARS` (ahora va por id) y el Glaciar Eterno tenía a Escarcha de héroe por rescatar (ahora Zane). Se va la sinergia «Fuego y hielo».
+- Probado: vestuario, paneles, galería, diario, aliados rescatados, 1.500 tiradas del gachapón, Vegito, guardados antiguos, los 259 en la pantalla de carga con todas sus técnicas y online simulado. Sin probar: dos ordenadores de verdad.
 
 ## Rendimiento, segunda tanda (26-12-2026, beta)
 - Órdenes a la gráfica por fotograma: Ciudad de 276 a 107, Volcán de 327 a 133 y Bosque de unas 150 a 64-75.

@@ -3,7 +3,7 @@ window.nexo=(()=>{
  const search=document.createElement('div');
  search.id='nxSearch';
  $('tiles').before(search);
- search.innerHTML='<input aria-label="Buscar personaje" placeholder="Buscar personaje…">'+['Todos','Tanque','Daño','Apoyo','★ Favoritos','En propiedad','Dioses','Mitos','Con estilos'].map((s,i)=>'<button data-r="'+i+'">'+s+'</button>').join('')+'<span></span>';
+ search.innerHTML='<input aria-label="Buscar personaje" placeholder="Buscar personaje…">'+['Todos','Tanque','Daño','Apoyo','★ Favoritos','En propiedad','Dioses','Mitos','Con estilos'].map((s,i)=>'<button data-r="'+i+'"'+(i===6&&!CHARS.some(c=>c.atlas!=null)||i===7&&!CHARS.some(c=>c.mito)?' hidden':'')+'>'+s+'</button>').join('')+'<span></span>';
  const input=search.firstChild, fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  let tab=0;
  const fav=c=>store('asedio_fav_'+c.id)==='1', xp=c=>Number(store('asedio_mx_'+c.id))||0;

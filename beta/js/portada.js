@@ -2,22 +2,23 @@
 (()=>{
  const home=document.createElement('dialog');home.id='atlasHome';
  document.body.append(home);
- const chapters=['Anime y series','Videojuegos','Héroes','Dioses'];
+ const chapters=['Anime y series','Videojuegos','Héroes'];
  let current=20;
- const heroes=[...Taller.ids.map(id=>CHARS.find(c=>c.id===id)),...CHARS.filter(c=>c.atlas!=null)];
- const saga=['Dragon Ball','Dragon Ball','Jujutsu Kaisen','Jujutsu Kaisen','Naruto','One Piece','Dragon Ball','Hora de Aventuras','Hollow Knight','Hollow Knight · Silksong','Sonic','Sonic','Celeste','Undertale','Cuphead','Metroid','Fortnite','Asedio','Asedio','Asedio','Asedio','DC','Marvel','Marvel'];
+ const origen=new Map();   // personaje → de dónde sale
+ ['Dragon Ball','Dragon Ball','Jujutsu Kaisen','Jujutsu Kaisen','Naruto','One Piece','Dragon Ball','Hora de Aventuras','Hollow Knight','Hollow Knight · Silksong','Sonic','Sonic','Celeste','Undertale','Cuphead','Metroid','Fortnite','Asedio','Asedio','Asedio','Asedio','DC','Marvel','Marvel'].forEach((s,i)=>{const c=CHARS.find(c=>c.id===Taller.ids[i]);c&&origen.set(c,s)});
+ const heroes=[...origen.keys()];
  function art(n){
    
    const cv=Taller.icon(heroes[n]);cv.className='folio ink';return cv
  }
  function btn(el,fn){el.onclick=fn;return el}
- const top=[17,115,41,27,79,56,81,82,3,26,99,18,22,20,40,59,132,34,65,57,115,113,129,50,91,55];
- const todos=[...new Set([...Firma.ids.map(id=>CHARS.find(c=>c.id===id)),...top.map(i=>CHARS[i]),...CHARS])],roster=()=>[...new Set([...todos,...CHARS])].filter(c=>!prestado(c.id));
+ const top='guerrero miku psiquico verde capitan sonrisa aura kaiju cadena glacial prodigio tronador explorador aracnido karateka genji mancha espartano verdugo balatro frieren gloton medico respiro'.split(' ');
+ const todos=[...new Set([...Firma.ids.map(id=>CHARS.find(c=>c.id===id)),...top.map(id=>CHARS.find(c=>c.id===id)),...CHARS])].filter(Boolean),roster=()=>[...new Set([...todos,...CHARS])].filter(c=>!prestado(c.id));
  const base=c=>skMake(c,SKINS[c.id]?.[0].id);
  const fold=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
  function exhibits(tab,back,list=roster(),page=0){
   const enemy=tab==='Horda',styles=tab==='Estilos',aim=tab==='Puntería',auras=tab==='Auras';
-  const big=CHARS[3],gods=GZ_STYLES.map(([id,n])=>[big,n,{gzView:id,gzPhase:3},'GODZILLA']);
+  const big=CHARS.find(c=>c.id==='kaiju'),gods=GZ_STYLES.map(([id,n])=>[big,n,{gzView:id,gzPhase:3},'GODZILLA']);
   const looks=[...gods,...[1,2,3,4].map(f=>[big,'Shin · Fase '+f,{gzView:'shin',gzPhase:f},'EVOLUCIÓN']),
     ...CHARS.flatMap(c=>(SKINS[c.id]||[]).map(d=>[skMake(c,d.id),d.name,{},c.name]))];
   const aurasList=list.map((c,i)=>[base(c),c.name,{auraLevel:1+i%3},['Órbita · Nv. 2','Corona solar · Nv. 5','Aurora · Nv. 10'][i%3]]);
@@ -199,7 +200,7 @@
    home.style.setProperty('--tone',c.color);
    home.innerHTML=`<main class="aCover"><header><strong>✦　ASEDIO</strong><small>ALPHA　8.2　 /　 ORIGEN</small><button data-a="fx81">Animaciones</button><button data-a="compare">Antes y ahora</button><button data-a="skills">Habilidades</button><button data-a="base">Ir al Nexo　↗</button></header>
    <div class="aHero"><div class="aArt"></div><article><small>COLECCIÓN　0${1+(current>>3)}　 /　 ${chapters[current>>3]}</small>
-   <h1>${c.name}</h1><p class="aOrigin">${saga[current]||Atlas.source(c.atlas)}</p>
+   <h1>${c.name}</h1><p class="aOrigin">${origen.get(c)}</p>
    <div class="aTags"><b>${ROLES.find(q=>q[0]===roleOf(c.id))[1]}</b><span>${c.weapon}</span><span>${c.hp} PV</span></div>
    <p class="aDesc"><b>${c.ult.name}</b>　${c.ult.desc}</p>
    <div class="aRow"><button class="bright" data-a="trial">${open?'Jugar retos':'Probar en la base'}　→</button><button data-a="menu">Vestuario · ${aLaVista().length}</button><button data-a="map">Mapas</button></div></article></div>
@@ -214,8 +215,8 @@
    btn(find('trial'),()=>{if(open)return challenges(CHARS.indexOf(c),true);find('menu').click();queueMicrotask(()=>$('detail').querySelector('.tryHero')?.click())});
    home.querySelector('.aArt').append(art(current));
    chapters.forEach((s,i)=>{const b=btn(document.createElement('button'),()=>book(i*8));b.textContent='0'+(i+1)+'　'+s;b.classList.toggle('on',i===(current>>3));home.querySelector('.chapters').append(b)});
-   for(let j=0;j<8;j++){
-    const i=current-current%8+j,b=btn(document.createElement('button'),()=>book(i));b.classList.toggle('on',i===current);b.style.setProperty('--tone',heroes[i].color);b.append(art(i));
+   for(let i=current-current%8,n=Math.min(i+8,heroes.length);i<n;i++){
+    const b=btn(document.createElement('button'),()=>book(i));b.classList.toggle('on',i===current);b.style.setProperty('--tone',heroes[i].color);b.append(art(i));
     const label=document.createElement('span');label.textContent=heroes[i].name;b.title=label.textContent;b.append(label);home.querySelector('.aList').append(b)
    }
  }

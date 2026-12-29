@@ -1,4 +1,5 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- El juego se queda con 255 personajes: 72 se retiran por ahora para centrarnos en mejorar los demás. Si tenías alguno, lo conservas para cuando vuelva.
 - Arreglado: al volver a la base después de una partida, a veces la isla quedaba tapada por un color rosa.
 - Doce personajes con técnicas rehechas: Hornet lanza su aguja con un hilo de seda, la Escopetera suelta llamaradas en su ulti, Doom Slayer saca la BFG de verdad, y Kratos, Aang, Shang-Chi, Gemini, Invencible, Superman, Linterna Verde, Eren y Depredador estrenan armas y efectos.
 - Cada golpe fuerte rompe el suelo a su manera: losas levantadas, anillos hundidos o una telaraña de grietas, con la luz del poder que lo ha hecho.
