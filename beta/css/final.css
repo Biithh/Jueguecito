@@ -34,3 +34,10 @@
 @media (max-height:520px){#fin .finc{padding:12px 16px 12px;width:min(480px,55%);border-radius:18px}#fin .fintime{margin:8px 0;padding:7px 12px}#fin .fintime strong{font-size:28px}#fin .find{padding:6px 3px 5px}#fin .find .mico{--s:24px}#fin .find b{font-size:16px}#fin .finm{margin-top:8px;padding:5px 11px}#fin .finm b{font-size:19px}#fin .finm .mico{--s:24px}#fin .btns{margin-top:10px;position:sticky;bottom:-2px}#fin .btn{padding:10px 8px;font-size:13.5px}#fin .fint{margin-top:4px;font-size:13px}#fin .finu{display:none}#fin .finq{width:44%;bottom:5%}}
 @media (max-aspect-ratio:115/100){#fin .finc{right:auto;left:50%;top:auto;bottom:12px;transform:translateX(-50%);width:min(500px,calc(100% - 24px));max-height:66%;animation-name:finAbre}#fin .finq{display:none}@keyframes finAbre{from{transform:translate(-50%,110%)}}}
 @media (prefers-reduced-motion:reduce){#fin *{animation:none!important}}
+
+/* lo que más te ha herido y una pista */
+#fin .finp{margin-top:12px;padding:10px 14px;border-radius:15px;background:#33141f}
+#fin .finh{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:13px;font-weight:700;color:#f3e6ea}#fin .finh em{flex-basis:100%;font-style:normal;font-size:12px;font-weight:800;color:#d59aa8}
+#fin .finh span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#fin .finh canvas{width:28px;height:28px;border-radius:9px;background:#1c0a12}#fin .finh b{color:#ff9d9d}
+#fin .finp p{margin:7px 0 0;font-size:13.5px;line-height:1.35;color:#f3e6ea}#fin .finp p b{color:#ffd25a;margin-right:3px}#fin .finp p:first-child{margin:0}
+@media (max-height:520px){#fin .finp{margin-top:7px;padding:6px 11px;border-radius:12px}#fin .finh{font-size:12px;gap:2px 10px}#fin .finh canvas{width:20px;height:20px}#fin .finp p{font-size:12px;margin-top:3px}#fin .finh em{display:none}#fin .fint{margin:3px 0 0;font-size:12.5px;display:inline-block;margin-right:12px}#fin .btns{background:#15122a;box-shadow:0 0 0 8px #15122a}#fin h2#overTitle{font-size:22px!important}#fin .find{flex-direction:row;justify-content:center;flex-wrap:wrap;gap:0 5px;padding:4px}#fin .find small{flex-basis:100%;text-align:center;font-size:11px}}

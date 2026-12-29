@@ -791,6 +791,7 @@ function abilityBody() {
 
 // Centella: al soltar, se lanza hacia el ratón; cuanto más cargó, más dura
 function releaseAbility() {
+  if (P && state !== 'playing' && (P.kiCharge || P.spinCharge || P.forgeHold || P.pcCh > 0)) P._suelta = true;   // se suelta con la partida parada (pausa, mejoras): sale en cuanto sigue
   if (P && P.pcCh > 0 && state === 'playing') { pcSuelta(); return; }
   if (P && P.projPlan) projRelease();
   if (P && P.diveHold) P.diveHold = false;
@@ -813,7 +814,7 @@ function releaseAbility() {
     sfx('beam', P.breath.total); game.shake = 8;
     return;
   }
-  if (!P || !P.spinCharge || state !== 'playing') { if (P) P.spinCharge = null; return; }
+  if (!P || !P.spinCharge || state !== 'playing') return;
   const t = Math.min(6, P.spinCharge.t);
   P.spinCharge = null;
   if (t < 0.15) return;

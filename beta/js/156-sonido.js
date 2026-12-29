@@ -110,10 +110,14 @@ function auTaller() {   // va entero dentro de una función para poder calculars
     cuerda: [0.6, 0.18, b => { const f = [220, 261.6, 293.7, 329.6, 392][Math.floor(Math.random() * 5)]; auK(b, 0, f, 0.55, 0.8, 0.5); auK(b, 0.004, f * 1.5, 0.5, 0.4, 0.5); }],
     // recogidas, menús y avisos
     pickup: [0.4, 0.16, b => { auO(b, 0, 0.09, 0.8, { f0: 520, f1: 1040, k: 2, c: 2, a: 0.004 }); auM(b, 0.06, 0.5, auCamp2(1046.5, 0.09)); auM(b, 0.06, 0.25, auCamp2(1568, 0.07)); }],
-    gem: [0.16, 0.055, b => { const f = [2093, 2349, 2637, 3136][Math.floor(Math.random() * 4)]; auM(b, 0, 1, [[f, 1, 0.028], [f * 2.31, 0.4, 0.014]]); }],
+    gem: [0.2, 0.07, b => { const f = 988; auM(b, 0, 1, [[f, 1, 0.034], [f * 2, 0.3, 0.02], [f * 3.9, 0.1, 0.008]], 0.0022); auO(b, 0, 0.05, 0.25, { f0: 495, c: 4, a: 0.003 }); auLp(b, 4200); }],   // a altura fija: la escala de la cadena la pone la mezcla
+    // menús: madera y campana grave
+    uiabre: [0.42, 0.11, b => { auN(b, 0, 0.2, 0.35, { t: 'b', f0: 420, f1: 1500, k: 1, q: 0.9, e: u => auCamp(u, 0.5) }); auM(b, 0.03, 0.7, [[392, 1, 0.05], [784, 0.25, 0.03]], 0.003); auM(b, 0.1, 0.6, [[587.3, 1, 0.07], [1174.6, 0.18, 0.03]], 0.003); auLp(b, 3400); }],
+    uicierra: [0.32, 0.09, b => { auN(b, 0, 0.16, 0.35, { t: 'b', f0: 1300, f1: 380, k: 1, q: 0.9, e: u => auCamp(u, 0.3) }); auM(b, 0.02, 0.7, [[440, 1, 0.04], [880, 0.2, 0.02]], 0.003); auM(b, 0.08, 0.6, [[293.7, 1, 0.05], [587.3, 0.2, 0.02]], 0.003); auLp(b, 3000); }],
+    uielige: [0.6, 0.14, b => { auO(b, 0, 0.1, 0.8, { f0: 196, f1: 130, k: 5, c: 5 }); auM(b, 0, 0.5, [[392, 1, 0.09], [784, 0.3, 0.05]], 0.002); auM(b, 0.06, 0.55, [[587.3, 1, 0.12], [1174.6, 0.22, 0.05]], 0.002); auLp(b, 4000); }],
     coin: [0.5, 0.13, b => { for (const [t, f] of [[0, 1975], [0.075, 2637]]) { auM(b, t, 0.8, [[f, 1, 0.07], [f * 1.504, 0.35, 0.04], [f * 2.76, 0.3, 0.03]]); auN(b, t, 0.006, 0.3, { t: 'h', f0: 5000, c: 4 }); } }],
     ready: [0.6, 0.13, b => { auM(b, 0, 0.8, auCamp2(783.99, 0.12)); auM(b, 0.085, 0.8, auCamp2(1174.7, 0.14)); }],
-    level: [1.5, 0.28, b => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { auM(b, i * 0.075, 0.6, auCamp2(f, 0.32)); auO(b, i * 0.075, 1.1, 0.09, { w: 't', f0: f / 2, c: 3, a: 0.03 }); }); auN(b, 0.22, 1, 0.12, { t: 'b', f0: 5200, f1: 8000, q: 1.6, e: u => auCamp(u, 0.2) }); auG(b, 0.3, 0.7, 9, t => auM(b, t, 0.12, [[auPenta[Math.floor(Math.random() * 8)] * 4, 1, 0.05]])); }],
+    level: [1.25, 0.24, b => { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { auM(b, i * 0.075, 0.6, auCamp2(f, 0.32)); auO(b, i * 0.075, 1.1, 0.09, { w: 't', f0: f / 2, c: 3, a: 0.03 }); }); auN(b, 0.2, 0.8, 0.07, { t: 'b', f0: 2600, f1: 3800, q: 1.6, e: u => auCamp(u, 0.2) }); auG(b, 0.3, 0.7, 9, t => auM(b, t, 0.12, [[auPenta[Math.floor(Math.random() * 8)] * 4, 1, 0.05]])); }],
     card: [0.12, 0.13, b => { const r = auRz(0.88, 1.15); auN(b, 0, 0.05, 0.8, { t: 'b', f0: 5200 * r, f1: 2600, q: 0.9, c: 4, a: 0.002 }); auN(b, 0.028, 0.03, 1, { t: 'b', f0: 2300 * r, q: 1.4, c: 4, a: 0.0006 }); }],
     jackpot: [1.7, 0.26, b => { [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5].forEach((f, i) => { auM(b, i * 0.09, 0.55, auCamp2(f, 0.16)); auO(b, i * 0.09, 0.2, 0.1, { w: 'q', f0: f / 2, c: 4 }); }); auG(b, 0.5, 1, 20, t => { const f = auRz(1900, 3100); auM(b, t, 0.22, [[f, 1, 0.05], [f * 1.5, 0.4, 0.03]]); }); }],
     slot: [1.4, 0.16, b => { for (let i = 0; i < 10; i++) { const t = 0.055 * i + 0.0035 * i * i; auM(b, t, 0.5, [[1250, 1, 0.012], [2130, 0.6, 0.008]]); auN(b, t, 0.01, 0.4, { t: 'b', f0: 2600, c: 4 }); } auM(b, 1, 0.6, auCamp2(1318.5, 0.09)); }],
@@ -181,7 +185,7 @@ const AU_PROPIO = {};   // ataque básico: cuando suena el «sound» de su ficha
 for (const [m, l] of Object.entries({
   jab: 'titan prodigio boxeador elastico paragon anima impostor arrendajo mapache perrito omni aura hermano dio josuke blaster thanos estrella karateka proyector broly', maza: 'paladin kaiju coloso golem verde triplet escudera cole', ki: 'guerrero vegeta piccolo', plasma: 'voltio armadura cazadora visor', runa: 'hechicero doom', tec: 'claude chatgpt grok gemini copilot perplexity metaai forjadora',
   burbuja: 'esponja', hueso: 'huesos', tiroHielo: 'reyhielo escarcha', aafire: 'demonio furia', sombraS: 'infinito', frost: 'glacial madeline', cuerda: 'miku ritmo', ink: 'isaac tinta', sierraT: 'motosierra', swing: 'explorador', wall: 'minero', pluma: 'angel', spit: 'gloton cientifico', zap: 'cazaespectros jay caos mecamaru perplexity' })) for (const id of l.split(' ')) if (!AU_PROPIO[id]) AU_PROPIO[id] = m;
-const AU_BUF = {}, AU_PIDE = new Set(), AU_VIVOS = {}; let auHilo = null, auNom = null, auCapaOn = {}, auLugarK = '', auSuelto = {}, auLat = 0;
+const AU_BUF = {}, AU_PIDE = new Set(); let auHilo = null, auNom = null, auCapaOn = {}, auLugarK = '', auSuelto = {}, auLat = 0;
 const auNombres = () => auNom || (auNom = auTaller());
 function auHecho(n, b) { AU_PIDE.delete(n); if (!SFX.ctx) return; const B = SFX.ctx.createBuffer(1, b.length, AU_SR); B.copyToChannel ? B.copyToChannel(b, 0) : B.getChannelData(0).set(b); (AU_BUF[n] || (AU_BUF[n] = [])).push(B); }
 function auPide(n) {   // manda calcular un sonido (tres versiones de los cortos, para que no se repita igual)
@@ -191,11 +195,11 @@ function auPide(n) {   // manda calcular un sonido (tres versiones de los cortos
 }
 function auSalida(a) {   // mesa de mezclas: todo pasa por un compresor suave y por el eco del lugar
   if (SFX.out) return SFX.out; const c = a.createDynamicsCompressor(); c.threshold.value = -16; c.knee.value = 14; c.ratio.value = 5; c.attack.value = 0.003; c.release.value = 0.16; c.connect(a.destination);
-  SFX.out = a.createGain(); SFX.out.connect(c); SFX.eco = a.createConvolver(); SFX.ecoG = a.createGain(); SFX.ecoG.gain.value = 0; SFX.out.connect(SFX.ecoG); SFX.ecoG.connect(SFX.eco); SFX.eco.connect(c); SFX.amb = a.createGain(); SFX.amb.gain.value = 0; SFX.amb.connect(c); return SFX.out;
+  SFX.out = a.createGain(); SFX.out.connect(c); SFX.pri = a.createGain(); SFX.pri.connect(c); SFX.eco = a.createConvolver(); SFX.ecoG = a.createGain(); SFX.ecoG.gain.value = 0; SFX.out.connect(SFX.ecoG); SFX.ecoG.connect(SFX.eco); SFX.eco.connect(c); SFX.amb = a.createGain(); SFX.amb.gain.value = 0; SFX.amb.connect(c); return SFX.out;
 }
 function auEco(a, seg, brillo) { const n = Math.floor(seg * a.sampleRate), B = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = B.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const u = i / n; y += (Math.random() * 2 - 1 - y) * brillo * (1 - 0.6 * u); d[i] = y * Math.exp(-6 * u) * (i < 300 ? i / 300 : 1); } } return B; }
-function auToca(n, vol, ritmo, dest, espera) {
-  const a = SFX.ctx, L = AU_BUF[n]; auPide(n); if (ensayando) return true; if (!L || !L.length) return false; if ((AU_VIVOS[n] || 0) > 5) return true; const s = a.createBufferSource(), g = a.createGain(); s.buffer = L[Math.floor(Math.random() * L.length)]; s.playbackRate.value = (ritmo || 1) * (0.96 + Math.random() * 0.08); g.gain.value = vol; s.connect(g); g.connect(dest || auSalida(a)); AU_VIVOS[n] = (AU_VIVOS[n] || 0) + 1; s.onended = () => { AU_VIVOS[n]--; }; s.start(a.currentTime + (espera || 0)); return true;
+function auToca(n, vol, ritmo, dest, espera, o) {   // o = lo que ha decidido la mezcla (mezcla.js)
+  const L = AU_BUF[n]; auPide(n); if (ensayando) return true; if (!L || !L.length) return false; Mezcla.toca(n, L, vol, ritmo, dest, espera, o); return true;
 }
 const auMatN = m => { const n = Estallidos.LISTA[m] || 'fuego'; return AU_DEMAT[n] || n; };
 const auMat = () => { let m = 0; try { if (P && P.c) m = Estallidos.mia() | 0; } catch (e) { } return auMatN(m); };   // de qué está hecho lo que hace el jugador actual
@@ -209,19 +213,19 @@ function auRayo(m, dur, vol, ritmo) {   // rayo sostenido: el bucle de su materi
 }
 function auSfx(type, arg) {   // lo llama sfx(): devuelve true si ya ha sonado aquí
   if (type === 'tec' && arg) { if (OPT.snd === 'clasico') { const [[n]] = TecSon.lee(arg); sfx(n); return true; } return TecSon.toca(arg); } if (OPT.snd === 'clasico') return false; auSalida(SFX.ctx); const T = auNombres(), c = P && P.c, id = c ? c.id : '', propio = c && c.sound === type, kaiju = id === 'kaiju' && P.breath; let n = AU_IGUAL[type] || type, R = 1, k = 1;
-  const V = OPT.vol / 70 * AU_VOL, tono = .9 + sndHash(id) * .22;
+  let V = OPT.vol / 70 * AU_VOL; const tono = .9 + sndHash(id) * .22;
   if (type === 'beam' || type === 'charge') {   // el aliento de Godzilla conserva el suyo, que va al paso de las placas
     if (kaiju || !(arg > 0)) return false; const m = auMat(); if (type === 'beam') { if (!auRayo(m, arg, V * .95, tono)) return false; auToca('x_' + m, V * .4, 1.15); return true; }
     if (!AU_BUF['c_' + m]) { auPide('c_' + m); return false; } return auToca('c_' + m, V, Math.min(3, Math.max(.4, 2 / arg)));
   }
-  if (type === 'ult') { const q = arg || id, m = auMatId(q) || auMat(); if (!auToca('u_' + m, V, .92 + sndHash(q) * .18)) return false; if (T.R['mel_' + q]) auToca('mel_' + q, V * .8); else if (q === 'lobo') auToca('howl', V); return true; }
+  if (type === 'ult') { if (P && me && P !== me) { const o = Mezcla.pide('ult', 'tecnica'); if (o) V *= o.v; } const q = arg || id, m = auMatId(q) || auMat(); if (!auToca('u_' + m, V, .92 + sndHash(q) * .18)) return false; if (T.R['mel_' + q]) auToca('mel_' + q, V * .8); else if (q === 'lobo') auToca('howl', V); return true; }
   if (type === 'boom') { n = 'x_' + (typeof arg === 'string' ? arg : auMat()); if (arg === 'fuego') n = 'boom'; }
   else if (type === 'magic') n = AU_DEMAGIA[auMat()] || AU_MAT[id] || n;
   if (propio && !P.skin) n = auPropio(c) || n;
   if ((type === 'hit' || type === 'kill') && auFoe[arg]) n = type + '_' + auFoe[arg];
   if (type === 'strum') n = arg === 'perfect' || arg === 'miss' ? 'strum' + arg : n; else if (type === 'bass') n = 'bajo' + (arg % 8 === 2 ? 1 : arg % 8 === 3 || arg % 8 === 7 ? 2 : arg % 8 === 6 ? 3 : 0); else if (type === 'note') n = 'nota' + (arg % 5);
-  if (!T.R[n]) return false; const now = SFX.ctx.currentTime; if (SFX.last[type] && now - SFX.last[type] < 0.045) return true; const v = V * (propio ? 0.8 : 1); if (v <= 0) return true;
-  if (!auToca(n, v, propio ? 0.86 + sndHash(id) * 0.3 : AU_TONO.has(type) ? 0.87 + sndHash(id + type) * 0.28 : 1)) return false; SFX.last[type] = now; return true;
+  if (!T.R[n]) return false; const v = V * (propio ? 0.8 : 1); if (v <= 0) return true; if (!AU_BUF[n]) { auPide(n); return n.startsWith('ui'); } if (ensayando) return true; const o = Mezcla.pide(type, propio ? 'basico' : ''); if (!o) return true;
+  if (!auToca(n, v, propio ? 0.86 + sndHash(id) * 0.3 : AU_TONO.has(type) ? 0.87 + sndHash(id + type) * 0.28 : 1, null, 0, o)) return false; return true;
 }
 const AU_VOL = 0.34;
 const AU_TONO = new Set(['dash', 'zap', 'throw', 'sword', 'slam', 'shield', 'jump', 'slash', 'whoosh', 'magic', 'punch', 'swing', 'smoke', 'rock', 'fire', 'freeze', 'laser']);   // los usa medio plantel: cada personaje, a su altura de tono
@@ -253,7 +257,7 @@ function auCapa(a, n, v) {
 let auPre = 0; setInterval(() => {   // primero lo que suena siempre y lo del personaje que llevas; luego el resto, poco a poco
   if (!SFX.ctx || SFX.ctx.state !== 'running') return; auSalida(SFX.ctx); auAire(); if (OPT.snd === 'clasico') return;
   if (game) for (const Q of players) if (Q && Q.c && AU_PIDE.size < 6) { TecSon.prepara(Q.c.id); const m = auMatId(Q.c.id) || 'fuego'; for (const n of [auPropio(Q.c), Q.c.sound, AU_DEMAGIA[m], 'x_' + m, 'u_' + m, 'r_' + m, 'c_' + m]) if (n) auPide(n); }
-  if (auPre < 0 || AU_PIDE.size > 3) return; const T = auNombres(), B = ['punch', 'hit', 'kill', 'hurt', 'boom', 'pickup', 'gem', 'coin', 'magic', 'dash', 'zap', 'slam', 'ready', 'boton'], L = MOBILE ? B : [...B, ...Object.keys(T.R).filter(n => !/^(u|c|mel)_|^(bajo|nota|strum)/.test(n))];
+  if (auPre < 0 || AU_PIDE.size > 3) return; const T = auNombres(), B = ['punch', 'hit', 'kill', 'hurt', 'boom', 'pickup', 'gem', 'coin', 'magic', 'dash', 'zap', 'slam', 'ready', 'boton', 'uiabre', 'uicierra', 'uielige'], L = MOBILE ? B : [...B, ...Object.keys(T.R).filter(n => !/^(u|c|mel)_|^(bajo|nota|strum)/.test(n))];
   for (let i = 0; i < 3; i++) { auPide(L[auPre % L.length]); if (++auPre >= L.length * 2) { auPre = -1; return; } }
 }, 400);
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .card, select'); if (b && !b.disabled && SFX.ctx) sfx('boton'); });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('button, .card, select'); if (b && !b.disabled && SFX.ctx && (OPT.snd === 'clasico' || performance.now() - Mezcla.suena > 60)) sfx('boton'); });   // si el botón ya ha sonado por su cuenta, no se dobla

@@ -400,7 +400,7 @@ function netSnapshot(g, F) {
     mev: { pw: game.power, ng: +(game.night || 0).toFixed(2), ec: +(game.ecl || 0).toFixed(2), gf: +(game.gateF || 0).toFixed(2), tr: game.trex ? [r1(game.trex.x), r1(game.trex.y), +game.trex.ang.toFixed(2), +game.trex.step.toFixed(2), +(game.trex.bite || 0).toFixed(2), +(game.trex.roar || 0).toFixed(2), game.trex.tgt && players.includes(game.trex.tgt) ? game.trex.tgt.idx : -1] : null,
       jr: game.jr ? [r1(game.jr.x), game.jr.dir, +game.jr.warn.toFixed(2)] : null, ct: game.ctraps ? game.ctraps.map(q => q.st) : null, ca: game.carts ? game.carts.map(c => [r1(c.x), r1(c.y), +c.a.toFixed(2)]) : null, ch: +(game.cheer || 0).toFixed(1) },
     bo: game.boss && !game.boss.dead ? [game.boss.name, r1(game.boss.hp), r1(game.boss.maxHp)] : null,
-    vs: game.vs ? pack(game.vs) : null, cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, hb: game.hb && game.t - (game.hbT || 0) < 2.5 ? game.hb : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null, mcs: Compa.manda(), rt: Terreno.manda(),
+    vs: game.vs ? pack(game.vs) : null, cj: game.cj ? pack(game.cj) : null, iv: game.inv ? Object.assign(pack(game.inv), { mu: game.inv.to, co: game.inv.c }) : null, re: game.res ? pack(game.res) : null, ol: Oleadas.pack(), hb: game.hb && game.t - (game.hbT || 0) < 2.5 ? game.hb : null, du: game.du ? [game.du.i, +game.du.t.toFixed(2)] : null, mcs: Compa.manda(), rt: Terreno.manda(),
     fx: [+game.shake.toFixed(1), +game.flash.toFixed(2), +game.beatFlash.toFixed(2)],
     po: game.portal ? [r1(game.portal.x), r1(game.portal.y), +game.portal.t.toFixed(1), game.portal.life, game.portal.to, game.portal.tva ? 1 : 0, game.portal.era || ''] : null,
     pl: players.map(q => ({ i: q.idx, ch: q.c.id, p: [Math.round(q.x * 10) / 10, Math.round(q.y * 10) / 10], ak: q.inp ? q.inp.seq || 0 : 0, ap: q.inp && q.inp.ackX !== undefined ? [Math.round(q.inp.ackX * 10) / 10, Math.round(q.inp.ackY * 10) / 10] : null, d: playerDelta(q, full, g) })),
@@ -481,9 +481,9 @@ function guestFx(l) {
 // guarda los sonidos para el invitado
 function netRecordSfx(type, arg) {
   if (net.role !== 'host' || !netOn() || players.length < 2) return;
-  const now = performance.now();
-  if (net.sfxT[type] && now - net.sfxT[type] < 45) return;
-  net.sfxT[type] = now;
+  const now = performance.now(), k = type + '·' + (P ? P.idx : 0);   // la cuenta es de cada jugador: el disparo de uno no se come el aviso del otro
+  if (net.sfxT[k] && now - net.sfxT[k] < 45) return;
+  net.sfxT[k] = now;
   const ev = [type, arg === undefined ? null : arg, P ? P.idx : 0];
   for (const g of net.peers) { const q = g.sfx || (g.sfx = []); if (q.length < 60) q.push(ev); }
 }
@@ -520,7 +520,7 @@ function netGuestData(m) {
   if (m.k === 'espera') { net.espera = 1; if (/^Entrando/.test(net.waitMsg || '')) net.waitMsg = 'Tu amigo está en la pantalla del final de una partida. Entrarás en cuanto vuelva a la base o empiece otra. ' + (MOBILE ? 'Toca la pantalla para volver a tu base.' : 'Pulsa Esc para volver a tu base.'); return; }
   if (m.k === 'fx') { guestFx(m.l); return; }
   if (m.k === 'po') { const rtt = performance.now() - m.t; net.ping = net.ping ? net.ping * 0.7 + rtt * 0.3 : rtt; return; }
-  if (m.k === 'props') { if (m.travel && me) { motes = []; Umbral.llega(); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0, rot: q[6] || 0, low: q[0] === 'lbplaza' && (q[3] === 2 || q[3] === 4) })); solids = props.filter(o => o.solid); buildSolidGrid(); mapWalls = (m.w || []).map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {})); if (m.isl) NAMEK_ISL = m.isl; baseWalls = mapWalls.slice(); mapDoors = (m.dr || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], open: !!q[4], hp: 1, max: 1, door: true })); rebuildWalls(); mapRooms = m.rm || null; if (m.er) curEra = m.er; if (m.ws) { WORLD.w = m.ws; WORLD.h = m.wh || m.ws; } if (m.ft && ftOn()) genProps(); }   // los mapas fotografiados se generan igual en todos
+  if (m.k === 'props') { chqGen++; if (m.travel && me) { motes = []; Umbral.llega(); } if (m.b) curBiome = m.b; props = m.p.map(q => ({ kind: q[0], x: q[1], y: q[2], v: q[3], s: q[4], solid: q[5] || 0, rot: q[6] || 0, low: q[0] === 'lbplaza' && (q[3] === 2 || q[3] === 4) })); solids = props.filter(o => o.solid); buildSolidGrid(); mapWalls = (m.w || []).map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {})); if (m.isl) NAMEK_ISL = m.isl; baseWalls = mapWalls.slice(); mapDoors = (m.dr || []).map(q => ({ x: q[0], y: q[1], w: q[2], h: q[3], open: !!q[4], hp: 1, max: 1, door: true })); rebuildWalls(); mapRooms = m.rm || null; if (m.er) curEra = m.er; if (m.ws) { WORLD.w = m.ws; WORLD.h = m.wh || m.ws; } if (m.ft && ftOn()) genProps(); }   // los mapas fotografiados se generan igual en todos
   if (m.k === 'doors') { m.d.forEach((v, i) => { if (mapDoors[i]) mapDoors[i].open = !!v; }); rebuildWalls(); }
   if (m.k === 'qb') { if (props[m.i]) props[m.i].v = m.v; }
   else if (m.k === 'walls') mapWalls = m.w.map(q => Object.assign({ x: q[0], y: q[1], w: q[2], h: q[3], ice: !!q[4] }, q[5] || {}));
@@ -548,7 +548,7 @@ function netGuestData(m) {
   else if (m.k === 'lud') { if (state === 'netguest') showOverlay(null); }
   else if (m.k === 'forge') { if (state === 'netguest') { mouse.down = false; buildForgeCards(m.sel, i => { netSend({ k: 'fsel', i }); showOverlay(null); }); } }
   else if (m.k === 'ach') { const a = ACH.find(q => q.id === m.id); if (a) achUnlock(a); }
-  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const got = Math.floor((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3); setCoins(getCoins() + got); const S = stats, N = me.level; showOverlay(null); if (game.vs || game.lobby || game.waiting) { guestJoin(lastCharIdx); Enlace.final(m, got, S, N); } else Enlace.fin(m, got); } }
+  else if (m.k === 'over') { if (state === 'netguest') { achGuestEnd(m); const mia = dfPaga(), H = DIFF[m.df], got = Math.floor(((m.kl || 0) * 0.8 + m.w * 15 + m.t / 3) * (H && H.coins < mia.coins ? H : mia).coins);   /* los enemigos son los del anfitrión: nadie cobra por encima de su dificultad */ setCoins(getCoins() + got); const S = stats, N = me.level; showOverlay(null); if (game.vs || game.lobby || game.waiting) { guestJoin(lastCharIdx); Enlace.final(m, got, S, N); } else Enlace.fin(m, got); } }
 }
 // recibe una lista: los nuevos llegan completos y los que ya estaban solo con lo que cambia
 // el invitado recuerda unos segundos todo lo que ha visto, por si una foto llega desordenada
@@ -606,7 +606,7 @@ function netApply(sn) {
   game.portal = sn.po ? { x: sn.po[0], y: sn.po[1], t: sn.po[2], life: sn.po[3], to: sn.po[4], tva: sn.po[5], era: sn.po[6] } : null;
   if (sn.iv) { sn.iv.to = sn.iv.mu; sn.iv.c = sn.iv.co; }   // pack() no manda «to» ni «c»
   for (const [k, v] of [['inv', sn.iv], ['res', sn.re]]) { const o = game[k]; if (v && o && o.x === v.x && o.f === v.f) { if (Math.abs(o.t - v.t) < .3) v.t = o.t + (v.t - o.t) * .2; v._t = o._t; } game[k] = v || null; }
-  Versus.red(sn.vs); Charlas.red(sn.hb); Compa.red(sn.mcs); Terreno.red(sn.rt);
+  Versus.red(sn.vs); Charlas.red(sn.hb); Oleadas.red(sn.ol); Compa.red(sn.mcs); Terreno.red(sn.rt);
   game.du = sn.du ? { i: sn.du[0], t: sn.du[1] } : null;   // ulti combinada
   if (sn.cj) { const j = game.cj; if (j && j.f === sn.cj.f && j.k === sn.cj.k && Math.abs(j.t - sn.cj.t) < .3) sn.cj.t = j.t + (sn.cj.t - j.t) * .2; game.cj = sn.cj; } else if (game.cj && game.cj.f === 1) game.cj = null;   // jefe que entra o que cae
   game.shake = Math.max(game.shake * 0.5, sn.fx[0]); game.flash = sn.fx[1]; game.beatFlash = sn.fx[2];
@@ -664,13 +664,13 @@ function netApply(sn) {
 // y si no coincide se corrige poco a poco (o de golpe si la diferencia es muy grande, por ejemplo al cruzar un portal)
 function canPredict() {
   return !Rescate.para() && !Jefes.quieto() && !me.dead && !(me.cae > 0) && !(me.vi > 0) && !(me.fusIn > 0) && !(me.baja > 0) && !me.dash && !me.rush && !me.flight && !me.web && !(me.svx && Math.hypot(me.svx, me.svy) > 1) && !(me.boost > 0 && esForja(me))
-    && !me.mechDrop && !Nuevas.lleva(me) && !me.jump && !(me.duoB > 0) && !me.zip && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
+    && !me.mechDrop && !Nuevas.lleva(me) && !me.jump && !(me.duoB > 0) && !me.zip && !me.projRun && !(me.sgFly > 0) && !(me.bkUlt > 0) && !(me.c.id === 'rayo' && me.drive > 0) && !$('levelup').classList.contains('show');
 }
 function guestReconcile(sx, sy, ak, ap) {
   net.srvX = sx; net.srvY = sy;
   if (ap) { sx = ap[0]; sy = ap[1]; }   // dónde estaba cuando le llegó esa tecla al anfitrión
   if (me._snap === undefined) { me.x = sx; me.y = sy; me._snap = 1; net.hist = []; return; }
-  if (!canPredict()) { net.hist = []; net.corr = null; return; }
+  if (!canPredict()) { net.hist = []; net.corr = null; net.saltoT = game.t; return; }
   const h = (net.hist || []).find(q => q.n === ak);
   net.hist = (net.hist || []).filter(q => q.n > ak);
   if (!h) return;
@@ -695,7 +695,7 @@ function guestPredict(dt) {
   if (game.arena) keepInArena(me, game.arena);
   pushOutSolids(me); Choque.yo(dt); pushOutSolids(me);
   if (net.corr) {   // corrección suave
-    const k = Math.min(1, dt * 6), cx2 = net.corr.x * k, cy2 = net.corr.y * k;
+    const k = Math.min(1, dt * (game.t - net.saltoT < .7 && game.t >= net.saltoT ? 16 : 6)), cx2 = net.corr.x * k, cy2 = net.corr.y * k;
     me.x += cx2; me.y += cy2; net.corr.x -= cx2; net.corr.y -= cy2;
     for (const q of net.hist || []) { q.x += cx2; q.y += cy2; }
     if (Math.abs(net.corr.x) + Math.abs(net.corr.y) < 0.5) net.corr = null;
@@ -704,7 +704,7 @@ function guestPredict(dt) {
 // el invitado mueve las cosas entre un paquete y el siguiente para que todo se vea suave
 function guestUpdate(dt) {
   if (game.waiting) { updateCam(dt); return; }
-  dt *= Versus.ritmo(); game.t += dt; Versus.redPaso(dt / Versus.ritmo()); Capsula.red(dt); Umbral.red(dt); Jefes.red(dt); Capsula.tick(); Umbral.tick();
+  dfUsa(); dt *= Versus.ritmo(); game.t += dt; Versus.redPaso(dt / Versus.ritmo()); Capsula.red(dt); Umbral.red(dt); Jefes.red(dt); Capsula.tick(); Umbral.tick();
   // hora del anfitrión ahora mismo (como mucho 0,1 s después de la última foto) y hora a la que se dibuja a los demás
   const hostNow = nowS() + (net.clk || 0), T = hostNow - INTERP;
   guestPredict(dt);
@@ -823,6 +823,7 @@ function mobileTick() {   // dispara solo cuando hay un enemigo a tiro
   ui.classList.toggle('on', MOBILE && playing && !anyOverlay && !lobbyPanel);
   if (!MOBILE || !playing || !me) return;
   $('tbLvl').classList.toggle('off', !(me.pendingUps > 0) || !!game.lobby);
+  $('tbSec').classList.toggle('estrena', Pistas.nueva(me) > 0);   // recién conseguida: late hasta que se usa
   $('tbSec').classList.toggle('off', !(me.fusKind || me.c.id === 'espina' || me.c.id === 'paragon' || (me.evoSec && EVO[me.c.id] && EVO[me.c.id].sec) || (me.c.id === 'thanos' && (me.stones || []).length > 1)));
   $('tbArma').classList.toggle('off', !AIX[me.c.id]?.recarga); { const n = AIX[me.c.id]?.cambio || 'Arma'; if ($('tbArma').textContent !== n) $('tbArma').textContent = n; } Compa.movil();
   if (!me.autoAim) me.autoAim = true;

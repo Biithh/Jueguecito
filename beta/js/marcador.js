@@ -82,7 +82,7 @@ const Marcador = (() => {
       const x = VW / 2 + (j - 1) * paso, r = j === 1 ? 34 : 28, y = j === 1 ? Y - 5 : Y + 1; Emblemas.pinta(ctx, Q, e.i, x, y, r, e.o);
       if (e.k) { ctx.font = `800 10px ${FU}`; const w = max(18, ctx.measureText(e.k).width + 10), kx = x + (j === 1 ? 0 : 0), ky = y - r - 3; ctx.fillStyle = '#0a0816'; rrect(kx - w / 2 - 1.5, ky - 8.5, w + 3, 17, 6); ctx.fill(); ctx.fillStyle = e.o.cerrada ? '#6b7388' : '#eef2ff'; rrect(kx - w / 2, ky - 7, w, 13, 4.5); ctx.fill(); ctx.fillStyle = '#12101f'; ctx.textAlign = 'center'; ctx.fillText(e.k, kx, ky + 3.4); }
       texto(e.n, x, VH - 12, 12, e.o.cerrada ? '#8c94a8' : '#fff', paso - 8);
-    });
+    }); Pistas.globo(VW / 2 + paso, Y - 42);
     if (p) { ctx.font = `800 13px ${FU}`; const w = ctx.measureText(p).width + 26, y = Y - 74; panel(VW / 2 - w / 2, y, w, 23); texto(p, VW / 2, y + 16, 13, Q.ult >= 1 && /Pulsa Q/.test(p) ? `rgb(${Emblemas.tono(Q.c)})` : '#fff', w); }
     ctx.restore();
   }

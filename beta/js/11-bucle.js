@@ -9,7 +9,7 @@ function update(dt) {
   game.stamp = performance.now();
   const prevT = game.t - dt;
 
-  labTick();
+  dfUsa(); labTick();
   if (!game.lobby && !game.inspect && game.mode !== 'hielo' && !game.vs) modeTick(dt);
   if (!game.vs) synergyUpdate(dt);
   Capsula.tick();
@@ -156,6 +156,7 @@ function update(dt) {
   items = items.filter(i => !i.dead);
 
   updateEffects(dt);
+  for (const Q of players) if (!Q.dead && !Q.flight && Q._okx !== undefined && (Math.abs(Q.x - Q._okx) > 0.01 || Math.abs(Q.y - Q._oky) > 0.01)) pushOutSolids(Q, true);   // lo que lo ha movido después de andar (cubierta que se inclina, imanes, saltos cortos) tampoco lo mete en nada
 
   if (!game.vs) fusionTick(dt);
   for (const Q of players) if (!Q.dead && Q.hp <= 0) playerDown(Q);
@@ -173,6 +174,7 @@ function updatePlayer(dt, prevT) {
     if (P.respawnT <= 0) revivePlayer(P);
     return;
   }
+  if (P._suelta) { P._suelta = false; releaseAbility(); }
   // movimiento
   let mx = 0, my = 0;
   const k = c => keys.has(c) || tappedKeys.has(c);
@@ -323,9 +325,9 @@ function updateOwnedBullets(dt, Q) {
         const px = b.x - b.vx * dt, py = b.y - b.vy * dt, hx = obstacleAt(b.x, py), hy = obstacleAt(px, b.y);
         if (hx || !hy) b.vx = -b.vx; if (hy || !hx) b.vy = -b.vy; b.x = px; b.y = py; b.hit = [];
       } else if (b.boomer) { if (!b.ret) { b.ret = true; b.hit = []; } }
-      else if (!b.bounce) { b.dead = true; Bocas.stop(b);burst(b.x, b.y, b.color, 3, 100, 2); if (b.paint) paintSplat(b.x - b.vx * 0.03, b.y - b.vy * 0.03, rand(22, 30)); continue; }
+      else if (!b.bounce) { b.dead = true; Bocas.stop(b); if (b.endBoom) bolaChoca(b); burst(b.x, b.y, b.color, 3, 100, 2); if (b.paint) paintSplat(b.x - b.vx * 0.03, b.y - b.vy * 0.03, rand(22, 30)); continue; }
     }
-    if (b.life <= 0) { b.dead = true; Bocas.stop(b);if (b.endBoom) explosionAt(b.x, b.y, b.endBoom.dmg * P.wDmg, b.endBoom.r, b.style === 'hadou' ? b.color : '#c4b5fd'); if (b.paint) paintSplat(b.x, b.y, rand(24, 34)); continue; }
+    if (b.life <= 0) { b.dead = true; Bocas.stop(b);if (b.endBoom) bolaEstalla(b); if (b.paint) paintSplat(b.x, b.y, rand(24, 34)); continue; }
     if (b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h) {
       if (b.boomer && !b.ret) { b.ret = true; b.hit = []; b.x = clamp(b.x, 0, WORLD.w); b.y = clamp(b.y, 0, WORLD.h); }
       else if (!b.boomer) { b.dead = true; Bocas.stop(b);continue; }
@@ -592,7 +594,7 @@ function enemyStep(e, dt) {
         later(1.1, () => { hurtPlayers(Q => d2(Q.x, Q.y, x, y) < (85 + Q.r) ** 2, dmg); rings.push({ x, y, r: 0, max: 85, t: 0, life: 0.35, color: '#f97316' }); burst(x, y, '#f97316', 14, 220, 4); game.shake = Math.max(game.shake, 5); sfx('boom'); }); } }
     else if (ty === 'saltador' && T) {
       if (e.jump) { const j = e.jump; j.t += dt; const f = Math.min(1, j.t / 0.7); e.x = j.sx + (j.tx - j.sx) * f; e.y = j.sy + (j.ty - j.sy) * f; e.air = 1; e.hop = Math.sin(f * Math.PI);
-        if (f >= 1) { e.jump = null; e.air = 0; e.hop = 0; hurtPlayers(Q => d2(Q.x, Q.y, e.x, e.y) < (70 + Q.r) ** 2, e.dmg); rings.push({ x: e.x, y: e.y, r: 0, max: 70, t: 0, life: 0.3, color: '#4ade80' }); burst(e.x, e.y, '#86efac', 8, 160, 3); }
+        if (f >= 1) { e.jump = null; e._okx = undefined; e.air = 0; e.hop = 0; hurtPlayers(Q => d2(Q.x, Q.y, e.x, e.y) < (70 + Q.r) ** 2, e.dmg); rings.push({ x: e.x, y: e.y, r: 0, max: 70, t: 0, life: 0.3, color: '#4ade80' }); burst(e.x, e.y, '#86efac', 8, 160, 3); }
         return; }
       e.jT = (e.jT === undefined ? rand(1.5, 3) : e.jT) - dt; const d = Math.hypot(T.x - e.x, T.y - e.y);
       if (e.jT <= 0 && d < 420 && d > 90) { e.jT = 3.2; e.jump = { t: 0, sx: e.x, sy: e.y, tx: T.x, ty: T.y }; markers.push({ x: T.x, y: T.y, t: 0, life: 0.7, r: 70, color: '#4ade80', coin: false }); }
@@ -670,10 +672,10 @@ function enemyStep(e, dt) {
     if (fa) ;
     else if (rod) { e.x += rod[0] * sp * dt; e.y += rod[1] * sp * dt; }
     else if (rg) {
-      let dir = d > rg.far ? 1 : d < rg.near ? -1 : 0;
-      const pw = dir >= 0 ? pfSteer(e, d) : null;   // los de distancia también rodean las paredes para verte
+      let dir = Oleadas.firme(e, d, dx, dy, sp, dt) ? 2 : d > rg.far ? 1 : d < rg.near ? -1 : 0;
+      const pw = dir === 0 || dir === 1 ? pfSteer(e, d) : null;   // los de distancia también rodean las paredes para verte
       if (pw) { const wx = pw[0] - e.x, wy = pw[1] - e.y, wd = Math.hypot(wx, wy) || 1; e.x += wx / wd * sp * dt; e.y += wy / wd * sp * dt; dir = 2; }
-      else { e.x += dx / d * sp * dt * dir; e.y += dy / d * sp * dt * dir; }
+      else if (dir !== 2) { e.x += dx / d * sp * dt * dir; e.y += dy / d * sp * dt * dir; }
       if (dir === 0) { e.x += -dy / d * sp * 0.5 * dt * e.strafe; e.y += dx / d * sp * 0.5 * dt * e.strafe; }
       e.shootT -= dt * (e.slow > 0 ? 0.5 : 1);
       if (e.shootT <= 0 && d < 620) {
@@ -749,7 +751,7 @@ function enemyStep(e, dt) {
     if (P.boost > 0 && e.type !== 'jefe') {          // Centella con turbo arrolla
       e.touchT -= dt;
       if (e.touchT <= 0) { e.touchT = 0.4; onHit(e, 30 * P.wDmg, -dx / d, -dy / d, 40); if (esForja(P)) glCarHit(e); }
-    } else if (P.hurtCd <= 0 && !invulnerable() && !(P.stealth > 0 && P.untouchable)) { curAttacker = e; P.golpe = { n: bestiaryName(e.type === 'jefe' ? 'jefe:' + e.kind : e.type), t: game.t }; hurt(e.dmg); curAttacker = null; }
+    } else if (P.hurtCd <= 0 && !invulnerable() && !(P.stealth > 0 && P.untouchable)) { curAttacker = e; hurt(e.dmg); curAttacker = null; }
     if (P.aura > 0) { e.auraT -= dt; if (e.auraT <= 0) { e.auraT = 0.25; damageEnemy(e, P.aura * 0.25); } }
   }
 }

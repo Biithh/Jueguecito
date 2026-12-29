@@ -35,7 +35,7 @@ const Choque = (() => {
       }
     }
     for (const Q of jug) { const x0 = Q.x, y0 = Q.y; for (let it = 0; it < 2; it++) for (const e of L) contra(Q, e, quietos ? 1e6 : e._m, !quietos); if (Q.x !== x0 || Q.y !== y0) { pushOutSolids(Q); Q.x = clamp(Q.x, Q.r, WORLD.w - Q.r); Q.y = clamp(Q.y, Q.r, WORLD.h - Q.r); if (game.arena) keepInArena(Q, game.arena); } atasco(Q, dt); }
-    for (const e of L) if (!quieta(e)) { e.x = clamp(e.x, e.r, WORLD.w - e.r); e.y = clamp(e.y, e.r, WORLD.h - e.r); if (e._tq !== undefined || jug.length) if (e.type !== 'murcielago' && e.type !== 'fantasma' && jug.some(Q => d2(Q.x, Q.y, e.x, e.y) < 90 * 90)) pushOutSolids(e); }
+    for (const e of L) if (!quieta(e)) { e.x = clamp(e.x, e.r, WORLD.w - e.r); e.y = clamp(e.y, e.r, WORLD.h - e.r); if (e._tq !== undefined || jug.length) if (e.type !== 'murcielago' && e.type !== 'fantasma' && (e._okx !== undefined ? abs(e.x - e._okx) + abs(e.y - e._oky) > .3 : jug.some(Q => d2(Q.x, Q.y, e.x, e.y) < 90 * 90))) pushOutSolids(e); }
   }
   // ¿quiere andar y no puede? se va haciendo hueco
   function atasco(Q, dt) {

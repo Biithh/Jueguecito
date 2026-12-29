@@ -83,3 +83,9 @@
 .vsdif{display:inline-flex;gap:3px;padding:3px;border-radius:11px;background:#0008}.vsdif button{font:inherit;font-weight:800;font-size:13px;border:0;border-radius:8px;padding:6px 12px;background:none;color:#b6c0d0;cursor:pointer}.vsdif button:hover{color:#fff}.vsdif button.sel{background:linear-gradient(#ff8d7a,#e0352b);color:#fff}
 #vsPanel{background:none;justify-content:flex-end;padding-bottom:clamp(14px,5vh,48px);backdrop-filter:none}
 #mapsPanel.esvs .nxrow{display:none}#mapsPanel.esvs .modeDesc{overflow:visible;max-height:none!important}@media (max-height:520px){#vsPanel .btn{padding:8px 18px;font-size:16px}.vsop{gap:4px 10px;margin-top:4px}#mapsPanel.esvs .mfoto{min-height:50px}#mapsPanel.esvs .modeDesc{font-size:0;line-height:0}#mapsPanel.esvs .modeDesc>b{display:none}#mapsPanel.esvs .vsop{font-size:13px;line-height:1.3}}
+
+#levelup .mcarta .up-change .acc{font-style:normal;font-weight:800;color:#2a1500;background:#ffd84a;border-radius:7px;padding:2px 8px;margin-right:7px}
+#touchUI #tbSec.estrena{animation:estrena .8s ease-in-out infinite alternate}
+#touchUI #tbSec.estrena::before{content:'Nueva';position:absolute;left:50%;top:-20px;transform:translateX(-50%);padding:1px 8px;border-radius:7px;background:#ffd84a;color:#2a1500;font:800 11px 'Segoe UI',sans-serif;white-space:nowrap;z-index:3}
+@keyframes estrena{from{box-shadow:0 0 0 0 #ffd84acc}to{box-shadow:0 0 0 9px #ffd84a00}}
+@media (prefers-reduced-motion:reduce){#touchUI #tbSec.estrena{animation:none;box-shadow:0 0 0 4px #ffd84a99}}

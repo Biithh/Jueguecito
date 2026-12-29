@@ -185,7 +185,7 @@ const Menu = (() => {
   }
   // ---------------------------------------------------------------- botones, teclado y sonido
   const bot = [$id('mpJugar'), $id('mpAjustes')], sel = i => { const L = bot.filter(b => !b.hidden); L[(i + L.length) % L.length].focus({ preventScroll: true }); };
-  bot[0].onclick = jugar; bot[1].onclick = () => { if (M.dir) return; M.oye = true; sfx('pickup'); openPanel('options'); };
+  bot[0].onclick = jugar; bot[1].onclick = () => { if (M.dir) return; M.oye = true; openPanel('options'); };
   const viste = b => { b.onpointerenter = e => { if (e.pointerType === 'mouse') { b.focus({ preventScroll: true }); } }; b.onfocus = () => { if (M.oye) sfx('mpsel'); }; }; bot.forEach(viste);
   M.suma = (b, fn) => { bot.push(b); viste(b); b.onclick = () => { if (M.dir) return; M.oye = true; fn(); }; };   // un botón más en el menú (js/actualiza.js)
   raiz.addEventListener('pointermove', e => { M.mx = e.clientX / innerWidth * 2 - 1; M.my = e.clientY / innerHeight * 2 - 1; }); raiz.addEventListener('pointerdown', () => { M.oye = true; if (M.ini < 1.5) M.ini = 1.5; }); raiz.addEventListener('contextmenu', e => e.preventDefault());

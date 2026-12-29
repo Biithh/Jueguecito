@@ -591,7 +591,7 @@ function claroEvents(dt) {
   }
   game.night = clamp((game.night || 0) + (game.isNight ? 1 : -1) * dt * 0.35, 0, 1);
   const closed = game.isNight; game.gateF = clamp((game.gateF || 0) + (closed ? 1 : -1) * dt * 0.7, 0, 1);
-  const want = game.gateF > 0.9; if (want !== !!game.gatesOn) { game.gatesOn = want; mapWalls = want ? baseWalls.concat(game.gates) : baseWalls.slice();
+  const want = game.gateF > 0.9; if (want !== !!game.gatesOn) { game.gatesOn = want; mapWalls = arLimpia(want ? baseWalls.concat(game.gates) : baseWalls.slice());
     if (want) for (const o of players.concat(enemies)) for (const g of game.gates) if (o.x > g.x - 10 && o.x < g.x + g.w + 10 && o.y > g.y - 10 && o.y < g.y + g.h + 10) { const c = WORLD.w / 2; const dx = c - o.x, dy = c - o.y, d = Math.hypot(dx, dy) || 1; o.x += dx / d * 90; o.y += dy / d * 90; } }
 }
 function newMapsEvents(dt) {
@@ -732,23 +732,25 @@ function toPlatform(o, m) {   // el punto de la plataforma más cercano
 }
 function platformUpdate(dt) {
   if (game.arena) return;   // en la arena del jefe no se aplica
+  const cae = () => { P.fallT = 0.6; if (P.hurtCd <= 0 && !invulnerable()) { hurt(6 + game.wave); addText(P.x, P.y - 40, curBiome === 'tren' ? '¡Las vías!' : '¡Al agua!', '#fca5a5', 14, true, 0.7); } };
   for (const e of enemies) if (!e.dead && !onPlatform(e.x, e.y, e.r * 0.5)) { const q = toPlatform(e, e.r * 0.5); e.x = q.x; e.y = q.y; }   // los enemigos suben a bordo
   for (const it of items) if (!onPlatform(it.x, it.y, 20)) { const q = toPlatform(it, 30); it.x = q.x; it.y = q.y; }
   if (game.portal && !onPlatform(game.portal.x, game.portal.y, 60)) { const q = toPlatform(game.portal, 80); game.portal.x = q.x; game.portal.y = q.y; }
   for (const Q of players) {
+    if (Q._cayo) { Q._cayo = false; if (!Q.dead) withPlayer(Q, cae); }
     if (Q.dead || onPlatform(Q.x, Q.y, 0)) { Q.fallT = 0; continue; }
     withPlayer(Q, () => {
       if (P.flight || P.flyF > 0 || P.jump) return;
       const q = toPlatform(P, 10), dx = q.x - P.x, dy = q.y - P.y, d = Math.hypot(dx, dy) || 1;
       P.x += dx / d * Math.min(d, 260 * dt); P.y += dy / d * Math.min(d, 260 * dt);
       P.fallT = (P.fallT || 0) - dt;
-      if (P.fallT <= 0) { P.fallT = 0.6; if (P.hurtCd <= 0 && !invulnerable()) { hurt(6 + game.wave); addText(P.x, P.y - 40, curBiome === 'tren' ? '¡Las vías!' : '¡Al agua!', '#fca5a5', 14, true, 0.7); } }
+      if (P.fallT <= 0) cae();
     });
   }
 }
 function liquidsUpdate(dt) {   // el agua y el barro frenan; la lava quema
   if (game.liqProps !== props) { game.liqProps = props; game.liquids = props.filter(o => o.kind === 'water' || o.kind === 'lavapool' || o.kind === 'puddle').map(o => ({ x: o.x, y: o.y, r: 0.4 * (BIG_S[o.kind] || 90) * (o.s || 1), lava: o.kind === 'lavapool' })); }
-  const L = game.liquids; if (!L.length) return;
+  const L = game.liquids;   // puede estar vacía (Namek, Ooo): el frenado del terreno tiene que caducar igual
   const inL = (x, y) => { for (const q of L) if ((x - q.x) ** 2 + (y - q.y) ** 2 < q.r * q.r) return q; return null; };
   game.lavaT = (game.lavaT || 0) - dt; const tick = game.lavaT <= 0; if (tick) game.lavaT = 0.5;
   for (const Q of players) {
@@ -757,7 +759,7 @@ function liquidsUpdate(dt) {   // el agua y el barro frenan; la lava quema
     const q = inL(Q.x, Q.y); Q.wet = q && !q.lava && !home ? 0.25 : Math.max(0, (Q.wet || 0) - dt);
     if (q && q.lava) { if (Math.random() < 0.4) particles.push({ x: Q.x + rand(-8, 8), y: Q.y + rand(-8, 8), vx: 0, vy: -60, t: 0, life: 0.4, color: '#f97316', size: 4 }); if (tick) withPlayer(Q, () => { if (!invulnerable()) { hurt((8 + game.wave) * (home ? 0.5 : 1)); addText(P.x, P.y - 40, '¡Lava!', '#f97316', 14, true, 0.6); } }); }
   }
-  for (const e of enemies) { if (e.dead) continue; const q = inL(e.x, e.y); if (!q) continue; if (q.lava) { if (tick) asP(me, () => damageEnemy(e, 15 + game.wave * 2, true)); } else e.slow = Math.max(e.slow || 0, 0.3); }
+  if (L.length) for (const e of enemies) { if (e.dead) continue; const q = inL(e.x, e.y); if (!q) continue; if (q.lava) { if (tick) asP(me, () => damageEnemy(e, 15 + game.wave * 2, true)); } else e.slow = Math.max(e.slow || 0, 0.3); }
 }
 function mapEvents(dt) {
   liquidsUpdate(dt);
@@ -971,7 +973,7 @@ function mapExtras() {
     }
   });
 }
-function rebuildWalls() { if (!mapDoors.length) return; mapWalls = baseWalls.concat(mapDoors.filter(d => !d.open)); }
+function rebuildWalls() { if (!mapDoors.length) return; mapWalls = arLimpia(baseWalls.concat(mapDoors.filter(d => !d.open))); }
 function sendDoors() { if (net.role === 'host' && players.length > 1) netSend({ k: 'doors', d: mapDoors.map(d => d.open ? 1 : 0) }); }
 const TURRET_COST = 5000;
 function turretCost() { return synHas(P, 'map:estrella') ? TURRET_COST / 2 : TURRET_COST; }

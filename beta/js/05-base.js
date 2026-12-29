@@ -28,7 +28,7 @@ function spawnDummies() {
 function stationNear(o, R) { let best = null, bd = (R || 135) ** 2; for (const k of ['start', 'chars', 'maps', 'net', 'opts', 'ult', 'ach', 'perks', 'syn', 'gacha', 'hielo']) { if ((k === 'ult' || k === 'perks') && d2(o.x, o.y, LOBBY[k].x, LOBBY[k].y) > 96 * 96) continue; const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < bd) { bd = q; best = k; } } for (const k of MJ.K) { const s2 = LOBBY[k], q = d2(o.x, o.y, s2.x, s2.y); if (q < s2.r * s2.r && q < bd) { bd = q; best = k; } } return best || (o === me && Eco.m && Eco.m.junto(o)) || null; }
 function openPanel(id) {
   if (id === 'menu' && tuto && tuto.i === 1) { tuto.i = 2; tuto.flash = 1; tuto.shots0 = stats.shots; tuto.ab0 = stats.abilities; tuto.ult0 = stats.ults; }
-  lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
+  if (OPT.snd !== 'clasico') sfx('uiabre'); lobbyPanel = id; keys.clear(); tappedKeys.clear(); mouse.down = false;
   if (id === 'menu') { buildMenu(); showDetail(lastCharIdx || 0); }
   if (id === 'mapsPanel') buildMapButtons();
   if (id === 'netPanel') refreshNetPanel();
@@ -65,7 +65,15 @@ function unlockAllChars() { store('asedio_todos', '1'); konami = []; buildMenu()
   $('menuTitle').style.touchAction = 'manipulation';
   $('menuTitle').addEventListener('pointerup', () => { const now = performance.now(); taps = taps.filter(t => now - t < 5000); taps.push(now);
     if (taps.length >= 7) { taps = []; askDevPassword(); } else if (taps.length >= 4) $('bestText').textContent = `…${7 - taps.length}`; }); }
-function closePanel() { lobbyPanel = null; Armario.cierra(); keys.clear(); mouse.down = false; showOverlay(null); }
+function closePanel() { if (lobbyPanel && OPT.snd !== 'clasico') sfx('uicierra'); lobbyPanel = null; Armario.cierra(); keys.clear(); mouse.down = false; showOverlay(null); teclasVuelven(); }
+// teclas que de verdad están pulsadas: al cerrar un panel, quitar la pausa o empezar otra partida se sigue andando sin tener que volver a pulsar
+const fisicas = new Set();
+function teclasVuelven() { for (const c of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight']) if (fisicas.has(c)) keys.add(c); if (joy.on) joyKeys(); }
+function sueltaTodo() {   // la ventana pierde el foco: ya no llegarán los «soltar», así que se da todo por soltado
+  closeEmoteWheel(false); toolWheel = null; keys.clear(); fisicas.clear(); mouse.down = false; joy.id = null; joy.on = false; joyKeys();
+  for (const el of document.querySelectorAll('#touchUI .tb.down')) el.classList.remove('down');
+  if (!me) return; me.qHeld = 0; if (state === 'netguest') guestEv('abUp'); else withPlayer(me, releaseAbility);
+}
 function lobbyPanelKey(e, num) {
   if (lobbyPanel === 'mjPanel') { MJ.tecla(e); return; }
   if (e.code === 'Escape') { closePanel(); return; }
@@ -354,7 +362,7 @@ function rollChoices() {
         const lv = P.perkLv[ch.p.id] || 0, tier = ch.p.tier || 2, gold = tier === 3, evo = tier === 4, ik = iconFor(ch.p.name, ch.p.desc);
         return { t: gold ? 'leg' : evo ? 'evo' : tier === 1 ? 'menor' : 'propia', mio: 1, tec: { ab: 0, sec: 1, ult: 2 }[(/^(?:x|evo)_(ab|sec|ult)$/.exec(ch.p.id) || [])[1]], lv, max: ch.p.max, border: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, gold, label: gold ? `Legendaria de ${P.c.name}` : evo ? `Evolución · ${ch.p.kind}` : tier === 1 ? `Mejora menor de ${P.c.name}` : `Mejora de ${P.c.name}`,
                  labelCol: gold ? '#facc15' : evo ? '#c084fc' : P.c.color, name: ch.p.name, nameCol: P.c.color, desc: ch.p.desc,
-                 change: ch.p.max > 1 ? `<span>Nivel <b>${lv + 1}</b></span>` : '<b>Nueva</b>', ik, ic: iconCol(ik) || P.c.color };
+                 change: Pistas.cambio(ch.p, lv), ik, ic: iconCol(ik) || P.c.color };
       }
       const [a, b] = ch.u.show(ch.v), ik = iconFor(ch.u.name);
       return { t: ['comun', 'rara', 'epica'][RARITIES.indexOf(ch.r)] || 'comun', border: ch.r.color, gold: false, label: ch.r.name, labelCol: ch.r.color, name: ch.u.name, nameCol: '', desc: ch.u.desc(ch.v), change: `<span>${a} → <b>${b}</b></span>`, ik, ic: iconCol(ik) };
@@ -386,7 +394,7 @@ function applyChoice(Q, i) {
   Q.choices = null;
   withPlayer(Q, () => {
     let name, color, icon, gold = false;
-    if (ch.type === 'perk') { ch.p.apply(); P.perkLv[ch.p.id] = (P.perkLv[ch.p.id] || 0) + 1; name = ch.p.name; color = P.c.color; icon = iconFor(ch.p.name, ch.p.desc); gold = ch.p.tier === 3; }
+    if (ch.type === 'perk') { ch.p.apply(); P.perkLv[ch.p.id] = (P.perkLv[ch.p.id] || 0) + 1; if (ch.p.id === 'evo_sec') P.secNew = game.t; name = ch.p.name; color = P.c.color; icon = iconFor(ch.p.name, ch.p.desc); gold = ch.p.tier === 3; }
     else { ch.u.apply(ch.v); name = ch.u.name; color = null; icon = iconFor(ch.u.name); }
     const prev = P.upgrades[name];
     P.upgrades[name] = { n: prev ? prev.n + 1 : 1, color, icon, ic: iconCol(icon) || '#facc15', gold };
@@ -494,7 +502,7 @@ function pauseGame() {
   Paneles.pausa(P);
   $('btnQuit').textContent = 'Rendirse y volver a la base'; showOverlay('pause');
 }
-function resumeGame() { if (state === 'netguest') { showOverlay(null); return; } if (state !== 'paused') return; state = 'playing'; showOverlay(null); }
+function resumeGame() { if (state === 'netguest') { showOverlay(null); return; } if (state !== 'paused') return; state = 'playing'; showOverlay(null); teclasVuelven(); }
 const miles_ = n => Math.round(n).toLocaleString('es-ES');
 function showGameOver(quit) {
   const firstTrial=game.trial&&!game.rewarded;
@@ -506,23 +514,23 @@ function showGameOver(quit) {
   const bestKey = 'asedio_best_' + P.c.id, bestChar = parseFloat(store(bestKey) || '0');
   if (game.t > bestChar) store(bestKey, String(game.t));
   game.sig = !game.trial && !game.ruta && !game.vs && !['diario', 'lab', 'hielo'].includes(game.mode) ? otroMapa() : null; if (game.sig) Baldosas.trae(game.sig); if (!Caida.viva()) Caida.rinde(); Caida.grupo(players);
-  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', sg: game.sig, md: game.mode, t: game.t, w: game.wave, kl: stats.kills, b: stats.bosses }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
+  if (net.role === 'host' && players.length > 1) { netSend({ k: 'over', sg: game.sig, md: game.mode, t: game.t, w: game.wave, kl: stats.kills, b: stats.bosses, df: game.dfMin }); for (const g of net.peers) g.char = null; players = players.filter(q => q === me); }
   const best = parseFloat(store('asedio_mejor') || '0');
   const record = game.t > best;
   if (record) (store('asedio_mejor', String(game.t)), CD.fiestaP = true);
   if (firstTrial) Retos.record();
   const mas = [['Nivel', P.level], ['Golpe más fuerte', miles_(stats.maxHit)], ['Críticos', miles_(stats.crits)], ['Habilidad usada', stats.abilities + (stats.abilities === 1 ? ' vez' : ' veces')], ['Ultis lanzadas', P.ults], ['Objetos recogidos', stats.items], ['Mejor tiempo con ' + P.c.name, fmtTime(Math.max(bestChar, game.t))]];
   if (P.c.kind === 'strum') mas.push(['«¡Perfecto!»', stats.perfects], ['Mejor combo', P.bestCombo]);
-  Caida.panelFinal({ quit, t: game.t, record, mejor: fmtTime(Math.max(best, game.t)), modo: game.trial ? Retos.defs[game.trial.i][0] : game.ruta ? 'Expedición' : (MODES[game.mode] || MODES.normal).name, mapa: BIOMES[curBiome].name, sig: game.sig && BIOMES[game.sig].name, ganas: earned, total: getCoins(), mejoras: Object.keys(P.upgrades).length ? upgradesHtml().replace('Mejoras: ', '') : '', mas,
+  Caida.panelFinal({ quit, t: game.t, record, mejor: fmtTime(Math.max(best, game.t)), modo: game.trial ? Retos.defs[game.trial.i][0] : game.ruta ? 'Expedición' : (MODES[game.mode] || MODES.normal).name, mapa: BIOMES[curBiome].name, sig: game.sig && BIOMES[game.sig].name, ganas: earned, dif: game.mode === 'lab' || game.vs ? '' : dfTexto(), total: getCoins(), mejoras: Object.keys(P.upgrades).length ? upgradesHtml().replace('Mejoras: ', '') : '', mas,
     grandes: [['Oleada', game.wave, ['shield', '#6fb7ff']], ['Enemigos', stats.kills, ['sword', '#ff7a5c']], ['Jefes', stats.bosses, ['star', '#ffcf4a']], ['Daño', stats.damage, ['burst', '#ff9a3c']]] });
   showOverlay('over');
 }
 function openOptions(pausa) {   // pausa === true: desde la pausa de una partida (al volver sigue en pausa)
-  $('optVol').value = OPT.vol; $('optBase').value = OPT.base || 'auto'; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optHabla').value = OPT.habla === 'no' ? 'no' : 'si'; $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optNumj').value = OPT.numj === 'no' ? 'no' : 'si'; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = fxReal || 'alto'; $('optRes').value = OPT.res || 'auto'; $('optMed').value = OPT.med || 'no';
+  $('optVol').value = OPT.vol; $('optBase').value = OPT.base || 'auto'; $('optAmb').value = OPT.amb === undefined ? 60 : OPT.amb; $('optSnd').value = OPT.snd || 'nuevo'; $('optRep').value = String(OPT.rep || 1); $('optShake').value = String(OPT.shake); $('optVoices').value = OPT.voices === 0 || OPT.voices === false ? '0' : '1'; $('optNums').value = OPT.nums; $('optNumj').value = OPT.numj === 'no' ? 'no' : 'si'; $('optDiff').value = OPT.diff; $('optDark').value = String(OPT.dark); $('optFx').value = fxReal || 'alto'; $('optRes').value = OPT.res || 'auto'; $('optMed').value = OPT.med || 'no';
   $('options').classList.toggle('enpartida', pausa === true); if (pausa === true) showOverlay('options'); else openPanel('options');
 }
 $('btnOptions').addEventListener('click', openOptions);
-for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optVoices', 'voices', true], ['optHabla', 'habla', false], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optNumj', 'numj', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optMed', 'med', false], ['optFx', 'fx', false], ['optRes', 'res', false], ['optBase', 'base', false]]) {
+for (const [id, key, num] of [['optVol', 'vol', true], ['optAmb', 'amb', true], ['optSnd', 'snd', false], ['optRep', 'rep', true], ['optVoices', 'voices', true], ['optShake', 'shake', true], ['optNums', 'nums', false], ['optNumj', 'numj', false], ['optDiff', 'diff', false], ['optDark', 'dark', true], ['optMed', 'med', false], ['optFx', 'fx', false], ['optRes', 'res', false], ['optBase', 'base', false]]) {
   $(id).addEventListener('input', () => { OPT[key] = num ? parseFloat($(id).value) : $(id).value; saveOpt(); if (key === 'vol') sfx('pickup'); });
 }
 $('btnTuto').addEventListener('click', () => { if (game && game.lobby && state !== 'netguest') { tutoStart(); closePanel(); } });
@@ -552,6 +560,7 @@ $('btnMenu').addEventListener('click', () => { if (state === 'netguest') Enlace.
 
 // =============================================================== controles
 window.addEventListener('keydown', e => {
+  fisicas.add(e.code);
   if (Precarga.on) return;   // pantalla de carga
   if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'Tab'].includes(e.code)) e.preventDefault();
   if (e.code === 'KeyM') { SFX.muted = !SFX.muted; store('asedio_mute', SFX.muted ? '1' : '0'); }
@@ -604,7 +613,7 @@ function ultSwitch() {   // mantener Q: cambia entre la ulti original y la segun
   addText(P.x, P.y - 52, 'Ulti: ' + nm, '#e9d5ff', 17, true, 1.1); rings.push({ x: P.x, y: P.y, r: 0, max: 60, t: 0, life: 0.3, color: '#c084fc' }); sfx('reload');
 }
 window.addEventListener('keyup', e => {
-  keys.delete(e.code);
+  keys.delete(e.code); fisicas.delete(e.code);
   if (e.code === 'KeyQ' && state === 'playing' && P && P.qHeld) { const held = performance.now() - P.qHeld; P.qHeld = 0; if (held > 350) ultSwitch(); else useUlt(); }
   if (e.code === 'KeyF') { closeEmoteWheel(true); return; }
   if (e.code === 'KeyC' && toolWheel) { const tw = toolWheel, i = toolSel(); toolWheel = null; if (performance.now() - tw.t0 > 230 && i >= 0) pickSilkTool(i); else if (state === 'netguest') guestEv('sec'); else useSecond(); return; }
@@ -657,8 +666,8 @@ cv.addEventListener('wheel', e => {   // la rueda cambia de arma a los que lleva
 let ruedaT = 0;
 window.addEventListener('mouseup', e => { gestoMira(e); if (e.button === 0 || (!(e.buttons & 1) && !(P && P.autoAim))) mouse.down = false; if (state === 'netguest') { guestMouse(e, false); return; } if (e.button === 2) releaseAbility(); });
 window.addEventListener('contextmenu', e => { if (e.target === cv || state === 'playing') e.preventDefault(); });   // sin menú del navegador mientras juegas (se comía el «soltar» del clic izquierdo)
-window.addEventListener('blur', () => { closeEmoteWheel(false); toolWheel = null; keys.clear(); mouse.down = false; if (!netOn()) pauseGame(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden && !netOn()) pauseGame(); });
+window.addEventListener('blur', () => { sueltaTodo(); if (!netOn()) pauseGame(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; sueltaTodo(); if (!netOn()) pauseGame(); });
 
 // =============================================================== utilidades de juego
 function updateCam(dt) {

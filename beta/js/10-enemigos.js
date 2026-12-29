@@ -125,7 +125,7 @@ function killEnemy(e) {
   if (boss) {
     stats.bosses++;
     game.boss = null;
-    game.arena = null;
+    game.arena = null; arCierra();
     ebullets.length = 0; hazards = [];
     for (const o of enemies) if (!o.dead && o !== e) killEnemy(o);
     if (game.mode === 'horda') { startRest(3, '¡Jefe derrotado!'); } else if (game.mode === 'jefes') { startRest(6, `¡Jefe ${stats.bosses} derrotado!`); } else startRest(10, '¡Jefe derrotado!');
@@ -176,7 +176,7 @@ function hurt(dmg) {
   }
   if (P.pcCh > 0) pcCorta();   // Piccolo: le cortan la carga del Makankosappo
   if (P.cuero > 0) dmg *= 1 - Math.min(0.7, P.cuero);   // «−40 % de daño recibido»: por partes, no en puntos (24-12-2026)
-  let d = Math.max(1, Math.round(dmg - P.armor));
+  let d = Math.max(1, Math.round(dmg - P.armor)); Pistas.golpe();
   if (P.c.id === 'pilota' && P.mechOn) {   // el blindaje del mecha recibe el golpe
     P.mechHp -= d; P.hurtCd = 0.45; P.hurtFlash = 0.1;
     game.shake = Math.max(game.shake, 4);
@@ -199,7 +199,7 @@ function hurt(dmg) {
   if (P.c.id === 'subaru' && P.hp - d * (rule('cristal') ? 2 : 1) <= 0 && (P.parryT > 0 || (P.autoRbd && !(P.rbdCd > 0)))) { returnByDeath(); return; }
   P.hurtWave = true;
   if (P.extraHp > 0) { const ab = Math.min(P.extraHp, d); P.extraHp -= ab; d -= ab; if (d <= 0) { P.hurtCd = Math.max(P.hurtCd || 0, 0.3); return; } }   // la salud adicional se gasta antes
-  P.hp -= d * (rule('cristal') ? 2 : 1);
+  P.hp -= d * (rule('cristal') ? 2 : 1); Pistas.herida(d * (rule('cristal') ? 2 : 1));
   if (P.nvT800 > 0 && P.hp < 1) P.hp = 1;   // Terminator: «Volveré» (elenco-dibujos.js)
   if (P.ktLife && P.hp < 1) { P.ktLife = 0; P.hp = 1; P.ktRev = 1; }   // kits.js: una vida extra (d.onRevive)
   if (P.thorns) for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (P.r + e.r + 30) ** 2) damageEnemy(e, P.thorns * P.wDmg);   // espinas
@@ -267,8 +267,9 @@ function spawnPortal() {
     if (want.length && Math.random() < (players.some(q => synHas(q, 'inevitable')) ? 0.85 : 0.65)) to = want[Math.floor(Math.random() * want.length)];
   }
   game.portal = { x: clamp(Q.x + Math.cos(a) * d, 120, WORLD.w - 120), y: clamp(Q.y + Math.sin(a) * d, 120, WORLD.h - 120), t: 0, life: 30, to };
-  const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2);
+  const blockedAt = (x, y) => (mapWalls.length && wallHit(x, y, 60)) || solids.some(o => d2(o.x, o.y, x, y) < (o.solid + 50) ** 2) || !chqSale(x, y, Q.r);
   for (let k = 0; k < 40 && blockedAt(game.portal.x, game.portal.y); k++) { const a2 = Math.random() * TAU; game.portal.x = clamp(Q.x + Math.cos(a2) * d, 120, WORLD.w - 120); game.portal.y = clamp(Q.y + Math.sin(a2) * d, 120, WORLD.h - 120); }
+  if (blockedAt(game.portal.x, game.portal.y)) { let q = hueco(game.portal.x, game.portal.y, Math.max(40, Q.r)); if (!q || !chqSale(q.x, q.y, Q.r)) q = hueco(game.portal.x, game.portal.y, Q.r); if (q) { game.portal.x = q.x; game.portal.y = q.y; } }
   banner('¡Ha aparecido un portal!', `Entra y viajaréis todos a: ${BIOMES[to].name} (desaparece en 30 s)`);
 }
 function travelTo(to) {
@@ -278,10 +279,10 @@ function travelTo(to) {
   enemies = []; ebullets = []; hazards = []; gems = []; items = []; walls = new OA(); markers = new OA();
   zones = zones.filter(z => z.follow);   // las zonas que te siguen (auras) viajan contigo
   mapExtras(); game.evT = undefined;
-  players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); });
+  players.forEach((Q, i) => { Q.x = WORLD.w / 2 + (i ? 60 : 0); Q.y = WORLD.h / 2; Q.hurtCd = Math.max(Q.hurtCd, 1.5); Q.wet = 0; cortaMov(Q); });   // el frenado del terreno y lo que estaba a medias se quedan en el mapa de antes
   for (const al of allies) { al.x = WORLD.w / 2 + rand(-60, 60); al.y = WORLD.h / 2 + rand(-60, 60); }
   for (const mn of minions) { mn.x = WORLD.w / 2 + rand(-60, 60); mn.y = WORLD.h / 2 + rand(-60, 60); }
-  if (ftOn()) ftInicio(); updateCam();
+  if (ftOn()) ftInicio(); for (const Q of players) if (!Q.dead) chqAsienta(Q); updateCam();
   for (const Q of players) if (Q.view) { Q.view.x = Q.x - Q.view.w / 2; Q.view.y = Q.y - Q.view.h / 2; }
   if (game.inspect) { game.flash = 0.5; game.shake = 10; sfx('magic'); } else Umbral.llega();
   if (to === 'agencia') { banner(`¡${ERAS[curEra].name}!`, 'Habéis cruzado una puerta temporal'); game.tvaT = 3; }
@@ -304,6 +305,7 @@ function playerDown(Q) {
     P.breath = null; P.solo = null; P.dash = null; P.ultBuff = null; P.rush = null; P.spinCharge = null; P.ghost = null; P.inkBeam = null;
     if (P.kiCharge && P === me) kiChargeSound(false);
     P.flight = null; P.forgeHold = null; P.windup = null; P.kiCharge = null; P.slotSpin = null; P.submerged = false; P.diveHold = false; P.fireBreath = null; P.spinSaw = null;
+    cortaMov(P); P.inhale = P.building = false; P.mechDrop = null; P.domCast = P.pose = P.animLock = P.qHeld = 0; P.anim = null; P.wet = 0; P.cycle = 0;
     for (const a of allies) if (a.o === P) a.dead = true;
     for (const mn of minions) if (mn.o === P) mn.dead = true;
     burst(P.x, P.y, P.c.color, 40, 300, 4);
@@ -324,7 +326,7 @@ function revivePlayer(Q) {
   Q.dead = false; Q.lev = Q.levN = 0;
   Q.hp = Math.max(1, Math.round(Q.maxHp * 0.6));
   Q.x = clamp(mate.x + rand(-50, 50), Q.r, WORLD.w - Q.r); Q.y = clamp(mate.y + rand(-50, 50), Q.r, WORLD.h - Q.r);
-  if (game.arena) keepInArena(Q, game.arena);
+  if (game.arena) keepInArena(Q, game.arena); chqAsienta(Q);
   Q.hurtCd = 2; Q.shield = Math.max(Q.shield, 2);
   if (Q.c.id === 'pilota' && !Q.mechOn) Q.r = 13;
   rings.push({ x: Q.x, y: Q.y, r: 0, max: 90, t: 0, life: 0.5, color: Q.c.color });
@@ -399,13 +401,17 @@ function listaTipos(w) {
 }
 function pickType(w) { return pickWeighted(listaTipos(w).map(([k, wt]) => ({ k, w: wt }))).k; }
 function spawnTick(dt) {
+  Oleadas.paso(dt);
   game.spawnT -= dt;
   if (game.spawnT > 0) return;
   const w = game.wave;
   game.spawnT = Math.max(0.55, 1.4 - w * 0.08);
   const count = Math.round((1 + Math.floor(w * 0.75)) * (1 + 0.35 * (players.length - 1)) * (game.mode === 'horda' ? 1.4 : 1));   // más enemigos si sois más
-  const side = Math.floor(Math.random() * 4);
-  const base = spawnPos(side);
+  const plan = Oleadas.grupos(count);   // oleadas con plan (oleadas.js)
+  if (plan) for (const [b, n, lado] of plan) spawnGroup(b, n, lado, w);
+  else { const side = Math.floor(Math.random() * 4); spawnGroup(spawnPos(side), Oleadas.quedan(count), side, w); }
+}
+function spawnGroup(base, count, side, w) {
   for (let i = 0; i < count && enemies.length < MAX_ENEMIES; i++) {
     const vertical = side < 2;
     const pos = { x: base.x + (vertical ? rand(-30, 30) : rand(-160, 160)), y: base.y + (vertical ? rand(-160, 160) : rand(-30, 30)) };
@@ -434,7 +440,7 @@ function banner(text, sub) { game.bannerText = text; game.bannerSub = sub || '';
 function startRest(len, text) {
   game.phase = 'rest';
   game.phaseT = len;
-  banner(text || 'Descanso', `La oleada ${game.wave + 1} llega en ${len} s`);
+  const sig = Oleadas.descanso(game.wave + 1); banner(text || 'Descanso', sig ? `${sig} · ${len} s` : `La oleada ${game.wave + 1} llega en ${len} s`);
   spawnItemNear();
 }
 function nextWave() {
@@ -443,7 +449,7 @@ function nextWave() {
   for (const Q of players) { Q.hurtWave = false; if (Q.holyMantle) Q.mantle = 1; }
   game.wave++;
   if (game.wave % BOSS_EVERY === 0) startBoss();
-  else { const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; banner(`Oleada ${game.wave}`, `Enemigos: vida x${sc.hp.toFixed(1)} · daño x${sc.dmg.toFixed(1)}`); }
+  else { const sc = enemyScale(game.wave); game.phase = 'fight'; game.phaseT = FIGHT_LEN; game.spawnT = 0.5; const pl = Oleadas.empieza(); banner(`Oleada ${game.wave}`, pl || (sc.hp > 1.04 ? `Vienen más duros: +${Math.round((sc.hp - 1) * 100)} % de vida${sc.dmg > 1.04 ? ` y +${Math.round((sc.dmg - 1) * 100)} % de daño` : ''}` : '')); }
 }
 // mapas fotografiados: los edificios se ven aunque se quiten sus muros, así que la arena busca el sitio más despejado cerca de los jugadores
 function estorba(x, y, r) { if (wallHit(x, y, r)) return true; for (const [a, b] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const l = solidGrid.get(Math.floor((x + a) / SG) * 4096 + Math.floor((y + b) / SG)); if (l) for (const o of l) if ((x - o.x) ** 2 + (y - o.y) ** 2 < (o.solid + r) ** 2) return true; } return false; }   // muro, sólido o agua a menos de r
@@ -457,14 +463,8 @@ function arenaClaro(px, py, R) {
   return mejor;
 }
 function startBoss(inv) {   // inv: jefe que llega por una invasión { k: jefe, x, y, c: su mundo }
-  game.phase = 'boss';
-  let vx = WORLD.w / 2 - P.x, vy = WORLD.h / 2 - P.y;
-  const l = Math.hypot(vx, vy);
-  if (l < 1) { const a = Math.random() * TAU; vx = Math.cos(a); vy = Math.sin(a); } else { vx /= l; vy /= l; }
-  const R = 470;
-  let cx = clamp(P.x + vx * 260, R + 40, WORLD.w - R - 40), cy = clamp(P.y + vy * 260, R + 40, WORLD.h - R - 40);
-  if (inv) { cx = clamp(inv.x, R + 40, WORLD.w - R - 40); cy = clamp(inv.y, R + 40, WORLD.h - R - 40); }
-  if (ftOn()) [cx, cy] = arenaClaro(cx, cy, R);
+  game.phase = 'boss'; game.ol = null;
+  const R = 470, [cx, cy] = inv ? arSitio(inv.x, inv.y, R) : arSitio(P.x, P.y, R);   // el hueco con más sitio que haya cerca (firme.js)
   for (const e of enemies) { if (!e.dead) { burst(e.x, e.y, '#6b7280', 5, 120, 3); e.dead = true; } }
   enemies = []; ebullets = []; walls = new OA(); hazards = [];
   for (const Q of players) {    // todos los jugadores entran en la arena
@@ -479,7 +479,7 @@ function startBoss(inv) {   // inv: jefe que llega por una invasión { k: jefe, 
     }
   }
   game.arena = { x: cx, y: cy, r: 1100, target: R };
-  if (mapWalls.length && !ftOn()) { mapWalls = mapWalls.filter(w => !rectNearCircle(w, cx, cy, R + 40)); if (net.role === 'host' && players.length > 1) netSend({ k: 'walls', w: mapWalls.map(wallPack) }); }
+  arAbre();
   const bk = inv ? inv.k : game.bossCount < BOSS_KINDS.length ? BOSS_KINDS[game.bossCount] : BOSS_KINDS[Math.floor(Math.random() * BOSS_KINDS.length)];
   const boss = spawnEnemy('jefe', { x: cx, y: cy });
   boss.kind = bk.kind; boss.name = bk.name; boss.r = bk.r;
@@ -733,6 +733,7 @@ function spawnItemNear(kindKey, x, y) {
       if (!solidAt(x, y) && pfReachable(x, y)) break;
     }
   }
+  { const q = hueco(x, y, P.r); if (q) { x = q.x; y = q.y; } }   // que se pueda llegar a cogerlo
   items.push({ key, x, y, t: 0, life: key === 'comida' ? 12 : 35, bob: Math.random() * 6 });
 }
 

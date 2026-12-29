@@ -1,23 +1,16 @@
 'use strict';
-// =============================================================== personajes que se hablan: bocadillos cortos (solo texto)
-// Los textos están en charlas-textos.js. Decide el anfitrión; al invitado le llega la última frase en la instantánea (`hb`).
+// =============================================================== bocadillos cortos (solo texto)
+// Un personaje solo habla si apunta sus frases: UNO.set(id, [al aterrizar, al caer un jefe]) y DOS.set('a b', { a, b, f }). Las de serie se quitaron (29-12-2026). Decide el anfitrión; al invitado le llega la última frase en la instantánea (`hb`).
 //   · al aterrizar · la primera vez que se encuentran dos que se conocen · al caer un jefe · cuando rescatas a un aliado
 // Charlas.di(quien, texto): quien = jugador o aliado rescatado (al.res)
 const Charlas = (() => {
   const { min, max, sin, cos, PI, hypot, ceil } = Math, sat = v => max(0, min(1, v));
   const UNO = new Map(), DOS = new Map(), CONOCE = new Map();
-  for (const l of CHARLA_UNO.trim().split('\n')) { const [id, a, b] = l.split('|'); UNO.set(id, [a, b].map(s => (s || '').split(' / '))); }
-  for (const l of CHARLA_DOS.trim().split('\n')) { const [k, ...f] = l.split('|'), [a, b] = k.trim().split(' '); DOS.set(a + ' ' + b, { a, b, f }); }
-  // cómo es el bocadillo de cada uno: g = a gritos (de picos), r = máquina (esquinas cortadas), s = sombra (oscuro)
-  const FORMA = {}; const pon = (f, ids) => ids.split(' ').forEach(i => FORMA[i] = f);
-  pon('g', 'kaiju kong ghidorah verde broly bakugo prodigio zenitsu inosuke elastico lfg5 hermano taladro allmight papyrus acechador golem capitan rengoku power bowser vkratosgr paladin charizard eva01 junkrat escanor triplet');
-  pon('r', 'mechakaiju vmechaghi coloso claude chatgpt grok gemini copilot perplexity metaai siri alexa deepseek tron mecamaru ultron vision terminator vt1000 optimus walle eva yorha cazadora voltio vmegax zero genos cyborg zane chell bola wswm wshb vmark1');
-  pon('s', 'sombra vbatmanrie tirano maul lich segador thanos darkseid ghostrider spawn venom vcarnage vsimbionte demonio ghostface vspringtrap freddy raven sonrisa itachi madara vmadara6 pain sefirot atlas_2 anubis aku vherobrine moonknight ganondorf akuma vvasto doom vdoomdios vblack');
+  const FORMA = {};   // forma del bocadillo por id: g = a gritos (de picos), r = máquina (esquinas cortadas), s = sombra (oscuro); sin nada, redondo
   const clave = Q => Q.c.skin || Q.c.id, base = Q => Q.c.de || Q.c.id;
   const linea = (Q, n) => { const L = UNO.get(clave(Q)) || UNO.get(Q.c.id) || UNO.get(base(Q)); const o = L && L[n]; return o && o[0] ? o[Math.random() * o.length | 0] : ''; };
   const forma = Q => FORMA[clave(Q)] || FORMA[base(Q)] || '';
   const amigos = () => allies.filter(al => al.res && !al.dead);
-  const apagado = () => OPT.habla === false || OPT.habla === 'no';
 
   // ------------------------------------------------------------------ quién habla y cuándo
   let G = null;   // guion de esta partida: { game, cola: [{en, q, s}], hechos: Set, jefe, ini }
@@ -25,7 +18,7 @@ const Charlas = (() => {
   const dura = s => 1.5 + min(2.6, s.length * .048);
   const quien = (w, id) => w < 90 ? players[w] : amigos().find(al => al.c.id === id);
   function saca(w, id, s) {
-    const q = quien(w, id); if (!q || apagado()) return; for (let i = B.length; i--;) if (B[i].w === w && B[i].id === id) B.splice(i, 1);
+    const q = quien(w, id); if (!q) return; for (let i = B.length; i--;) if (B[i].w === w && B[i].id === id) B.splice(i, 1);
     B.push({ w, id, q, s, t: 0, L: dura(s), lin: null, f: forma(q), c: q.c.color || '#fff' }); if (B.length > 3) B.shift();
   }
   function di(q, s) { if (!s || !q) return; const w = q.res ? 90 : max(0, players.indexOf(q)), id = q.res ? q.c.id : ''; game.hb = [((game.hb && game.hb[0]) | 0) + 1, w, id, s]; game.hbT = game.t; saca(w, id, s); }
@@ -95,5 +88,5 @@ const Charlas = (() => {
   const hudAlto = () => game.du ? 96 : VW < 700 ? 98 : 66;
   let last = 0; function aire(cx, cy) { const t = game.t, dt = t > last && t - last < .5 ? t - last : 0; last = t; pinta(cx, cy, dt); }
   let visto = 0, deJuego = null; function red(hb) { if (!hb) return; if (deJuego !== game) { deJuego = game; if (B.length) B.length = 0; visto = 0; } if (hb[0] === visto) return; const viejo = visto; visto = hb[0]; if (viejo || hb[0] < 3) saca(hb[1], hb[2], hb[3]); }   // invitado
-  return { di, paso, jefe, aire, red, UNO, DOS, B, linea, encuentro };
+  return { di, paso, jefe, aire, red, UNO, DOS, FORMA, B, linea, encuentro };
 })();

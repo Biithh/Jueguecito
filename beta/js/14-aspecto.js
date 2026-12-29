@@ -2508,7 +2508,7 @@ function render() {
   JefesVista.rotulo();
   Rescate.aire(cx, cy); Capsula.aire(cx, cy); Umbral.aire(cx, cy); Baldosas.telon(); Mapas.encima(cx, cy); EventosVista.aire(cx, cy); if (game.vs && VersusVista.cine()) { drawHud(); VersusVista.encima(); return; } if (Rescate.cine() || Capsula.cine() || Umbral.cine() || Jefes.cine()) { drawHud(); return; }   // en vuelo no hay marcadores
   if (caeC) return;
-  Charlas.aire(cx, cy);   // bocadillos (charlas.js)
+  Pistas.rumbo(); Charlas.aire(cx, cy);   // bocadillos (charlas.js)
   Compa.aire(cx, cy);   // marcas y compañeros caídos (compa.js)
   Mejoras.aviso(cx, cy);   // el montón de mejoras guardadas (mejoras-vista.js)
   drawHud();
@@ -2816,6 +2816,7 @@ function drawHud() { Terreno.cierra();
   const c = P.c;
   const dhm = dhOn(), hx = 16, hy = 24;   // en el Reino Helado, el panel de las gotas en vez de la vida (glaciar.js)
   if (!dhm && !game.vs) {
+  Oleadas.hud();
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
   if(VW>=1030&&!MOBILE){
     ctx.save();panel(10,18,332,70);

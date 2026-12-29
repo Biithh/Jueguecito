@@ -9,7 +9,7 @@ let sueloParte = 0;   // qué mitad del suelo se está pintando (suelos.js): 0 t
 // móvil: pantalla táctil sin ratón → joystick, apuntado y disparo automáticos, y la cámara un poco más alejada
 let MOBILE = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 // En el móvil no hay ratón ni teclas: las descripciones nombran los botones de la pantalla.
-const DEDOS = [[/\(R, la rueda del ratón o del 1 al \d\)/g, '(botón de cambiar)'], [/\bdel clic derecho/g, 'de la habilidad'], [/\(?tecla (C|Q|R|V)\)?/g, 'botón $1'], [/(?:el |con el |con )?clic derecho mantenido/gi, 'mantén el botón de habilidad'], [/ ?\(?(?:o|\/) ?Espacio\)?/g, ''], [/Mantén (?:el )?clic derecho/g, 'Mantén el botón de habilidad'], [/\b[Cc]on (?:el )?clic derecho/g, 'con la habilidad'], [/(el )?\b[Cc]lic derecho/g, 'el botón de habilidad'], [/Mantén el clic/g, 'Mantén el botón de ataque'], [/Haz clic/g, 'Toca el ataque'], [/haz clic/g, 'toca el ataque'], [/(el )?\bclic( izquierdo)?/g, 'el botón de ataque'], [/\b(la|con|otra) Q\b/g, '$1 ulti'], [/\(Q\)/g, '(ulti)'], [/\bQ:/g, 'Ulti:'], [/\bcon (?:la )?C\b/g, 'con la segunda técnica'], [/\bEspacio\b/g, 'la habilidad'], [/([Mm])ueve el ratón/g, '$1ueve el dedo'], [/([Pp])ulsa Q\b/g, '$1ulsa la ulti'], [/\bcon el ratón/g, 'con el dedo'], [/(siguiendo|sigue|siguen) el ratón/g, '$1 tu dedo'], [/\b[Cc]lic sobre/g, 'toca'], [/\bal ratón/g, 'a donde apuntas'], [/hacia el ratón/g, 'hacia donde apuntas']];
+const DEDOS = [[/con la tecla (?:<b>)?C(?:<\/b>)?/g, 'con su propio botón'], [/\(R, la rueda del ratón o del 1 al \d\)/g, '(botón de cambiar)'], [/\bdel clic derecho/g, 'de la habilidad'], [/\(?tecla (C|Q|R|V)\)?/g, 'botón $1'], [/(?:el |con el |con )?clic derecho mantenido/gi, 'mantén el botón de habilidad'], [/ ?\(?(?:o|\/) ?Espacio\)?/g, ''], [/Mantén (?:el )?clic derecho/g, 'Mantén el botón de habilidad'], [/\b[Cc]on (?:el )?clic derecho/g, 'con la habilidad'], [/(el )?\b[Cc]lic derecho/g, 'el botón de habilidad'], [/Mantén el clic/g, 'Mantén el botón de ataque'], [/Haz clic/g, 'Toca el ataque'], [/haz clic/g, 'toca el ataque'], [/(el )?\bclic( izquierdo)?/g, 'el botón de ataque'], [/\b(la|con|otra) Q\b/g, '$1 ulti'], [/\(Q\)/g, '(ulti)'], [/\bQ:/g, 'Ulti:'], [/\bcon (?:la )?C\b/g, 'con la segunda técnica'], [/\bEspacio\b/g, 'la habilidad'], [/([Mm])ueve el ratón/g, '$1ueve el dedo'], [/([Pp])ulsa Q\b/g, '$1ulsa la ulti'], [/\bcon el ratón/g, 'con el dedo'], [/(siguiendo|sigue|siguen) el ratón/g, '$1 tu dedo'], [/\b[Cc]lic sobre/g, 'toca'], [/\bal ratón/g, 'a donde apuntas'], [/hacia el ratón/g, 'hacia donde apuntas']];
 const dedos = s => { if (MOBILE && typeof s === 'string') for (const [a, b] of DEDOS) s = s.replace(a, b); return s; };
 let NITIDEZ = 1;   // parte de los píxeles de la pantalla que se dibujan: baja sola si el equipo no llega (nitidezAuto, 15-online.js) o la fija el ajuste «Nitidez»
 function resize() {
@@ -210,7 +210,7 @@ function sfx(type, arg) {
   SFX.jit = OPT.snd === 'clasico' ? 1 : 0.965 + Math.random() * 0.07;
   if (typeof auSfx === 'function' && auSfx(type, arg)) return;   // sonido por capas (156-sonido.js)
   if (typeof Escena!=='undefined' && Escena.sound(type,a,arg)) return;
-  if (SFX_EXTRA[type]) { SFX.gordo = OPT.snd !== 'clasico'; const v0 = OPT.vol; if (SFX.gordo && typeof AU_NIVEL !== 'undefined' && AU_NIVEL[type]) OPT.vol = v0 * AU_NIVEL[type]; try { SFX_EXTRA[type](a); } catch (e) { } OPT.vol = v0; SFX.gordo = false; return; }
+  if (SFX_EXTRA[type]) { SFX.gordo = OPT.snd !== 'clasico'; const mz = Mezcla.pide(type), v0 = OPT.vol; if (!mz) return; if (SFX.gordo && typeof AU_NIVEL !== 'undefined' && AU_NIVEL[type]) OPT.vol = v0 * AU_NIVEL[type]; OPT.vol *= mz.v; try { SFX_EXTRA[type](a); } catch (e) { } OPT.vol = v0; SFX.gordo = false; return; }
   try {
     const now = a.currentTime;
     if (SFX.last[type] && now - SFX.last[type] < 0.045) return;
@@ -364,5 +364,5 @@ let fxAuto = null, fxReal = OPT.fx;
 Object.defineProperty(OPT, 'fx', { enumerable: true, get: () => fxReal === 'bajo' ? fxReal : fxAuto || fxReal, set: v => { fxReal = v; } });
 Object.defineProperty(OPT, 'toJSON', { value: () => ({ ...OPT, fx: fxReal }) });
 function saveOpt() { store('asedio_opciones', JSON.stringify(OPT)); }
-const DIFF = { facil: { hp: 0.75, dmg: 0.7, coins: 0.7 }, normal: { hp: 1, dmg: 1, coins: 1 }, dificil: { hp: 1.35, dmg: 1.3, coins: 1.5 } };
+const DIFF = { facil: { name: 'Fácil', hp: 0.75, dmg: 0.7, coins: 0.7 }, normal: { name: 'Normal', hp: 1, dmg: 1, coins: 1 }, dificil: { name: 'Difícil', hp: 1.35, dmg: 1.3, coins: 1.5 } };
 

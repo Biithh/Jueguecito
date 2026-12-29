@@ -223,13 +223,16 @@ function pzAoaScreen(g, el, Q, cx, cy) {
   // 2) tarjeta final: abanico rojo y negro con la silueta y la frase
   if (el > 1.6) {
     const f = (el - 1.6) / (PZ_AOA - 1.6), k = f < 0.15 ? f / 0.15 : f > 0.8 ? (1 - f) / 0.2 : 1;
-    g.save(); g.globalAlpha = k;
-    const cxs = VW * 0.5, cys = VH * 0.55, RR = Math.hypot(VW, VH);   // rayos rojos y negros desde el centro
+    const hx = clamp(me.x - cam.x, VW * 0.2, VW * 0.8), hy = clamp(me.y - cam.y, VH * 0.46, VH * 0.7), hr = Math.min(VW * 0.36, VH * 0.36, 230) * (0.75 + 0.25 * rkOut(Math.min(1, f * 5)));
+    const hueco = q => { for (let i = 0; i < 18; i++) { const a = -i * TAU / 18 + 0.2 + f * 0.25, r = hr * (i % 2 ? 0.8 + 0.02 * (i % 4) : 1.06 + 0.03 * (i % 5)) * q; g[i ? 'lineTo' : 'moveTo'](hx + Math.cos(a) * r, hy + Math.sin(a) * r); } g.closePath(); };
+    g.save(); g.globalAlpha = k; g.save(); g.beginPath(); g.rect(0, 0, VW, VH); hueco(1); g.clip('evenodd');   // la tarjeta deja una ventana de papel rasgado sobre ti: sigues pudiendo esquivar
+    const cxs = hx, cys = hy, RR = Math.hypot(VW, VH);   // rayos rojos y negros desde el centro
     for (let i = 0; i < 18; i++) { const a0 = i * TAU / 18 + f * 0.4; g.fillStyle = i % 2 ? 'rgba(0,0,0,.9)' : `rgba(${PZ_R},.9)`; g.beginPath(); g.moveTo(cxs, cys); g.arc(cxs, cys, RR, a0, a0 + TAU / 18); g.closePath(); g.fill(); }
     g.fillStyle = 'rgba(255,255,255,.95)'; g.beginPath(); g.moveTo(0, VH * 0.08); g.lineTo(VW, VH * 0.02); g.lineTo(VW, VH * 0.3); g.lineTo(0, VH * 0.36); g.closePath(); g.fill();   // franja blanca del rótulo
-    // silueta de Joker (cabeza rizada, gabardina y faldones) con el borde blanco
-    const S = Math.min(VW, VH) / 520 * (1 + 0.05 * f);
-    g.save(); g.translate(cxs + VW * 0.18, cys + 40 * S); g.rotate(-0.08); g.scale(S, S);
+    g.restore(); g.lineJoin = 'miter'; for (const [c, w, q] of [['#0b0307', 16, 1.03], ['#ffffff', 7, 1.01]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); hueco(q); g.stroke(); }
+    // silueta de Joker (cabeza rizada, gabardina y faldones) con el borde blanco, al lado de la ventana
+    const pie = VH > VW, S = Math.min(VW, VH) / (pie ? 780 : 560) * (1 + 0.05 * f);
+    g.save(); if (pie) g.translate(VW / 2, Math.min(VH - 130 * S, hy + hr * 1.2 + 130 * S)); else g.translate(Math.min(VW - 100 * S, hx + hr * 1.1 + 90 * S), hy + 40 * S); g.rotate(-0.08); g.scale(S, S);
     const body = () => { g.beginPath(); g.moveTo(-40, -40); g.lineTo(40, -40); g.lineTo(55, 60); g.lineTo(85, 150); g.lineTo(10, 92); g.lineTo(-10, 92); g.lineTo(-85, 150); g.lineTo(-55, 60); g.closePath(); g.moveTo(34, -70); g.arc(0, -70, 34, 0, TAU); for (let i = 0; i < 9; i++) { const a = -Math.PI + i * 0.4; g.moveTo(Math.cos(a) * 30 + 12, -70 + Math.sin(a) * 30); g.arc(Math.cos(a) * 30, -70 + Math.sin(a) * 30, 12, 0, TAU); } };
     body(); g.strokeStyle = '#fff'; g.lineWidth = 7; g.stroke(); g.fillStyle = '#000'; g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-22, -74); g.lineTo(22, -74); g.lineTo(26, -64); g.lineTo(-26, -64); g.closePath(); g.fill();   // antifaz

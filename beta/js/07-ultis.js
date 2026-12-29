@@ -424,6 +424,12 @@ function useUlt() {
   }
 }
 
+// las bolas gigantes (Ryu, Johnny, Gyro…) estallan al acabar su recorrido y también al dar contra un muro, un tronco o un edificio
+function bolaEstalla(b) { explosionAt(b.x, b.y, b.endBoom.dmg * P.wDmg, b.endBoom.r, b.style === 'hadou' ? b.color : '#c4b5fd'); }
+function bolaChoca(b) {   // el centro del estallido queda fuera del obstáculo
+  const v = Math.hypot(b.vx, b.vy) || 1; for (let k = 0; k < 16 && obstacleAt(b.x, b.y); k++) { b.x -= b.vx / v * 6; b.y -= b.vy / v * 6; }
+  bolaEstalla(b);
+}
 function explosionAt(x, y, base, radius, color, quiet, materia) {   // materia: número de Estallidos (sin él, la del personaje)
   radius = radius || 95;
   rings.push({ x, y, r: 0, max: radius, t: 0, life: 0.32, color: color || '#fb923c', boom: materia === 0 ? 1 : Estallidos.num(materia ?? Estallidos.mia()) });   // la explosión la dibuja pulido.js
@@ -513,8 +519,7 @@ function updateAbilities(dt) {
     const d = P.dash;
     d.t -= dt;
     if (d.charge && obstacleAt(P.x + d.vx * dt * 3, P.y + d.vy * dt * 3)) { d.t = 0; game.shake = Math.max(game.shake, 10); burst(P.x, P.y, '#a8a29e', 12, 200, 4); sfx('wall'); }   // se estampa contra la pared
-    P.x = clamp(P.x + d.vx * dt, P.r, WORLD.w - P.r);
-    P.y = clamp(P.y + d.vy * dt, P.r, WORLD.h - P.r);
+    mueveCuerpo(P, d.vx * dt, d.vy * dt);
     if (d.charge) {   // embestida: polvo, temblor y arrastra a los que ha pillado delante
       const sp = Math.hypot(d.vx, d.vy), ux = d.vx / sp, uy = d.vy / sp; d.dustT = (d.dustT || 0) - dt;
       if (d.dustT <= 0) { d.dustT = 0.03; for (const s2 of [-1, 1]) particles.push({ x: P.x - ux * P.r + uy * s2 * P.r * 0.8, y: P.y - uy * P.r - ux * s2 * P.r * 0.8, vx: -ux * 60 + rand(-30, 30), vy: -uy * 60 + rand(-30, 30), t: 0, life: 0.5, color: 'rgba(168,162,158,.7)', size: rand(6, 10) }); particles.push({ x: P.x + ux * P.r, y: P.y + uy * P.r, vx: ux * 40, vy: uy * 40, t: 0, life: 0.2, color: d.col, size: 7 }); }
@@ -726,7 +731,7 @@ function updateAbilities(dt) {
     r.t -= dt;
     const dx = m.x - P.x, dy = m.y - P.y, d = Math.hypot(dx, dy);
     const rsp = r.speed || 700;
-    if (d > 8) { P.x = clamp(P.x + dx / d * rsp * dt, P.r, WORLD.w - P.r); P.y = clamp(P.y + dy / d * rsp * dt, P.r, WORLD.h - P.r); }
+    if (d > 8) { const pa = Math.min(d, rsp * dt); mueveCuerpo(P, dx / d * pa, dy / d * pa); }
     if (!r.cart && !r.dragon && P.c.id !== 'centella' && P.c.id !== 'paragon' && P.c.id !== 'garras') particles.push({ x: P.x, y: P.y, vx: 0, vy: 0, t: 0, life: 0.35, color: r.color || '#facc15', size: 14 });   // el carrito deja marcas de ruedas (31-arrendajo.js)
     if (r.water && !r.dragon) for (let k = 0; k < 2; k++) { const a = game.t * 14 + k * 1.6; particles.push({ x: P.x + Math.cos(a) * (r.dragon ? 26 : 12), y: P.y + Math.sin(a) * (r.dragon ? 26 : 12), vx: rand(-30, 30), vy: rand(-30, 30), t: 0, life: r.dragon ? 0.7 : 0.4, color: k % 2 ? '#e0f2fe' : '#0ea5e9', size: r.dragon ? 9 : 5 }); }
     if (r.fire) { P.trailT = (P.trailT || 0) - dt; if (P.trailT <= 0) { P.trailT = 0.05; zones.push({ type: 'trail', x: P.x, y: P.y, r: 24, t: 0, life: 1.8, tick: 0, dps: 35 * P.wDmg }); } }

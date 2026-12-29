@@ -129,7 +129,7 @@ const TecSon = (() => {
   const LETRA = 'hcu', cache = new Map(), lee = s => { let L = cache.get(s); if (!L) cache.set(s, L = s.split(' ').map(p => { const m = /^([^@*~]+)/.exec(p), v = (c, d) => { const q = new RegExp('\\' + c + '([\\d.]+)').exec(p); return q ? +q[1] : d; }; return [m[1], v('@', 0), v('*', 1), v('~', 1)]; })); return L; };
   // lo llama Fulgor.cast en quien simula la partida
   function lanza(Q, n) { if (!Q || n > 2 || net.role === 'guest' || !game || (Q.skin && !Q.skin.startsWith('medusa'))) return; const t = TEC[Q.c.id]?.[LETRA[n]]; if (!t || game.t - (Q['_te' + n] ?? -9) < .25) return; Q['_te' + n] = game.t; sfx('tec', typeof t === 'function' ? t(Q) : t); }
-  function toca(s) { const V = OPT.vol / 70 * AU_VOL; let algo = false; for (const [n, d, v, r] of lee(s)) if (auToca(n, V * v, r, null, d)) algo = true; return algo || true; }
+  function toca(s) { const V = OPT.vol / 70 * AU_VOL, o = Mezcla.pide('tec' + s, 'tecnica'); let algo = false; if (!o) return true; for (const [n, d, v, r] of lee(s)) if (auToca(n, V * v, r, null, d, o)) algo = true; return algo || true; }
   function prepara(id) { const o = TEC[id]; if (o) for (const s of Object.values(o)) if (typeof s === 'string') for (const [n] of lee(s)) auPide(n); }
   return { lanza, toca, prepara, lee };
 })();

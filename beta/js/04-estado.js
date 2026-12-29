@@ -162,7 +162,7 @@ function newGame(idx, lobby, inspect) {
   else if (tuto) tutoEnd();   // al entrar en batalla el tutorial se da por hecho
   if (!lobby && !inspect) startMode(daily);
   if (inspect) achFlag('inspector');
-  keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false;
+  keys.clear(); tappedKeys.clear(); mouse.down = false; mouse.tap = 0; mouse.strumTap = false; teclasVuelven();
   mapExtras();
   updateCam();
   showOverlay(null);
@@ -541,9 +541,15 @@ function buildAchPanel() {
   Paneles.logros();
 }
 
+// las monedas cuentan la dificultad más baja con la que se ha jugado la partida (mirar las opciones en pausa no cuenta)
+function dfUsa() {
+  if (game.lobby || game.vs) { game.dfMin = undefined; return; }
+  const k = DIFF[OPT.diff] ? OPT.diff : 'normal', m = game.dfMin; if (m === undefined || DIFF[k].coins < DIFF[m].coins) game.dfMin = k;
+}
+const dfPaga = () => DIFF[game && game.dfMin || OPT.diff] || DIFF.normal, dfTexto = (d = dfPaga()) => `${d.name} ×${String(d.coins).replace('.', ',')}`;
 function runCoins() {
   if (!game || !stats) return 0;
-  const df = DIFF[OPT.diff] || DIFF.normal;
+  const df = dfPaga();
   const mm = { jefes: 1.3, horda: 1.25, caos: 1.25, diario: game.dailyFirst ? 2 : 1 }[game.mode] || 1;
   return Math.floor((stats.kills + game.wave * 15 + stats.bosses * 120 + game.t / 3 + (stats.goldBonus || 0)) * df.coins * mm)+(game.trial?.won?150:0);
 }
@@ -588,7 +594,7 @@ function mapThumb(k) {
     for (const p of props) if (p.kind === 'tree' || p.kind === 'pine' || p.kind === 'cubetree') { const sp = propSprite(p.kind === 'pine' ? 'pinecanopy' : p.kind === 'cubetree' ? 'cubecanopy' : 'canopy', p.v), d = sp.S * p.s * sc * 1.6; g.globalAlpha = 0.9; g.drawImage(sp.cv, p.x * sc - d / 2, p.y * sc - d / 2, d, d); g.globalAlpha = 1; }
     g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.strokeRect(1, 1, S - 2, S - 2);
   } catch (e) { console.error(e); }
-  props = save.props; mapWalls = save.mapWalls; mapRooms = save.mapRooms; mapDoors = save.mapDoors; baseWalls = save.baseWalls; solids = save.solids; curBiome = save.curBiome; WORLD.w = save.w; WORLD.h = save.h; curEra = save.curEra;
+  chqGen++; props = save.props; mapWalls = save.mapWalls; mapRooms = save.mapRooms; mapDoors = save.mapDoors; baseWalls = save.baseWalls; solids = save.solids; curBiome = save.curBiome; WORLD.w = save.w; WORLD.h = save.h; curEra = save.curEra;
   buildSolidGrid();
   return (MAP_THUMBS[k] = c);
 }
