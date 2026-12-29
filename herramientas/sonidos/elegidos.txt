@@ -1,0 +1,22 @@
+jab: el de ahora + F (
+maza: A (
+kick: A (
+hit: B (
+kill: B (
+saber: E ( F (
+swing: C ( D (
+rifle: G (
+smg: C (
+plasma: A ( B (
+throw: F (
+glass: el de ahora + A (
+magic: el de ahora + A (
+flame: E (
+sombraS: el de ahora + A ( B (
+warp: el de ahora + C (
+jump: E (
+bubble: el de ahora + C ( E (
+uiabre: el de ahora + D (
+uicierra: el de ahora + A (
+boton: el de ahora + B (
+uielige: el de ahora + F (

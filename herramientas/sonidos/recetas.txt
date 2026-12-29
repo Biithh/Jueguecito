@@ -1,0 +1,96 @@
+# slam
+hit21|||1||.7+@sub||.6|.8+bfh1_rock_falling_03|||.35|.05
+mech-stomp|||1||.8+slam_02.|||.6+stones_02|||.35|.06
+boulder_drop|||1+hit34|||.8||.8
+Character/hit1.|||1+@golpe||.4|.7+explosionCrunch_000|||.45|.02|.8||1400
+rock_break_0|||.8||.6+@sub||.7|1+bfh1_rock_breaking_01|||.4|.03
+cannon_hit_wall_1|||1||1.1+@golpe||.3|.7
+slam_06|||.8||.6+explosion_dull|||.9||1.1
+# claw
+80-CC0-RPG-SFX_0/blade_01|||.8+80-CC0-RPG-SFX_0/blade_02|||.9|.045|1.1+80-CC0-RPG-SFX_0/blade_03|||1|.09|1.2
+sword.7.|||.7||1.2+sword.5.|||.8|.04|1.3+swish_4|||.6||1.3
+knifeSlice.ogg|||1||1.3+knifeSlice2|||.9|.05|1.4+cloth4|||.5|.02
+80-CC0-RPG-SFX_0/blade_02|||.8||1.2+ImpactMeat02|||.7|.05+80-CC0-RPG-SFX_0/blade_01|||.6|.06|1.4
+Character/woosh1|||1||.8+scratch_004|||.5|.03|1.3+drawKnife1|||.7|.04|1.4
+monster.13|||.5||1.2+sword.5.|||1|.03|1.2+swish_4|||.6
+# bite
+crunch.6|||1||.9+@golpe||.12|.5|.12
+crunchybite|||1+hit28|||.5|.01|1.2
+bite-small.|||1||.8+crunch.3|||.7|.05
+apple_bite|.2|.5|.8||.7+ImpactMeat02|||.8|.02
+wood_breaking_01|||.6||1.2+bite-small2|||1|.02+@golpe||.1|.4
+monster-13|||.6||.8+crunch.4|||1|.12|.9
+# chain
+winch - Region #1|||1||1.1+swish_4|||.6
+winch - Marker 2|.1|.9|1||1.3
+80-CC0-RPG-SFX_0/chain_01|||1||.85+swish_3|||.7
+80-CC0-RPG-SFX_0/chain_02|||1+bfh1_metal_hit_03|||.6|.25
+chainmail1|||1||.9+80-CC0-RPG-SFX_0/chain_03|||.6|.05
+winch - Marker #7|.3|.8|1||1.4+clink3|||.7|.35
+# wall
+rock_break_0|||1+bfh1_rock_falling_01|||.6|.06
+cave_in|1.5|1.4|1+@golpe||.35|.8
+bfh1_rock_breaking_02|||1||.75+@sub||.5|.7
+stones_01|||.7||.8+rock_break_0|||1||.8+stones_03|||.5|.12
+qubodupImpactStone.|||1||.8+bfh1_rock_falling_03|||.7|.04|.85
+boulder_drop|||.9||1.2+bfh1_rock_breaking_03|||.7
+# ki
+@baja||.55|1+thrusterFire_000||.45|.35||1.2|400
+@sube||.35|.7+laserLarge_003|||1|.12|.7
+Misc/spell0|||1||1.2+@golpe||.25|.7+@aire||.4|.3
+forceField_000|||.8||1.4+@baja||.4|.8+phaserUp3|||.25|.02|.8
+laserLarge_000|||.8||.6+explosionCrunch_002||.5|.4||1.3|300
+sfx_08a|||.8||.75+@sub||.4|.8+@aire||.35|.4
+power_up_sound_v1|||.7||1.3+@golpe||.3|.8|.3
+# zap
+electricspell.|0|.6|1
+electricspell2|0|.7|1||1.2
+@chispa||.45|1+@zumba||.35|.6
+groundhit|||1+crackleelectricityloop|||.7|.05+@chispa||.4|.6
+electric-buzz||.4|.7||1.3+@chispa||.35|1+@golpe||.15|.5
+snaploop|3|.6|1||1.2+@zumba||.3|.5
+electricity-game-sound-pack/hit||.5|.9||1.4+@chispa||.3|.7|.02
+# thunder
+@chispa||.18|.8+sfx100v2_thunder_01|||1|.03+@sub||1|.6|.05
+rain-thunder|0|3.6|1
+bang_01|||.8||.8|300+explosion_somewhere_far|||1|.05|.8+cannon_hit_1||3|.6|.1|.7
+@chispa||.25|1+rain-thunder|3.3|3|.9|.06+@golpe||.4|.7
+cannon_hit_cannon_1|||.8||.6+@chispa||.12|.6+Muffled_Dis|||.8|.1
+sfx100v2_thunder_01|||1||.75+shot_01.|||.5||.9|900
+# frost
+LedasLuzta33|||1
+coldsnap|||1+LedasLuzta.|||.7|.02|.8+@hielo||.7|.4
+@hielo||.8|.8+@aire||.6|.5+step_snow|||.6||.7
+icespells/ice|||1||.8+LedasLuzta4|||.6|.03|1.2
+freeze-spell-0|.15|1.3|1||1.2+@hielo||.8|.35|.1
+bfh1_glass_breaking_01|||.5||1.4|2500+LedasLuzta2|||.9+gust||.6|.5||1.4
+# shield
+@campana||.7|.8+forceField_002|||.6
+power_up_sound_v3|||.6||.8+space shield sounds - 4|||1
+4-metal-dingsrings/z/ding.2|||.7||.7+@sube||.35|.45+@aire||.4|.3
+space shield sounds - 7|||1||1.3+@campana||.6|.4|.12
+movingshield|1.4|.9|1||1.8+4-metal-dingsrings/z/ding.4|||.5
+healing.|0|.9|.8||.8+@golpe||.2|.6
+impact.4|||.8+@campana||.5|.5|.02
+# roar
+monster_roar|0|2.6|1||1.15
+gorilla_roar.ogg|||1||.55+@sub||1.4|.4|.1
+Alligatorbellow|1|1.9|1||.85+bear_02.ogg|||.7|.1|.6
+bear_01.ogg|||1||.55+gorilla_snarl_03.ogg|||.6||.55
+big_monster_death||2.4|1||.9+monster_roar|.2|2|.6||1.3
+troll-roars|1.9|1.4|1||.75+Alligatorbellow|1.2|1.6|.7||1.1
+monster_roar|0|2.4|.8||1.4+gorilla_roar.ogg|||.8|.05|.42+scream_01||1.2|.3|.1|.5
+# howl
+Wolf_howls|0|3.3|1
+Wolf_howls|11.9|3|1
+Wolf_howls|0|3.3|1+Wolf_howls|11.9|3|.5|.7|.92
+Rallying|3|3|1
+Wolf_howls|0|2.2|1||.8+monster.8|||.3||.6
+Misc/howl|||1
+# bossShot
+@baja||.45|1+explosionCrunch_001||.4|.5||1.4
+laserLarge_003|||1||.7+bang_09|||.6||1.1
+Misc/spell0|||1||.9+@golpe||.3|.8
+sci-fi-sfx/rocket||.7|.9+@golpe||.2|.6
+cannon_02|||1||1.1+@baja||.3|.6
+laserRetro_001|||.8||.7+@sub||.4|.8+sword.5.|||.2||.7

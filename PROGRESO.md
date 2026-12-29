@@ -3,6 +3,15 @@
 Historial de trabajo. El progreso del encargo actual de la alfa se lleva en `alfa/PROGRESO.md`. Herramienta de grabación:
 `herramientas/LEEME.md`.
 
+## Sonidos grabados elegidos por el usuario (29-12-2026, beta)
+- [x] Página para escuchar y elegir: https://claude.ai/artifact/CbPupbfD2Q2ns7i7xbdKQh (privada, del usuario). Primera ronda votada.
+- [x] En el juego y publicados (`f957675`), 22 sonidos: jab, maza, kick, hit, kill, saber, swing, rifle, smg, plasma, throw, glass, magic, flame, sombraS, warp, jump, bubble, uiabre, uicierra, boton y uielige. Van en `beta/js/sonidos-datos.js`; procedencia (todo CC0) en `beta/sonidos/LEEME.txt`.
+- «El de ahora» (no se tocan): hurt, sword, clang, knife, shotgun, reload, dart, boom, nuke, x_metralla, meteor, agua, dash, splat, gem, coin, pickup, level, ready, jackpot y alarma.
+- [ ] **A la espera del usuario**: segunda ronda, ya en la misma página, para los 13 que marcó «ninguno»: slam, claw, bite, chain, wall, ki, zap, thunder, frost, shield, roar, howl y bossShot. Siguen con el sonido anterior. Cuando diga que ha elegido: leer sus votos en la página, meter los clips de `herramientas/sonidos/pagina/g/` y publicar.
+- Los enemigos de metal, roca, hueso, blandos o de aire conservan su propio sonido de golpe y de caída. Se le ha preguntado si quiere los nuevos en todos.
+- **Sin comprobar**: cómo suenan de oído (se ha medido que cargan, salen a tiempo y con el mismo volumen).
+- Propuesto y sin respuesta, no hacer sin su sí: entradas más cortas o que se puedan saltar, y una sola regla al caer.
+
 ## Fallos, oleadas con plan, información y sonido (29-12-2026, beta)
 - [x] Fallos comprobados y arreglados: el agua dejaba lento para siempre (Namek, Ooo…), la carga de Goku se quedaba pillada si soltabas en pausa, la moto de Tron seguía al caer, y las bolas gigantes de Ryu, Johnny y Gyro se deshacían sin estallar.
 - [x] De la alfa, adaptado: choques sin engancharse ni atravesar, embestidas y teletransportes que nunca acaban en un muro, jefe siempre con sitio, rutas, corte de estados al caer o viajar, teclas que no se quedan pulsadas, corrección en línea más rápida, monedas por la dificultad más baja, objetos siempre alcanzables y ventana en la tarjeta final de Joker.

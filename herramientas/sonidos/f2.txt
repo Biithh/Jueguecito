@@ -1,0 +1,162 @@
+p/moving-boulder/move_boulder_0.ogg
+p/moving-boulder/boulder_drop_0.ogg
+p/7-space-sounds/7_Space_Sounds_1.mp3
+p/bear-growls/z/ogg/bear_02.ogg
+p/bear-growls/z/ogg/bear_01.ogg
+p/bear-growls/z/flac/bear_01.flac
+p/bear-growls/z/flac/bear_02.flac
+p/their-coming-generic-horn-sound/theircoming_0.ogg
+p/their-coming-generic-horn-sound/theircoming3_0.ogg
+p/space-ship-shield-sounds/z/space shield sounds - 4.wav
+p/space-ship-shield-sounds/z/space shield sounds - 2.wav
+p/space-ship-shield-sounds/z/space shield sounds - 1.wav
+p/space-ship-shield-sounds/z/space shield sounds - 8.wav
+p/space-ship-shield-sounds/z/space shield sounds - 7.wav
+p/space-ship-shield-sounds/z/space shield sounds - 3.wav
+p/space-ship-shield-sounds/z/space shield sounds - 5.wav
+p/space-ship-shield-sounds/z/space shield sounds - 6.wav
+p/space-ship-shield-sounds/z/space shield sounds - 9.wav
+p/power-up-sound-effects/power_up_sound_v1_0.ogg
+p/power-up-sound-effects/power_up_sound_v3_0.ogg
+p/power-up-sound-effects/power_up_sound_v2_0.ogg
+p/gorilla-sounds/z/ogg/gorilla_grunt.ogg
+p/gorilla-sounds/z/ogg/gorilla_snarl_01.ogg
+p/gorilla-sounds/z/ogg/gorilla_snarl_03.ogg
+p/gorilla-sounds/z/ogg/gorilla_roar.ogg
+p/gorilla-sounds/z/ogg/gorilla_snarl_02.ogg
+p/gorilla-sounds/z/ogg/gorilla_snarl_04.ogg
+p/gorilla-sounds/z/flac/gorilla_roar.flac
+p/gorilla-sounds/z/flac/gorilla_snarl_03.flac
+p/gorilla-sounds/z/flac/gorilla_snarl_02.flac
+p/gorilla-sounds/z/flac/gorilla_snarl_04.flac
+p/gorilla-sounds/z/flac/gorilla_snarl_01.flac
+p/gorilla-sounds/z/flac/gorilla_grunt.flac
+p/big-scary-troll-sounds/troll-idle-noises_0.ogg
+p/big-scary-troll-sounds/scrapped-troll-sounds.ogg
+p/big-scary-troll-sounds/troll-roars_0.ogg
+p/cc0-deep-monster-roar/monster_roar.wav
+p/growl/growl_0.flac
+p/25-sounds-from-avalanche-minigame/z/Menu/menu_change.ogg
+p/25-sounds-from-avalanche-minigame/z/Menu/menu_select.ogg
+p/25-sounds-from-avalanche-minigame/z/Monsters/big_monster_death.ogg
+p/25-sounds-from-avalanche-minigame/z/Monsters/goblin3.ogg
+p/25-sounds-from-avalanche-minigame/z/Monsters/goblin0.ogg
+p/25-sounds-from-avalanche-minigame/z/Monsters/totem_open.ogg
+p/25-sounds-from-avalanche-minigame/z/Monsters/totem_close.ogg
+p/25-sounds-from-avalanche-minigame/z/Monsters/wraith_death.ogg
+p/25-sounds-from-avalanche-minigame/z/Monsters/goblin2.ogg
+p/25-sounds-from-avalanche-minigame/z/Monsters/goblin1.ogg
+p/25-sounds-from-avalanche-minigame/z/Character/woosh1.ogg
+p/25-sounds-from-avalanche-minigame/z/Character/jump.ogg
+p/25-sounds-from-avalanche-minigame/z/Character/hit1.ogg
+p/25-sounds-from-avalanche-minigame/z/Character/step_snow.ogg
+p/25-sounds-from-avalanche-minigame/z/Character/woosh2.ogg
+p/25-sounds-from-avalanche-minigame/z/Character/woosh0.ogg
+p/25-sounds-from-avalanche-minigame/z/Character/step_solid.ogg
+p/25-sounds-from-avalanche-minigame/z/Character/hit0.ogg
+p/25-sounds-from-avalanche-minigame/z/Misc/open_door.ogg
+p/25-sounds-from-avalanche-minigame/z/Misc/spell0.ogg
+p/25-sounds-from-avalanche-minigame/z/Misc/jingle.ogg
+p/25-sounds-from-avalanche-minigame/z/Misc/gust.ogg
+p/25-sounds-from-avalanche-minigame/z/Misc/splash.ogg
+p/25-sounds-from-avalanche-minigame/z/Misc/howl.ogg
+p/25-sounds-from-avalanche-minigame/z/Misc/spell1.ogg
+p/mech-stomp-step-sound/stomp.flac
+p/4-metal-dingsrings/z/ding.4.ogg
+p/4-metal-dingsrings/z/ding.2.ogg
+p/4-metal-dingsrings/z/ding.1.ogg
+p/4-metal-dingsrings/z/ding.3.ogg
+p/metal-impact-sounds/bing1.wav
+p/metal-impact-sounds/clink2.wav
+p/metal-impact-sounds/clink3.wav
+p/metal-impact-sounds/thud3.wav
+p/metal-impact-sounds/clink1_0.wav
+p/metal-impact-sounds/thud2.wav
+p/metal-impact-sounds/bong1.wav
+p/monster-snarls/monster-snarl-attack.ogg
+p/monster-snarls/monsters-snarls-3_0.ogg
+p/monster-snarls/monster-snarls-2_0.ogg
+p/monster-snarls/monster-snarl-5.ogg
+p/monster-snarls/monster-snarls_0.ogg
+p/apple-bite/apple_bite_0.ogg
+p/cave-in/cave_in_-_starninjas_0.ogg
+p/wolf-monster-sound/wolf_monster_6.mp3
+p/7-eating-crunches/z/crunch.3.ogg
+p/7-eating-crunches/z/crunch.4.ogg
+p/7-eating-crunches/z/crunch.6.ogg
+p/7-eating-crunches/z/crunch.1.ogg
+p/7-eating-crunches/z/crunch.5.ogg
+p/7-eating-crunches/z/crunch.2.ogg
+p/7-eating-crunches/z/crunch.7.ogg
+p/crunchy-bite/crunchybite_0.ogg
+p/breaking-rock/rock_break_0.ogg
+p/enemy-sounds/enemy_sounds.ogg
+p/tiny-vicious-creature/tiny-vicious-creature_0.ogg
+p/chain-winch-sounds/z/winch - Marker #6.wav
+p/chain-winch-sounds/z/winch - Region #1.wav
+p/chain-winch-sounds/z/winch - Marker #9.wav
+p/chain-winch-sounds/z/winch - Marker #2.wav
+p/chain-winch-sounds/z/winch - Marker #5.wav
+p/chain-winch-sounds/z/winch - Marker 2.wav
+p/chain-winch-sounds/z/winch - Marker #7.wav
+p/chain-winch-sounds/z/winch - Marker #3.wav
+p/chain-winch-sounds/z/winch - Marker #8.wav
+p/retro-monster-roar/Skeleton_Roar_0.mp3
+p/time-slow/time_stop_0.mp3
+p/seamless-energy-emission-loop/movingshield_sound.ogg
+p/hyper-ultra-fanfare/sboe.wav
+p/16-monster-growls/z/monster.9.ogg
+p/16-monster-growls/z/monster.10.ogg
+p/16-monster-growls/z/monster.6.ogg
+p/16-monster-growls/z/monster.14.ogg
+p/16-monster-growls/z/monster.12.ogg
+p/16-monster-growls/z/monster.11.ogg
+p/16-monster-growls/z/monster.16.ogg
+p/16-monster-growls/z/monster.8.ogg
+p/16-monster-growls/z/monster.1.ogg
+p/16-monster-growls/z/monster.4.ogg
+p/16-monster-growls/z/monster.13.ogg
+p/16-monster-growls/z/monster.3.ogg
+p/16-monster-growls/z/monster.15.ogg
+p/16-monster-growls/z/monster.2.ogg
+p/16-monster-growls/z/monster.7.ogg
+p/16-monster-growls/z/monster.5.ogg
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-11.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-9.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-18.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-12.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/Monster-2.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-13.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-16.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-17.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/Monster-6.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-15.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-14.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/Monster-8.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/Monster-5.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/Monster-1.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/Monster-3.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/monster-10.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/Monster-4.wav
+p/monster-sound-pack-volume-1/z/Monster-Sounds-Volume-2/Monster-7.wav
+p/silent-beast-growls4/silent_beast_growl_2.mp3
+p/silent-beast-growls4/silent_beast_growl_1.mp3
+p/silent-beast-growls4/silent_beast_growl_3.mp3
+p/silent-beast-growls4/silent_beast_growl.mp3
+p/storm-siren/storm_3_siren.ogg
+p/storm-siren/storm_3_siren_1.mp3
+p/earthquake-and-open-sesame/shake.flac
+p/ice-breakingshattering/z/IceShatters/LedasLuzta.ogg
+p/ice-breakingshattering/z/IceShatters/LedasLuzta2.ogg
+p/ice-breakingshattering/z/IceShatters/LedasLuzta33.ogg
+p/ice-breakingshattering/z/IceShatters/LedasLuzta5.ogg
+p/ice-breakingshattering/z/IceShatters/LedasLuzta4.ogg
+p/a-kinda-cool-sound-effect/sound_21_0.ogg
+p/dragon-flap-0/dragonflap.mp3
+p/dragon-flap-0/dragonflap.wav
+w/439280_schots_angry-tiger.wav
+w/Rallying.ogg
+w/Alligatorbellowedit.ogg
+w/Wolf_howls.ogg
+w/Alligatorhiss.ogg
+w/27alligator2bellow.ogg

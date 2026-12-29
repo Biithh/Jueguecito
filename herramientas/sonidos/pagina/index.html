@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sonidos de Asedio</title>
+<meta name="claude:search" content="Página para escuchar y elegir los sonidos del juego Asedio. Cada efecto (puñetazo, explosión, moneda, rugido…) tiene el sonido actual al lado de varios candidatos libres; se tocan para oírlos, se marcan los que gustan y se prueban en un combate de ejemplo. Banda amarilla y ondas de sonido negras.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16140e);--ink:light-dark(#16140e,#f6f1df);--sua:light-dark(#5d5746,#b9b096);--pan:light-dark(#f4efdf,#242016);--lin:light-dark(#ddd4b8,#3d3726);--am:#ffc400;--si:light-dark(#d4380d,#ff6b35)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1240px;margin:auto;padding-inline:16px}
+header{background:var(--am);color:#16140e;padding:28px 0 24px}
+h1{font-size:clamp(34px,7vw,52px);line-height:1.02;font-weight:800;font-stretch:115%;margin:0 0 10px}
+header p{margin:0 0 18px;max-width:62ch}
+button{font:inherit;color:inherit;cursor:pointer;border:0;min-height:44px;border-radius:8px;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--si);outline-offset:2px}
+.demo{background:#16140e;color:#fff;border-radius:12px;padding:14px;display:grid;gap:12px}
+.demo svg{width:100%;height:84px;display:block}.demo div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.demo button{background:#fff;color:#16140e;font-weight:700;padding:0 16px}.demo button.m{background:var(--am)}
+.bar{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--lin);padding:8px 0}
+.bar .w{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1 1 320px}nav a{flex:none;color:inherit;text-decoration:none;font-weight:600;padding:10px 12px;border-radius:8px}nav a:hover{background:var(--pan)}
+label{display:flex;gap:8px;align-items:center;min-height:44px;font-size:15px}input{accent-color:var(--si)}input[type=checkbox]{width:20px;height:20px}input[type=range]{width:110px}
+h2{font-size:30px;line-height:1.1;font-weight:800;font-stretch:112%;margin:40px 0 6px}
+.f{border-top:1px solid var(--lin);padding:16px 0 18px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:8px 20px}
+.f h3{margin:0;font-size:19px;line-height:1.25}.f p{margin:2px 0 6px;color:var(--sua);font-size:14.5px;line-height:1.4}
+.f .no{background:none;text-decoration:underline;padding:0;font-size:14.5px;color:var(--sua)}.f .no[aria-pressed=true]{color:var(--si);font-weight:700}
+.o{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px}
+.c{background:var(--pan);border-radius:10px;overflow:hidden;border:2px solid transparent;display:flex;flex-direction:column}
+.c.a{background:none;border:2px dashed var(--lin)}.c.s{border:2px solid var(--si)}
+.c .t{border-radius:0;padding:8px 10px 4px;text-align:left;background:none;width:100%;font-weight:700}
+.c svg{display:block;width:100%;height:38px;margin-top:2px}.c path{fill:currentColor;opacity:.8}.c.on path{fill:var(--si);opacity:1}
+.c .k{border-radius:0;background:none;font-size:14px;width:100%;border-top:1px solid var(--lin);color:var(--sua)}.c.s .k{background:var(--si);color:light-dark(#fff,#16140e);font-weight:700}
+.fin{background:var(--am);color:#16140e;margin-top:48px;padding:30px 0 40px}.fin h2{margin-top:0}.fin textarea{width:100%;min-height:96px;font:inherit;border:2px solid #16140e;border-radius:8px;padding:10px;background:#fff;color:#16140e}.fin button{background:#16140e;color:#fff;font-weight:700;padding:0 18px;margin-top:8px}
+.fin p{max-width:68ch}.fin a{color:inherit}#es{font-size:15px;font-weight:600}
+@media(max-width:700px){.f{grid-template-columns:minmax(0,1fr)}.o{grid-template-columns:repeat(3,minmax(0,1fr))}html{scroll-padding-top:120px}.bar{padding:2px 0}.bar .w{gap:0 14px}nav{flex-basis:100%}.vo{display:none}#es{margin-left:auto}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+</head><body>
+<header><div class="w"><h1>Segunda ronda de sonidos</h1>
+<p>Los que elegiste ya están en el juego. Aquí van candidatos nuevos para los 13 que no te gustaron: cada uno mezcla varios sonidos en capas para que tenga más cuerpo.</p>
+<p>Toca una onda para oírla. Marca «Me gusta» en las que quieras: si marcas varias, el juego las irá alternando. Lo que no toques se queda como está. «En ráfaga» lo repite rápido, que es como se oye en combate.</p>
+<div class="demo"><svg id="dv" aria-hidden="true"></svg><div><button id="d0">▶ Combate con los sonidos de ahora</button><button id="d1" class="m">▶ Combate con los que he marcado</button></div></div></div></header>
+<div class="bar"><div class="w"><nav id="nv" aria-label="Grupos"></nav><label><input type="checkbox" id="raf">En ráfaga</label><label class="vo">Volumen <input type="range" id="vol" min="0" max="1" step=".05" value=".7"></label><span id="es" role="status"></span></div></div>
+<main class="w" id="m"></main>
+<section class="fin"><div class="w"><h2>Cuando acabes</h2><p>Dile a Claude «ya he elegido los sonidos». Lo que marques se guarda solo y Claude lo puede leer. Si arriba pone que no se está guardando, copia la lista y pégasela en el chat.</p>
+<label for="nota" style="font-weight:700">¿Algo más? (qué suena mal, qué te falta…)</label><textarea id="nota"></textarea><button id="cop">Copiar mi lista</button>
+<p style="font-size:14.5px">Los candidatos están hechos con sonidos de dominio público de OpenGameArt y Wikimedia, y con capas calculadas. «Ahora» es el sonido que lleva el juego hoy.</p></div></section>
+<script src="datos.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),L=window.SONIDOS,V={},B={},J={};let ac=null,sal=null,db=null,nota='',vivos=[];
+const LET=['Ahora','A','B','C','D','E','F','G','H','I'],por=Object.fromEntries(L.map(s=>[s.n,s]));
+const estado=t=>$('es').textContent=t,ls={g(){try{return JSON.parse(localStorage.getItem('asedio-sonidos-2')||'{}')}catch(e){return{}}},p(){try{localStorage.setItem('asedio-sonidos-2',JSON.stringify({V,nota}))}catch(e){}}};
+const onda=p=>{const n=p.length;let a='M0 20',b='';for(let i=0;i<n;i++){const x=(i+.5)*100/n,h=Math.max(.6,p[i]/100*18);a+=`L${x.toFixed(1)} ${(20-h).toFixed(1)}`;b=`L${x.toFixed(1)} ${(20+h).toFixed(1)}`+b}return a+'L100 20'+b+'Z'};
+const gr=[...new Set(L.filter(s=>!s.h).map(s=>s.g))],idg=g=>'g'+gr.indexOf(g);
+$('nv').innerHTML=gr.map(g=>`<a href="#${idg(g)}">${g}</a>`).join('');
+$('m').innerHTML=gr.map(g=>`<h2 id="${idg(g)}">${g}</h2>`+L.filter(s=>s.g===g&&!s.h).map(s=>`<section class="f" data-n="${s.n}"><div><h3>${s.t}</h3><p>${s.d||''}</p><button class="no" aria-pressed="false">No me gusta ninguno</button></div><div class="o">${s.c.map((c,i)=>`<div class="c${i?'':' a'}" data-i="${i}"><button class="t" aria-label="Oír ${s.t}, ${LET[i]}">${LET[i]}<svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${onda(c.w)}"/></svg></button><button class="k" aria-pressed="false">Me gusta</button></div>`).join('')}</div></section>`).join('')).join('');
+function audio(){if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();sal=ac.createGain();const c=ac.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=5;sal.connect(c);c.connect(ac.destination)}if(ac.state!=='running')ac.resume();sal.gain.value=$('vol').value**1.5*1.4}
+async function trae(n){const k=por[n].h?'fijos':gr.indexOf(por[n].g);if(!J[k])J[k]=fetch('g/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{delete J[k];throw e});return(await J[k])[n]}
+async function buf(n,i){const k=n+i;if(B[k])return B[k];const s=atob((await trae(n))[i]),u=new Uint8Array(s.length);for(let j=0;j<s.length;j++)u[j]=s.charCodeAt(j);return B[k]=await ac.decodeAudioData(u.buffer)}
+function pon(b,t,v,r){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=r||1;g.gain.value=v;s.connect(g);g.connect(sal);s.start(t);vivos.push(s)}
+const para=()=>{for(const s of vivos)try{s.stop()}catch(e){}vivos=[]};
+async function oye(n,i,el){audio();let b;try{b=await buf(n,i)}catch(e){estado('No se ha podido cargar ese sonido. Prueba otra vez.');return}para();const t=ac.currentTime+.02,N=$('raf').checked?8:1,p=por[n].r||.16;for(let k=0;k<N;k++)pon(b,t+k*p,.8,N>1?.95+Math.random()*.1:1);
+document.querySelectorAll('.c.on').forEach(x=>x.classList.remove('on'));el.classList.add('on');clearTimeout(oye.t);oye.t=setTimeout(()=>el.classList.remove('on'),(b.duration+(N-1)*p)*1000)}
+function pinta(n){const f=document.querySelector(`.f[data-n="${n}"]`),v=V[n]||{v:[]};if(!f)return;f.querySelectorAll('.c').forEach((c,i)=>{const s=v.v.includes(i),k=c.querySelector('.k');c.classList.toggle('s',s);k.setAttribute('aria-pressed',s);k.textContent=s?'✓ Marcado':'Me gusta'});f.querySelector('.no').setAttribute('aria-pressed',!!v.no)}
+const cuenta=()=>{const n=L.filter(s=>!s.h&&V[s.n]&&(V[s.n].no||V[s.n].v.length)).length;estado(`${n} de ${L.filter(s=>!s.h).length} elegidos`+(db?'':db===null&&!cuenta.x?'':' · sin guardar'))};
+const cola={};async function guarda(n){ls.p();cuenta();if(!db)return;if(cola[n]){cola[n]=2;return}cola[n]=1;try{await db.doc(n==='_nota'?'extra/nota2':'votos/'+n).set(n==='_nota'?{texto:nota}:{v:V[n].v,no:!!V[n].no})}catch(e){estado('No se ha podido guardar: usa «Copiar mi lista»')}const otra=cola[n]===2;delete cola[n];if(otra)guarda(n)}
+$('m').addEventListener('click',e=>{const f=e.target.closest('.f'),b=e.target.closest('button');if(!f||!b)return;const n=f.dataset.n,c=e.target.closest('.c'),v=V[n]=V[n]||{v:[]};if(!c){v.no=!v.no;if(v.no)v.v=[]}else{const i=+c.dataset.i;if(b.className==='t'){oye(n,i,c);return}v.v=v.v.includes(i)?v.v.filter(x=>x!==i):[...v.v,i].sort();v.no=false;if(v.v.includes(i))oye(n,i,c)}pinta(n);guarda(n)});
+// combate de ejemplo: [segundo, sonido, volumen]
+const D=[[0,'dash',.6],[.35,'sword',.7],[.47,'hit',.7],[.85,'sword',.7],[.96,'hit',.7],[1.02,'kill',.6],[1.2,'gem',.5],[1.32,'gem',.5],[1.55,'jab',.8],[1.62,'hit',.6],[1.8,'jab',.8],[1.87,'hit',.6],[2.05,'maza',.9],[2.15,'kill',.6],[2.3,'gem',.5],[2.5,'bossShot',.7],[2.95,'hurt',.8],[3.3,'magic',.7],[3.7,'boom',.9],[3.78,'kill',.5],[3.86,'kill',.5],[4.05,'gem',.5],[4.15,'gem',.5],[4.25,'gem',.5],[4.5,'zap',.7],[4.8,'coin',.6],[5.1,'roar',.9],[5.9,'slam',.9],[6.2,'thunder',.8],[6.3,'nuke',1],[7.6,'coin',.6],[7.9,'level',.7]].map(d=>[d[0],por[d[1]+'2']?d[1]+'2':d[1],d[2]]).filter(d=>por[d[1]]),TT=10.2;
+let ini=0,raf0=0;const sv=$('dv');sv.setAttribute('viewBox','0 0 1000 84');sv.setAttribute('preserveAspectRatio','none');
+sv.innerHTML=D.map(([t,n,v])=>{const s=por[n],w=Math.max(8,(s.c[0].s||.4)/TT*1000);return`<svg x="${t/TT*1000}" y="${42-42*v}" width="${w}" height="${84*v}" viewBox="0 0 100 40" preserveAspectRatio="none" style="height:auto"><path fill="#ffc400" opacity=".75" d="${onda(s.c[0].w)}"/></svg>`}).join('')+'<rect id="cur" x="-5" width="3" height="84" fill="#fff"/>';
+async function combate(mio){audio();para();estado('Cargando el combate…');const el=D.map(([t,n,v])=>{const m=mio&&V[n]&&V[n].v.length?V[n].v:[0];return[t,n,v,m[Math.floor(Math.random()*m.length)]]});let bs;try{bs=await Promise.all(el.map(([,n,,i])=>buf(n,i)))}catch(e){estado('No se ha podido cargar. Prueba otra vez.');return}cuenta();para();ini=ac.currentTime+.06;el.forEach(([t,,v],i)=>pon(bs[i],ini+t,v,.96+Math.random()*.08));cancelAnimationFrame(raf0);const mv=()=>{const u=(ac.currentTime-ini)/TT;$('cur').setAttribute('x',u<1?Math.max(0,u*1000):-5);if(u<1)raf0=requestAnimationFrame(mv)};mv()}
+$('d0').onclick=()=>combate(0);$('d1').onclick=()=>combate(1);$('vol').oninput=()=>{if(sal)sal.gain.value=$('vol').value**1.5*1.4};
+$('nota').addEventListener('input',e=>{nota=e.target.value;clearTimeout(cuenta.n);cuenta.n=setTimeout(()=>guarda('_nota'),700)});
+const nom=(n,i)=>i?`${LET[i]} (${por[n].c[i].p})`:'el de ahora';
+$('cop').onclick=async()=>{const t='Sonidos elegidos:\n'+L.filter(s=>!s.h&&V[s.n]&&(V[s.n].no||V[s.n].v.length)).map(s=>`${s.n}: ${V[s.n].no?'ninguno':V[s.n].v.map(i=>nom(s.n,i)).join(' + ')}`).join('\n')+(nota?'\nNota: '+nota:'');try{await navigator.clipboard.writeText(t);$('cop').textContent='Copiada'}catch(e){$('nota').value=t;$('nota').select();$('cop').textContent='Cópiala del cuadro'}setTimeout(()=>$('cop').textContent='Copiar mi lista',2500)};
+const mete=(n,d)=>{if(por[n]&&d&&Array.isArray(d.v)){V[n]={v:d.v.filter(i=>por[n].c[i]),no:!!d.no};pinta(n)}};
+{const g=ls.g();for(const n in g.V||{})mete(n,g.V[n]);nota=g.nota||'';$('nota').value=nota}
+cuenta();
+(async()=>{let d=null;try{d=window.claude&&await window.claude.use('db')}catch(e){}cuenta.x=1;if(!d){cuenta();return}try{const s=await d.collection('votos').get(),ya=new Set();s.docs.forEach(x=>{ya.add(x.id);mete(x.id,x.data())});const q=await d.doc('extra/nota2').get();if(q.exists&&!nota){nota=String(q.data().texto||'');$('nota').value=nota}db=d;for(const n in V)if(!ya.has(n))guarda(n);ls.p()}catch(e){}cuenta()})();
+}
+</script></body></html>
