@@ -1,4 +1,5 @@
 # Lo que se lee al actualizar y en la página de la release. Una línea por novedad; cambiarlo en cada actualización.
+- Sonidos nuevos grabados de verdad en golpes, disparos, láseres, sable, sombras, saltos, burbujas y menús. Los demás vendrán en la próxima tanda.
 - Arreglado: el agua ya no te deja lento para siempre en Namek y otros mapas, la carga de Goku no se queda pillada al pausar, la moto de Tron se apaga al caer y las bolas gigantes de Ryu, Johnny y Gyro estallan al chocar en vez de desaparecer.
 - Ya no te quedas enganchado en esquinas ni acabas dentro de una pared al embestir, teletransportarte o cambiar de mapa, y al volver a la ventana del juego no se queda ninguna tecla pulsada.
 - El jefe sale siempre en un sitio con espacio: si hay muros sueltos en medio, se apartan mientras dura el combate.

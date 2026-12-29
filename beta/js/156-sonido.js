@@ -187,14 +187,28 @@ for (const [m, l] of Object.entries({
   burbuja: 'esponja', hueso: 'huesos', tiroHielo: 'reyhielo escarcha', aafire: 'demonio furia', sombraS: 'infinito', frost: 'glacial madeline', cuerda: 'miku ritmo', ink: 'isaac tinta', sierraT: 'motosierra', swing: 'explorador', wall: 'minero', pluma: 'angel', spit: 'gloton cientifico', zap: 'cazaespectros jay caos mecamaru perplexity' })) for (const id of l.split(' ')) if (!AU_PROPIO[id]) AU_PROPIO[id] = m;
 const AU_BUF = {}, AU_PIDE = new Set(); let auHilo = null, auNom = null, auCapaOn = {}, auLugarK = '', auSuelto = {}, auLat = 0;
 const auNombres = () => auNom || (auNom = auTaller());
+// Sonidos grabados (sonidos-datos.js): van los primeros de su lista (L.fx = cuántos). Se descodifican una vez, al abrir el sonido.
+function auGrabados(a) {
+  if (typeof SONIDOS_FX === 'undefined' || auGrabados.ya) return; auGrabados.ya = true;
+  for (const n in SONIDOS_FX) for (const [g, m] of SONIDOS_FX[n].c) {
+    const t = atob(m), u = new Uint8Array(t.length); for (let i = 0; i < u.length; i++) u[i] = t.charCodeAt(i);
+    const pon = B => {
+      const d = B.getChannelData(0); let i0 = 0, p = 0; for (let i = 0; i < d.length; i++) p = Math.max(p, Math.abs(d[i])); while (i0 < d.length && Math.abs(d[i0]) < p * .012) i0++;   // el mp3 mete un silencio delante
+      i0 = Math.max(0, i0 - 60); const C = a.createBuffer(1, d.length - i0, B.sampleRate), o = C.getChannelData(0); for (let i = 0; i < o.length; i++) o[i] = d[i + i0] * g * (i < 40 ? i / 40 : 1);
+      const L = AU_BUF[n] || (AU_BUF[n] = []); L.unshift(C); L.fx = (L.fx || 0) + 1;
+    };
+    try { a.decodeAudioData(u.buffer, pon, () => { }); } catch (e) { }
+  }
+}
+const auSolo = n => typeof SONIDOS_FX !== 'undefined' && SONIDOS_FX[n] && !SONIDOS_FX[n].mas;   // solo el grabado: el calculado no hace falta
 function auHecho(n, b) { AU_PIDE.delete(n); if (!SFX.ctx) return; const B = SFX.ctx.createBuffer(1, b.length, AU_SR); B.copyToChannel ? B.copyToChannel(b, 0) : B.getChannelData(0).set(b); (AU_BUF[n] || (AU_BUF[n] = [])).push(B); }
 function auPide(n) {   // manda calcular un sonido (tres versiones de los cortos, para que no se repita igual)
-  const T = auNombres(); if (AU_PIDE.has(n) || !(T.R[n] || T.C[n])) return; const L = AU_BUF[n], tope = T.C[n] || T.R[n][0] > 1.2 ? 1 : MOBILE ? 2 : 3; if (L && L.length >= tope) return; AU_PIDE.add(n);
+  const T = auNombres(); if (AU_PIDE.has(n) || !(T.R[n] || T.C[n])) return; const L = AU_BUF[n]; if (auSolo(n) && auGrabados.ya) return; const tope = T.C[n] || T.R[n][0] > 1.2 ? 1 : MOBILE ? 2 : 3; if (L && L.length - (L.fx || 0) >= tope) return; AU_PIDE.add(n);
   if (auHilo === null) { try { const u = URL.createObjectURL(new Blob([`const TAU_AU=Math.PI*2;const auMaterias=${auMaterias};const T=(${auTaller})();onmessage=e=>{const b=T.haz(e.data);postMessage([e.data,b],[b.buffer])}`], { type: 'text/javascript' })); auHilo = new Worker(u); auHilo.onmessage = e => auHecho(e.data[0], e.data[1]); auHilo.onerror = () => { auHilo = false; AU_PIDE.clear(); }; } catch (e) { auHilo = false; } }
   if (auHilo) auHilo.postMessage(n); else setTimeout(() => { if (AU_PIDE.has(n)) auHecho(n, T.haz(n)); }, 60 + AU_PIDE.size * 40);
 }
 function auSalida(a) {   // mesa de mezclas: todo pasa por un compresor suave y por el eco del lugar
-  if (SFX.out) return SFX.out; const c = a.createDynamicsCompressor(); c.threshold.value = -16; c.knee.value = 14; c.ratio.value = 5; c.attack.value = 0.003; c.release.value = 0.16; c.connect(a.destination);
+  if (SFX.out) return SFX.out; auGrabados(a); const c = a.createDynamicsCompressor(); c.threshold.value = -16; c.knee.value = 14; c.ratio.value = 5; c.attack.value = 0.003; c.release.value = 0.16; c.connect(a.destination);
   SFX.out = a.createGain(); SFX.out.connect(c); SFX.pri = a.createGain(); SFX.pri.connect(c); SFX.eco = a.createConvolver(); SFX.ecoG = a.createGain(); SFX.ecoG.gain.value = 0; SFX.out.connect(SFX.ecoG); SFX.ecoG.connect(SFX.eco); SFX.eco.connect(c); SFX.amb = a.createGain(); SFX.amb.gain.value = 0; SFX.amb.connect(c); return SFX.out;
 }
 function auEco(a, seg, brillo) { const n = Math.floor(seg * a.sampleRate), B = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = B.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const u = i / n; y += (Math.random() * 2 - 1 - y) * brillo * (1 - 0.6 * u); d[i] = y * Math.exp(-6 * u) * (i < 300 ? i / 300 : 1); } } return B; }

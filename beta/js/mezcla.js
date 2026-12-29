@@ -26,7 +26,8 @@ const Mezcla = (() => {
     return o;
   }
   function toca(n, L, vol, ritmo, dest, espera, o) {   // una versión distinta de la última; si hay demasiadas voces, se despide la más vieja de menos prioridad
-    const a = SFX.ctx, s = a.createBufferSource(), g = a.createGain(), t = a.currentTime, p = o ? o.p : 0; let i = floor(random() * L.length); if (L.length > 1 && i === ULT['#' + n]) i = (i + 1) % L.length; ULT['#' + n] = i;
+    const a = SFX.ctx, s = a.createBufferSource(), g = a.createGain(), t = a.currentTime, p = o ? o.p : 0; const k = L.fx || 0; let i = k && L.length > k ? floor(random() * (k + 1)) : floor(random() * L.length); if (k && i === k && L.length > k) i += floor(random() * (L.length - k));   // cada grabado sale tanto como el calculado
+     if (L.length > 1 && i === ULT['#' + n]) i = (i + 1) % L.length; ULT['#' + n] = i;
     s.buffer = L[i]; s.playbackRate.value = (ritmo || 1) * (o ? o.r : .96 + random() * .08); g.gain.value = vol * (o ? o.v : 1); let f = s;
     if (o && o.lp) { const q = a.createBiquadFilter(); q.type = 'lowpass'; q.frequency.value = o.lp; q.Q.value = .4; f.connect(q); f = q; } f.connect(g); f = g;
     if (o && o.pan && a.createStereoPanner) { const q = a.createStereoPanner(); q.pan.value = o.pan; f.connect(q); f = q; }

@@ -64,3 +64,9 @@ sonidos/vegeta_u.mp3  ->  vegeta, ulti  ("Final Flash!")
 sonidos/infinito_u.mp3  ->  infinito, ulti  ("Ryōiki tenkai, Muryōkūsho")
 sonidos/boxeador_a.mp3  ->  boxeador, habilidad  ("Kokusen!")
 sonidos/saltarin_a.mp3  ->  saltarin, habilidad (salto)  ("Yahoo!")
+
+Sonidos grabados del combate y los menús (js/sonidos-datos.js), elegidos uno a uno por el usuario el 29-12-2026.
+Todos son de dominio público (CC0) y vienen de opengameart.org:
+  independent.nu «37 hits/punches» (puñetazo, golpe pesado, patada) · rubberduck «100 CC0 SFX #2», «50 CC0 retro/synth SFX», «75 CC0 breaking/falling/hit», «40 CC0 water/splash/slime» (impacto, metralleta, láser, cristal, burbuja)
+  «RPG Sound Pack» (enemigo derrotado, sombras) · Kenney «Sci-Fi Sounds», «Interface Sounds», «UI Audio» y «Digital Audio» (sable, láser, menús, salto) · «Swishes Sound Pack» y «Battle Sound Effects» (aire del arma, lanzar)
+  «The Free Firearm Sound Library» (rifle) · «Cure magic» (hechizo) · «Catching fire» (llamarada)
