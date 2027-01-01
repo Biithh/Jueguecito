@@ -52,8 +52,8 @@ function t3HePosa(I, Q, D, t, dt, o) {   // o: { al aliado, k escala, dor doble 
   const R = I.raiz; R.position.set(0, 0, 0); R.scale.setScalar(1); R.rotation.set(0, I.yaw, 0); t3Mezcla(I, S.L, dt, S.atq > 0.5 ? 42 : S.vel); R.updateMatrixWorld(true);
   if (Math.abs(I.tor) > 0.01) { t3Tuerce(I, 'hips', I.tor * 0.16); t3Tuerce(I, 'spine', I.tor * 0.42); t3Tuerce(I, 'chest', I.tor * 0.42); } if (Math.abs(I.cue) > 0.02) { t3Tuerce(I, 'chest', I.cue * 0.25); t3Tuerce(I, 'head', I.cue * 0.75); } if (dg > 0) { t3Tuerce(I, 'chest', 0.34 * I.daS * dg, -0.3 * dg); t3Tuerce(I, 'head', -0.2 * I.daS * dg, -0.25 * dg); } if (D.antes) D.antes(S); R.updateMatrixWorld(true); t3Cara(I, D.cara ?? 1); if (D.tras) D.tras(S); const ve = 1 / 210; S.vx = d && dt ? dx / dt * ve : 0; S.vz = d && dt ? dy / dt * ve / T3_C : 0; t3Blando(I, S.vx, S.vz, dt, t);
   const al = S.k * I.M.alto; I.z = S.z; I.cabeceo = 0; I.ladeo = 0; const q = S.cab + S.mue * (D.echa ?? 0.1) * (atras ? -0.5 : 1); I.incX = Math.cos(base) * q; I.incZ = Math.sin(base) * q; I.fino = MOBILE || OPT.fx === 'bajo' ? 1 : 1.25; t3Coloca(I, S.lado || al * 1.7 + 40 + S.z * 1.3, al);
-  const U = I.U, lz = o.al ? 1 : 1.07; U.uLuz.value.set(lz, lz, lz, 1); const C = D.canto || [1, 0.85, 0.95, 1]; U.uCanto.value.set(C[0], C[1], C[2], C[3]); U.uFlash.value.set(1, 0.94, 0.9, da >= 0 && da < 0.07 ? (I.daR ? 0.3 : I.id === 'umbrarca' ? 0.9 : 0.66) : 0); if (!I.daR && da >= 0.07 && da < 0.3) { const q = 1 - (da - 0.07) / 0.23; U.uFlash.value.set(1, 0.22, 0.16, 0.32 * q); }; U.uTinte.value.set(1, 1, 1, 0); U.uDis.value = 0; U.uAl.value = S.al * (Q.stealth > 0 ? 0.5 : 1); I.gros = D.gros || 1.7; U.uBorde.value.set(0, 0, 0);
-  if (!o.al && Q === me && SI.k > 0.02 && SI.t === t) { const s = Math.min(1, SI.k * 1.2); U.uBorde.value.set(0.9 * s, 0.82 * s, 0.6 * s); I.gros += 0.9 * s; } if (D.luz) D.luz(S); I.S = S; I.pies = t3PieY(c.r || 14); return S;
+  const U = I.U, lz = o.al ? 1 : 1.07; U.uLuz.value.set(lz, lz, lz, 1); const C = D.canto || [1, 0.85, 0.95, 1]; U.uCanto.value.set(C[0], C[1], C[2], C[3]); U.uFlash.value.set(1, 0.94, 0.9, da >= 0 && da < 0.07 ? (I.daR ? 0.14 : I.id === 'umbrarca' ? 0.9 : 0.66) : 0); if (!I.daR && da >= 0.07 && da < 0.3) { const q = 1 - (da - 0.07) / 0.23; U.uFlash.value.set(1, 0.22, 0.16, 0.32 * q); }; U.uTinte.value.set(1, 1, 1, 0); U.uDis.value = 0; U.uAl.value = S.al * (Q.stealth > 0 ? 0.5 : 1); I.gros = D.gros || 1.7; U.uBorde.value.set(0, 0, 0);
+  if (!o.al && Q === me && SI.k > 0.02 && SI.t === t) { const s = Math.min(1, SI.k * 1.2); U.uBorde.value.set(0.9 * s, 0.82 * s, 0.6 * s); } if (D.luz) D.luz(S); t3Oro(S); I.S = S; I.pies = t3PieY(c.r || 14); return S;
 }
 function t3HePrepara(cx, cy, t, dt, V) {
   const nv = []; const pon = (Q, c, id, o) => {
@@ -155,7 +155,7 @@ T3_HE.medico = { m: 'medico', f: 'cm', k: 50, canto: [1.3, 0.8, 0.8, 1],
     if (Q.reloading && Q.reloadTotal > 0) { S.L.push(['pistolaCarga', -clamp(1 - Q.reloadT / Q.reloadTotal, 0.001, 0.99), 9, '^']); S.apunta = 1; return; }
     if (u < 0.35) { t3Golpe(S, 'pistolaTira', u, 0.03, 0.14, 0.06, 0.35, '^', 9, 1.6); S.rec = fpGolpe(u, 0.02, 0.12); S.cab = -0.07 * S.rec; }
   }, antes(S) { if (S.rec) t3Tuerce(S.I, 'chest', 0, -0.12 * S.rec); },
-  luz(S) { if (S.Q.uber > 0) { const p = 0.5 + 0.2 * Math.sin(S.t * 14); S.I.U.uTinte.value.set(1, 0.3, 0.22, p * 0.6); S.I.U.uCanto.value.set(3, 1.1, 0.7, 1.8); } } };
+};
 // ---- Maestro de las Sombras: no pisa, se desliza; las garras barren bajas y las fisuras se encienden con cada sombra
 T3_HE.umbrarca = { m: 'umbrarca', f: 'cm', k: 53, corre: 'quieto', canto: [0.5, 0.36, 1.25, 1.2], echa: 0.34, gros: 1.9,
   pose(S) {
@@ -167,7 +167,7 @@ T3_HE.umbrarca = { m: 'umbrarca', f: 'cm', k: 53, corre: 'quieto', canto: [0.5, 
   },
   luz(S) {
     const { Q, t, o, I } = S, U = I.U; if (o.esp) { U.uCar.value = 0; U.uTinte.value.set(0.2, 0.11, 0.58, 0.8); U.uCanto.value.set(0.9, 0.6, 2.4, 1.6); U.uAl.value = 0.9; U.uDis.value = Math.max(0, 1 - Q.na) * 0.95 + (1 - Q.fi) * 0.95; U.uT.value = Q.sd || 0; return; }
-    if (o.foto) { U.uCar.value = 6; return; } const lu = umLuces({ pl: Q, t }); U.uCar.value = lu.v.reduce((a, b) => a + b, 0) + (Q.umQ > 0 ? 6 : 0); const f = Math.max(...lu.f, 0), j = t - (Q.umJ || -9); if (f > 0) U.uFlash.value.set(0.75, 0.66, 1, Math.max(U.uFlash.value.w, f * 0.4)); if (j >= 0 && j < 0.24) { U.uDis.value = 0.98 * (1 - acSuave(j, 0.02, 0.24)); U.uT.value = Q.umJ; } if (Q.umQ > 0) { const q = 1 + 0.25 * Math.sin(t * 6); U.uCanto.value.set(2.6 * q, 2.2 * q, 4.2 * q, 2.8); U.uBorde.value.set(0.8, 0.68, 1); I.gros += 0.5; }
+    if (o.foto) { U.uCar.value = 6; return; } const lu = umLuces({ pl: Q, t }); U.uCar.value = lu.v.reduce((a, b) => a + b, 0) + (Q.umQ > 0 ? 6 : 0); const f = Math.max(...lu.f, 0), j = t - (Q.umJ || -9); if (f > 0) U.uFlash.value.set(0.75, 0.66, 1, Math.max(U.uFlash.value.w, f * 0.4)); if (j >= 0 && j < 0.24) { U.uDis.value = 0.98 * (1 - acSuave(j, 0.02, 0.24)); U.uT.value = Q.umJ; } if (Q.umQ > 0) { const q = 1 + 0.25 * Math.sin(t * 6); U.uCanto.value.set(2.6 * q, 2.2 * q, 4.2 * q, 2.8); U.uBorde.value.set(0.8, 0.68, 1); }
   } };
 // ---- Rey de las Bestias: la vara va a la espalda, la saca al golpear y en el tercer golpe crece de verdad hasta donde pega
 T3_HE.reybestias = { m: 'reybestias', f: 'cm', k: 54, canto: [1.35, 0.95, 0.5, 1.1], zan: 1.9, echa: 0.2,
@@ -216,3 +216,7 @@ function t3Encaja(g, c, x, y, lado) {   // retrato de cuerpo entero dentro de un
   const z = lado * 1.04 * (D.an || 1) / (D.k * T3.ret.get(c.id).M.alto); withCtx(g, () => { ctx.save(); try { drawAvatar(c, x, y + lado * 0.44 - t3PieY(c.r) * z, 0.95, { t: 1.3, scale: z, noShadow: true }); } catch (e) { } ctx.restore(); }); return true;
 }
 T3_HE.reybestias.an = 0.84; T3_HE.medico.an = 0.95; T3_HE.umbrarca.an = 0.9;   // altos de adorno: un poco más pequeños en los retratos
+function t3Oro(S) {   // Supercarga del Médico: él y quien lleva el rayo se vuelven de oro pulido (rojo los dos últimos segundos), con un brillo que los recorre
+  const Q = S.Q, M = S.o.foto || S.o.al ? null : Q.uber > 0 ? Q : players.find(m => m.uber > 0 && !m.dead && m.beamIdx >= 0 && m.beamIdx === Q.idx); if (!M) return; const U = S.I.U, f = M.uber < 2 && Math.sin(S.t * 18) > 0, g = Math.pow(0.5 + 0.5 * Math.sin(S.t * 5), 6);
+  if (f) { U.uTinte.value.set(1, 0.2, 0.08, 0.6); U.uCanto.value.set(3, 1, 0.5, 1.4); } else { U.uTinte.value.set(1, 0.6, 0.06, 0.62); U.uCanto.value.set(3, 2, 0.6, 1 + 1.4 * g); U.uBorde.value.set(1, 0.62, 0.12); } U.uFlash.value.set(1, 0.95, 0.75, 0.16 * g);
+}

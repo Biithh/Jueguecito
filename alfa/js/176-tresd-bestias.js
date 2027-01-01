@@ -58,6 +58,6 @@ function t3BePosa(I, Q, D, t, dt, o) {   // lo mismo que t3HePosa para un cuerpo
   const al = k * I.M.alto; I.z = S.z; I.cabeceo = I.ladeo = I.incX = I.incZ = 0; I.fino = MOBILE || OPT.fx === 'bajo' ? 1 : 1.2; t3Coloca(I, k * Math.max(I.M.alto * 1.9, (D.mide || 1.7) * 1.55) + 40 + S.z * 1.3, al);
   const U = I.U, n = S.nace; U.uLuz.value.set(1.05, 1.05, 1.05, 1); U.uCanto.value.set(...D.canto); U.uFlash.value.set(1, 0.94, 0.9, !o.foto && Q.hurtFlash > 0 ? clamp(Q.hurtFlash * 1.6, 0, 0.34) : 0); U.uTinte.value.set(1, 1, 1, 0); U.uDis.value = 0; U.uAl.value = Q.stealth > 0 && !o.foto ? 0.5 : 1; I.gros = D.gros; U.uBorde.value.set(0, 0, 0);
   if (!o.foto) { const m = t - (Q.rbFt || -9); if (m >= 0 && m < 0.3) U.uFlash.value.set(1, 0.95, 0.8, 0.95 * (1 - m / 0.3)); if (D.n === 'quilin') { if (n < 0.6) { U.uFlash.value.set(0.85, 1, 0.96, 1 - acSuave(n, 0.1, 0.34)); } const q = 1 + 0.25 * t3Si(t * 7) + 1.6 * t3On(S.ua, 0, 0.04, 0.1, 0.35); U.uCanto.value.set(0.7 * q, 1.9 * q, 1.6 * q, 1.7); if (Q.rbQ > 0 && Q.rbQ < 1.2) U.uAl.value = 0.72 + 0.28 * t3Si(t * 24); }
-    if (Q === me && SI.k > 0.02 && SI.t === t) { const s = Math.min(1, SI.k * 1.2); U.uBorde.value.set(0.9 * s, 0.82 * s, 0.6 * s); I.gros += 0.9 * s; } }
+    if (Q === me && SI.k > 0.02 && SI.t === t) { const s = Math.min(1, SI.k * 1.2); U.uBorde.value.set(0.9 * s, 0.82 * s, 0.6 * s); } }
   I.S = S; I.pies = t3PieY(Q.c ? Q.c.r || 14 : 14); return S;
 }

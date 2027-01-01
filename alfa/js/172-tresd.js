@@ -24,9 +24,13 @@ void main(){ vC = tinta; vB = position;
   float h = max(w.y - uSuelo.y, 0.0); w.x += h * 0.42; w.z += h * 0.30; w.y = uSuelo.y;
 #endif
 #ifdef BORDE
-  w.xyz += n * (tinta.a > 0.7 && tinta.a < 0.8 ? 0.0 : uGros);   // los rasgos de la cara (acabado .75) van sin tinta alrededor: parecían gafas y bigotes
+  w.xyz += n * (tinta.a > 0.7 && tinta.a < 0.8 ? 0.0 : uGros * HINCHA);   // los rasgos de la cara (acabado .75) van sin tinta alrededor: parecían gafas y bigotes
 #endif
-  vN = n; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
+  vN = n; vP = w.xyz; gl_Position = projectionMatrix * viewMatrix * w;
+#ifdef HALO
+  gl_Position.z = gl_Position.w * 0.9999;   // al fondo del todo: solo asoma por fuera de la silueta
+#endif
+}`;
 const T3_FS = `
 varying vec4 vC; varying vec3 vN; varying vec3 vP; varying vec3 vB; uniform vec3 uMira; uniform vec4 uTinte, uFlash, uCanto, uLuz; uniform float uAl, uDis, uT, uEsc; uniform vec4 uSuelo; uniform vec3 uBorde; uniform float uCar;
 float ru(vec3 p){ return fract(sin(dot(floor(p), vec3(12.99, 78.23, 37.7))) * 43758.5); }
@@ -37,8 +41,11 @@ void main(){
 #endif
   float ds = 0.0; if (uDis > 0.0) { float k = rs(vP * 0.16 + uT) * 0.6 + rs(vP * 0.4 - uT) * 0.4; if (k < uDis) discard; ds = smoothstep(uDis + 0.10, uDis, k); }
   vec3 c = pow(vC.rgb, vec3(2.2)); c = mix(c, pow(uTinte.rgb, vec3(2.2)) * (0.35 + 1.1 * dot(c, vec3(0.3, 0.6, 0.1)) + 0.25), uTinte.a);
+#ifdef HALO
+  float ha = max(uBorde.r, max(uBorde.g, uBorde.b)); gl_FragColor = vec4(pow(uBorde / max(ha, 0.001), vec3(0.4545)), 1.0) * min(1.0, ha) * uAl; return;
+#endif
 #ifdef BORDE
-  vec3 b = mix(c * 0.16 + vec3(0.006, 0.004, 0.014), uBorde, step(0.001, uBorde.r + uBorde.g + uBorde.b)); b = mix(b, uCanto.rgb, ds); gl_FragColor = vec4(pow(b, vec3(0.4545)), 1.0) * uAl; return;
+  vec3 b = c * 0.16 + vec3(0.006, 0.004, 0.014); b = mix(b, uCanto.rgb, ds); gl_FragColor = vec4(pow(b, vec3(0.4545)), 1.0) * uAl; return;
 #endif
   vec3 n = normalize(vN); float lk = dot(n, normalize(vec3(-0.55, 0.78, 0.42))), d = smoothstep(-0.28, 0.72, lk), ar = n.y * 0.5 + 0.5, bri = 1.0 - smoothstep(0.35, 0.95, vC.a), lp = 1.0 - smoothstep(0.22, 0.4, vC.a), on = 1.0;
   if (vC.a < 0.18) { float k = floor((vC.a - 0.02) / 0.025 + 0.5); on = clamp(uCar - k, 0.0, 1.0); }   // luces numeradas (las fisuras del Maestro): se encienden según uCar
@@ -54,7 +61,7 @@ function t3Arranca() {
   T3.esc = new T.Scene(); T3.esc.matrixWorldAutoUpdate = true; T3.cam = new T.OrthographicCamera(0, 1, 0, -1, -4000, 4000); T3.cam.rotation.x = -(Math.PI / 2 - T3_IN); T3.cam.updateMatrixWorld(); T3.U = new T.Vector3(0, T3_S, -T3_C); T3.Qi = new T.Quaternion(); T3.Vi = new T.Vector3();
   const u = () => ({ uGros: { value: 1.5 }, uSuelo: { value: new T.Vector4() }, uMira: { value: new T.Vector3(0, T3_C, T3_S) }, uTinte: { value: new T.Vector4(1, 1, 1, 0) }, uFlash: { value: new T.Vector4(1, 1, 1, 0) }, uCanto: { value: new T.Vector4(0.75, 0.9, 1.2, 0.85) }, uLuz: { value: new T.Vector4(1, 1, 1, 1) }, uAl: { value: 1 }, uDis: { value: 0 }, uT: { value: 0 }, uEsc: { value: 1 }, uBorde: { value: new T.Vector3() }, uCar: { value: 0 } });
   T3.mat = (def, o) => new T.ShaderMaterial(Object.assign({ vertexShader: T3_VS, fragmentShader: T3_FS, uniforms: {}, defines: def, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }, o)); T3.uni = u;
-  T3.mC = T3.mat({}, {}); T3.mB = T3.mat({ BORDE: 1 }, { side: T.BackSide }); T3.mS = T3.mat({ SOMBRA: 1 }, { depthTest: false, depthWrite: false, stencilWrite: true, stencilFunc: 514, stencilRef: 0, stencilZPass: 7682 });
+  T3.mC = T3.mat({}, {}); T3.mB = T3.mat({ BORDE: 1, HINCHA: '1.0' }, { side: T.BackSide }); T3.mH = T3.mat({ BORDE: 1, HALO: 1, HINCHA: '2.1' }, { side: T.BackSide, depthWrite: false }); T3.mS = T3.mat({ SOMBRA: 1 }, { depthTest: false, depthWrite: false, stencilWrite: true, stencilFunc: 514, stencilRef: 0, stencilZPass: 7682 });
   T3.L = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder); T3.ya = true; for (const [n, b] of T3.esp || []) T3_MOD(n, b); T3.esp = null;
 }
 function cvPierde(c) { c.addEventListener('webglcontextlost', e => { e.preventDefault(); T3.on = false; T3.no = true; }); }
@@ -76,7 +83,7 @@ function t3Crea(n, fam) {
   const T = TRES, M = T3.M.get(n); if (!M) return null; const g = T.clone(M.esc), raiz = new T.Group(), U = T3.uni(), I = { n, M, raiz, g, U, mallas: [], ac: new Map(), W: new Map(), huesos: {}, fam, yaw: null, ph: Math.random() * 6, x: 0, y: 0, v: 0, t: -1, esc: 1 }; raiz.add(g);
   const L = []; g.traverse(o => { if (o.isBone || !o.isMesh) I.huesos[o.name] = o; if (o.isMesh) L.push(o); });
   for (const o of L) { const G = o.geometry; if (G.attributes.color && !G.attributes.tinta) G.setAttribute('tinta', G.attributes.color); const pon = (m, ord) => { const mt = m.clone(); mt.uniforms = U; let q; if (ord === 2) { q = o; o.material = mt; } else { q = o.isSkinnedMesh ? new T.SkinnedMesh(G, mt) : new T.Mesh(G, mt); if (o.isSkinnedMesh) q.bind(o.skeleton, o.bindMatrix); q.position.copy(o.position); q.quaternion.copy(o.quaternion); q.scale.copy(o.scale); o.parent.add(q); } q.renderOrder = ord; q.frustumCulled = false; return q; };
-    I.mallas.push([pon(T3.mS, 0), pon(T3.mB, 1), pon(T3.mC, 2)]); }
+    I.mallas.push([pon(T3.mS, 0), pon(T3.mB, 1), pon(T3.mC, 2), pon(T3.mH, 2.5)]); }
   I.mix = new T.AnimationMixer(g); raiz.visible = false; T3.esc.add(raiz); return I;
 }
 function t3Quita(I) { if (!I) return; I.mix.stopAllAction(); T3.esc.remove(I.raiz); for (const m of I.mallas) for (const q of m) q.material.dispose(); }
@@ -95,7 +102,7 @@ const t3Gira = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
 function t3Coloca(I, lado, alto) { I.lado = lado; I.alto = alto; I.esc = alto / I.M.alto; }
 function t3Reparte(L, q) { const A = T3.A; let x = 0, y = T3.banda, h = 0; for (const I of L) { const s = Math.ceil(I.lado * q * (I.fino || 1)); if (x + s > A) { x = 0; y += h; h = 0; } if (y + s > A) return false; I.cx = x; I.cy = y; I.cs = s; x += s; h = Math.max(h, s); } return true; }
 function t3Posa(I, q) {   // sitúa el cuerpo dentro de su celda; los pies quedan a T3_PIE de la altura de la celda
-  const k = q * (I.fino || 1), u = 1 / q, px = (I.cx + I.cs / 2) * u, py = (I.cy + I.cs * (I.pf || T3_PIE)) * u, e = I.esc * (I.cs / I.lado) * u, r = I.raiz; r.position.set(px, 0, 0).addScaledVector(T3.U, -py); I.U.uSuelo.value.set(0, r.position.y, 0, 0); if (I.z) r.position.y += I.z * e / I.esc; r.scale.setScalar(e); if (I.sz) r.scale.z = e * I.sz; I.g.position.y = -I.M.pie; r.rotation.set(0, I.yaw || 0, 0); if (I.ladeo) r.rotation.z = I.ladeo; if (I.cabeceo) r.rotation.x = I.cabeceo; if (I.incX || I.incZ) r.quaternion.premultiply(T3.Qi.setFromAxisAngle(T3.Vi.set(I.incZ, 0, -I.incX).normalize(), Math.hypot(I.incX, I.incZ))); I.U.uGros.value = (I.gros || 1.35) * e / I.esc; r.visible = true;
+  const k = q * (I.fino || 1), u = 1 / q, px = (I.cx + I.cs / 2) * u, py = (I.cy + I.cs * (I.pf || T3_PIE)) * u, e = I.esc * (I.cs / I.lado) * u, r = I.raiz; r.position.set(px, 0, 0).addScaledVector(T3.U, -py); I.U.uSuelo.value.set(0, r.position.y, 0, 0); if (I.z) r.position.y += I.z * e / I.esc; r.scale.setScalar(e); if (I.sz) r.scale.z = e * I.sz; I.g.position.y = -I.M.pie; r.rotation.set(0, I.yaw || 0, 0); if (I.ladeo) r.rotation.z = I.ladeo; if (I.cabeceo) r.rotation.x = I.cabeceo; if (I.incX || I.incZ) r.quaternion.premultiply(T3.Qi.setFromAxisAngle(T3.Vi.set(I.incZ, 0, -I.incX).normalize(), Math.hypot(I.incX, I.incZ))); I.U.uGros.value = (I.gros || 1.35) * e / I.esc; if (!I.fx) { const B = I.U.uBorde.value, v = B.x + B.y + B.z > 0.01; for (const m of I.mallas) if (m[3]) m[3].visible = v; } r.visible = true;
 }
 const T3_PIE = 0.66;
 function t3Camara(x, y, w, h, q) { const c = T3.cam; c.left = x / q; c.right = (x + w) / q; c.top = -y / q; c.bottom = -(y + h) / q; c.updateProjectionMatrix(); T3.R.setViewport(x, T3.H - y - h, w, h); T3.R.setScissor(x, T3.H - y - h, w, h); T3.R.setScissorTest(true); }
