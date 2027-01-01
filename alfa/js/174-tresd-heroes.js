@@ -91,7 +91,7 @@ T3_HE.escopetera = { m: 'escopetera', f: 'cm', k: 50, corre: 'correFusil', quiet
   luz(S) { const d = S.Q.permDragon || (S.Q.ultBuff && S.Q.ultBuff.id === 'dragon'); if (d) S.I.U.uCanto.value.set(2.6, 0.9, 0.2, 1.6); },
 };
 // ---- Mago: empuja el báculo al lanzar, lo clava para la tormenta y lo alza para el meteorito
-T3_HE.mago = { m: 'mago', f: 'cm', k: 50, canto: [0.9, 0.7, 1.6, 1.1],
+T3_HE.mago = { m: 'mago', f: 'cm', k: 53, canto: [0.9, 0.7, 1.6, 1.1],
   pose(S) {
     const { u } = S, gT = S.gs('toca'), gF = S.gs('lanzaf'), gM = S.gesto('mete');
     if (gT >= 0) { t3Golpe(S, 'dosTajo', gT, 0.3, 0.53, 0.18, 0.85, '', 9, 1.1); S.entero = 1; S.cab = -0.14 * Math.sin(Math.PI * clamp(gT / 0.3, 0, 1)) + 0.2 * fpGolpe(gT - 0.28, 0.04, 0.3); return; }
@@ -153,7 +153,7 @@ T3_HE.umbrarca = { m: 'umbrarca', f: 'cm', k: 53, corre: 'quieto', canto: [0.5, 
     if (o.foto) { U.uCar.value = 6; return; } const lu = umLuces({ pl: Q, t }); U.uCar.value = lu.v.reduce((a, b) => a + b, 0) + (Q.umQ > 0 ? 6 : 0); const f = Math.max(...lu.f, 0), j = t - (Q.umJ || -9); if (f > 0) U.uFlash.value.set(0.75, 0.66, 1, Math.max(U.uFlash.value.w, f * 0.4)); if (j >= 0 && j < 0.24) { U.uDis.value = 0.98 * (1 - acSuave(j, 0.02, 0.24)); U.uT.value = Q.umJ; } if (Q.umQ > 0) { const q = 1 + 0.25 * Math.sin(t * 6); U.uCanto.value.set(1.5 * q, 1.05 * q, 3.6 * q, 2.4); }
   } };
 // ---- Rey de las Bestias: la vara va a la espalda, la saca al golpear y en el tercer golpe crece de verdad hasta donde pega
-T3_HE.reybestias = { m: 'reybestias', f: 'cm', k: 51, canto: [1.35, 0.95, 0.5, 1.1], zan: 1.9, echa: 0.2,
+T3_HE.reybestias = { m: 'reybestias', f: 'cm', k: 54, canto: [1.35, 0.95, 0.5, 1.1], zan: 1.9, echa: 0.2,
   id(Q) { const F = rbForma({ pl: Q }); return F ? T3_RBF[F] && t3Hay(T3_HE[T3_RBF[F]].m) ? T3_RBF[F] : null : 'reybestias'; },
   pose(S) {
     const { Q, t, o } = S, u = o.esp ? Q.u : o.foto ? 9 : t - (Q.rbA || -9), k = o.esp ? (u < 0.7 ? 1 + (Q.nk & 1) : 0) : Q.rbAk || 0, gC = S.gs('clava'), gS = S.gs('sopla'); S.e = 0; S.est = 1; S.tip = 0;

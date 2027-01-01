@@ -1,19 +1,20 @@
 from gente import *
 import gente
 empieza(); MOR, MO2, CLA, ORO, BAR, PIEL = '#6a3ce0', '#35188a', '#a07cff', '#ffc83a', '#f4f2ff', '#ffc9a0'; gente.PARP = '#e09a78'
-H = [(0, .02, 1.42), (0, .1, 1.72), (.05, .26, 1.96), (.1, .5, 2.0)]; cadena('gorro', H, 'head'); B = [(0, -.24, 1.0), (0, -.3, .82), (0, -.31, .64), (0, -.27, .46)]; cadena('barba', B, 'head')
+agranda((0, 0, .9), 1.22); H = [(0, .12, 1.42), (0, .26, 1.68), (.05, .46, 1.86), (.1, .7, 1.84)]; cadena('gorro', H, 'head'); B = [(0, -.24, 1.0), (0, -.3, .82), (0, -.31, .64), (0, -.27, .46)]; cadena('barba', B, 'head')
 cabeza(PIEL); ojos('#4a2ad0', '#ffffff', ang=-4, z=1.2, tam=.95, parp=.045); nariz(PIEL, 1.1, .05)
 bb = lambda p, n: mezcla('#b9b4e8', BAR, .5 + n[:, 2] * .5 + .25 * np.sin(p[:, 0] * 70 + p[:, 2] * 9))
 pieza(une(.03, curva(B, [.15, .16, .12, .01], ['barba1', 'barba2', 'barba3'], n=4, k=.02), *[caps((s * .1, -.2, 1.02), (s * .27, -.08, 1.06), .085, .05) for s in (1, -1)]), bb, tris=900, blando=.05)
 dos(lambda s, b: pieza(curva([(s * .02, -.3, 1.055), (s * .12, -.3, 1.04), (s * .22, -.25, 1.0), (s * .28, -.22, 1.06)], [.035, .048, .03, .004], 'head', n=3), BAR, tris=200))
 # sombrero picudo doblado, ala ancha, cinta con luna y estrellas
 som = lambda p, n: mezcla(MO2, MOR, .35 + n[:, 2] * .8)
-pieza(elip((0, .02, 1.36), (.52, .5, .05), rot=(-6, 0, 0)), som, tris=800); pieza(toro((0, .02, 1.355), .495, .022, rot=(-6, 0, 0)), ORO, .6, tris=420)
-pieza(curva(H, [.285, .2, .11, .012], ['gorro1', 'gorro2', 'gorro3'], n=5, k=.02), som, tris=900, blando=.07); pieza(toro((0, .025, 1.42), .268, .034, rot=(-6, 0, 0)), ORO, .6, tris=300); pieza(elip((0, -.27, 1.46), (.055, .03, .06)), '#59e0ff', .25, res=.008, tris=110)
+pieza(elip((0, .1, 1.4), (.47, .43, .045), rot=(-24, 0, 0)), som, tris=800); pieza(toro((0, .1, 1.397), .445, .026, rot=(-24, 0, 0), ap=(1, .92, 1)), ORO, .6, tris=420)
+pieza(curva(H, [.285, .2, .11, .012], ['gorro1', 'gorro2', 'gorro3'], n=5, k=.02), som, tris=900, blando=.07); pieza(toro((0, .1, 1.44), .262, .04, rot=(-24, 0, 0)), ORO, .6, tris=300); pieza(elip((0, -.17, 1.58), (.062, .035, .07)), '#59e0ff', .25, res=.008, tris=110)
 def estrella(c, r, h, n=(0, -1, 0)):
     a = V(*n); u = np.cross(a, V(0, 0, 1)); u /= np.linalg.norm(u); w = np.cross(u, a); pieza(une(.004, *[caps(c, tuple(V(*c) + (u * math.sin(k * TAU5) + w * math.cos(k * TAU5)) * r), r * .34, .004, h) for k in range(5)]), '#ffe680', .25, res=.007, tris=110)
 TAU5 = math.tau / 5
-estrella((-.17, -.16, 1.6), .055, 'gorro1', (-.7, -.9, .3)); estrella((.19, -.06, 1.68), .05, 'gorro1', (.9, -.5, .3)); estrella((.1, .29, 1.74), .05, 'gorro2', (.3, .9, .2))
+estrella((-.17, -.0, 1.68), .055, 'gorro1', (-.7, -.9, .3)); estrella((.19, .1, 1.66), .05, 'gorro1', (.9, -.5, .3)); estrella((.13, .42, 1.72), .05, 'gorro2', (.3, .9, .2))
+agranda()
 # túnica acampanada con mangas anchas
 tun = lambda p, n: np.where((p[:, 2] < .1)[:, None], hx(ORO), np.where(((np.abs(p[:, 0]) < .045) & (p[:, 1] < 0))[:, None], hx(CLA), mezcla(MO2, MOR, .3 + (p[:, 2] - .1) * .9 + n[:, 2] * .3)))
 pieza(une(.05, elip((0, 0, .7), (.2, .16, .17), 'chest'), cil((0, 0, .05), (0, 0, .6), .3, .16, .03, 'hips')), tun, tris=1100, pesos=lambda v: {'chest': np.clip((v[:, 2] - .55) * 6, 0, 1), 'hips': np.clip((v[:, 2] - .05) / .4, .25, 1) * (v[:, 2] < .72), 'lowerleg.l': np.clip(v[:, 0] * 4, 0, .7) * np.clip((.4 - v[:, 2]) * 3, 0, 1), 'lowerleg.r': np.clip(-v[:, 0] * 4, 0, .7) * np.clip((.4 - v[:, 2]) * 3, 0, 1)})

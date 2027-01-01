@@ -87,8 +87,11 @@ def empieza_libre(L):   # esqueleto propio: L = [(nombre, desde, hasta, padre)];
         e = ad.edit_bones.new(n); e.head = Vector(a); e.tail = Vector(b)
         if p: e.parent = ad.edit_bones[p]
     bpy.ops.object.mode_set(mode='OBJECT'); return ARM
+AGR = [None]
+def agranda(c=None, k=1): AGR[0] = (V(*c), k) if c else None   # lo que se haga a partir de aquí sale k veces más grande alrededor de c (cabezas)
+def _ag(p): return p if not AGR[0] else tuple(AGR[0][0] + (V(*p) - AGR[0][0]) * AGR[0][1])
 def hueso(n, a, b, padre, cola=None):   # hueso nuevo (colas, capas, plumas, varas): se mueve desde el juego
-    bpy.context.view_layer.objects.active = ARM; bpy.ops.object.mode_set(mode='EDIT'); E = ARM.data.edit_bones; e = E.new(n); M = ARM.matrix_world.inverted(); e.head = M @ Vector(a); e.tail = M @ Vector(b); e.parent = E[padre]; bpy.ops.object.mode_set(mode='OBJECT')
+    bpy.context.view_layer.objects.active = ARM; bpy.ops.object.mode_set(mode='EDIT'); E = ARM.data.edit_bones; e = E.new(n); M = ARM.matrix_world.inverted(); a, b = _ag(a), _ag(b); e.head = M @ Vector(a); e.tail = M @ Vector(b); e.parent = E[padre]; bpy.ops.object.mode_set(mode='OBJECT')
 def cadena(n, P, padre):   # n1, n2… por los puntos P
     for i in range(len(P) - 1): hueso(f'{n}{i + 1}', P[i], P[i + 1], padre if i == 0 else f'{n}{i}')
     return [f'{n}{i + 1}' for i in range(len(P) - 1)]
@@ -119,6 +122,7 @@ def pieza(g, color, acab=1.0, res=0.012, tris=500, blando=0.03, pesos=None, nom=
     for b, w in W.items():
         vg = o.vertex_groups.new(name=b); w = w / S
         for i in np.nonzero(w > 0.03)[0]: vg.add([int(i)], float(w[i]), 'REPLACE')
+    if AGR[0]: from mathutils import Matrix; c, k = AGR[0]; c = Vector(c.tolist()); o.data.transform(Matrix.Translation(c) @ Matrix.Scale(k, 4) @ Matrix.Translation(-c))
     m = o.modifiers.new('a', 'ARMATURE'); m.object = ARM; o.parent = ARM; o.matrix_parent_inverse = ARM.matrix_world.inverted(); OBJ.append(o); return o
 def tumba(n0, x0=-.62, z0=.73):   # las armas de fuego se modelan de pie (cañón hacia +z) y se tumban: en la mano, apuntar es hacia -x del reposo
     from mathutils import Matrix
