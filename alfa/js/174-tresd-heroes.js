@@ -31,7 +31,7 @@ function t3Mano(I, s, T, w = 1) {   // lleva la mano `s` (l o r) al punto T del 
 }
 function t3Mundo(I, n, eje, a) { const b = I.huesos[n]; if (!b || !a) return; t3Toca(I, b); const W = t3q('mw'), P = t3q('mp'), R = t3q('mr').setFromAxisAngle(eje, a); b.getWorldQuaternion(W); b.parent.getWorldQuaternion(P); b.quaternion.copy(P.invert()).multiply(R).multiply(W); b.updateMatrixWorld(true); }
 function t3Cara(I, k) {   // levanta la cabeza hacia la cámara y la ladea un poco: desde arriba se le tiene que ver la cara
-  const h = I.huesos.head; if (!h || !k) return; const f = t3v('cf').set(0, 0, 1).applyQuaternion(h.getWorldQuaternion(t3q('cq'))), y = Math.atan2(f.x, f.z), c = (1 + Math.cos(y)) / 2; t3Mundo(I, 'head', t3v('ce').set(0, 1, 0), -Math.sin(y) * 0.34 * k); t3Mundo(I, 'head', t3v('ce').set(1, 0, 0), -(0.16 + 0.24 * c) * k);
+  const h = I.huesos.head; if (!h || !k) return; const f = t3v('cf').set(0, 0, 1).applyQuaternion(h.getWorldQuaternion(t3q('cq'))), y = Math.atan2(f.x, f.z), c = (1 + Math.cos(y)) / 2; t3Mundo(I, 'head', t3v('ce').set(0, 1, 0), -Math.sin(y) * 0.34 * k); t3Mundo(I, 'head', t3v('ce').set(1, 0, 0), -(0.16 + 0.24 * c + 1.1 * Math.max(0, -Math.asin(clamp(f.y, -1, 1)))) * k);   // y deshace lo que se haya agachado al correr
 }
 const t3Punto = (I, n, x, y, z, k) => t3v(k || 'pt').set(x, y, z).applyMatrix4(I.huesos[n].matrixWorld);   // punto de un hueso, en el espacio de la raíz
 // golpe grabado: en el instante `imp` tiene que ir por la fracción fi; arranca en f0 y acaba en `dur` segundos
@@ -131,7 +131,7 @@ T3_HE.golem = { m: 'golemHeroe', f: 'cg', k: 33, zan: 1.5, corre: 'anda', canto:
     const p = S.ci * 2 % 1; S.z += S.mue * 7 * Math.sin(Math.PI * clamp(p * 1.25, 0, 1)); S.cab += S.mue * 0.07 * Math.sin(p * TAU);
   },
   antes(S) {   // anda como una mole: balancea la cadera y los hombros a cada paso y lleva los brazos abiertos
-    const I = S.I, y = I.yaw + (I.tor || 0), F = t3v('gf').set(Math.sin(y), 0, Math.cos(y)), b = Math.sin(S.ci * TAU) * S.mue, a = S.atq > 0.3 ? 0 : 0.16 + 0.14 * S.mue; t3Mundo(I, 'hips', F, 0.13 * b); t3Mundo(I, 'chest', F, -0.2 * b); t3Tuerce(I, 'chest', 0.2 * b); t3Mundo(I, 'upperarml', F, a); t3Mundo(I, 'upperarmr', F, -a);
+    const I = S.I, pn = Math.floor(S.ci * 2 + 0.28); if (pn !== I.pn) { if (I.pn !== undefined && S.mue > 0.6 && !S.o.foto && !game.lobby) { const s = pn & 1 ? 1 : -1, a = I.yaw; rfx({ k: 't3pisa', x: S.Q.x + Math.cos(a) * 15 * s, y: S.Q.y - Math.sin(a) * 11 * s + 6, s: pn % 50, life: 0.5 }); if (S.Q === me) game.shake = Math.max(game.shake, 1.6); } I.pn = pn; } const y = I.yaw + (I.tor || 0), F = t3v('gf').set(Math.sin(y), 0, Math.cos(y)), b = Math.sin(S.ci * TAU) * S.mue, a = S.atq > 0.3 ? 0 : 0.16 + 0.14 * S.mue; t3Mundo(I, 'hips', F, 0.13 * b); t3Mundo(I, 'chest', F, -0.2 * b); t3Tuerce(I, 'chest', 0.2 * b); t3Mundo(I, 'upperarml', F, a); t3Mundo(I, 'upperarmr', F, -a);
   },
   fxp(S, e) { } };
 // ---- Rockera: la guitarra cuelga del pecho; una mano en el mástil y la otra rasguea

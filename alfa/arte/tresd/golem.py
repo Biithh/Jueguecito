@@ -1,11 +1,11 @@
 # Gólem: bloques de roca con musgo, runas y corazón turquesa. Esqueleto grande de KayKit.
 from taller import *
-empieza('kaykit-skeletons/skeleton-golem.glb'); R1, R2, R3, TUR, MUS = '#7486b4', '#39426e', '#c6d6f6', '#35ffe0', '#5f9a3a'
+empieza('kaykit-skeletons/skeleton-golem.glb'); R1, R2, R3, TUR, MUS = '#5c6fa8', '#2a3262', '#a4b8e6', '#35ffe0', '#5f9a3a'
 import random; random.seed(4)
 def roca(p, n): b = .5 + .5 * ruido(p * 5.0, 2); return mezcla(mezcla(R2, R1, .55 + n[:, 2] * .55 + .2 * b), R3, np.clip(n[:, 2] - .55, 0, 1) * 1.5)
-def musgo(p, n): k = (n[:, 2] > .45) & (ruido(p * 4.0, 5) > -.15); return np.where(k[:, None], mezcla('#2f7d2a', '#7cc63a', .4 + n[:, 2] * .5 + .25 * ruido(p * 30)), roca(p, n))
+def musgo(p, n): k = (n[:, 2] > .45) & (ruido(p * 4.0, 5) > -.15); return np.where(k[:, None], mezcla('#1c6a44', '#4fae4a', .4 + n[:, 2] * .5 + .25 * ruido(p * 30)), roca(p, n))
 def tono(a, b, c): return lambda p, n: mezcla(mezcla(a, b, .55 + n[:, 2] * .55 + .2 * (.5 + .5 * ruido(p * 5.0, 2))), c, np.clip(n[:, 2] - .55, 0, 1) * 1.5)
-oscura, clara = tono('#20264a', '#4a5684', '#7c8cba'), tono('#66749e', '#a6b6dc', '#f2f8ff')
+oscura, clara = tono('#20264a', '#4a5684', '#7c8cba'), tono('#4c5a90', '#8394c8', '#bccdf2')
 def bloque(c, m, h, rot=(0, 0, 0), cor=7, col=roca, tris=420, red=.05, res=.03):   # roca tallada: caja con esquinas cortadas al azar
     c0, L = V(*c), []; M = rotm(rot)
     for _ in range(cor): d = V(random.choice((-1, 1)) * random.uniform(.5, 1), random.choice((-1, 1)) * random.uniform(.5, 1), random.choice((-1, 1)) * random.uniform(.4, 1)); d /= np.linalg.norm(d); e = (np.abs(d) * V(*m)).sum() * random.uniform(.74, .86); dw = M @ d; L.append(medio(tuple(dw), float(dw @ c0) + e))
