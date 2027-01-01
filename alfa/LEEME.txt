@@ -9,3 +9,8 @@ Comparte el guardado (claves asedio_*) con el juego principal y la beta, porque 
 CREDITOS
 Siluetas de los iconos de tecnicas (img/arte/fx-emblemas.webp): game-icons.net, de Lorc, Delapouite y colaboradores.
 Licencia CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Modificadas: relieve, color y contorno propios.
+Modelos y movimientos 3D: cuerpos de los heroes, las bestias, el altavoz y los objetos, hechos para este juego (arte/tresd).
+Esqueletos, movimientos y varios enemigos parten de KayKit (Kay Lousberg) y Quaternius, licencia CC0; recoloreados y adaptados.
+Sonidos grabados (js/180-muestras.js): mezclas propias con grabaciones CC0 de Kenney, autores de OpenGameArt y de Freesound (coleccion
+game-sound-effects) y de la coleccion fastmotion sfx. Sin voces ni palabras.
+Motor 3D: three.js (c) three.js authors, licencia MIT (js/lib/tres.js).
