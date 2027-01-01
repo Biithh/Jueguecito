@@ -29,7 +29,7 @@ function caeMiembros(c, m, r) {   // tendido: los brazos abiertos con la palma h
   for (const [s, a, L] of [[1, 1.32, 1.72], [-1, -1.72, 1.66]]) { const x1 = m + Math.cos(a) * r * L, y1 = m + Math.sin(a) * r * L; animArm(m, m + s * r * 0.6, x1, y1, w, suit, col); drawPalm(x1 + Math.cos(a) * r * 0.12, y1 + Math.sin(a) * r * 0.12, a + s * 0.3, r * 0.34, col); }
 }
 function caeCuerpo(Q, cx, cy, t) {
-  const h = caeHoja(Q), u = clamp((t - CAE_VUELO) / (CAE_SUELO - CAE_VUELO), 0, 1), e = easeOut(u), a0 = Q._caeA, dx = -Math.cos(a0) * 36 * e, dy = -Math.sin(a0) * 36 * e, sube = Math.sin(Math.PI * u), bote = t > CAE_SUELO ? Math.max(0, Math.sin(Math.min(1, (t - CAE_SUELO) / 0.2) * Math.PI)) * 0.06 : 0, x = Q.x - cx + dx, y = Q.y - cy + dy, z = (1 + 0.3 * sube + bote) * 320 / 2.2, tend = u, r = Q.r || 16;
+  const J = !T3.no && T3.on && t3HeDe(Q), h = J ? {} : caeHoja(Q), u = clamp((t - CAE_VUELO) / (CAE_SUELO - CAE_VUELO), 0, 1), e = easeOut(u), a0 = Q._caeA, dx = -Math.cos(a0) * 36 * e, dy = -Math.sin(a0) * 36 * e, sube = Math.sin(Math.PI * u), bote = t > CAE_SUELO ? Math.max(0, Math.sin(Math.min(1, (t - CAE_SUELO) / 0.2) * Math.PI)) * 0.06 : 0, x = Q.x - cx + dx, y = Q.y - cy + dy, z = (1 + 0.3 * sube + bote) * 320 / 2.2, tend = u, r = Q.r || 16;
   ctx.save(); ctx.globalAlpha = 0.5 - 0.22 * sube; const q = r * (1.5 + 0.5 * sube); ctx.drawImage(cdSoft('4,4,14'), x - q + 3, y - q * 0.8 + 7 + 16 * sube, q * 2, q * 1.7);
   if (t > CAE_SUELO - 0.02) { const p = (t - CAE_SUELO + 0.02) / 0.75; if (p < 1) { for (let i = 0; i < 7; i++) { const b = i / 7 * TAU + srnd(i, 77), d = r * 0.8 + 34 * easeOut(p); ctx.globalAlpha = 1; efBocanada(ctx, x + Math.cos(b) * d, y + Math.sin(b) * d * 0.8, 46, 0.2 + 0.8 * p, '#d9cfc0', 0.34 * (1 - p), i); } ctx.save(); efOnda(ctx, x, y, 74, p, Q.c.color, 0.7, true); ctx.restore(); } }
   if (Q.c.id === 'reybestias' && Q._rbM > 0) { const f = t / 0.55; if (f < 1) { ctx.save(); rbNube(ctx, x, y, f, RB_COL[0]); ctx.restore(); } else Q._rbM = undefined; }   // cae transformado: vuelve a ser él dentro de la nube
@@ -38,13 +38,13 @@ function caeCuerpo(Q, cx, cy, t) {
     ctx.globalAlpha = 0.34 - 0.16 * alto; ctx.translate(X + 2, Y + 4 + 22 * alto); ctx.rotate(ga); ctx.drawImage(cdSoft('4,4,14'), r * 0.75 - sm, -sm * 0.5 + r * 0.3, sm * 2, sm); ctx.restore(); ctx.save(); ctx.globalAlpha = 1; ctx.translate(X, Y); ctx.rotate(ga); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(h.w, -za / 2, -za / 2, za, za); ctx.restore();
   }
   const fun = Q.c.id === 'umbrarca' && !Q.c.skin ? acSuave(t, CAE_SUELO, CAE_SUELO + 1.1) : 0; if (fun > 0) { const q = r * (0.8 + 2.1 * fun); ctx.save(); ctx.globalAlpha = 0.85 * Math.min(1, fun * 4); ctx.translate(x, y); ctx.rotate(a0); ctx.drawImage(umMancha(), -q, -q * 0.86, q * 2, q * 1.72); ctx.restore(); }   // la sombra no se queda como un muñeco: se escurre en el suelo
-  ctx.globalAlpha = 1 - 0.72 * fun; ctx.translate(x, y); ctx.rotate(a0 + e * (TAU + 0.55)); if (fun) ctx.scale(1 + 0.22 * fun, 1 - 0.3 * fun); ctx.scale(1, 1 - 0.1 * tend); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(h.c, -z / 2, -z / 2, z, z);
-  const luz = t < CAE_VUELO ? 1 : Math.max(0, 1 - (t - CAE_VUELO) / 0.14); if (luz > 0) { ctx.globalAlpha = luz * 0.9; ctx.drawImage(h.b, -z / 2, -z / 2, z, z); }
+  if (J) { const q = J.alto * 0.46 * acSuave(u, 0.45, 1); ctx.globalAlpha = 1; t3Copia(ctx, J, x + Math.cos(a0) * q, y + Math.sin(a0) * q * 0.72 + J.pies * (1 - 0.6 * u)); } else { ctx.globalAlpha = 1 - 0.72 * fun; ctx.translate(x, y); ctx.rotate(a0 + e * (TAU + 0.55)); if (fun) ctx.scale(1 + 0.22 * fun, 1 - 0.3 * fun); ctx.scale(1, 1 - 0.1 * tend); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(h.c, -z / 2, -z / 2, z, z);
+  const luz = t < CAE_VUELO ? 1 : Math.max(0, 1 - (t - CAE_VUELO) / 0.14); if (luz > 0) { ctx.globalAlpha = luz * 0.9; ctx.drawImage(h.b, -z / 2, -z / 2, z, z); } }
   ctx.restore();
   if (t > CAE_SUELO + 0.1) {   // se le escapa la energía de su color y le dan vueltas las estrellas
     const k = clamp((t - CAE_SUELO - 0.1) / 0.5, 0, 1), s = cdSoft(efRGB(Q.c.color)), w = cdSoft('255,250,235'); ctx.save(); ctx.globalCompositeOperation = 'lighter';
     for (let i = 0; i < (OPT.fx === 'bajo' ? 5 : 11); i++) { const v = (t * (0.28 + 0.16 * srnd(i, 31)) + srnd(i, 32)) % 1, X = x + (srnd(i, 33) - 0.5) * r * 2.2 + Math.sin(t * 1.7 + i * 2) * 5, Y = y - v * 64, m = (2.2 + 2.6 * srnd(i, 34)) * (1 - v * 0.6); ctx.globalAlpha = k * Math.sin(Math.PI * v) * 0.85; ctx.drawImage(s, X - m * 2, Y - m * 2, m * 4, m * 4); ctx.drawImage(w, X - m * 0.7, Y - m * 0.7, m * 1.4, m * 1.4); }
-    ctx.restore(); ctx.save(); ctx.globalAlpha = k; if (Q.c.id !== 'umbrarca') efAturde(ctx, x, y - r * 1.15); ctx.restore();
+    ctx.restore(); ctx.save(); ctx.globalAlpha = k; if (Q.c.id !== 'umbrarca') { const q = J ? J.alto * 0.34 : 0; efAturde(ctx, x - Math.cos(a0) * q, y - r * 1.15 - Math.sin(a0) * q * 0.72); } ctx.restore();
   }
 }
 function caeVuelta(Q, cx, cy) {   // al volver, la energía de su color se le junta de golpe y estalla en haces

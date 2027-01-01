@@ -6,14 +6,14 @@ def cabeza(piel, r=(.295, .28, .285), c=(0, .01, 1.165), ment=.09):
     dos(lambda s, b: pieza(elip((s * .295, .02, 1.15), (.045, .06, .075)), piel, tris=120))
 def ojos(iris='#3a2414', ceja='#5a2c10', y=-.262, z=1.19, x=.108, ang=10, tam=1.0, parp=None):
     def f(s, b):
-        pieza(elip((s * x, y, z), (.066 * tam, .034, .085 * tam), rot=(0, 0, s * 15)), '#ffffff', .6, res=.008, tris=170); pieza(elip((s * (x - .01), y - .026, z - .004), (.042 * tam, .016, .06 * tam), rot=(0, 0, s * 15)), degr('#0c0610', iris, z + .03, z - .05), .6, res=.006, tris=110)
-        pieza(elip((s * x + .012, y - .041, z + .03), .015 * tam), '#ffffff', .2, res=.004, tris=40)
-        if parp: pieza(corta(elip((s * x, y + .004, z), (.074 * tam, .04, .093 * tam), rot=(0, 0, s * 15)), medio((0, 0, -1), -(z + parp))), ceja if isinstance(parp, bool) else PARP, res=.007, tris=110)
+        pieza(elip((s * x, y, z), (.066 * tam, .034, .085 * tam), rot=(0, 0, s * 15)), '#ffffff', .75, res=.008, tris=170); pieza(elip((s * (x - .01), y - .026, z - .004), (.042 * tam, .016, .06 * tam), rot=(0, 0, s * 15)), degr('#0c0610', iris, z + .03, z - .05), .75, res=.006, tris=110)
+        pieza(elip((s * x + .012, y - .041, z + .03), .015 * tam), '#ffffff', .75, res=.004, tris=40)
+        if parp: pieza(corta(elip((s * x, y + .004, z), (.074 * tam, .04, .093 * tam), rot=(0, 0, s * 15)), medio((0, 0, -1), -(z + parp))), ceja if isinstance(parp, bool) else PARP, .75, res=.007, tris=110)
         if ceja: pieza(caps((s * (x - .062), y - .022, z + .1 - ang * .0022), (s * (x + .07), y + .022, z + .1 + ang * .0022), .024, .014), ceja, tris=90)
     dos(f)
 PARP = '#d08a6a'
-def nariz(piel, z=1.1, r=.034): pieza(elip((0, -.298, z), (r, r * .9, r * .8)), mezcla(hx(piel)[None], '#ff7a5c', np.array([.35])).__getitem__(0).tolist() and (lambda p, n, c=mezcla(hx(piel)[None], '#ff7a5c', np.array([.35]))[0]: np.tile(c, (len(p), 1))), res=.007, tris=90)
-def boca(P, col='#7a2420', g=.011): pieza(curva(P, [g * .5] + [g] * (len(P) - 2) + [g * .5], 'head', n=3), col, res=.006, tris=130)
+def nariz(piel, z=1.1, r=.034): pieza(elip((0, -.298, z), (r, r * .9, r * .8)), mezcla(hx(piel)[None], '#ff7a5c', np.array([.35])).__getitem__(0).tolist() and (lambda p, n, c=mezcla(hx(piel)[None], '#ff7a5c', np.array([.35]))[0]: np.tile(c, (len(p), 1))), .75, res=.007, tris=90)
+def boca(P, col='#7a2420', g=.011): pieza(curva(P, [g * .5] + [g] * (len(P) - 2) + [g * .5], 'head', n=3), col, .75, res=.006, tris=130)
 def sonrisa(z=1.03, a=.08, k=.03, lado=0, col='#7a2420'): boca([(-a, -.262, z + k - lado), (-a * .4, -.283, z + .004), (a * .4, -.283, z + .004), (a, -.262, z + k + lado)], col)
 def piernas(pant, pa2, bota, bo2, an=.1, x=.115, suela='#1c1420'):
     def f(s, b):

@@ -59,7 +59,7 @@ function balaDesde(b) {   // cuánto se aparta el dibujo de la bala de la bala d
   const k = b._fpd ? Math.max(0, 1 - (game.t - b._fpt) / b._fpd) : 0; b._fox = b._fpx * k; b._foy = b._fpy * k; return k ? [b._fpx * k, b._fpy * k, b.style === 'tracer' || b.style === 'rock' ? 1 : 0.3 + 0.7 * (1 - k)] : null;   // y nace pequeña
 }
 // lo que se dibuja en el mundo por encima del personaje: fogonazo en la boca, humo y casquillos
-function fpAire(cx, cy) { for (const Q of players) { const D = Q.c && !Q.c.skin && FP[Q.c.id]; if (!D || !D.aire || Q.dead || Q.fusKind || !cdSee(Q.x, Q.y, 120) || !Q._fp) continue; ctx.save(); D.aire(Q, Q._fp, cx, cy); ctx.restore(); } }
+function fpAire(cx, cy) { for (const Q of players) { const D = Q.c && !Q.c.skin && FP[Q.c.id]; if (!D || !D.aire || t3Mio(Q) || Q.dead || Q.fusKind || !cdSee(Q.x, Q.y, 120) || !Q._fp) continue; ctx.save(); D.aire(Q, Q._fp, cx, cy); ctx.restore(); } }
 
 // ================================================================ Escopetera
 const ES = 'fx-p-escopetera', ES_Z = 0.68;   // tamaño del arma: de la culata (-1,9) a la boca (1,88) de su celda

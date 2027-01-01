@@ -46,7 +46,7 @@ function gpCunaSpr() {
     luna(120, 88, 0, 1.12, '#5a1c06'); luna(115, 91, 0, 1.06, '#f2620f'); luna(113, 98, 0, 0.94, '#ffb13a'); luna(111, 104, 0, 0.72, '#fff6d8'); });
 }
 function gpEmbiste(Q, x, y) {
-  const d = Q.dash, v = Math.hypot(d.vx, d.vy) || 1; if (v < 2) return; const g = ctx, q = Math.atan2(d.vy, d.vx), t = game.t, low = gpBaja(); if (Q._gpD !== d) { Q._gpD = d; Q._gpDt = t; } const na = gpSal((t - Q._gpDt) / 0.09), R = (Q.r + 27) * (0.6 + 0.4 * na), z = R / 115 * 256;
+  if (t3Mio(Q)) return; const d = Q.dash, v = Math.hypot(d.vx, d.vy) || 1; if (v < 2) return; const g = ctx, q = Math.atan2(d.vy, d.vx), t = game.t, low = gpBaja(); if (Q._gpD !== d) { Q._gpD = d; Q._gpDt = t; } const na = gpSal((t - Q._gpDt) / 0.09), R = (Q.r + 27) * (0.6 + 0.4 * na), z = R / 115 * 256;
   g.save(); g.globalCompositeOperation = 'source-over'; g.translate(x, y); g.rotate(q); gpLuz(g, '255,120,30', R * 0.7, 0, R * 0.9, 0.55 * na);
   for (let i = 0, n = low ? 4 : 8; i < n; i++) { const s = i & 1 ? 1 : -1, p = (t * 4.2 + i * 0.37) % 1, Y = s * (Q.r * 0.75 + 7 * (i >> 1) + 3 * srnd(i, 831)), X = 22 - 74 * p, L = 26 + 22 * srnd(i, 832); gpAguja(g, X, Y * (1 - 0.12 * p), X - L, Y * (1.05 + 0.1 * p), 3.4, i % 3 ? '#ffe3b4' : '#ff8a2a', '#4a1a08', na * Math.sin(Math.PI * p)); }
   const la = 1 + 0.05 * Math.sin(t * 46); g.globalAlpha = 0.95 * na; g.drawImage(gpCunaSpr(), -z * 0.375 * la, -z / 2, z * la, z); g.restore();

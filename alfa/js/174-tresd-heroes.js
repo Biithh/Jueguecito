@@ -47,29 +47,39 @@ function t3HePosa(I, Q, D, t, dt, o) {   // o: { al aliado, k escala, dor doble 
   const y = t3Yaw(base); I.yaw = I.yaw === null ? y : t3Gira(I.yaw, y, 1 - Math.exp(-dt * (S.gira || 13))); const tq = ocu && !S.entero ? clamp(Math.atan2(Math.sin(t3Yaw(mira) - I.yaw), Math.cos(t3Yaw(mira) - I.yaw)), -1.9, 1.9) : 0; I.tor = (I.tor || 0) + (tq - (I.tor || 0)) * (1 - Math.exp(-dt * 24));
   const ca = clamp(Math.atan2(Math.sin(t3Yaw(mira) - I.yaw), Math.cos(t3Yaw(mira) - I.yaw)), -0.8, 0.8); I.cue = (I.cue || 0) + ((ocu ? 0 : ca) - (I.cue || 0)) * (1 - Math.exp(-dt * 9));
   const W = D.corre || 'corre', fc = atras ? 1 - ci : ci; S.L.unshift([S.quieto || D.quieto || 'quieto', S.re, 1 - S.mue, ''], [W, -Math.max(0.001, fc), S.mue, '']);
-  const h = Q.hurtFlash > 0 && !ocu ? Q.hurtFlash : 0; if (h > 0.05 && t3Clip(I, 'golpe')) S.L.push(['golpe', -clamp(0.35 - h, 0.02, 0.6), 1.4, '^']);
+  if (Q.hurtFlash > (I.hfA || 0) + 0.02) { I.daR = t - (I.daT ?? -9) < 1.3; I.daT = t; I.daS = (I.daS || 1) * -1; } I.hfA = Q.hurtFlash || 0; const da = t - (I.daT ?? -9), dg = da >= 0 && da < 0.34 ? fpGolpe(da, 0.045, 0.28) : 0;   // recibe un golpe: se dobla entero hacia atrás y vuelve
+  if (dg > 0 && t3Clip(I, 'golpe')) S.L.push(['golpe', -clamp(0.06 + da * 1.3, 0.02, 0.6), ocu ? 1.2 : 5, '^']); if (dg > 0) { S.cab -= 0.3 * dg; S.z += 5 * Math.sin(Math.PI * clamp(da / 0.18, 0, 1)); }
   const R = I.raiz; R.position.set(0, 0, 0); R.scale.setScalar(1); R.rotation.set(0, I.yaw, 0); t3Mezcla(I, S.L, dt, S.atq > 0.5 ? 42 : S.vel); R.updateMatrixWorld(true);
-  if (Math.abs(I.tor) > 0.01) { t3Tuerce(I, 'hips', I.tor * 0.16); t3Tuerce(I, 'spine', I.tor * 0.42); t3Tuerce(I, 'chest', I.tor * 0.42); } if (Math.abs(I.cue) > 0.02) { t3Tuerce(I, 'chest', I.cue * 0.25); t3Tuerce(I, 'head', I.cue * 0.75); } if (D.antes) D.antes(S); R.updateMatrixWorld(true); t3Cara(I, D.cara ?? 1); if (D.tras) D.tras(S); const ve = 1 / 210; S.vx = d && dt ? dx / dt * ve : 0; S.vz = d && dt ? dy / dt * ve / T3_C : 0; t3Blando(I, S.vx, S.vz, dt, t);
+  if (Math.abs(I.tor) > 0.01) { t3Tuerce(I, 'hips', I.tor * 0.16); t3Tuerce(I, 'spine', I.tor * 0.42); t3Tuerce(I, 'chest', I.tor * 0.42); } if (Math.abs(I.cue) > 0.02) { t3Tuerce(I, 'chest', I.cue * 0.25); t3Tuerce(I, 'head', I.cue * 0.75); } if (dg > 0) { t3Tuerce(I, 'chest', 0.34 * I.daS * dg, -0.3 * dg); t3Tuerce(I, 'head', -0.2 * I.daS * dg, -0.25 * dg); } if (D.antes) D.antes(S); R.updateMatrixWorld(true); t3Cara(I, D.cara ?? 1); if (D.tras) D.tras(S); const ve = 1 / 210; S.vx = d && dt ? dx / dt * ve : 0; S.vz = d && dt ? dy / dt * ve / T3_C : 0; t3Blando(I, S.vx, S.vz, dt, t);
   const al = S.k * I.M.alto; I.z = S.z; I.cabeceo = 0; I.ladeo = 0; const q = S.cab + S.mue * (D.echa ?? 0.1) * (atras ? -0.5 : 1); I.incX = Math.cos(base) * q; I.incZ = Math.sin(base) * q; I.fino = MOBILE || OPT.fx === 'bajo' ? 1 : 1.25; t3Coloca(I, S.lado || al * 1.7 + 40 + S.z * 1.3, al);
-  const U = I.U, lz = o.al ? 1 : 1.07; U.uLuz.value.set(lz, lz, lz, 1); const C = D.canto || [1, 0.85, 0.95, 1]; U.uCanto.value.set(C[0], C[1], C[2], C[3]); U.uFlash.value.set(1, 0.94, 0.9, Q.hurtFlash > 0 ? clamp(Q.hurtFlash * 1.6, 0, 0.34) : 0); U.uTinte.value.set(1, 1, 1, 0); U.uDis.value = 0; U.uAl.value = S.al * (Q.stealth > 0 ? 0.5 : 1); I.gros = D.gros || 1.7; U.uBorde.value.set(0, 0, 0);
+  const U = I.U, lz = o.al ? 1 : 1.07; U.uLuz.value.set(lz, lz, lz, 1); const C = D.canto || [1, 0.85, 0.95, 1]; U.uCanto.value.set(C[0], C[1], C[2], C[3]); U.uFlash.value.set(1, 0.94, 0.9, da >= 0 && da < 0.07 ? (I.daR ? 0.3 : I.id === 'umbrarca' ? 0.9 : 0.66) : 0); if (!I.daR && da >= 0.07 && da < 0.3) { const q = 1 - (da - 0.07) / 0.23; U.uFlash.value.set(1, 0.22, 0.16, 0.32 * q); }; U.uTinte.value.set(1, 1, 1, 0); U.uDis.value = 0; U.uAl.value = S.al * (Q.stealth > 0 ? 0.5 : 1); I.gros = D.gros || 1.7; U.uBorde.value.set(0, 0, 0);
   if (!o.al && Q === me && SI.k > 0.02 && SI.t === t) { const s = Math.min(1, SI.k * 1.2); U.uBorde.value.set(0.9 * s, 0.82 * s, 0.6 * s); I.gros += 0.9 * s; } if (D.luz) D.luz(S); I.S = S; I.pies = t3PieY(c.r || 14); return S;
 }
 function t3HePrepara(cx, cy, t, dt, V) {
   const nv = []; const pon = (Q, c, id, o) => {
-    let I = Q._t3h; if (I && I.id !== id) { t3HeDeja(I); I = Q._t3h = null; } if (!I) { I = Q._t3h = t3HeToma(id); if (!I) return; } (T3_HE[id].bestia ? t3BePosa : t3HePosa)(I, Q, T3_HE[id], t, dt, o); I.hf = T3.f; I.due = Q; nv.push(Q); V.push(I); };
-  for (const Q of players) { if (Q.dead || !t3HeOk(Q.c) || Q.fusKind || Q.tunnel) continue; const id = T3_HE[Q.c.id].id ? T3_HE[Q.c.id].id(Q) : Q.c.id; if (!id || !t3HeOk({ id })) continue; if (!cdSee(Q.x, Q.y, 160)) continue; if (Q === me) siMide(); pon(Q, Q.c, id, {}); }
+    let I = Q._t3h; if (I && I.id !== id) { t3HeDeja(I); I = Q._t3h = null; } if (!I) { I = Q._t3h = t3HeToma(id); if (!I) return; } (o.cae !== undefined ? t3HeCae : o.obj ? t3ObjPosa : T3_HE[id].bestia ? t3BePosa : t3HePosa)(I, Q, T3_HE[id], t, dt, o); I.hf = T3.f; I.due = Q; nv.push(Q); V.push(I); };
+  for (const Q of players) { if (Q.dead && !Q.fusKind && t3HeOk(Q.c) && Q._caeT0 && cdSee(Q.x, Q.y, 160)) { pon(Q, Q.c, Q.c.id, { cae: caeT(Q) }); continue; } if (Q.dead || !t3HeOk(Q.c) || Q.fusKind || Q.tunnel) continue; const id = T3_HE[Q.c.id].id ? T3_HE[Q.c.id].id(Q) : Q.c.id; if (!id || !t3HeOk({ id })) continue; if (!cdSee(Q.x, Q.y, 160)) continue; if (Q === me) siMide(); pon(Q, Q.c, id, {}); }
   for (const al of allies) { if (al.dead || !al.c || al.nieve || al.hallu || !t3HeOk(al.c) || !cdSee(al.x, al.y, 120)) continue; pon(al, al.c, al.c.id, { al: 1, k: T3_HE[al.c.id].k * (al.golemita ? 0.56 : 0.92) }); }
   for (const z of zones) if ((z.fx === 'umesp' || z.fx === 'rbdob') && t3HeZona) t3HeZona(z, pon, t);
+  if (typeof t3Altavoces === 'function') t3Altavoces(pon, t);
   for (const Q of T3.hv) if (Q._t3h && Q._t3h.hf !== T3.f) { t3HeDeja(Q._t3h); Q._t3h = null; } T3.hv = nv;
 }
-const t3HeDe = Q => Q && Q._t3h && Q._t3h.f === T3.f ? Q._t3h : null;
+const t3HeDe = Q => Q && Q._t3h && (Q._t3h.f === T3.f || T3F.en) ? Q._t3h : null;
 // dónde está en el mundo un punto de un hueso suyo (para fogonazos, rayos y tajos)
 function t3HePunto(Q, n, p) { const I = t3HeDe(Q); if (!I) return null; const h = t3Hueso(I, n, p); return h && { x: Q.x + h.x, y: Q.y + I.pies + h.y, h: h.h }; }
 function t3Avatar(c, x, y, a, o) {   // lo llama drawAvatar antes que nada; true = ya está dibujado
   if (T3.no || !T3.on || !c || c.skin || !T3_HE[c.id]) return false; const Q = o && !o.preview && !o.tend && (o.pl || o.al), I = Q && o.big && !o.sinSombra ? t3HeDe(Q) : null;
-  if (I) { t3Copia(ctx, I, x, y + I.pies); return true; } if (Q && o.pl && T3_HE[c.id].id && !T3_HE[c.id].id(o.pl)) return false; if (!t3HeOk(c)) return false;
+  if (I) { const al = ctx.globalAlpha; if (o.pl) ctx.globalAlpha = 1; t3Copia(ctx, I, x, y + I.pies); ctx.globalAlpha = al; return true; }   // el sigilo ya va en su propio material if (Q && o.pl && T3_HE[c.id].id && !T3_HE[c.id].id(o.pl)) return false; if (!t3HeOk(c)) return false;
   const D = T3_HE[c.id]; let J = T3.ret && T3.ret.get(c.id); if (!J) { J = t3HeToma(c.id); if (!J) return false; (T3.ret = T3.ret || new Map()).set(c.id, J); } const s = (o && o.scale) || 1, t = (o && o.t) || 0; t3HeFoto(J, D, a, t, o || {}); const la = D.k * J.M.alto * s * 1.9;
   t3Suelto(ctx, J, x, y + t3PieY(c.r) * s, la, { ve: D.k * J.M.alto * 1.9, px: clamp(Math.abs(ctx.getTransform().a) || 1, 0.7, 3), sinSombra: !!o.noShadow || !!o.sinSombra }); return true;
+}
+// derrotado: el golpe lo congela, sale despedido de espaldas con la caída grabada, rebota contra el suelo y se queda tendido
+function t3HeCae(I, Q, D, t, dt, o) {
+  const u = Math.max(0, o.cae - CAE_VUELO), v = clamp(u / (CAE_SUELO - CAE_VUELO), 0, 1), b = u - (CAE_SUELO - CAE_VUELO), R = I.raiz, L = []; if (I.yaw === null || I.caY === undefined || o.cae < 0.05) { I.caY = t3Yaw(Q._caeA || 0); } I.nuevo = I.caF !== Q._caeT0; I.caF = Q._caeT0;
+  const S = { I, Q, D, t, dt, L, atq: 1, mue: 0, k: D.k * T3_TALLA, F: { s: -9, n: 0 }, o, u: 9, re: t, al: 1, z: 0, cab: 0, e: 0, est: 1, tip: 0, gesto: () => -1, gs: () => -1, ci: 0, caido: 1 }; L.push(['muere', -clamp(0.06 + 0.9 * (v < 1 ? v * 0.62 : 0.62 + 0.38 * clamp(b / 0.3, 0, 1)), 0.001, 0.985), 1, '']);
+  I.yaw = I.caY; R.position.set(0, 0, 0); R.scale.setScalar(1); R.rotation.set(0, I.caY, 0); t3Mezcla(I, L, dt, 40); R.updateMatrixWorld(true); const te = Math.sin(t * 90) * (o.cae < CAE_VUELO ? 0.12 : 0); if (te) t3Tuerce(I, 'chest', te, -0.3); if (D.tras && I.id === 'reybestias') D.tras(S); R.updateMatrixWorld(true); t3Blando(I, -Math.sin(I.caY) * 0.8 * (1 - v), -Math.cos(I.caY) * 0.8 * (1 - v), dt, t);
+  const al = S.k * I.M.alto, U = I.U; I.z = 46 * Math.sin(Math.PI * v) * (v < 1 ? 1 : 0) + (b > 0 && b < 0.2 ? 11 * Math.sin(Math.PI * b / 0.2) : 0); I.cabeceo = I.ladeo = I.incX = I.incZ = 0; I.fino = MOBILE || OPT.fx === 'bajo' ? 1 : 1.25; t3Coloca(I, al * 2.3 + 60, al); I.pf = undefined;
+  const C = D.canto || [1, 0.85, 0.95, 1], lu = o.cae < CAE_VUELO ? 0.85 : Math.max(0, 0.85 - (o.cae - CAE_VUELO) / 0.16); U.uLuz.value.set(1, 1, 1, 1); U.uCanto.value.set(C[0], C[1], C[2], C[3]); U.uFlash.value.set(1, 0.95, 0.92, lu); U.uTinte.value.set(0.25, 0.2, 0.36, 0.22 * clamp(b / 0.5, 0, 1)); U.uBorde.value.set(0, 0, 0); U.uCar.value = 0; U.uAl.value = 1; U.uDis.value = I.id === 'umbrarca' ? 0.8 * acSuave(b, 0.1, 1.2) : 0; I.gros = D.gros || 1.7; I.S = S; I.pies = t3PieY(Q.c.r || 14);
 }
 function t3HeFoto(J, D, a, t, o) {   // quieto y de frente a `a`: retratos, vitrinas y vestuario
   const L = [], S = { I: J, Q: { c: { id: J.id, r: 14 }, angle: a }, D, t, dt: 0, L, atq: 0, mue: 0, k: D.k, F: { s: -9, n: 0 }, o: { foto: 1 }, an: a, u: 9, re: t, al: 1, z: 0, cab: 0, gesto: () => -1, gs: () => -1, ci: 0 }; J.nuevo = true; D.pose(S); if (o.moving) L.unshift([D.corre || 'corre', (t * 1.2) % 1 * -0.998 - 0.001, 1, '']); else L.unshift([S.quieto || D.quieto || 'quieto', t, 1, '']); if (o.clip) { L.length = 0; L.push(...o.clip); }
@@ -98,7 +108,8 @@ T3_HE.mago = { m: 'mago', f: 'cm', k: 53, canto: [0.9, 0.7, 1.6, 1.1],
     if (gF >= 0) { t3Golpe(S, 'lanza', gF, 0.3, 0.47, 0.12, 0.8, '^', 9, 1.1); S.cab = -0.16 * Math.sin(Math.PI * clamp(gF / 0.28, 0, 1)) + 0.24 * fpGolpe(gF - 0.28, 0.04, 0.3); return; }
     if (gM >= 0) { S.L.push(['alza', -clamp(0.05 + gM * 0.7, 0.001, 0.99), 9, '']); S.atq = 1; S.entero = 1; S.z = 10 * Math.sin(Math.PI * gM); return; }
     if (u < 0.5) { t3Golpe(S, 'conjura', u, 0.04, 0.13, 0.04, 0.5, '^', 9, 1); S.cab = 0.1 * fpGolpe(u, 0.04, 0.2); }
-  } };
+  },
+  tras(S) { const I = S.I, b = I.huesos.handslotr, w = (1 - S.atq) * (1 - 0.55 * S.mue); I.bv = I.bv === undefined || S.o.foto ? w : I.bv + (w - I.bv) * (1 - Math.exp(-S.dt * 14)); if (!b || I.bv < 0.02) return; const W = b.getWorldQuaternion(t3q('bw')), D = t3v('bd').set(0, 1, 0).applyQuaternion(W), U = t3v('bu').set(Math.sin(I.yaw) * 0.16 - Math.cos(I.yaw) * 0.42, 1, Math.cos(I.yaw) * 0.16 + Math.sin(I.yaw) * 0.42).normalize(), R = t3q('br').setFromUnitVectors(D, U).slerp(t3q('bi').identity(), 1 - I.bv), P = b.parent.getWorldQuaternion(t3q('bp')); t3Toca(I, b); b.quaternion.copy(P.invert()).multiply(R).multiply(W); b.updateMatrixWorld(true); } };   // quieto, el báculo va de pie con el cristal arriba
 // ---- Chef: lanza cuchillos con la derecha; la sartén es la izquierda
 T3_HE.chef = { m: 'chef', f: 'cm', k: 50, canto: [1.1, 0.9, 0.8, 1],
   pose(S) {
@@ -106,8 +117,9 @@ T3_HE.chef = { m: 'chef', f: 'cm', k: 50, canto: [1.1, 0.9, 0.8, 1],
     if (gS >= 0) { t3Golpe(S, 'dosBarre', gS, 0.45, 0.36, 0.05, 0.85, '', 9, 1.2); S.entero = 1; S.cab = -0.12 * Math.sin(Math.PI * clamp(gS / 0.42, 0, 1)) + 0.22 * fpGolpe(gS - 0.42, 0.04, 0.3); return; }
     if (gU >= 0) { S.L.push(['celebra', gU, 9, '']); S.atq = 1; S.entero = 1; return; }
     if (gT >= 0) { t3Golpe(S, 'lanza', gT, 0.2, 0.47, 0.2, 0.55, '^', 9, 1.3); S.cab = 0.18 * fpGolpe(gT - 0.16, 0.05, 0.25); return; }
-    if (u < 0.45) { t3Golpe(S, 'lanza', u, 0.045, 0.49, 0.38, 0.45, '^', 9, 1.25); S.cab = 0.1 * fpGolpe(u, 0.05, 0.2); }
-  } };
+    if (u < 0.45) { t3Golpe(S, 'lanza', u, 0.045, 0.49, 0.38, 0.45, '^', 9, 1.25); S.cab = 0.1 * fpGolpe(u, 0.05, 0.2); S.la = 1; }
+  },
+  tras(S) { const I = S.I, b = I.huesos.handslotr; if (b) { const k = S.la ? (S.u < 0.045 ? 1 : acSuave(S.u, 0.17, 0.25)) : 1; b.scale.setScalar(Math.max(0.001, k)); b.updateMatrixWorld(true); } if (S.la) { const y = I.yaw + (I.tor || 0); t3Mano(I, 'l', t3Punto(I, 'hips', 0, 0, 0, 'ch').add(t3v('cd').set(Math.cos(y) * 0.5 - Math.sin(y) * 0.05, -0.06, -Math.sin(y) * 0.5 - Math.cos(y) * 0.05)), 0.85 * (1 - acSuave(S.u, 0.3, 0.45))); } } };   // el cuchillo que vuela es el que tenía en la mano; la sartén baja para no taparle la cara
 // ---- Gólem: enorme y pesado; puñetazo con cada brazo
 T3_HE.golem = { m: 'golemHeroe', f: 'cg', k: 33, zan: 1.5, corre: 'anda', canto: [0.4, 1.3, 1.25, 1], echa: 0.05, gros: 2,
   pose(S) {
@@ -116,17 +128,22 @@ T3_HE.golem = { m: 'golemHeroe', f: 'cg', k: 33, zan: 1.5, corre: 'anda', canto:
     if (gA >= 0) { t3Golpe(S, 'dosGolpe', gA, 0.3, 0.3, 0.1, 0.65, '', 9, 1.4); S.entero = 1; return; }
     if (gE >= 0) { S.L.push(['musculo', -clamp(0.08 + gE * 0.5, 0.001, 0.99), 9, '']); S.atq = 1; S.entero = 1; return; }
     if (u < 0.55) { if (S.F.n & 1) t3Golpe(S, 'puño', u, 0.05, 0.42, 0.3, 0.55, '^', 9, 1.1); else t3Golpe(S, 'tajo', u, 0.05, 0.4, 0.28, 0.55, '^', 9, 1.1); S.cab = 0.14 * fpGolpe(u, 0.05, 0.3); }
-  } };
+    const p = S.ci * 2 % 1; S.z += S.mue * 7 * Math.sin(Math.PI * clamp(p * 1.25, 0, 1)); S.cab += S.mue * 0.07 * Math.sin(p * TAU);
+  },
+  antes(S) {   // anda como una mole: balancea la cadera y los hombros a cada paso y lleva los brazos abiertos
+    const I = S.I, y = I.yaw + (I.tor || 0), F = t3v('gf').set(Math.sin(y), 0, Math.cos(y)), b = Math.sin(S.ci * TAU) * S.mue, a = S.atq > 0.3 ? 0 : 0.16 + 0.14 * S.mue; t3Mundo(I, 'hips', F, 0.13 * b); t3Mundo(I, 'chest', F, -0.2 * b); t3Tuerce(I, 'chest', 0.2 * b); t3Mundo(I, 'upperarml', F, a); t3Mundo(I, 'upperarmr', F, -a);
+  },
+  fxp(S, e) { } };
 // ---- Rockera: la guitarra cuelga del pecho; una mano en el mástil y la otra rasguea
 T3_HE.rockera = { m: 'rockera', f: 'cm', k: 50, canto: [1.6, 0.6, 1.1, 1.1], echa: 0.07,
   pose(S) {
     const { u, t } = S, gP = S.gesto('punteo'), gC = S.gesto('concierto'), gM = S.gs('molino'); S.ra = u < 0.3 ? fpGolpe(u, 0.05, 0.22) : 0; S.bo = S.mue < 0.2 ? 1 : 0.4;
     if (gP >= 0) { S.ra = 0.5 + 0.5 * Math.sin(t * 42); S.cab = -0.26 * Math.sin(Math.PI * gP); S.atq = 1; S.pu = 1; } if (gC >= 0) { S.L.push(['celebra', gC * 0.9, 5, '_']); S.atq = 1; S.entero = 1; S.z = 24 * Math.abs(Math.sin(Math.PI * gC * 1.5)); S.ra = 0.5 + 0.5 * Math.sin(t * 36); } if (gM >= 0) { S.mo = clamp(gM / 0.25, 0, 1); S.atq = 1; S.cab = -0.15 + 0.3 * acSuave(gM, 0.16, 0.26); } if (u < 0.3) { S.atq = 1; S.cab += 0.1 * S.ra; }
   },
-  antes(S) { const b = Math.sin(S.t * 7.2) * S.bo; t3Tuerce(S.I, 'head', 0, 0.06 * b + 0.16 * S.ra); t3Tuerce(S.I, 'chest', 0.05 * Math.sin(S.t * 3.6), S.pu ? -0.2 : 0.02 * b); },
+  antes(S) { const b = Math.sin(S.t * 7.2) * S.bo; t3Tuerce(S.I, 'head', 0, 0.06 * b + 0.16 * S.ra); t3Tuerce(S.I, 'hips', 0.16 * Math.sin(S.t * 3.6) * S.bo + 0.22 * S.ra); t3Tuerce(S.I, 'chest', -0.1 * Math.sin(S.t * 3.6) - 0.2 * S.ra, S.pu ? -0.2 : 0.03 * b); },
   tras(S) {
     const I = S.I; if (!I.huesos.guitarra) return; const r = S.ra, q = Math.sin(S.t * 7.2) * 0.02; t3Mano(I, 'l', t3Punto(I, 'guitarra', 0.03, (S.pu ? 0.5 + 0.1 * Math.sin(S.t * 19) : 0.58) + q, 0.06), 1);
-    const T = t3Punto(I, 'guitarra', 0.02 + 0.13 * (0.5 - r), -0.12 - 0.02 * r, 0.12, 'mr'); if (S.mo !== undefined) { const h = I.huesos.upperarmr.getWorldPosition(t3v('ho')), a = -2.2 + S.mo * Math.PI * 2, f = Math.sin(Math.PI * S.mo), D = t3v('di').set(-0.14, -Math.cos(a) * 0.55, Math.sin(a) * 0.55).applyAxisAngle(t3v('ej').set(0, 1, 0), I.yaw + I.tor).add(h); T.lerp(D, f); } t3Mano(I, 'r', T, 1);
+    const T = t3Punto(I, 'guitarra', 0.02 + 0.24 * (0.5 - r), -0.12 - 0.02 * r, 0.12, 'mr'); if (S.mo !== undefined) { const h = I.huesos.upperarmr.getWorldPosition(t3v('ho')), a = -2.2 + S.mo * Math.PI * 2, f = Math.sin(Math.PI * S.mo), D = t3v('di').set(-0.14, -Math.cos(a) * 0.55, Math.sin(a) * 0.55).applyAxisAngle(t3v('ej').set(0, 1, 0), I.yaw + I.tor).add(h); T.lerp(D, f); } t3Mano(I, 'r', T, 1);
   } };
 // ---- Médico: pistola de jeringas al frente; serrucha, bombea y suelta la supercarga
 T3_HE.medico = { m: 'medico', f: 'cm', k: 50, canto: [1.3, 0.8, 0.8, 1],
@@ -149,8 +166,8 @@ T3_HE.umbrarca = { m: 'umbrarca', f: 'cm', k: 53, corre: 'quieto', canto: [0.5, 
     if (u < 0.42) { if (sg > 0) t3Golpe(S, 'tajoDiag', u, 0.05, 0.44, 0.28, 0.42, '^', 10, 1.3); else t3Golpe(S, 'dosBarre', u, 0.05, 0.36, 0.2, 0.42, '^', 10, 1.3); S.cab = 0.24 * fpGolpe(u, 0.06, 0.28); }
   },
   luz(S) {
-    const { Q, t, o, I } = S, U = I.U; if (o.esp) { U.uCar.value = 0; U.uTinte.value.set(0.42, 0.3, 1, 0.72); U.uCanto.value.set(1.5, 1.1, 3.4, 2); U.uAl.value = 0.9; U.uDis.value = Math.max(0, 1 - Q.na) * 0.95 + (1 - Q.fi) * 0.95; U.uT.value = Q.sd || 0; return; }
-    if (o.foto) { U.uCar.value = 6; return; } const lu = umLuces({ pl: Q, t }); U.uCar.value = lu.v.reduce((a, b) => a + b, 0) + (Q.umQ > 0 ? 6 : 0); const f = Math.max(...lu.f, 0), j = t - (Q.umJ || -9); if (f > 0) U.uFlash.value.set(0.75, 0.66, 1, Math.max(U.uFlash.value.w, f * 0.4)); if (j >= 0 && j < 0.24) { U.uDis.value = 0.98 * (1 - acSuave(j, 0.02, 0.24)); U.uT.value = Q.umJ; } if (Q.umQ > 0) { const q = 1 + 0.25 * Math.sin(t * 6); U.uCanto.value.set(1.5 * q, 1.05 * q, 3.6 * q, 2.4); }
+    const { Q, t, o, I } = S, U = I.U; if (o.esp) { U.uCar.value = 0; U.uTinte.value.set(0.2, 0.11, 0.58, 0.8); U.uCanto.value.set(0.9, 0.6, 2.4, 1.6); U.uAl.value = 0.9; U.uDis.value = Math.max(0, 1 - Q.na) * 0.95 + (1 - Q.fi) * 0.95; U.uT.value = Q.sd || 0; return; }
+    if (o.foto) { U.uCar.value = 6; return; } const lu = umLuces({ pl: Q, t }); U.uCar.value = lu.v.reduce((a, b) => a + b, 0) + (Q.umQ > 0 ? 6 : 0); const f = Math.max(...lu.f, 0), j = t - (Q.umJ || -9); if (f > 0) U.uFlash.value.set(0.75, 0.66, 1, Math.max(U.uFlash.value.w, f * 0.4)); if (j >= 0 && j < 0.24) { U.uDis.value = 0.98 * (1 - acSuave(j, 0.02, 0.24)); U.uT.value = Q.umJ; } if (Q.umQ > 0) { const q = 1 + 0.25 * Math.sin(t * 6); U.uCanto.value.set(2.6 * q, 2.2 * q, 4.2 * q, 2.8); U.uBorde.value.set(0.8, 0.68, 1); I.gros += 0.5; }
   } };
 // ---- Rey de las Bestias: la vara va a la espalda, la saca al golpear y en el tercer golpe crece de verdad hasta donde pega
 T3_HE.reybestias = { m: 'reybestias', f: 'cm', k: 54, canto: [1.35, 0.95, 0.5, 1.1], zan: 1.9, echa: 0.2,
@@ -180,9 +197,9 @@ T3_HE.reybestias = { m: 'reybestias', f: 'cm', k: 54, canto: [1.35, 0.95, 0.5, 1
 const T3_VL = 0.98, T3_RBF = { };
 // ---------------------------------------------------------------- espectros del Maestro y dobles de pelo del Rey: su mismo cuerpo, en sombra o en oro
 function t3HeZona(z, pon, t) {
-  const id = z.fx === 'umesp' ? 'umbrarca' : 'reybestias'; if (!t3HeOk({ id }) || !cdSee(z.x, z.y, 120)) return; const s = acLee(z), Z = z._tz || (z._tz = { c: { id, r: 14 } }); Z.x = s.x; Z.y = s.y; Z.angle = s.a; Z.sd = z.sd || 0; Z.nk = Math.floor((z.hp || 0) / 1000); Z.u = z.t - s.at; Z.na = acSuave(z.t, 0.06, 0.34); Z.fi = acSuave(z.life - z.t, 0, 0.4); pon(Z, Z.c, id, { esp: 1, al: 0, k: id === 'umbrarca' ? 41 : 44 });
+  const id = z.fx === 'umesp' ? 'umbrarca' : 'reybestias'; if (!t3HeOk({ id }) || !cdSee(z.x, z.y, 120)) return; const s = acLee(z), Z = z._tz || (z._tz = { c: { id, r: 14 } }); Z.x = s.x; Z.y = s.y; Z.angle = s.a; Z.sd = z.sd || 0; Z.nk = Math.floor((z.hp || 0) / 1000); Z.u = z.t - s.at; Z.na = acSuave(z.t, 0.06, 0.34); Z.fi = acSuave(z.life - z.t, 0, 0.4); pon(Z, Z.c, id, { esp: 1, al: 0, k: id === 'umbrarca' ? 38 : 44 });
 }
 function t3HeAcomp(z, cx, cy) { const I = z._tz && t3HeDe(z._tz); if (!I) return false; t3Copia(ctx, I, z._tz.x - cx, z._tz.y - cy + 10); return true; }
 // por dónde sale a la vista lo que dispara (lo usa salidaDe, en 169-piezas.js)
-const T3_BOCA = { escopetera: ['arma', [0, 0, 0]], medico: ['arma', [0, 0, 0]], mago: ['handslotr', [0, 0.8, 0]], chef: ['handr', null], golem: ['handr', null], rockera: ['guitarra', [0, 0, 0.1]] };
+const T3_BOCA = { escopetera: ['arma', [0, 0, 0]], medico: ['arma', [0, 0, 0]], mago: ['handslotr', [0, 0.85, 0]], chef: ['handr', null], golem: ['handr', null], rockera: ['guitarra', [0, 0, 0.1]] };
 function t3Salida(Q) { const B = Q && T3_BOCA[Q.c && Q.c.id], p = B && !Q.c.skin && t3HePunto(Q, B[0], B[1]); return p ? { x: p.x, y: p.y, a: Q.angle, h: p.h } : null; }

@@ -408,7 +408,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  const id2=q=>q.c.id==='mago'||q.c.id==='medico';   // su sello se abre donde cae el meteorito (efSelloCae), no a sus pies
  function cast(q,s){
    if(s===2&&q?.c&&!q.dead)ftClaro(q);   // las copas de los árboles se apartan de la definitiva
-   if(!q?.c||q.dead||SOLO.has(q.c.id)||s===3&&q.c.id==='rockera'||(s===0&&PROPIA.has(q.c.id)||s===1&&PROPIA_C.has(q.c.id)||s===2&&id2(q))&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
+   if(!q?.c||q.dead||SOLO.has(q.c.id)||t3Mio(q)||s===3&&q.c.id==='rockera'||(s===0&&PROPIA.has(q.c.id)||s===1&&PROPIA_C.has(q.c.id)||s===2&&id2(q))&&!q.c.skin||!enabled()&&!(baja()&&s===2&&enBaja(q.c.id)))return;
    sync();
    const id=q.c.id,a=q.angle||0,t=game.t,k=id==='explorador'&&s===2&&!q.skin?'':art.get(id)?.[s]||'';
    const p=palette(q,s); if(s===1)q._fcC=game.t;
@@ -427,7 +427,7 @@ nyan U D SP`.trim().split(/\s*\n\s*/).map(row=>{
  const MOJA={tinta:'#28408f',mancha:'#19c3e0'};   // quien pega con líquido no saca chispas: salpica
  const t0=q=>q._fcC!==undefined&&game.t>=q._fcC&&game.t-q._fcC<1.6;   // tajos de la C aún en vuelo: el impacto lleva su color
  function hit(q,e,d,crit){
-   if(!enabled()||!q?.c||!(d>0)||abs(e.x-cam.x-VW/2)>VW/2+60||abs(e.y-cam.y-VH/2)>VH/2+60)return;
+   if(!enabled()||!q?.c||t3Mio(q)||!(d>0)||abs(e.x-cam.x-VW/2)>VW/2+60||abs(e.y-cam.y-VH/2)>VH/2+60)return;
    sync();
    if(last.get(e)>game.t)return;
    last.set(e,game.t+(few?.16:.085));

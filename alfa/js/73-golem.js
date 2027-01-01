@@ -17,6 +17,7 @@ function goPunch(hits) {
 // ---------------------------------------------------------------- Pisotón (habilidad): anillo de pilares de piedra
 function goStomp(Q, R) {
   const c = Math.cos(Q.angle), s = Math.sin(Q.angle), z = Q.c.r * VIS_SCALE, px = Q.x + (c * 0.92 - s * 0.76) * z, py = Q.y + (s * 0.92 + c * 0.76) * z;   // donde se ve caer el pie
+  if (t3Mio(Q)) { rfx({ k: 't3pisa', x: Q.x, y: Q.y, r: R, life: 1.5 }); for (const e of enemies) if (!e.dead && d2(e.x, e.y, Q.x, Q.y) < (R + e.r) ** 2) rfx({ k: 'hkstun', x: e.x, y: e.y, e, life: 1 }); return; }   // 178-tresd-golpes.js
   hkCrater(Q.x, Q.y, R * 0.6, 4); rkGlow(px, py, 70, 0.2, GO_CORE); hkStar(px + c * 10, py + s * 10, 1.5, Q.angle);
   rkRing(Q.x, Q.y, 14, R, 0.25, 6, '255,255,255', 0); rkRing(Q.x, Q.y, 20, R * 1.1, 0.55, 10, GO_CORE, 0); rkRing(Q.x, Q.y, 30, R * 1.3, 0.9, 5, HK_DUST, 0);
   hkDust(px, py, 12, R * 0.4, 200, 1.2); hkRocks(px + c * 14, py + s * 14, 14, 280, undefined, 0, true);
@@ -27,7 +28,7 @@ function goStomp(Q, R) {
 // ---------------------------------------------------------------- Muerte del gólem (ulti)
 function goBurst(Q) {
   const x = Q.x, y = Q.y, R = 260;
-  rfx({ k: 'gocore', x, y, o: Q, life: 1.2 });
+  rfx({ k: 'gocore', x, y, o: Q, life: t3Mio(Q) ? 1.5 : 1.2 }); if (t3Mio(Q)) { game.flash = Math.max(game.flash || 0, 0.2); game.shake = Math.max(game.shake, 16); return; }
   rkGlow(x, y, 200, 0.4, GO_CORE); rkGlow(x, y, 360, 0.7, '20,140,130'); hkStar(x, y, 5, 0); hkCrater(x, y, 170, 6);
   rkRing(x, y, 20, R * 1.1, 0.6, 14, GO_CORE, 0); rkRing(x, y, 40, R * 1.4, 1.1, 6, HK_DUST, 0);
   for (let i = 0; i < (OPT.fx === 'bajo' ? 14 : 30); i++) { const a = Math.random() * TAU, v = rand(250, 620); rfx({ k: 'gochunk', x, y, z: 10, vz: rand(300, 600), g: 900, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.4, life: rand(1.2, 1.8), rot: Math.random() * TAU, vr: rand(-10, 10), s: rand(7, 14), seed: Math.random() * 9 }); }   // la roca del cuerpo sale volando

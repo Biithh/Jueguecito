@@ -16,10 +16,10 @@ pat = [caps((s * .22, -.12, z), (s * x, -.06, z2), r, .01) for s in (1, -1) for 
 pieza(une(.03, *pat), degr('#f2bd74', '#fff0cc', .9, 1.1), tris=560)
 pieza(une(.03, elip((.115, -.2, 1.2), (.145, .1, .15)), elip((-.115, -.2, 1.2), (.145, .1, .15)), elip((0, -.25, 1.035), (.19, .135, .115)), elip((0, -.19, .96), (.12, .08, .07))), degr('#f4b987', CARA, .94, 1.12), tris=760)
 dos(lambda s, b: (pieza(elip((s * .35, .02, 1.2), (.05, .12, .135), rot=(0, s * 12, 0)), PEL, tris=180), pieza(elip((s * .378, -.02, 1.195), (.03, .08, .095), rot=(0, s * 12, s * -14)), '#ff9f78', tris=110)))
-dos(lambda s, b: (pieza(elip((s * .112, -.285, 1.215), (.084, .04, .1), rot=(0, 0, s * 14)), '#ffffff', .6, res=.008, tris=200), pieza(elip((s * .097, -.32, 1.207), (.046, .018, .068), rot=(0, 0, s * 14)), degr('#2a1006', '#b8480c', 1.25, 1.15), .6, res=.006, tris=110), pieza(elip((s * .112, -.337, 1.238), .017), '#ffffff', .2, res=.004, tris=50), pieza(caps((s * .03, -.33, 1.275), (s * .215, -.275, 1.37), .034, .02), '#4a200c', tris=110)))
-pieza(une(.01, elip((0, -.377, 1.085), (.046, .022, .028)), elip((.022, -.38, 1.073), .018), elip((-.022, -.38, 1.073), .018)), '#8a3c24', res=.006, tris=100)
-pieza(curva([(-.13, -.345, 1.03), (-.05, -.382, .985), (.04, -.384, .98), (.145, -.335, 1.045)], [.01, .017, .017, .01], 'head', n=3), '#6a1c14', res=.006, tris=150)
-pieza(caps((.075, -.378, .992), (.085, -.376, .955), .016, .003), '#ffffff', res=.005, tris=60)
+dos(lambda s, b: (pieza(elip((s * .112, -.285, 1.215), (.084, .04, .1), rot=(0, 0, s * 14)), '#ffffff', .75, res=.008, tris=200), pieza(elip((s * .097, -.32, 1.207), (.046, .018, .068), rot=(0, 0, s * 14)), degr('#2a1006', '#b8480c', 1.25, 1.15), .75, res=.006, tris=110), pieza(elip((s * .112, -.337, 1.238), .017), '#ffffff', .75, res=.004, tris=50), pieza(caps((s * .03, -.33, 1.275), (s * .215, -.275, 1.37), .034, .02), '#4a200c', tris=110)))
+pieza(une(.01, elip((0, -.377, 1.085), (.046, .022, .028)), elip((.022, -.38, 1.073), .018), elip((-.022, -.38, 1.073), .018)), '#8a3c24', .75, res=.006, tris=100)
+pieza(curva([(-.13, -.345, 1.03), (-.05, -.382, .985), (.04, -.384, .98), (.145, -.335, 1.045)], [.01, .017, .017, .01], 'head', n=3), '#6a1c14', .75, res=.006, tris=150)
+pieza(caps((.075, -.378, .992), (.085, -.376, .955), .016, .003), '#ffffff', .75, res=.005, tris=60)
 # diadema ancha con llama central y jade
 pieza(toro((0, -.01, 1.345), .285, .042, rot=(-9, 0, 0), ap=(1, .98, 1.25)), degr(OR2, ORO, 1.29, 1.39), .6, res=.009, tris=460)
 pieza(une(.015, caps((0, -.28, 1.38), (0, -.34, 1.6), .066, .008), caps((.04, -.275, 1.38), (.16, -.28, 1.52), .05, .006), caps((-.04, -.275, 1.38), (-.16, -.28, 1.52), .05, .006)), ORO, .6, res=.009, tris=320)
@@ -34,8 +34,7 @@ esc = lambda p, n: np.where(((np.sin(p[:, 2] * 88 + 1.57 * np.sign(np.sin(np.arc
 pieza(une(.06, elip((0, 0, .7), (.215, .165, .17), 'chest'), elip((0, 0, .54), (.165, .135, .14), 'spine')), degr('#6a1020', '#b31c34', .45, .8), res=.011, tris=500)
 pieza(une(.03, elip((.085, -.1, .715), (.115, .085, .105), 'chest'), elip((-.085, -.1, .715), (.115, .085, .105), 'chest'), elip((0, .1, .72), (.16, .085, .11), 'chest')), degr(OR2, ORO, .62, .78), .6, res=.01, tris=560)
 pieza(elip((0, -.185, .705), (.04, .025, .05), 'chest'), JADE, .3, res=.007, tris=90)
-pieza(une(.02, toro((0, 0, .85), .13, .05, 'chest', ap=(1.1, 1, 1)), elip((.0, .16, .85), (.08, .06, .06), 'chest')), degr(RO2, ROJO, .78, .88), tris=300)
-pieza(toro((0, 0, .475), .15, .042, 'hips', ap=(1.08, .95, 1.2)), degr(RO2, ROJO, .42, .5), tris=260)
+pieza(toro((0, 0, .475), .15, .042, 'hips', ap=(1.08, .95, 1.2)), degr('#0f7a72', '#35d6b4', .42, .5), tris=260)
 pieza(une(.012, cil((0, -.17, .475), (0, -.205, .475), .068, red=.012, h='hips')), ORO, .6, res=.008, tris=160); pieza(elip((0, -.205, .475), (.034, .016, .034), 'hips'), JADE, .3, res=.006, tris=70)
 tig = lambda p, n: np.where((np.sin(np.arctan2(p[:, 0], p[:, 1]) * 9 + 2.2 * np.sin(p[:, 2] * 21)) > .62)[:, None], hx('#3a1c10'), mezcla('#fff0c8', '#ff9a2c', (p[:, 2] - .235) / .06))
 pieza(corta(casca(cil((0, 0, .2), (0, 0, .47), .285, .16, .01, 'hips'), .02), caja((0, 0, .36), (.5, .5, .105), .01, 'hips')), tig, res=.011, tris=800, pesos=lambda v: {'hips': np.clip((v[:, 2] - .2) / .2, .25, 1), 'upperleg.l': np.clip(v[:, 0] * 5, 0, 1) * np.clip((.45 - v[:, 2]) * 4, 0, 1), 'upperleg.r': np.clip(-v[:, 0] * 5, 0, 1) * np.clip((.45 - v[:, 2]) * 4, 0, 1)})
@@ -54,10 +53,13 @@ def brazo(s, b):
 dos(brazo)
 def faja(s, b):
     P = [(s * .06, .2, .84), (s * .12, .42, .82), (s * .18, .68, .76), (s * .24, .96, .66)]; g = curva(P, [.03, .06, .07, .05], [f'faja{b}{i}' for i in (1, 2, 3)], n=5); pl = G(lambda p: np.abs(p[:, 2] - np.interp(p[:, 1], [.2, .42, .68, .96], [.84, .82, .76, .66])) - .014, [], g.lo, g.hi)
-    pieza(corta(g, pl), lambda p, n: np.where((p[:, 1] > .87)[:, None], hx(ORO), mezcla(ROJO, '#ff5a4a', (p[:, 1] - .2) / .8)), res=.011, tris=420, blando=.05)
+    pieza(corta(g, pl), lambda p, n: np.where((p[:, 1] > .87)[:, None], hx(ORO), mezcla('#0f7a72', '#3fe0bc', (p[:, 1] - .2) / .8)), res=.011, tris=420, blando=.05)
 dos(faja)
 C = [(0, .16, .42), (0, .36, .36), (0, .56, .44), (0, .7, .62), (0, .72, .84), (0, .62, 1.0)]
 pieza(curva(C, [.05, .05, .052, .056, .066, .03], [f'cola{i}' for i in (1, 2, 3, 4, 5)], n=4), lambda p, n: mezcla(PEL, '#ffe2a8', (p[:, 2] - .82) / .12), tris=560, blando=.05)
+# pañuelo de jade: el color frío que separa el oro del rojo
+nud = lambda p, n: mezcla('#0f7a72', '#35d6b4', .45 + n[:, 2] * .7)
+pieza(une(.03, toro((0, -.0, .815), .175, .062, 'chest', rot=(6, 0, 0), ap=(1.12, .98, .95)), elip((0, -.19, .775), (.1, .05, .09), 'chest')), nud, tris=520); pieza(elip((0, -.235, .79), (.04, .03, .045), 'chest'), ORO, .6, res=.008, tris=90)
 # ---- bastón de los mares: hierro oscuro, remates de oro y jade
 pieza(cil((-.62, -.98, .73), (-.62, .82, .73), .034, h='vara', red=.008), degr('#2a1a2e', '#6a3a4c', .69, .77), .6, res=.011, tris=260)
 for y0, y1 in ((-1.06, -.78), (.62, .9)):

@@ -459,7 +459,7 @@ aiReg('kz', {
     }
   },
   air(o, f, x, y, g) {   // cartucho de dragón: llamarada en abanico, perdigones al rojo que dejan raya y humo que se queda
-    if (o.k !== 'kzdrag') return; const t = o.t, low = OPT.fx === 'bajo', n = low ? 9 : 26, k0 = Math.floor(o.x * 3 + o.y) % 97; g.save();
+    if (o.k !== 'kzdrag' || (o._f3 && o._f3 === T3.f)) return; const t = o.t, low = OPT.fx === 'bajo', n = low ? 9 : 26, k0 = Math.floor(o.x * 3 + o.y) % 97; g.save();
     for (let i = 0; i < n; i++) {
       const r1 = srnd(i + k0, 9301), r2 = srnd(i + k0, 9302), t0 = 0.05 * r1, u = clamp((t - t0) / (0.34 + 0.3 * r2), 0, 1); if (u <= 0 || u >= 1) continue;
       const a = o.a + (srnd(i + k0, 9303) - 0.5) * 0.98, d = (90 + 210 * r1) * (1 - (1 - u) ** 2.6), R = (16 + 34 * r2) * (0.45 + 1.05 * u); efFuego(g, x + Math.cos(a) * d, y + Math.sin(a) * d, R, 0.08 + 0.92 * u, i, Math.min(1, (1 - u) * 1.8));

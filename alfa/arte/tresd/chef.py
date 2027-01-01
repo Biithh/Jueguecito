@@ -9,7 +9,7 @@ pieza(caps((0, -.24, .95), (0, -.25, .86), .05, .01), PELO, tris=100); pieza(eli
 # gorro alto de chef, hinchado y con pliegues
 inf = une(.07, *[elip((.17 * math.cos(a), .06 + .16 * math.sin(a), 1.72), (.15, .15, .15), 'gorro1') for a in np.arange(6) * math.tau / 6], elip((.02, .1, 1.82), (.2, .2, .14), 'gorro2'))
 blk = lambda p, n: mezcla(BL2, BLA, .55 + n[:, 2] * .6)
-pieza(cil((0, .03, 1.34), (0, .05, 1.6), .285, .265, .03, 'head'), lambda p, n: np.where((p[:, 2] < 1.425)[:, None], hx(ROJ), mezcla(BL2, BLA, .55 + .45 * np.sin(np.arctan2(p[:, 0], p[:, 1]) * 16))), tris=600); pieza(inf, blk, tris=900, blando=.06)
+pieza(cil((0, .03, 1.34), (0, .05, 1.6), .285, .265, .03, 'head'), lambda p, n: mezcla(BL2, BLA, .55 + .45 * np.sin(np.arctan2(p[:, 0], p[:, 1]) * 16)), tris=600); pieza(cil((0, .03, 1.325), (0, .034, 1.43), .298, .295, .025, 'head'), ROJ, tris=260); pieza(inf, blk, tris=900, blando=.06)
 # barrigón con chaquetilla cruzada, pañuelo y mandil
 pieza(une(.07, elip((0, 0, .72), (.215, .17, .15), 'chest'), elip((0, -.045, .54), (.25, .235, .2), 'spine'), elip((0, 0, .42), (.2, .17, .1), 'hips')), blk, tris=900)
 dos(lambda s, b: [pieza(elip((s * .075, -.2 - .06 * (1 - abs(z - .58) * 4), z), .021, 'spine' if z < .66 else 'chest'), AMA, .6, res=.007, tris=60) for z in (.7, .62, .54)])

@@ -1665,6 +1665,7 @@ function drawWeapFx(fx, s, x, y, f) {
   return false;
 }
 function drawSlash(s, cx, cy) {
+  if (s._f3 && s._f3 === T3.f && s.style !== 'strum') return;   // en 3D: 178-tresd-golpes.js
   if (s.style === 'uni') { irUniFx(s, cx, cy); return; }   // Unirrayo de Iron Man (83-ironman.js)
   if (s.style === 'raf') { efRafaga(ctx, s.x - cx, s.y - cy, s.ang, s.range, s.t / s.life, s.color); return; }   // rastro de quien aparece de golpe en otro sitio
   Fulgor.slash(s,s.x-cx,s.y-cy,s.t/s.life);
@@ -1871,10 +1872,11 @@ function balaAlto(b) {   // quien vuela dispara desde arriba: la bala nace a la 
 }
 function drawBullet(b, cx, cy) {
   const x = b.x - cx, y = b.y - cy;
-  if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40) return;
+  if (x < -40 || y < -40 || x > VW + 40 || y > VH + 40 || (b._f3 && b._f3 === T3.f)) return;   // en 3D: 178-tresd-golpes.js
   const a = Math.atan2(b.vy, b.vx);
   if (b.style === 'fireball' && (b.o || P).c.id === 'mago') { efUlt = b; gpBolaMago(b, x, y, a); return; }   // 170-golpes.js
   if ((b.style === 'fireball' || b.style === 'fire') && (b.o || P).c.id !== 'respiro' && b.color && EF_ASCUA.has(b.color) && efBrasa(ctx, b, x, y)) { efUlt = b; return; }   // toda bola de fuego vuela con lenguas de llama de verdad
+  if (t3CosaBala(b, x, y, a)) { efUlt = b; return; }   // objetos modelados (178-tresd-golpes.js)
   efCola(ctx, b, x, y, a); Fulgor.shot(b,x,y,a); efUlt = b;
   if (AIB[b.style] && AIB[b.style].draw) { AIB[b.style].draw(b, x, y, a); return; }   // balas de las skins ('sk…', 108-skins.js) y de los personajes de AIX (96-ias.js)
   switch (b.style) {
@@ -2390,6 +2392,7 @@ function render() {
     if (m.coin || m.paintdrop || m.mechcall) {   // marca en el suelo donde caerá algo
       const q = m.r * (0.35 + 0.65 * f); ctx.globalAlpha = 0.45 * f; ctx.drawImage(cdSoft('8,6,14'), x - q, y - q, q * 2, q * 2); efAura(ctx, x, y, m.r * (1.2 - f * 0.4), m.color, 0.35 + 0.55 * f, game.t); ctx.globalAlpha = 1; continue;
     }
+    if (m.meteor && m._f3 && m._f3 === T3.f) continue;
     if (m.meteor) { ctx.save(); efSelloCae(ctx, x, y, m.r, f, m.t); const q = m.r * (0.9 - 0.45 * f); ctx.globalAlpha = 0.34 + 0.4 * f; ctx.drawImage(cdSoft('10,4,2'), x - q, y - q, q * 2, q * 2); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55 * f * f; ctx.drawImage(cdSoft('255,120,30'), x - m.r, y - m.r, m.r * 2, m.r * 2); ctx.restore(); continue; }   // el suelo se calienta y la sombra se cierra
     if (m.mechbomb) {   // zona de la autodestrucción
       const late = Math.pow(0.5 + 0.5 * Math.cos(m.t * (6 + f * 16) * 2), 2);   // el latido se acelera hasta estallar
@@ -2573,7 +2576,7 @@ function render() {
       const tx = Math.max(0, m.life - m.t).toFixed(1); ctx.strokeText(tx, x, y - 36); ctx.fillStyle = '#fca5a5'; ctx.fillText(tx, x, y - 36);
     }
   }
-  for (const m of markers) if (m.meteor) {   // meteorito cayendo
+  for (const m of markers) if (m.meteor && !(m._f3 && m._f3 === T3.f)) {   // meteorito cayendo
     const f = m.t / m.life, x = m.x - cx + (1 - f) * 260, y = m.y - cy - (1 - f) * 520;
     efMeteoro(ctx, x, y, 0.62 + 0.34 * f, game.t * 5, Math.atan2(-520, 260), 1);
   }
@@ -2804,7 +2807,7 @@ glVentisca(ctx, P.x - cx, P.y - cy, 360, game.t, Math.min(1, P.blizzard * 2));
     if (!efTintero(ctx, P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade, b.total - b.t)) drawBeam(P.x - cx + Math.cos(b.ang) * 16, P.y - cy + Math.sin(b.ang) * 16, b.ang, b.len, 42, fade, 'ink');
   }
   if (P === players[0]) drawHealBeams(cx, cy);
-  drawPlayer(cx, cy);
+  ctx.globalAlpha = 1; drawPlayer(cx, cy);   // un efecto de antes que se dejaba la transparencia puesta pintaba al héroe medio borrado
   if (P !== me) drawMateTag(cx, cy);
   if (P.ghost) {   // fantasma de tinta
     const gh = P.ghost, x = gh.x - cx, y = gh.y - cy + Math.sin(game.t * 5) * 4, IM = artGet('fx-tinta');

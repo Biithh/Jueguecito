@@ -303,7 +303,7 @@ function useUlt() {
     });
   } else if (id === 'escopetera') {
     P.ultBuff = { id: 'dragon', t: 6 };
-    P.reloading = false; P.ammo = magSize(); ultSimple(190, '#fb923c', '#ffe9b0');
+    P.reloading = false; P.ammo = magSize(); if (t3Mio(P)) { rfx({ k: 't3dragon', x: P.x, y: P.y, r: 190, life: 1.1 }); game.shake = Math.max(game.shake, 9); } else ultSimple(190, '#fb923c', '#ffe9b0');
   } else if (id === 'mago') {
     markers.push({ x: m.x, y: m.y, t: 0, life: 1.1, r: 260, color: '#f97316', meteor: true });
     sfx('meteor');
@@ -326,7 +326,7 @@ function useUlt() {
     sfx('nuke');
     }
   } else if (id === 'rockera') {
-    P.ultBuff = { id: 'concert', t: 6 };
+    P.ultBuff = { id: 'concert', t: 6 }; if (t3Mio(P)) { rfx({ k: 't3conc', x: P.x, y: P.y, r: 300, life: 1.3 }); game.shake = Math.max(game.shake, 9); }
   } else if (id === 'mono') {
     P.ultBuff = { id: 'spikes', t: 8 + (P.spikeMult - 1) * 5 };
     P.fireCd = 0;
@@ -422,7 +422,7 @@ function useUlt() {
     plQuake(P); game.shake = 18;   // grietas de magma, losas y tumbados (70-paladin.js)
   } else if (id === 'chef') {
     healAround(P.x, P.y, 520, 0, '#fbbf24', 0.5);
-    zones.push({ type: 'banquet', x: P.x, y: P.y, r: 150, t: 0, life: 6, tick: 0 });
+    if (t3Mio(P)) rfx({ k: 't3mesa', x: P.x, y: P.y, r: 150, life: 1.1 }); zones.push({ type: 'banquet', x: P.x, y: P.y, r: 150, t: 0, life: 6, tick: 0 });
     for (let w = 0; w < 2; w++) later(w * 0.4, () => {
       for (let i = 0; i < 24; i++) bulletOut(P.x, P.y, i * TAU / 24 + w * 0.13, 650, P.c.dmg * P.wDmg * 1.5,
         { life: 1.0, hitsLeft: 3, r: 5, color: '#e5e7eb', knock: 8, style: 'knife', burn: P.burnKnives ? 10 : 0 });
@@ -437,9 +437,9 @@ function bolaChoca(b) {   // la bola gigante de una ulti topa con un obstáculo:
   for (const e of enemies.slice()) { if (e.dead || d2(e.x, e.y, x, y) >= (B.r + e.r) ** 2) continue; const d = Math.hypot(e.x - x, e.y - y) || 1, k = Math.max(0, d - e.r * 0.8) / d; if (!losBlocked(x, y, x + (e.x - x) * k, y + (e.y - y) * k)) damageEnemy(e, B.dmg * P.wDmg); }
 }
 function explosionAt(x, y, base, radius, color, quiet) {
-  radius = radius || 95;
+  radius = radius || 95; const en3 = t3Boom(x, y, radius, color);   // 178-tresd-golpes.js
   rings.push({ x, y, r: 0, max: radius, t: 0, life: EF_BOOM, color: color || '#fb923c', pj: P && P.c ? P.c.id : '' });
-  burst(x, y, color || '#fb923c', Math.min(30, 8 + radius / 10), radius * 2.2, 3);
+  if (!en3) burst(x, y, color || '#fb923c', Math.min(30, 8 + radius / 10), radius * 2.2, 3);
   for (const e of enemies) {
     if (!e.dead && d2(e.x, e.y, x, y) < (radius + e.r) * (radius + e.r)) damageEnemy(e, base);
   }
@@ -456,6 +456,7 @@ function lightningAt(x, y, base) {
     const f = i / steps;
     pts.push({ x: i === steps ? x : px + (x - px) * f + rand(-22, 22), y: py + (y - py) * f });
   }
+  if (t3Mio(P)) rfx({ k: 't3rayo', x, y, r: 120, s: Math.floor(Math.random() * 90), life: 0.75 });   // 178-tresd-golpes.js
   bolts.push({ pts, t: 0, life: 0.22 });
   rings.push({ x, y, r: 0, max: 120, t: 0, life: 0.25, color: '#93c5fd', _pj: 'tronador' });   // donde cae un rayo, arcos eléctricos
   if (P && P.c && P.c.id === 'tronador') tdStrike(x, y);   // los rayos de Thor caen con más fuerza (82-thor.js)

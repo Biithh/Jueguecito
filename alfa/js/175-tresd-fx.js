@@ -12,20 +12,23 @@ float fb(vec3 p){ return no(p) * .55 + no(p * 2.1 + 3.1) * .3 + no(p * 4.3 + 7.7
 float ea(float x, float n){ return 1. - pow(1. - clamp(x, 0., 1.), n); }
 uniform float F, T, S, A, AL; uniform vec4 P, Q; uniform vec3 C1, C2, C3; uniform vec3 uMira;`;
 const T3_FXV = `
-attribute vec4 dat; varying vec2 vU; varying vec3 vN; varying vec3 vL; varying vec4 vD; varying float vF; ${T3_RU}
+attribute vec4 dat; varying vec2 vU; varying vec3 vN; varying vec3 vL; varying vec4 vD; varying float vF, vY, vH; ${T3_RU}
 mat3 ry(float a){ float c = cos(a), s = sin(a); return mat3(c, 0., s, 0., 1., 0., -s, 0., c); }
-void main(){ vU = uv; vec3 p = position, n = normal; vD = dat; vF = F; vL = p;
+void main(){ vU = uv; vH = 0.; vec3 p = position, n = normal; vD = dat; vF = F; vL = p;
 #ifdef TAJO
   float an = A + mix(P.x, P.y, uv.x), w = P.z * pow(sin(3.1416 * clamp(uv.x * .96 + .02, 0., 1.)), .6), ra = 1. - w * (1. - uv.y); p = vec3(cos(an) * ra, P.w + Q.x * (uv.x - .5) + .05 * sin(uv.y * 3.14), sin(an) * ra); n = vec3(0., 1., 0.);
 #endif
 #ifdef ONDA
-  float e = ea(F, P.z), ra = mix(P.w, 1., e) + Q.x * uv.y * .2 * e; float an = uv.x * 6.28318; p = vec3(cos(an) * ra, uv.y * P.x * (1. - F * F) * (0.55 + 0.9 * no(vec3(cos(an) * 4., sin(an) * 4., S + F * 3.))), sin(an) * ra); n = vec3(cos(an), .3, sin(an)); vL = p;
+  float e = ea(F, P.z), ra = mix(P.w, 1., e) + Q.x * uv.y * .2 * e; float an = Q.y > 0. ? A + (uv.x - .5) * 2. * Q.y : uv.x * 6.28318; p = vec3(cos(an) * ra, uv.y * P.x * (1. - F * F) * (0.55 + 0.9 * no(vec3(cos(an) * 4., sin(an) * 4., S + F * 3.))), sin(an) * ra); n = vec3(cos(an), .3, sin(an)); vL = p;
 #endif
 #ifdef BOCA
-  float f = P.w > 0. ? fract(T * P.w + dat.w) : clamp(F * (1. + .35 * dat.w) - .12 * dat.w, 0., 1.), e = ea(f, 2.6); vF = f; float si = dat.z * (P.w > 0. ? sin(3.1416 * pow(f, .6)) : (.35 + .65 * ea(f * 3., 2.)) * (1. - smoothstep(.42 + .2 * dat.w, 1., f))) * Q.y; vec3 c = vec3(cos(dat.x + A * step(.001, Q.z)), 0., sin(dat.x + A * step(.001, Q.z))) * dat.y * mix(Q.x, 1., e) * P.x; if (Q.z > 0.) { float g = A + (fract(dat.x / 6.28318 + .5) - .5) * Q.z; c = vec3(cos(g), 0., sin(g)) * mix(Q.x, 1., e) * P.x * (.35 + .65 * dat.y); }
+  float f = P.w > 0. ? fract(T * P.w + dat.w) : clamp(F * (1. + .35 * dat.w) - .12 * dat.w, 0., 1.), e = ea(f, 2.6); vF = f; float si = dat.z * (P.w > 0. ? sin(3.1416 * pow(f, .6)) : (.35 + .65 * ea(f * 3., 2.)) * (1. - smoothstep(.42 + .2 * dat.w, 1., f))) * Q.y; vec3 c = vec3(cos(dat.x + A * step(.001, Q.z)), 0., sin(dat.x + A * step(.001, Q.z))) * dat.y * mix(Q.x, 1., e) * P.x; if (Q.z > 0.) { float g = A + (fract(dat.x / 6.28318 + .5) - .5) * Q.z; c = vec3(cos(g), 0., sin(g)) * mix(Q.x, 1., e) * P.x * (.35 + .65 * dat.y); } if (Q.z < 0.) c = vec3(cos(dat.x), 0., sin(dat.x)) * mix(Q.x, 1., e) * P.x * (.84 + .16 * dat.y);
   c.y = P.z + P.y * e * (.4 + .6 * h3(vec3(dat.xy, S))) + si * .4; vec3 q = position;
 #ifdef LLAMA
-  float hy = q.y * .5 + .5; q.xz *= (1. - .96 * pow(hy, 1.5)) * 1.1; q.y = q.y * 1.75 + .9; q.x += sin(T * 7. + dat.x * 5. + hy * 3.) * .34 * hy * hy; q.z += cos(T * 6. + dat.x * 3. + hy * 2.) * .2 * hy * hy;
+  vH = q.y * .5 + .5; if (Q.w < .5) c.y -= si * .95;
+#endif
+#ifdef LLAMA
+  float hy = q.y * .5 + .5; q.xz *= (1. - .97 * pow(hy, 1.35)) * 1.05; q.y = q.y * 2.05 + 1.1; q.x += sin(T * 7. + dat.x * 5. + hy * 3.) * .34 * hy * hy; q.z += cos(T * 6. + dat.x * 3. + hy * 2.) * .2 * hy * hy; if (Q.w > .5) { float ca = cos(A), sa = sin(A); q = vec3(ca * q.y - sa * q.x, q.z, sa * q.y + ca * q.x); }
 #endif
   vec3 qo = q * 1.9 + vec3(S + dat.x * 7., -T * .9, dat.y * 9.); float d = no(qo); vec3 gr = vec3(no(qo + vec3(.25, 0., 0.)) - d, no(qo + vec3(0., .25, 0.)) - d, no(qo + vec3(0., 0., .25)) - d); p = q * si * (.84 + .34 * d) + c; n = normalize(normal - gr * 2.2);
 #ifndef LLAMA
@@ -57,21 +60,29 @@ void main(){ vU = uv; vec3 p = position, n = normal; vD = dat; vF = F; vL = p;
 #ifdef PILAR
   float an = uv.x * 6.28318, w = (.8 + .2 * sin(T * 30. + uv.y * 9.)) * mix(1., P.y, uv.y) * (1. + .5 * pow(1. - uv.y, 6.)); p = vec3(cos(an) * w, uv.y * P.x, sin(an) * w); n = vec3(cos(an), 0., sin(an)); vL = p;
 #endif
-  vN = normalize(n); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
+  vY = p.y; vN = normalize(n); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
 const T3_FXF = `
-varying vec2 vU; varying vec3 vN; varying vec3 vL; varying vec4 vD; varying float vF; ${T3_RU}
+varying vec2 vU; varying vec3 vN; varying vec3 vL; varying vec4 vD; varying float vF, vY, vH; ${T3_RU}
 vec3 tono(vec3 n, float k){ float l = dot(n, normalize(vec3(-.55, .78, .42))) * .5 + .5 + k; vec3 c = mix(C3, C2, smoothstep(.34, .44, l)); return mix(c, C1, smoothstep(.70, .80, l)); }
 void main(){ vec3 c = C2; float a = 1.; vec3 n = normalize(vN);
 #ifdef TAJO
   float he = ea(F * P2_, 2.2), ta = smoothstep(.18, .95, F); float u = vU.x, v = vU.y; if (u > he) discard; float co = (he - u), nz = no(vec3(u * 5. - T * 6., v * 11. + S, S)); float q = v * 1.15 - .1 - co * .55 - ta * 1.15 + (nz - .5) * .7; if (q < 0.) discard; c = mix(C3, C2, smoothstep(0., .28, q)); c = mix(c, C1, smoothstep(.36, .5, q + .25 * smoothstep(.72, .96, v))); a = smoothstep(0., .1, q); 
 #endif
 #ifdef ONDA
-  float nz = fb(vec3(vL.xz * 5., vU.y * 2. - F * 5. + S)); float q = nz + .42 - vU.y * .9 - F * 1.1 * P.y; if (q < .12) discard; c = mix(C3, C2, smoothstep(.12, .3, q)); c = mix(c, C1, smoothstep(.42, .6, q)); a = smoothstep(.12, .2, q);
+  float nz = fb(vec3(vL.xz * 5., vU.y * 2. - F * 5. + S)); float q = nz + .42 - vU.y * .9 - F * 1.1 * P.y; if (Q.y > 0.) q -= 1.1 * smoothstep(.55, 1., abs(vU.x * 2. - 1.));   // con q[1], solo un abanico de esa media abertura
+  if (q < .12) discard; c = mix(C3, C2, smoothstep(.12, .3, q)); c = mix(c, C1, smoothstep(.42, .6, q)); a = smoothstep(.12, .2, q);
 #endif
 #ifdef BOCA
-  float er = fb(vL * 1.7 + vec3(0., -vF * 2., S)); float di = smoothstep(.72, 1., vF) * .8; if (er < di * .8) discard; float fr = max(dot(n, uMira), 0.); float ca = 1. - smoothstep(0., Q.w, vF); c = tono(n, (er - .5) * .14 - .11); vec3 hot = mix(C2 * 1.35 + .1, vec3(1.), smoothstep(.45, .8, fr + er * .3 - vF)); c = mix(c, hot, ca * .9); 
+  float er = fb(vL * 1.7 + vec3(0., -vF * 2., S)); float di = smoothstep(.84, 1., vF) * .6; if (er < di * .8) discard;
 #ifdef LLAMA
-  float lh = clamp(vL.y * .2 + .1, 0., 1.); c = mix(C1, C2, smoothstep(.12, .5, 1. - fr + (er - .5) * .5)); c = mix(c, C3, smoothstep(.55, .78, 1. - fr + (er - .5) * .4)); 
+  if (Q.w < .5 && P.z <= 0. && vY < 0.) discard;
+#endif
+  float fr = max(dot(n, uMira), 0.); float ca = 1. - smoothstep(0., Q.w, vF); c = tono(n, (er - .5) * .14 - .11); vec3 hot = mix(C2 * 1.35 + .1, C1, smoothstep(.45, .8, fr + er * .3 - vF)); c = mix(c, hot, ca * .9); 
+#ifdef LLAMA
+  float k = vH * .6 + (1. - fr) * .62 + (er - .5) * .22; c = mix(C1, C2, smoothstep(.4, .5, k)); c = mix(c, C3, smoothstep(.8, .9, k)); 
+#endif
+#ifndef LLAMA
+  c = mix(c, mix(C2, C3, .8), smoothstep(.44, .3, fr));
 #endif
    c = mix(c, C1, smoothstep(.1, 0., er - di * .8) * step(.02, di) * .6); 
 #endif
@@ -98,7 +109,7 @@ void main(){ vec3 c = C2; float a = 1.; vec3 n = normalize(vN);
   float ca = cos(A), sa = sin(A); vec2 q = vec2(p.x * ca + p.y * sa, -p.x * sa + p.y * ca); float u = (q.x + 1.) * .5, op = ea(F * P.y, 1.6), ci = 1. - smoothstep(P.z, 1., F), je = (no(vec3(u * P.w, S, 1.)) - .5) * .75 + (no(vec3(u * P.w * 2.7, S, 5.)) - .5) * .35; float env = sin(3.1416 * clamp(u / max(op, .01) * .93 + .07, 0., 1.)); float an1 = P.x * (.35 + .65 * env) * (.65 + .6 * no(vec3(u * P.w * 1.4, S, 9.))) * ci, cr = an1 - abs(q.y - je * P.x * Q.x); float ra = an1 * .5 - abs(q.y - je * P.x * Q.x - (fract(u * P.w * .8) - .25) * P.x * 2.4 * (h3(vec3(floor(u * P.w * .8), S, 2.)) > .5 ? 1. : -1.)); cr = max(cr, ra); if (u > op || u < 0. || cr < -P.x * .3) discard; c = mix(C3, C2, smoothstep(P.x * .5, P.x * .05, cr)); c = mix(c, C1, smoothstep(P.x * .16, -P.x * .05, cr) * (1. - .6 * smoothstep(.3, 1., F))); a = smoothstep(-P.x * .3, -P.x * .05, cr) * min(1., ci * 2.);
  #endif
  #ifdef SELLO
-  float g = T * P.x, r = d; float li = 0.; li = max(li, smoothstep(.018, .006, abs(r - .95))); li = max(li, smoothstep(.012, .004, abs(r - .78))); li = max(li, smoothstep(.01, .003, abs(r - .5))); float se = an + g; float ru = step(.8, r) * step(r, .93); float gl = floor((se / 6.28318 + 1.) * P.y); vec2 lu = vec2(fract((se / 6.28318 + 1.) * P.y), (r - .8) / .13); li = max(li, ru * step(.18, lu.x) * step(lu.x, .82) * step(.52, h3(vec3(floor(lu.x * 4.), floor(lu.y * 4.), gl)))); float nn = P.z, a2 = mod(an - g * .7, 6.28318 / nn) - 3.14159 / nn; float pe = r * cos(a2); li = max(li, smoothstep(.014, .005, abs(pe - .5 * cos(3.14159 / nn))) * step(r, .52)); a2 = mod(an + g * .5, 6.28318 / nn) - 3.14159 / nn; pe = r * cos(a2); li = max(li, smoothstep(.014, .005, abs(pe - .76 * cos(3.14159 / nn))) * step(r, .78)); float ap = ea(F * 3., 2.); if (r > ap * 1.02) discard; float fi = smoothstep(1., .96, r) * P.w; a = max(li, fi * (.5 + .5 * r)) * AL; c = mix(C3, mix(C2, C1, li), max(li, .15)); if (a < .01) discard;
+  float g = T * P.x, r = d; float li = 0.; li = max(li, smoothstep(.018, .006, abs(r - .95))); li = max(li, smoothstep(.012, .004, abs(r - .78))); li = max(li, smoothstep(.01, .003, abs(r - .5))); float se = an + g; float ru = step(.8, r) * step(r, .93); float gl = floor((se / 6.28318 + 1.) * P.y); vec2 lu = vec2(fract((se / 6.28318 + 1.) * P.y), (r - .8) / .13); vec2 lv = lu - vec2(.5, .48); float gi = mod(gl, 2.) < .5 ? step(abs(lv.x) * .9 + abs(lv.y) * .8, .34) - step(abs(lv.x) * .9 + abs(lv.y) * .8, .17) : step(abs(lv.x), .3 * (1. - lu.y)) * step(.14, lu.y) * step(lu.y, .86); li = max(li, ru * gi); float nn = P.z, a2 = mod(an - g * .7, 6.28318 / nn) - 3.14159 / nn; float pe = r * cos(a2); li = max(li, smoothstep(.014, .005, abs(pe - .5 * cos(3.14159 / nn))) * step(r, .52)); a2 = mod(an + g * .5, 6.28318 / nn) - 3.14159 / nn; pe = r * cos(a2); li = max(li, smoothstep(.014, .005, abs(pe - .76 * cos(3.14159 / nn))) * step(r, .78)); float ap = ea(F * 3., 2.); if (r > ap * 1.02) discard; float fi = smoothstep(1., .96, r) * P.w; a = max(li, fi * (.5 + .5 * r)) * AL; c = mix(C3, mix(C2, C1, li), max(li, .15)); if (a < .01) discard;
  #endif
  #ifdef LUZ
   a = pow(max(0., 1. - d), P.x) * AL; c = mix(C2, C1, pow(max(0., 1. - d), 3.)); if (a < .004) discard;
@@ -148,11 +159,12 @@ const T3_COLS = new Map(), t3RGB = c => { if (Array.isArray(c)) return c; let v 
 function t3Fx(capa, k, x, y, r, o) {
   const V = T3F.V; if (!V || r < 2 || !cdSee(x, y, r * 1.6 + 60) || T3F.cu > (OPT.fx === 'bajo' ? 26 : 90)) return; T3F.cu++; if (OPT.fx === 'bajo' && o.bajo === 0) return; const I = t3FxToma(k), U = I.U, u = U.P.value, q = U.Q.value; I.x = x; I.y = y;
   U.F.value = o.f || 0; U.T.value = o.t === undefined ? T3F.t : o.t; U.S.value = (o.s || 0) % 97; U.A.value = o.a || 0; U.AL.value = o.al === undefined ? 1 : o.al; u.set(...(o.p || [0, 0, 0, 0])); q.set(...(o.q || [0, 0, 0, 0])); U.C1.value.set(...t3RGB(o.c1 || '#ffffff')); U.C2.value.set(...t3RGB(o.c2 || '#ffc040')); U.C3.value.set(...t3RGB(o.c3 || '#a03010')); U.uOp.value = o.op === undefined ? 1 : o.op; U.uPr.value = o.pr || 2.8; I.z = o.z || 0;
-  const w = o.w || 1.1, h = o.h || 0; I.lado = r * 2 * w + h * T3_S; I.pf = (r * w + h * T3_S) / I.lado; I.esc = r; I.alto = r; const qm = T3.q || 1; I.fino = Math.min(1, (o.px || (OPT.fx === 'bajo' ? 260 : 560)) / (I.lado * qm)) * (o.fino || 1); I.suma = o.suma; V.push(I); T3F.L[capa].push(I); return I;
+  const bo = k[0] === 'B' || k[1] === 'L', w = o.w || (bo && o.p ? Math.max(1.1, o.p[0] + 1.15 * o.q[1] + (o.q[3] > 0.5 && k[1] === 'L' ? 1.8 * o.q[1] : 0)) : 1.1), h = o.h || 0; I.lado = r * 2 * w + h * T3_S; I.pf = (r * w + h * T3_S) / I.lado; I.esc = r; I.alto = r; const qm = T3.q || 1; I.fino = Math.min(1, (o.px || (OPT.fx === 'bajo' ? 260 : 560)) / (I.lado * qm)) * (o.fino || 1); I.suma = o.suma; V.push(I); T3F.L[capa].push(I); return I;
 }
 function t3FxPrepara(V, t) {
   T3F.V = V; T3F.t = t; T3F.cu = 0; for (const k in T3F.n) { T3F.n[k] = 0; for (const I of T3F.pool[k]) I.raiz.visible = false; } for (const L of T3F.L) L.length = 0;
-  for (const Q of T3.hv) { const I = Q._t3h, D = I && T3_HE[I.id]; if (D && D.fx) D.fx(I.S, t3Fx, t); }
+  T3F.en = 1; for (const Q of T3.hv) { const I = Q._t3h, D = I && T3_HE[I.id]; if (D && D.fx) D.fx(I.S, t3Fx, t); }
   for (const L of [KFX, RFX]) for (const o of L) { const h = T3_FX[o.k]; if (!h || o.t < 0 || !(o.life > 0)) { o._f3 = 0; continue; } o._f3 = T3.f; h(o, clamp(o.t / o.life, 0, 1), t3Fx, t); }
+  if (typeof t3Sueltos === 'function') t3Sueltos(t3Fx, t); T3F.en = 0;
 }
 function t3FxPinta(capa, cx, cy) { const g = ctx; for (const I of T3F.L[capa]) { if (I.f !== T3.f) continue; if (I.suma) g.globalCompositeOperation = 'lighter'; t3Copia(g, I, I.x - cx, I.y - cy); if (I.suma) g.globalCompositeOperation = 'source-over'; } }

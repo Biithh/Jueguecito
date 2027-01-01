@@ -10,7 +10,7 @@ for i, (x, y) in enumerate(J): cadena(f'capa{i}_', [(x, y, .86), (x * 1.3, y + .
 cuer = lambda p, n: mezcla(mezcla(NEG, OSC, (n[:, 2] + .3) * .8), VIV, np.clip(-n[:, 2] - .25, 0, 1) * .5)
 # cabeza: capucha que acaba en picos sobre las mejillas, hueco negro y cara encendida
 pieza(resta(une(.07, elip((0, .03, 1.24), (.375, .35, .37)), caps((0, .16, 1.46), (0, .44, 1.52), .2, .02), *[caps((s * .27, -.1, 1.1), (s * .42, -.1, .9), .12, .012) for s in (1, -1)], caps((0, -.2, 1.5), (0, -.37, 1.44), .12, .02)), elip((0, -.36, 1.2), (.285, .2, .265)), k=.05), lambda p, n: mezcla(mezcla(NEG, OSC, (n[:, 2] + .2) * .9), FIL, np.clip((-p[:, 1] - .2) / .1, 0, 1) * np.clip((n[:, 1] + .2) * 1.6, 0, 1) * .8), res=.014, tris=1700)
-pieza(elip((0, -.08, 1.2), (.285, .22, .27)), '#05030c', tris=260)
+pieza(elip((0, -.08, 1.2), (.285, .22, .27)), degr('#07030f', '#1e1446', 1.24, 1.4), .2, tris=260)
 def ojo(s, b):
     pieza(corta(elip((s * .14, -.262, 1.215), (.13, .07, .105), rot=(0, s * -18, s * 22)), medio((s * -.5, 0, 1), (1.268 - .0675) / 1.118)), '#ffffff', .2, res=.006, tris=320)
     pieza(caps((s * .245, -.215, 1.3), (s * .33, -.15, 1.37), .022, .002), '#c9b0ff', .2, res=.006, tris=90)
