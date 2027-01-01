@@ -276,3 +276,15 @@ Encargo del dueño: seguir de autónomo, con sus comprobaciones para el final.
 - **Pausa sin mejoras**: enseña, apagadas, las propias del personaje que pueden salir.
 - **Ventanas estrechas** (nuevo): el panel del arma se encoge en vez de montarse en el de la habilidad. Gotas sobre el cartel del Reino Helado: mirado, se lee.
 - Las dos pantallas de los siete personajes de la ronda extra, miradas a ojo: el invitado ve todos los efectos nuevos.
+
+## Salto de calidad · motor 3D y sonido grabado (01-01-2027)
+- **Pedido por el dueño**: los ocho «no están bien aún, ni de lejos», el sonido es «muy cutre y básico», las ultis «no impresionan» y el Rey no mira hacia donde anda. Autonomía total y romper el techo «de la manera que sea».
+- **Por qué había techo**: fichas de canvas vistas desde arriba y sonidos calculados con osciladores. No se pasa a base de retoques.
+- **Qué hay ahora**
+  - **Motor 3D propio** (three.js empaquetado en `js/lib/tres.js`): cuerpos y efectos de cada fotograma se pintan de una vez en una lámina WebGL y se copian al lienzo de siempre. Mapas, choques, daños y red no cambian. Sin WebGL 2 sale el dibujo anterior.
+  - **Los ocho, esculpidos desde cero** con esqueleto y movimientos; miran hacia donde andan y apuntan con el torso. Las cinco formas del Rey (tigre, gorila, águila, dragón y quilin) tienen su propio esqueleto. 20 tipos de enemigo en 3D animado.
+  - **Técnicas modeladas** de los ocho: fuego, púas, cráteres, ondas, rayos y objetos con volumen y contorno. Caída con cuerpo 3D; vestuario y retratos de cuerpo entero con el mismo modelo.
+  - **Sonido por capas con grabaciones** (170 sonidos, 430 variantes): golpe, habilidad, C, ulti e impacto propios de cada uno de los ocho; la ulti aparta al resto 0,6 s.
+- **Cambio de equilibrio** (lo pidió el dueño: «hace poco daño»), medido con 12 enemigos alrededor: ulti del Rey, 936 → 3700 aprox.; ulti del Maestro, 1087 → 3500 aprox. (púas de 20, cierre de 100). Nadie más cambia.
+- **Créditos** en Ajustes y en `LEEME.txt`.
+- **Fallo mío corregido**: una subida dejó cortado `js/178-tresd-golpes.js` unas horas (faltaban técnicas 3D de seis personajes y daba error en la red). Lo sacó `red-ocho.js`.

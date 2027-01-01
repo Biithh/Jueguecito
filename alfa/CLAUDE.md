@@ -57,3 +57,13 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 - Que las ultis no tapen: `efAsoma` (`150-efectos.js`) repinta por encima a enemigos y jugador en los estallidos grandes de los ocho; `efRastro` es la estela de algo lanzado. Hoja `fx-…` nueva → a la lista de precarga.
 - Mezcla: `AU_GANA`, `AU_TIRA`, `AU_SUYO` y `AU_ACIERTA` son retoques por personaje. Un proyectil gigante de ulti estalla al chocar (`11-bucle.js`): `bolas.js` comprueba que lo hace una sola vez. Menús con teclado y con dedos: `teclado.js`.
 - Lanzado sobre suelo claro: `efLanzado` (silueta oscura y sombra). Hoja de piezas que no se separa del fondo: `python reybestias.py filo foto.png salida.webp`, una sola vez sobre la foto recién hecha. Modos, jefes y guardado: `modos.js`.
+
+## Motor 3D y sonido grabado (desde el 01-01-2027)
+- **Archivos**: `js/lib/tres.js` (three.js) · `172-tresd.js` (motor, prefijo `t3`) · `173` enemigos (`T3_EN`) · `174` los ocho (`T3_HE[id]`: modelo, movimientos, tamaño, `luz(S)`, `fx(S, e, t)`) · `175` efectos (`t3Fx`: BOCA, LLAMA, ROCAS, PICOS, ONDA, HAZ, RAYO, PILAR, DOMO, GIRO, TAJO, CHARCO, SURCO, SELLO, GRIETA, LUZ) · `176` formas del Rey · `177` técnicas del Rey y del Maestro · `178` técnicas de los otros seis y objetos que vuelan (`t3Cosa`) · `js/modelos/*.js` (generados, no editar).
+- **Cómo se pinta**: `t3Prepara` coloca todo, `t3Pinta` lo dibuja de una vez en una lámina y `t3Copia` lo lleva al lienzo. Nada de crear materiales ni geometrías en partida. El 3D es solo dibujo: no decide daños ni posiciones.
+- **Hacer o cambiar un modelo**: `arte/tresd/<nombre>.py` (formas con `taller.py`, en Blender sin ventana) → `.glb` → `node arte/tresd/cuece.mjs <receta.mjs> <node_modules> <carpeta de los GLB> <nombre>`. La cuarta cifra del color es el acabado: 1 mate, 0,6 brillo, 0,2 luz propia, 0,75 rasgo de la cara sin tinta.
+- **Contorno**: la tinta es siempre oscura. Un aviso de color (rodeado, Supercarga…) va en `uBorde`, que dibuja otro contorno **por fuera** sin tocar la tinta.
+- **Un efecto `T3_FX.<k>` o `aiReg` nuevo no puede llamarse como otro**: se pisan sin dar error. Mirar antes con `grep`.
+- **Retratos y vestuario**: `t3Encaja` y `t3Vitrina`, siempre de cuerpo entero (los de cara están rechazados).
+- **Sonido**: recetas por capas en `arte/sonidos/recetas.py` → `python -B arte/sonidos/mezcla.py <carpeta de bibliotecas>` → `js/180-muestras.js`. Un sonido llamado `tipo_idPersonaje` lo usa solo ese personaje. El golpe de la receta va en t = 0: lo que se ve y lo que suena tienen que caer juntos. Solo grabaciones CC0, sin voces ni palabras.
+- **Después de tocar `172`-`178`**: `node pruebas/red-ocho.js --id medico --con chef` y `red-nuevos.js`; son las que avisan si falta algo.
