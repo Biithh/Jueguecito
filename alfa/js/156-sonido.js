@@ -261,7 +261,8 @@ function auPide(n) {   // manda calcular un sonido (tres versiones de los cortos
   if (auHilo) auHilo.postMessage(n); else setTimeout(() => { if (AU_PIDE.has(n)) auHecho(n, T.haz(n)); }, 60 + AU_PIDE.size * 40);
 }
 function auSalida(a) {   // mesa de mezclas: todo pasa por un compresor suave y por el eco del lugar
-  if (SFX.out) return SFX.out; const c = a.createDynamicsCompressor(); c.threshold.value = -16; c.knee.value = 14; c.ratio.value = 5; c.attack.value = 0.003; c.release.value = 0.16; c.connect(a.destination);
+  if (SFX.out) return SFX.out; const c = a.createDynamicsCompressor(); c.threshold.value = -16; c.knee.value = 14; c.ratio.value = 5; c.attack.value = 0.003; c.release.value = 0.16; const sube = a.createGain(), L = a.createDynamicsCompressor(); sube.gain.value = 1.78; L.threshold.value = -3; L.knee.value = 0; L.ratio.value = 20; L.attack.value = 0.001; L.release.value = 0.08; c.connect(sube); sube.connect(L); L.connect(a.destination);   // 5 dB más con tope: en el móvil se quedaba corto
+ 
   SFX.out = a.createGain(); SFX.out.connect(c); SFX.pri = a.createGain(); SFX.pri.connect(c); SFX.eco = a.createConvolver(); SFX.ecoG = a.createGain(); SFX.ecoG.gain.value = 0; SFX.out.connect(SFX.ecoG); SFX.ecoG.connect(SFX.eco); SFX.eco.connect(c); SFX.amb = a.createGain(); SFX.amb.gain.value = 0; SFX.amb.connect(c); return SFX.out;
 }
 function auEco(a, seg, brillo) { const n = Math.floor(seg * a.sampleRate), B = a.createBuffer(2, n, a.sampleRate); for (let c = 0; c < 2; c++) { const d = B.getChannelData(c); let y = 0; for (let i = 0; i < n; i++) { const u = i / n; y += (Math.random() * 2 - 1 - y) * brillo * (1 - 0.6 * u); d[i] = y * Math.exp(-6 * u) * (i < 300 ? i / 300 : 1); } } return B; }
@@ -274,8 +275,8 @@ function auSfx(type, arg) {   // lo llama sfx(): devuelve true si ya ha sonado a
   if (type === 'magic') n = AU_MAT[id] || n; if (propio && AU_PROPIO[id] && !P.skin) n = AU_PROPIO[id];
   if (type === 'strum') n = arg === 'perfect' || arg === 'miss' ? 'strum' + arg : n; else if (type === 'bass') n = 'bajo' + (arg % 8 === 2 ? 1 : arg % 8 === 3 || arg % 8 === 7 ? 2 : arg % 8 === 6 ? 3 : 0); else if (type === 'note') n = 'nota' + (arg % 5);
   if (id && !P.skin) { if (AU_HAY[type + '_' + id]) n = type + '_' + id; else if (AU_HAY[n + '_' + id]) n += '_' + id; }   // versión propia del personaje
-  if (!T.R[n]) return false; const v = OPT.vol / 70 * AU_VOL * (propio ? 0.8 * (AU_HAY[n] ? 1.15 : AU_GANA[id] || 1) : n === 'hit' ? AU_ACIERTA[id] || 1 : n.startsWith('hit_') ? 1.45 : 1); if (v <= 0) return true; MX.suena = performance.now();
-  if (!AU_BUF[n]) { auPide(n); return n.startsWith('ui') || n === 'racha'; } const o = mxPide(n, propio); if (o) auToca(n, v, propio ? 0.86 + sndHash(id) * 0.3 : 1, null, o); return true;
+  if (!T.R[n]) return false; const v = OPT.vol / 70 * AU_VOL * (propio ? 0.8 * (AU_HAY[n] ? 1.15 : AU_GANA[id] || 1) : n === 'hit' ? AU_ACIERTA[id] || 1 : n.startsWith('hit_') ? 1.1 : 1); if (v <= 0) return true; MX.suena = performance.now();
+  if (!AU_BUF[n]) { auPide(n); return n.startsWith('ui') || n === 'racha'; } const o = mxPide(n, propio); if (o) auToca(n, v, propio && !AU_HAY[n] ? 0.86 + sndHash(id) * 0.3 : 1, null, o); return true;
 }
 const AU_VOL = 0.34, AU_GANA = { chef: 2, medico: 1.6, golem: 0.75, rockera: 0.85 }, AU_ACIERTA = { escopetera: 1.7, golem: 1.8, rockera: 1.5, reybestias: 1.5 };   // básicos que quedaban muy por debajo o por encima de los demás
 const AU_TIRA = { escopetera: 'cartufuego', mago: 'bolafuego', golem: 'penasco', medico: 'jeringon' }, AU_SUYO = { escopetera: 'dragon1 cartufuego', mago: 'bolafuego', golem: 'penasco', medico: 'jeringon ulmedpulso ulmedtic ulmedfin', rockera: 'ondac ampli ampgo strumperfect strummiss bajo0 bajo1 bajo2 bajo3 nota0 nota1 nota2 nota3 nota4', chef: 'tarta' };   // lo que lanza cada uno con la C y lo que conviene tener listo al entrar
