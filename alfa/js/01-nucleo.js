@@ -14,7 +14,7 @@ let VW = 0, VH = 0, DPR = 1, ZOOM = 1;
 let MOBILE = (window.matchMedia && matchMedia('(pointer: coarse)').matches) || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 function resize() {
   DPR = Math.min(window.devicePixelRatio || 1, 2);
-  ZOOM = MOBILE ? Math.max(0.5, Math.min(1, Math.min(window.innerWidth, window.innerHeight) / 620)) : 1;
+  ZOOM = MOBILE ? Math.max(0.5, Math.min(1, Math.min(window.innerWidth, window.innerHeight) / 620)) : Math.max(1, Math.min(2, Math.min(window.innerWidth, window.innerHeight) / 780));   // en el ordenador se ven como mucho 780 unidades de alto: los personajes ocupan lo que tienen que ocupar
   VW = window.innerWidth / ZOOM; VH = window.innerHeight / ZOOM;
   if (typeof dhPanelW === 'function') VW -= dhPanelW() / ZOOM;   // Reino Helado: la tienda ocupa la derecha (130-deshielo.js)
   cv.width = Math.floor(window.innerWidth * DPR); cv.height = Math.floor(window.innerHeight * DPR);

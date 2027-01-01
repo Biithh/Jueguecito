@@ -2,7 +2,7 @@
 
 | Campo | Contenido |
 | --- | --- |
-| Turno | **libre** · 28-12-2026 |
+| Turno | **trabajando: cuenta A** · 01-01-2027 |
 | Fase | Fallos leves de mapas y remates pendientes, terminados (`PROGRESO.md`, «Mapas y remates pendientes») |
 | Último commit probado | El de los remates (`171-remates.js`); probado lo afectado y diez partidas largas, no la batería completa |
 | Hecho | Detalle, notas y recuento de casos al final de `PROGRESO.md` |

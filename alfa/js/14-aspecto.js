@@ -934,11 +934,11 @@ function siContorno(c, AV, x, y) {
   B.globalCompositeOperation = 'source-over'; B.clearRect(0, 0, N, N); ro(B, SI.d, 2.8, 6, 0); B.globalCompositeOperation = 'source-in'; B.fillStyle = shade(efHondo(efTono(c.color)), -0.45); B.fillRect(0, 0, N, N); B.globalCompositeOperation = 'source-over'; B.drawImage(SI.d, 0, 0); B.globalCompositeOperation = 'destination-out'; B.drawImage(SI.a, 0, 0); SI.on = 1;   // filo claro y, por fuera, otro oscuro de su color: como una pegatina, se lee sobre cualquier montón
   ctx.save(); ctx.globalAlpha *= SI.k * 0.7; ctx.drawImage(cdSoft('6,8,18'), x - 58, y - 56, 116, 116); ctx.globalAlpha = Math.min(1, SI.k) * 0.95; ctx.drawImage(SI.b, x - H, y - H, SI_L, SI_L); ctx.restore();
 }
-function siEncima(cx, cy) {   // el humo pinta después: el contorno se repasa por encima
+function siEncima(cx, cy) { { const I = t3HeDe(me); if (I) { if (SI.k > 0.02 && SI.hum && !me.dead) { ctx.save(); ctx.globalAlpha = Math.max(SI.luz, Math.min(0.8, SI.k * 2)); t3Copia(ctx, I, me.x - cx, me.y - cy + I.pies); ctx.restore(); } return; } }   // el humo pinta después: el contorno se repasa por encima
   if (!SI.on || !SI.hum || me.dead) return; ctx.save(); if (SI.e) { ctx.globalAlpha = Math.max(SI.luz, Math.min(0.8, SI.k * 2)); ctx.drawImage(SI.e, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); } ctx.globalAlpha = SI.k * (SI.luz ? 0.5 : 0.7); ctx.drawImage(SI.b, me.x - cx - SI_L / 2, me.y - cy - SI_L / 2, SI_L, SI_L); ctx.restore();
 }
 function drawAvatar(c, x, y, a, o) {
-  o = o || {};
+  o = o || {}; if (T3.on && t3Avatar(c, x, y, a, o)) return;   // 174-tresd-heroes.js
   const big = o.big && c.id !== 'kaiju' && c.id !== 'pilota';
   const HF = c.skin ? null : HEROES[c.id]; let alto = 0; if (big && o.pl && o.pl._vd && !o.preview && !o.tend) { alto = vdAlto(o.pl._vd, o.t || 0); a += vdGiro(o.pl._vd); if (HF && HF.alto) alto += HF.alto(o.pl); }
   if (big && o.sinSombra) { o.scale = (o.scale || 1) * VIS_SCALE; o.noShadow = true; }
@@ -1382,7 +1382,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
     ctx.save(); ctx.strokeStyle = P === me ? c.color : 'rgba(255,255,255,.6)'; ctx.globalAlpha = 0.55; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.ellipse(x, y + P.r * 0.55, P.r * 1.45, P.r * 0.62, 0, 0, TAU); ctx.stroke(); ctx.restore();
   }
   ctx.fillStyle = 'rgba(0,0,0,.4)';
-  ctx.drawImage(SHADOW, x - P.r * 1.1 + 5, y + P.r * 0.25, P.r * 2.3, P.r * 1.05);
+  if (!t3HeDe(P)) ctx.drawImage(SHADOW, x - P.r * 1.1 + 5, y + P.r * 0.25, P.r * 2.3, P.r * 1.05);
   if (c.id === 'guerrero' && (P.kiCharge || P.windup && P.windup.kind === 'sphere')) gkCarga(P, x, y);
   if (P.fury > 0) efPoder(ctx, x, y, P.r + 11, 'oro', Math.min(1, P.fury * 1.5), game.t);
   if (P.aura > 0 && c.id !== 'aura') efAura(ctx, x, y, P.r + 13, '#4ade80', 0.75, game.t);
@@ -1427,8 +1427,8 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
     drawAvatar(c, x, y - (1 - f) * 420, a, { t: game.t, mech: true });
   }
   if (P.stealth > 0) ctx.globalAlpha = 0.28;
-  const AB = animBody(P); drawAnimFx(P, x, y, 'under');
-  const VB = vdBody(P, vdTick(P));   // inercia, embestida y retroceso (131-vida.js)
+  const t3h = t3HeDe(P), AB = t3h ? null : animBody(P); if (!t3h) drawAnimFx(P, x, y, 'under');
+  let VB = vdBody(P, vdTick(P)); if (t3h) VB = { dx: 0, dy: 0, sa: 0, sx: 1, sy: 1 };   // inercia, embestida y retroceso (131-vida.js)
   ctx.save(); ctx.translate(x + VB.dx, y + VB.dy); ctx.rotate(VB.sa); ctx.scale(VB.sx, VB.sy); ctx.rotate(-VB.sa); ctx.translate(-x, -y);
   if (P.flyF > 0 && c.id === 'furia') { const k = furiaAlto(P), z = 1 + 0.2 * k; ctx.translate(x - 5 * k, y - (24 + 3 * Math.sin(game.t * 5)) * k); ctx.scale(z, z); ctx.translate(-x, -y); }   // Desdentao en el aire: más cerca de la cámara, separado de su sombra
   if (P.champT) { const z = maCrece(P); if (z !== 1) { ctx.translate(x, y); ctx.scale(z, z); ctx.translate(-x, -y); } }   // Mario tras el champiñón
@@ -1437,7 +1437,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   if (IR) drawIceKingRageUnder(P, x, y, IR);
   const AV = [x + (IR ? IR.shake : 0), y - (IR ? IR.lift : 0), (c.id === 'rayo' ? a + efTrompo(P) : c.id === 'remolino' && (P.spinT > 0 || P.tornado > 0) ? a + game.t * 34 : c.id === 'caballerito' && chCyc(P) ? a + game.t * 22 : a) + (AB ? AB.rot : 0), { pl: P, big: true, t: game.t, recoil: P.recoil, mode: P.mode, pink: P.pinkMode, sawLen: P.sawLen || 0, inhale: P.feast > 0 ? 2 : P.inhale, copy: P.copy, souls: P.souls || 0, tier: P.tier || 0, sande: P.sande > 0, alien: P.alien === undefined ? -1 : P.alien, alienX: P.alienX > 0, superForm: P.superForm > 0, grin: P.grin || 0, trueForm: P.trueForm > 0, aura: P.aura || 0, auraInf: P.auraInf > 0, pose: P.pose > 0, act: P.act || 1, inf4: P.inf4 > 0, stones: P.stones, brimC: P.brimC || 0, ultimate: P.ultimate > 0, champ: P.champ > 0, berserkW: P.berserkW > 0, ira: P.ira || 0, fly: P.flyF > 0, war: P.war > 0, grass: P.grass > 0, demonSword: P.demonSword, chomp: P.chomp > 0 || !!P.rush, axe: P.axeState, rage: P.rage > 0, spiral: P.spiral || 0, drillSpin: P.drillSpin || 0, chaosOn: P.chaosOn > 0, berserk: P.berserk > 0, badTime: P.badTime, giant: P.giant > 0, charge: P.vcharge || 0, blueFire: P.blueFire || !!ultBuff('hell'), moon: P.moon > 0, scale: IR ? IR.scale : P.titan > 0 ? 2.1 : P.orga > 0 ? 2 : P.megaMech > 0 ? 1.8 : P.angryDuo > 0 ? 1.6 : P.lssj > 0 ? 1.4 : P.r100 > 0 ? 1.15 : P.moon > 0 ? 1.35 : P.war > 0 ? 1.3 : P.c.id === 'verde' ? 1 + (P.ira || 0) / 500 : P.flyF > 0 ? 1.25 : P.trueForm > 0 ? 1.8 : P.giant > 0 ? (P.c.id === 'perrito' ? 1.9 : 1.6) : P.c.id === 'segador' && P.souls ? 1 + Math.min(0.3, P.souls / 3000) : P.bigJump ? 1.25 : undefined, curse: P.curse > 0, transform: P.transform > 0, mech: P.mechOn, moving: P.moving, dash: !!P.dash, paint: P.paint / (P.paintMax || 100), sawOn: P.sawOn, swinging: !HELD_W[c.id] && slashes.some(q => q.follow && q.style === 'blade' && q.o === P), hurtFlash: rojo, blink, red: P.redMode > 0, lit, mouth,
                           tailAim: P.breath && P.breath.phase === 'fire' && (P.tailBeam || P.breath.tail) ? P.breath.tailAng : undefined, swing: P.swing, thrown }];
-  if (P === me && siMide() > 0.02) siContorno(c, AV, x, y);   // rodeado: el personaje se despega del montón
+  if (P === me && !t3h && siMide() > 0.02) siContorno(c, AV, x, y);   // rodeado: el personaje se despega del montón
   const HI = P.feast > 0 ? 1 + 0.7 * Math.min(1, (2 - P.feast) * 6, P.feast * 7) * (1 + 0.05 * Math.sin(game.t * 34)) : 0; if (HI) { ctx.save(); ctx.translate(x, y); ctx.scale(HI, HI); ctx.translate(-x, -y); }   // Kirby se hincha para aspirar
   if (!mdBano(P, x, y, () => drawAvatar(c, ...AV))) drawAvatar(c, ...AV); if (HI) ctx.restore();
   if (AB) ctx.restore();
@@ -1445,8 +1445,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   if (IR) drawIceKingRageOver(P, x, y - IR.lift, IR);
   ctx.globalAlpha = 1;
   if (c.id === 'cazador' || c.id === 'acechador') ytDraw(P, x, y, a);   // camuflaje, sombra y mira (120-cazadores.js)
-  drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over');
-  drawBeamHands(P, x, y);
+  if (!t3h) { drawAnimFx(P, x, y - (AB ? AB.lift : 0), 'over'); drawBeamHands(P, x, y); }
   if ((P.shield > 0 || P.dash) && !(P.dvMx > 0) && !(P.c.id === 'pilota' && P.dash)) {   // D.Va tiene su matriz y sus turbinas
     if (P.dash) { const v = Math.hypot(P.dash.vx, P.dash.vy) || 1, q = Math.atan2(P.dash.vy, P.dash.vx); if (P.c.id === 'escopetera') gpEmbiste(P, x, y); else if (v > 1) efArco(ctx, x - P.dash.vx / v * 8, y - P.dash.vy / v * 8, P.r + 26, 0.3 + 0.12 * Math.sin(game.t * 40), P.c.color, 1, q, 2.2); }   // aire que se comprime delante
     else if (c.id === 'psiquico') lgMuro(ctx, P, x, y, P.r + 27); else if (!mdProtege(P)) lgEscudo(ctx, P, x, y, P.r + 17);   // 160-llegadas.js
@@ -2285,7 +2284,7 @@ function render() {
   VO.n = 0; Fulgor.begin(); TXC.on = !game.lobby;
   caeCamara(DPR * ZOOM, cam.x, cam.y);   // cámara normal, o acercándose al que acaba de caer (158-caida.js)
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
-  const cx = cam.x + sx, cy = cam.y + sy;
+  const cx = cam.x + sx, cy = cam.y + sy; t3Prepara(cx, cy);   // los modelos 3D de este fotograma (172-tresd.js)
   if (curBiome === 'helado') dhFloor(cx, cy);   // Reino Helado: pradera, glaciar y castillo (130-deshielo.js)
   else {
   if (curBiome === 'base') { cdFloor(cx, cy); drawLobbyFloor(cx, cy); }   // la base tiene su propio suelo entero (134-ciudadela.js)
@@ -2427,8 +2426,8 @@ function render() {
   Fulgor.stage(cx,cy);
   for (const g of gems) drawGem(g, cx, cy);
   for (const w of walls) drawWall(w, cx, cy);
-  jdBajas(cx, cy);   // los que acaban de caer (159-derrota.js)
-  for (const e of enemies) drawEnemy(e, cx, cy);
+  t3Cadaveres(cx, cy); jdBajas(cx, cy);   // los que acaban de caer (173-tresd-enemigos.js y 159-derrota.js)
+  for (const e of t3Orden(enemies)) drawEnemy(e, cx, cy);
   jdCuerpo(cx, cy);   // el jefe que acaba de caer
   if (curBiome === 'helado') dhWorld(cx, cy);   // ayudantes, pedazos de hielo y secretos (130-deshielo.js)
   for (const s of slashes) asP(s.o || P, () => drawSlash(s, cx, cy));

@@ -1,0 +1,158 @@
+'use strict';
+// =============================================================== Efectos en 3D de los personajes esculpidos (usa 172-tresd.js). Prefijo: t3
+// Piezas con cuerpo y materia propia: tajos, ondas, bocanadas, púas, garras, cascotes, cúpulas, rayos, remolinos y marcas del suelo.
+// T3_FX[k](o, f, e, t) describe cómo se ve un efecto suelto (rfx/kfx de nombre k); T3_HE[id].fx(S, e), lo que dura mientras un personaje hace algo.
+// e(capa, tipo, x, y, radio, {…}) pide una pieza para este fotograma: capa 0 suelo, 1 aire; f 0-1 por dónde va; c1 luz, c2 cuerpo, c3 sombra; s semilla.
+// Sale todo de las mismas listas que ya viajan por la red: el invitado ve lo mismo. Sin WebGL 2 se queda el dibujo de siempre.
+const T3_FX = {}, T3F = { pool: {}, n: {}, L: [[], []], mat: {}, geo: {} };
+const T3_RU = `
+float h3(vec3 p){ return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719))) * 43758.5453); }
+float no(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
+float fb(vec3 p){ return no(p) * .55 + no(p * 2.1 + 3.1) * .3 + no(p * 4.3 + 7.7) * .15; }
+float ea(float x, float n){ return 1. - pow(1. - clamp(x, 0., 1.), n); }
+uniform float F, T, S, A, AL; uniform vec4 P, Q; uniform vec3 C1, C2, C3; uniform vec3 uMira;`;
+const T3_FXV = `
+attribute vec4 dat; varying vec2 vU; varying vec3 vN; varying vec3 vL; varying vec4 vD; varying float vF; ${T3_RU}
+mat3 ry(float a){ float c = cos(a), s = sin(a); return mat3(c, 0., s, 0., 1., 0., -s, 0., c); }
+void main(){ vU = uv; vec3 p = position, n = normal; vD = dat; vF = F; vL = p;
+#ifdef TAJO
+  float an = A + mix(P.x, P.y, uv.x), w = P.z * pow(sin(3.1416 * clamp(uv.x * .96 + .02, 0., 1.)), .6), ra = 1. - w * (1. - uv.y); p = vec3(cos(an) * ra, P.w + Q.x * (uv.x - .5) + .05 * sin(uv.y * 3.14), sin(an) * ra); n = vec3(0., 1., 0.);
+#endif
+#ifdef ONDA
+  float e = ea(F, P.z), ra = mix(P.w, 1., e) + Q.x * uv.y * .2 * e; float an = uv.x * 6.28318; p = vec3(cos(an) * ra, uv.y * P.x * (1. - F * F) * (0.55 + 0.9 * no(vec3(cos(an) * 4., sin(an) * 4., S + F * 3.))), sin(an) * ra); n = vec3(cos(an), .3, sin(an)); vL = p;
+#endif
+#ifdef BOCA
+  float f = P.w > 0. ? fract(T * P.w + dat.w) : clamp(F * (1. + .35 * dat.w) - .12 * dat.w, 0., 1.), e = ea(f, 2.6); vF = f; float si = dat.z * (P.w > 0. ? sin(3.1416 * pow(f, .6)) : (.35 + .65 * ea(f * 3., 2.)) * (1. - smoothstep(.42 + .2 * dat.w, 1., f))) * Q.y; vec3 c = vec3(cos(dat.x + A * step(.001, Q.z)), 0., sin(dat.x + A * step(.001, Q.z))) * dat.y * mix(Q.x, 1., e) * P.x; if (Q.z > 0.) { float g = A + (fract(dat.x / 6.28318 + .5) - .5) * Q.z; c = vec3(cos(g), 0., sin(g)) * mix(Q.x, 1., e) * P.x * (.35 + .65 * dat.y); }
+  c.y = P.z + P.y * e * (.4 + .6 * h3(vec3(dat.xy, S))) + si * .4; vec3 q = position;
+#ifdef LLAMA
+  float hy = q.y * .5 + .5; q.xz *= (1. - .96 * pow(hy, 1.5)) * 1.1; q.y = q.y * 1.75 + .9; q.x += sin(T * 7. + dat.x * 5. + hy * 3.) * .34 * hy * hy; q.z += cos(T * 6. + dat.x * 3. + hy * 2.) * .2 * hy * hy;
+#endif
+  vec3 qo = q * 1.9 + vec3(S + dat.x * 7., -T * .9, dat.y * 9.); float d = no(qo); vec3 gr = vec3(no(qo + vec3(.25, 0., 0.)) - d, no(qo + vec3(0., .25, 0.)) - d, no(qo + vec3(0., 0., .25)) - d); p = q * si * (.84 + .34 * d) + c; n = normalize(normal - gr * 2.2);
+#ifndef LLAMA
+  if (P.w <= 0.) n = normalize(n * .62 + normalize(p + vec3(0., .25, 0.)) * .85);
+#endif
+  vL = q * 1.6 + dat.x * 5.;
+#endif
+#ifdef PICOS
+  float f = clamp((F - dat.w * P.w) / .16, 0., 1.), su = 1. + .28 * sin(f * 3.1416) * (1. - f) - pow(1. - f, 3.), ba = 1. - smoothstep(Q.w > 0. ? Q.w : .72, 1., F); float h = dat.z * P.x * su * mix(1., ba, .999), t = position.y; vec3 dir = vec3(cos(dat.x + A), 0., sin(dat.x + A)); float ro = P.y * t + P.z * t * t * (Q.z > 0. ? smoothstep(.1, .3, F) * 1.5 : 1.); vec3 b = dir * (dat.y + ro * h) ; float g = (1. - t * (t * .55 + .45)) * Q.x * (.6 + .4 * dat.z) * (.35 + .65 * f) * (.3 + .7 * ba); vec3 sd = vec3(-dir.z, 0., dir.x); p = b + (sd * position.x + dir * position.z) * g + vec3(0., t * h - .03, 0.); n = normalize(sd * normal.x + dir * normal.z + vec3(0., .35, 0.)); vU.y = t; vF = ba;
+#endif
+#ifdef ROCAS
+  float ti = F * P.w, v0 = dat.z; vec3 dir = vec3(cos(dat.x), 0., sin(dat.x)); if (Q.z > 0.) { float g = A + (fract(dat.x / 6.28318) - .5) * Q.z; dir = vec3(cos(g), 0., sin(g)); } float y = P.y * v0 * ti - P.z * ti * ti * .5, tb = 2. * P.y * v0 / P.z, yb = ti > tb ? max(0., P.y * v0 * .32 * (ti - tb) - P.z * (ti - tb) * (ti - tb) * .5) : y; vec3 c = dir * (Q.x + dat.y * P.x * ea(ti / max(.01, tb * 1.25), 1.5)); c.y = yb + .02; float sz = Q.y * (.45 + .8 * dat.w) * (1. - smoothstep(.72, 1., F)); mat3 R = ry(dat.x * 9. + ti * 7. * (1. - smoothstep(tb, tb * 1.4, ti))); vec3 q = R * position; q = vec3(q.x, q.y * cos(ti * 8. + dat.x) - q.z * sin(ti * 8. + dat.x), q.y * sin(ti * 8. + dat.x) + q.z * cos(ti * 8. + dat.x)); p = q * sz + c; n = normalize(q);
+#endif
+#ifdef DOMO
+  p = position * vec3(1., P.x, 1.) * (1. + .03 * sin(T * 6. + position.y * 8.)); p.y += P.y; n = normal; vL = position;
+#endif
+#ifdef SUELO
+  p = vec3(position.x, .004, position.z); vL = position; n = vec3(0., 1., 0.);
+#endif
+#ifdef HAZ
+  float l = uv.x, an = uv.y * 6.28318, g = P.y * (.93 + .07 * sin(T * 40. + l * 14.)) * mix(Q.y, 1., smoothstep(0., .12, l)) * sqrt(max(0., 1. - pow(smoothstep(.9, 1., l), 2.))) * (1. - F); vec3 dir = vec3(cos(A), 0., sin(A)), sd = vec3(-sin(A), 0., cos(A)); p = dir * (P.x * l + Q.x) + (sd * cos(an) + vec3(0., 1., 0.) * sin(an)) * g + vec3(0., P.z, 0.); n = sd * cos(an) + vec3(0., 1., 0.) * sin(an);
+#endif
+#ifdef RAYO
+  float l = uv.x, k = floor(l * P.y + .5), se = floor(T * 22.) + S; vec3 a = vec3(0., Q.x, 0.), b = vec3(P.x * cos(A), Q.y, P.x * sin(A)), m = mix(a, b, l); float am = P.z * sin(3.1416 * clamp(l, 0., 1.)) ; vec3 j = (vec3(h3(vec3(k, se, 1. + dat.x)), h3(vec3(k, se, 2. + dat.x)), h3(vec3(k, se, 3. + dat.x))) - .5) * 2. * am * (1. + dat.x * .55); m += j; vec3 d = normalize(b - a), si = normalize(cross(d, uMira)); float g = P.w * (1. - F * .8) * (dat.x > 0. ? .45 : 1.) * (.55 + .7 * h3(vec3(k, se, 5.))); p = m + si * (uv.y - .5) * 2. * g; n = uMira;
+#endif
+#ifdef GIRO
+  float l = uv.x, an = dat.x + A + l * P.y + T * P.z, ra = mix(P.x, Q.x, pow(l, .7)) * (.92 + .1 * sin(dat.x * 3. + T * 5.)); float y = l * P.w; p = vec3(cos(an) * ra, y + (uv.y - .5) * Q.y * sin(3.1416 * l), sin(an) * ra); n = vec3(cos(an), .2, sin(an));
+#endif
+#ifdef PILAR
+  float an = uv.x * 6.28318, w = (.8 + .2 * sin(T * 30. + uv.y * 9.)) * mix(1., P.y, uv.y) * (1. + .5 * pow(1. - uv.y, 6.)); p = vec3(cos(an) * w, uv.y * P.x, sin(an) * w); n = vec3(cos(an), 0., sin(an)); vL = p;
+#endif
+  vN = normalize(n); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
+const T3_FXF = `
+varying vec2 vU; varying vec3 vN; varying vec3 vL; varying vec4 vD; varying float vF; ${T3_RU}
+vec3 tono(vec3 n, float k){ float l = dot(n, normalize(vec3(-.55, .78, .42))) * .5 + .5 + k; vec3 c = mix(C3, C2, smoothstep(.34, .44, l)); return mix(c, C1, smoothstep(.70, .80, l)); }
+void main(){ vec3 c = C2; float a = 1.; vec3 n = normalize(vN);
+#ifdef TAJO
+  float he = ea(F * P2_, 2.2), ta = smoothstep(.18, .95, F); float u = vU.x, v = vU.y; if (u > he) discard; float co = (he - u), nz = no(vec3(u * 5. - T * 6., v * 11. + S, S)); float q = v * 1.15 - .1 - co * .55 - ta * 1.15 + (nz - .5) * .7; if (q < 0.) discard; c = mix(C3, C2, smoothstep(0., .28, q)); c = mix(c, C1, smoothstep(.36, .5, q + .25 * smoothstep(.72, .96, v))); a = smoothstep(0., .1, q); 
+#endif
+#ifdef ONDA
+  float nz = fb(vec3(vL.xz * 5., vU.y * 2. - F * 5. + S)); float q = nz + .42 - vU.y * .9 - F * 1.1 * P.y; if (q < .12) discard; c = mix(C3, C2, smoothstep(.12, .3, q)); c = mix(c, C1, smoothstep(.42, .6, q)); a = smoothstep(.12, .2, q);
+#endif
+#ifdef BOCA
+  float er = fb(vL * 1.7 + vec3(0., -vF * 2., S)); float di = smoothstep(.72, 1., vF) * .8; if (er < di * .8) discard; float fr = max(dot(n, uMira), 0.); float ca = 1. - smoothstep(0., Q.w, vF); c = tono(n, (er - .5) * .35 - .13); vec3 hot = mix(C2 * 1.35 + .1, vec3(1.), smoothstep(.45, .8, fr + er * .3 - vF)); c = mix(c, hot, ca * .9); 
+#ifdef LLAMA
+  float lh = clamp(vL.y * .2 + .1, 0., 1.); c = mix(C1, C2, smoothstep(.12, .5, 1. - fr + (er - .5) * .5)); c = mix(c, C3, smoothstep(.55, .78, 1. - fr + (er - .5) * .4)); 
+#endif
+   c = mix(c, C1, smoothstep(.1, 0., er - di * .8) * step(.02, di) * .6); 
+#endif
+#ifdef PICOS
+  float t = vU.y, fr = abs(dot(n, uMira)); float nz = no(vec3(vL.xz * 3. + vD.x * 5., t * 6.)); c = tono(n, (nz - .5) * .3 + t * .18 - .1); c = mix(c, C3 * .5, smoothstep(.35, .05, t) * .7); c = mix(c, C1, smoothstep(.72, 1., t) * .8); c = mix(c, C1 * 1.1, smoothstep(.3, .0, fr) * Q.y); if (nz > vF + .25) discard;
+#endif
+#ifdef ROCAS
+  c = tono(n, 0.); c = mix(c, C3 * .5, smoothstep(.3, .1, abs(dot(n, uMira))));
+#endif
+#ifdef DOMO
+  float fr = 1. - abs(dot(n, uMira)), nz = fb(vL * P.w + vec3(0., -T * .8, S)); float q = pow(fr, P.z) + (nz - .5) * .75 * (1. - .4 * fr) + Q.x; q *= AL; if (q < .22) discard; c = mix(C3, C2, smoothstep(.22, .5, q)); c = mix(c, C1, smoothstep(.72, .95, q)); a = smoothstep(.22, .34, q) * Q.y;
+#endif
+#ifdef SUELO
+  vec2 p = vL.xz; float d = length(p), an = atan(p.y, p.x); a = 0.;
+ #ifdef GRIETA
+  float op = ea(F * 7., 2.), ci = 1. - smoothstep(.45, 1., F), cr = -1., dd = d;
+  for (int j = 0; j < 2; j++) { float nr = P.x * (j == 0 ? 1. : 2.), fj = float(j); float w = (an / 6.28318 + .5) * nr + fj * .31; w += (no(vec3(d * 9., floor(w) * 3.7 + fj * 50., S)) - .5) * .62; float i = mod(floor(w), nr), la = (.55 + .45 * h3(vec3(i, S, 1. + fj))) * (j == 0 ? 1. : .78), di = abs(fract(w) - .5 - (h3(vec3(i, S, 2. + fj)) - .5) * .3) * 6.28318 / nr * d, an1 = (j == 0 ? .05 : .026) * (1. - d / la) * (.7 + .6 * h3(vec3(floor(d * 11.), i, S))) * ci; if (d < op * la && (j == 0 || d > .26 + .2 * h3(vec3(i, S, 7.)))) cr = max(cr, an1 - di); }
+  cr = max(cr, (.11 + .05 * no(vec3(p * 9., S))) * ci * op - dd); if (cr < -.012) discard; c = mix(C3, C2, smoothstep(.0, .016, cr) * P.y * (1. - smoothstep(.15, .8, F))); c = mix(c, C1, smoothstep(.014, .034, cr) * P.y * (1. - smoothstep(0., .5, F))); a = smoothstep(-.012, -.002, cr) * .95 * min(1., ci * 3.);
+ #endif
+ #ifdef CHARCO
+  float am = Q.x > 0. ? Q.x : 1., bo = mix(.95, .8, am) + am * (.1 * sin(an * 5. + S) + .09 * sin(an * 9. - T * 1.7 + S * 2.) + .13 * (no(vec3(cos(an) * 3., sin(an) * 3., T * .8 + S)) - .5)); float q = bo * AL - d; if (q < -.03) discard; float gi = log(d + .06) * 2.6 + T * P.x; vec2 pg = mat2(cos(gi), -sin(gi), sin(gi), cos(gi)) * p; float sw = fb(vec3(pg * 2.6, T * .35 + S)); c = mix(C3, C2, smoothstep(.48, .72, sw) * P.y * smoothstep(0., .3, q + .1)); c = mix(c, C1, smoothstep(.05, 0., abs(q - .01)) * P.z); a = smoothstep(-.03, .0, q) * P.w;
+ #endif
+ #ifdef SURCO
+  float ca = cos(A), sa = sin(A); vec2 q = vec2(p.x * ca + p.y * sa, -p.x * sa + p.y * ca); float u = (q.x + 1.) * .5, op = ea(F * P.y, 1.6), ci = 1. - smoothstep(P.z, 1., F), je = (no(vec3(u * P.w, S, 1.)) - .5) * .75 + (no(vec3(u * P.w * 2.7, S, 5.)) - .5) * .35; float env = sin(3.1416 * clamp(u / max(op, .01) * .93 + .07, 0., 1.)); float an1 = P.x * (.35 + .65 * env) * (.65 + .6 * no(vec3(u * P.w * 1.4, S, 9.))) * ci, cr = an1 - abs(q.y - je * P.x * Q.x); float ra = an1 * .5 - abs(q.y - je * P.x * Q.x - (fract(u * P.w * .8) - .25) * P.x * 2.4 * (h3(vec3(floor(u * P.w * .8), S, 2.)) > .5 ? 1. : -1.)); cr = max(cr, ra); if (u > op || u < 0. || cr < -P.x * .3) discard; c = mix(C3, C2, smoothstep(P.x * .5, P.x * .05, cr)); c = mix(c, C1, smoothstep(P.x * .16, -P.x * .05, cr) * (1. - .6 * smoothstep(.3, 1., F))); a = smoothstep(-P.x * .3, -P.x * .05, cr) * min(1., ci * 2.);
+ #endif
+ #ifdef SELLO
+  float g = T * P.x, r = d; float li = 0.; li = max(li, smoothstep(.018, .006, abs(r - .95))); li = max(li, smoothstep(.012, .004, abs(r - .78))); li = max(li, smoothstep(.01, .003, abs(r - .5))); float se = an + g; float ru = step(.8, r) * step(r, .93); float gl = floor((se / 6.28318 + 1.) * P.y); vec2 lu = vec2(fract((se / 6.28318 + 1.) * P.y), (r - .8) / .13); li = max(li, ru * step(.18, lu.x) * step(lu.x, .82) * step(.52, h3(vec3(floor(lu.x * 4.), floor(lu.y * 4.), gl)))); float nn = P.z, a2 = mod(an - g * .7, 6.28318 / nn) - 3.14159 / nn; float pe = r * cos(a2); li = max(li, smoothstep(.014, .005, abs(pe - .5 * cos(3.14159 / nn))) * step(r, .52)); a2 = mod(an + g * .5, 6.28318 / nn) - 3.14159 / nn; pe = r * cos(a2); li = max(li, smoothstep(.014, .005, abs(pe - .76 * cos(3.14159 / nn))) * step(r, .78)); float ap = ea(F * 3., 2.); if (r > ap * 1.02) discard; float fi = smoothstep(1., .96, r) * P.w; a = max(li, fi * (.5 + .5 * r)) * AL; c = mix(C3, mix(C2, C1, li), max(li, .15)); if (a < .01) discard;
+ #endif
+ #ifdef LUZ
+  a = pow(max(0., 1. - d), P.x) * AL; c = mix(C2, C1, pow(max(0., 1. - d), 3.)); if (a < .004) discard;
+ #endif
+ #ifdef QUEMA
+  float q = .86 - d + (fb(vec3(p * 4., S)) - .5) * .7; if (q < 0.) discard; a = smoothstep(0., .3, q) * AL; c = mix(C3, C2, smoothstep(.55, .75, fb(vec3(p * 9., S + 3.))) * P.x);
+ #endif
+#endif
+#ifdef HAZ
+  float fr = abs(dot(n, uMira)), nz = no(vec3(vU.x * P.x * 1.5 - T * 16., vU.y * 6., S)); float q = fr * .9 + (nz - .5) * .7; if (q < .16) discard; c = mix(C3, C2, smoothstep(.16, .36, q)); c = mix(c, C1, smoothstep(.55, .72, q)); a = smoothstep(.16, .26, q);
+#endif
+#ifdef PILAR
+  float fr = abs(dot(n, normalize(vec3(uMira.x, 0., uMira.z)))), nz = fb(vec3(vL.x * 3., vU.y * P.x * .6 + T * 5., vL.z * 3. + S)); float q = fr * 1.05 + (nz - .5) * .9 - smoothstep(.55, 1., vU.y) * .8 - (1. - AL) * 1.3; if (q < .2) discard; c = mix(C3, C2, smoothstep(.2, .42, q)); c = mix(c, C1, smoothstep(.55, .8, q)); a = smoothstep(.2, .4, q) * P.z;
+#endif
+#ifdef RAYO
+  float v = abs(vU.y - .5) * 2.; c = mix(C1, C2, smoothstep(.3, .62, v)); c = mix(c, C3, smoothstep(.7, .95, v)); a = (1. - smoothstep(.86, 1., v)) * smoothstep(1., .7, F);
+#endif
+#ifdef GIRO
+  float nz = no(vec3(vU.x * 9. - T * 7., vU.y * 3. + vD.x, S)), v = 1. - abs(vU.y - .5) * 2.; float q = v * .9 + (nz - .5) * .9 - (1. - AL) * 1.2 - smoothstep(.8, 1., vU.x) * .5; if (q < .2) discard; c = mix(C3, C2, smoothstep(.2, .4, q)); c = mix(c, C1, smoothstep(.62, .8, q)); a = smoothstep(.2, .3, q);
+#endif
+  a *= Q2A; gl_FragColor = vec4(c, 1.) * a; }`;
+function t3FxGeo(k) {
+  const T = TRES, mk = (pos, nor, uv, dat, ix) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nor || pos.map(() => 0), 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setAttribute('dat', new T.Float32BufferAttribute(dat || Array(pos.length / 3 * 4).fill(0), 4)); if (ix) g.setIndex(ix); return g; };
+  const malla = (nx, ny, rep = 1, da) => { const pos = [], uv = [], dat = [], ix = []; for (let q = 0; q < rep; q++) { const b = pos.length / 3; for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) { pos.push(i / nx, j / ny, 0); uv.push(i / nx, j / ny); dat.push(...(da ? da(q) : [0, 0, 0, 0])); } for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = b + j * (nx + 1) + i; ix.push(a, a + 1, a + nx + 1, a + 1, a + nx + 2, a + nx + 1); } } return mk(pos, null, uv, dat, ix); };
+  const copias = (G, n, da) => { const g = G.index ? G.toNonIndexed() : G, p = g.attributes.position.array, m = g.attributes.normal.array, pos = [], nor = [], uv = [], dat = []; for (let q = 0; q < n; q++) { const d = da(q); for (let i = 0; i < p.length; i += 3) { pos.push(p[i], p[i + 1], p[i + 2]); nor.push(m[i], m[i + 1], m[i + 2]); uv.push(0, 0); dat.push(...d); } } return mk(pos, nor, uv, dat); };
+  const su = G => { const p = G.attributes.position.array, n = []; for (let i = 0; i < p.length; i += 3) { const l = Math.hypot(p[i], p[i + 1], p[i + 2]) || 1; n.push(p[i] / l, p[i + 1] / l, p[i + 2] / l); } G.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); return G; };
+  const r = (i, s) => srnd(i, s), [t, n0] = k.split(':'), n = +n0 || 1;
+  switch (t) {
+    case 'TAJO': return malla(40, 8); case 'ONDA': return malla(72, 8); case 'HAZ': return malla(26, 14); case 'PILAR': return malla(30, 12); case 'GIRO': return malla(44, 4, n, q => [q / n * TAU, 0, 0, 0]); case 'RAYO': return malla(28, 2, n, q => [q, 0, 0, 0]);
+    case 'BOCA': case 'LLAMA': return copias(su(new T.IcosahedronGeometry(1, 3)), n, q => [q * 2.39996 + r(q, 11) * 0.5, Math.sqrt((q + 0.35) / n), 0.62 + 0.5 * r(q, 12), r(q, 13)]);
+    case 'PICOS': { const c = new T.ConeGeometry(1, 1, 7, 7, true); c.translate(0, 0.5, 0); const g = c.toNonIndexed(), p = g.attributes.position.array; for (let i = 0; i < p.length; i += 3) { const y = p[i + 1], l = Math.hypot(p[i], p[i + 2]) || 1; p[i] /= l; p[i + 2] /= l; if (y > 0.999) p[i] = p[i + 2] = 0; } return copias(g, n, q => [q / n * TAU + (r(q, 21) - 0.5) * 2.2 / n, 0.72 + 0.28 * r(q, 22), 0.62 + 0.5 * r(q, 23), r(q, 24)]); }
+    case 'ROCAS': return copias(new T.IcosahedronGeometry(1, 0), n, q => [q * 2.39996 + r(q, 31), 0.35 + 0.65 * r(q, 32), 0.55 + 0.6 * r(q, 33), r(q, 34)]);
+    case 'DOMO': { const g = new T.SphereGeometry(1, 48, 18, 0, TAU, 0, Math.PI / 2); g.setAttribute('dat', new T.Float32BufferAttribute(Array(g.attributes.position.count * 4).fill(0), 4)); return g; }
+  }
+  const g = new T.PlaneGeometry(2, 2); g.rotateX(-Math.PI / 2); g.setAttribute('dat', new T.Float32BufferAttribute(Array(16).fill(0), 4)); return g;
+}
+const T3_SU = new Set(['GRIETA', 'CHARCO', 'SELLO', 'LUZ', 'QUEMA', 'SURCO']);
+function t3FxToma(k) {
+  const n = T3F.n[k] = (T3F.n[k] || 0) + 1, L = T3F.pool[k] || (T3F.pool[k] = []); if (L[n - 1]) return L[n - 1]; const T = TRES, t = k.split(':')[0];
+  const U = { F: { value: 0 }, T: { value: 0 }, S: { value: 0 }, A: { value: 0 }, AL: { value: 1 }, P: { value: new T.Vector4() }, Q: { value: new T.Vector4() }, C1: { value: new T.Vector3() }, C2: { value: new T.Vector3() }, C3: { value: new T.Vector3() }, uMira: { value: new T.Vector3(0, T3_C, T3_S) }, uSuelo: { value: new T.Vector4() }, uGros: { value: 0 }, uOp: { value: 1 }, uPr: { value: 2.8 } };
+  let m = T3F.mat[t]; if (!m) { const def = { [t]: 1 }; if (T3_SU.has(t)) def.SUELO = 1; if (t === 'LLAMA') def.BOCA = 1; m = T3F.mat[t] = new T.ShaderMaterial({ vertexShader: T3_FXV, fragmentShader: 'uniform float uOp, uPr;\n#define Q2A uOp\n#define P2_ uPr\n' + T3_FXF, uniforms: {}, defines: def, transparent: true, side: T.DoubleSide, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor, depthWrite: !T3_SU.has(t) && t !== 'DOMO' && t !== 'HAZ' && t !== 'PILAR', depthTest: !T3_SU.has(t) }); }
+  const mt = m.clone(); mt.uniforms = U; const g = new T.Mesh(T3F.geo[k] || (T3F.geo[k] = t3FxGeo(k)), mt), raiz = new T.Group(); raiz.add(g); g.frustumCulled = false; raiz.visible = false; T3.esc.add(raiz);
+  const I = { fx: 1, n: k, M: { alto: 1, pie: 0 }, raiz, g, U, mallas: [], sz: 1 / T3_C, yaw: 0, z: 0 }; L.push(I); return I;
+}
+const T3_COLS = new Map(), t3RGB = c => { if (Array.isArray(c)) return c; let v = T3_COLS.get(c); if (!v) { const n = parseInt(c.slice(1), 16); v = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; T3_COLS.set(c, v); } return v; };
+// capa 0 suelo, 1 aire (por encima de los personajes), 2 entre los personajes (ordenado con ellos no: se pinta justo antes)
+function t3Fx(capa, k, x, y, r, o) {
+  const V = T3F.V; if (!V || r < 2 || !cdSee(x, y, r * 1.6 + 60) || T3F.cu > (OPT.fx === 'bajo' ? 26 : 90)) return; T3F.cu++; if (OPT.fx === 'bajo' && o.bajo === 0) return; const I = t3FxToma(k), U = I.U, u = U.P.value, q = U.Q.value; I.x = x; I.y = y;
+  U.F.value = o.f || 0; U.T.value = o.t === undefined ? T3F.t : o.t; U.S.value = (o.s || 0) % 97; U.A.value = o.a || 0; U.AL.value = o.al === undefined ? 1 : o.al; u.set(...(o.p || [0, 0, 0, 0])); q.set(...(o.q || [0, 0, 0, 0])); U.C1.value.set(...t3RGB(o.c1 || '#ffffff')); U.C2.value.set(...t3RGB(o.c2 || '#ffc040')); U.C3.value.set(...t3RGB(o.c3 || '#a03010')); U.uOp.value = o.op === undefined ? 1 : o.op; U.uPr.value = o.pr || 2.8; I.z = o.z || 0;
+  const w = o.w || 1.1, h = o.h || 0; I.lado = r * 2 * w + h * T3_S; I.pf = (r * w + h * T3_S) / I.lado; I.esc = r; I.alto = r; const qm = T3.q || 1; I.fino = Math.min(1, (o.px || (OPT.fx === 'bajo' ? 260 : 560)) / (I.lado * qm)) * (o.fino || 1); I.suma = o.suma; V.push(I); T3F.L[capa].push(I); return I;
+}
+function t3FxPrepara(V, t) {
+  T3F.V = V; T3F.t = t; T3F.cu = 0; for (const k in T3F.n) { T3F.n[k] = 0; for (const I of T3F.pool[k]) I.raiz.visible = false; } for (const L of T3F.L) L.length = 0;
+  for (const Q of T3.hv) { const I = Q._t3h, D = I && T3_HE[I.id]; if (D && D.fx) D.fx(I.S, t3Fx, t); }
+  for (const L of [KFX, RFX]) for (const o of L) { const h = T3_FX[o.k]; if (!h || o.t < 0 || !(o.life > 0)) { o._f3 = 0; continue; } o._f3 = T3.f; h(o, clamp(o.t / o.life, 0, 1), t3Fx, t); }
+}
+function t3FxPinta(capa, cx, cy) { const g = ctx; for (const I of T3F.L[capa]) { if (I.f !== T3.f) continue; if (I.suma) g.globalCompositeOperation = 'lighter'; t3Copia(g, I, I.x - cx, I.y - cy); if (I.suma) g.globalCompositeOperation = 'source-over'; } }

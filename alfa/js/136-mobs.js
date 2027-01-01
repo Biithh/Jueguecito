@@ -25,6 +25,7 @@ function foCalor(c) {   // la silueta del enemigo vista por su calor: núcleo ca
 }
 let foVeCalor = 0;   // >0: foeDraw pinta la versión térmica (la usa drawThermal)
 function foeDraw(e, x, y, ang) {
+  if (!foVeCalor && e._t3 && t3Enemigo(e, x, y)) { e._fa = ang; return true; }   // modelo 3D (173-tresd-enemigos.js)
   const k = foKey(e); if (!FO[k]) return false; const fast = k === 'murcielago' ? 1.6 : k === 'arana' || k === 'raptor' || k === 'corredor' ? 1.3 : k === 'tanque' || k === 'golem' ? 0.7 : 1;
   const still = e.stun > 0 || e.frozen > 0, f = still ? 0 : ((Math.floor(((e.wob || 0) * fast / TAU + (e.x0s || 0)) * FO_N) % FO_N) + FO_N) % FO_N, atk = !still && (e.shootT < 0.4 || e.cast > 0 || e.beat > 0 || (k === 'mortero' && e.sT < 0.6)) ? 1 : 0;
   const sus = e.scared > 0 && !dyAnyAngry(), c = foSprite(k, e.r, f, atk, e.flash > 0, e.golden ? 1 : sus ? e.scared < 2 && Math.floor(game.t * 6) % 2 ? 3 : 2 : 0), w = c.width / 2 * e.r / Math.max(6, Math.round(e.r)) * (e.r < 20 ? 1.18 : 1.06);   // los pequeños se ven algo mayores que su cuerpo real, como los personajes

@@ -50,7 +50,7 @@ function fpRegistra(id, D) {
     suelta(g) { if (fpHay(D.hoja) && D.arma) D.arma(g); } };
 }
 // punta visible del arma en el mundo
-function salidaDe(Q) {
+function salidaDe(Q) { { const s = t3Salida(Q); if (s) return s; }
   const D = Q && Q.c && !Q.c.skin && FP[Q.c.id]; if (!D || !D.sal) return null; const V = Q._vd || VD_0, F = fpEstado(Q, V) || { s: -9, mu: 0, q: 0, gap: 0.6, fc: 0.6, n: 0 }, K = D.pose({ pl: Q, t: game.t }, Q, V, F, game.t), [x, y, a] = D.sal(K), A = Q.angle + (Q._vd && Q._vd.S ? vdGiro(Q._vd) : 0) + (K.gira || 0), z = Q.c.r * VIS_SCALE, c = Math.cos(A), s = Math.sin(A);
   return { x: Q.x + (x * c - y * s) * z, y: Q.y + (x * s + y * c) * z, a: A + (a || 0) };
 }

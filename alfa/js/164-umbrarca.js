@@ -30,7 +30,7 @@ function acMueve(L, dt, c) {
   });
 }
 function acAire(cx, cy) {   // se pintan a la altura de los aliados
-  for (const z of zones) if (z.fx === 'umesp') umEspectro(ctx, z, cx, cy); else if (z.fx === 'rbdob') rbDoble(ctx, z, cx, cy);
+  for (const z of zones) if ((z.fx === 'umesp' || z.fx === 'rbdob') && t3HeAcomp(z, cx, cy)) continue; else if (z.fx === 'umesp') umEspectro(ctx, z, cx, cy); else if (z.fx === 'rbdob') rbDoble(ctx, z, cx, cy);
 }
 
 // ---------------------------------------------------------------- reglas
@@ -59,7 +59,7 @@ function umGarra() {
   });
   sfx('umgarra'); stats.shots++; return true;
 }
-function umMano(Q, s) {   // la punta de los dedos del brazo que ataca, con la misma cuenta que lo dibuja
+function umMano(Q, s) { { const p = t3HePunto(Q, s > 0 ? 'handr' : 'handl'); if (p) return [p.x, p.y + p.h * T3_S]; }   // la punta de los dedos del brazo que ataca, con la misma cuenta que lo dibuja
   const r = Q.c.r * VIS_SCALE, u = game.t - (Q.umA || -9), k = u < 0.34 ? Math.min(1, u / 0.05) * (1 - acSuave(u, 0.13, 0.34)) : 0, g = Q.angle + (Q._vd ? Q._vd.sh : 0) - s * k * 0.2, a = g + s * (0.45 - 0.62 * k), L = 2.75 * (0.62 + 0.42 * k) * r, y = s * r * 0.8;
   return [Q.x - Math.sin(g) * y + Math.cos(a) * L, Q.y + Math.cos(g) * y + Math.sin(a) * L];
 }
@@ -178,7 +178,7 @@ function umBorde() { return efEstHoja('umborde', 640, (h, H) => {   // el eclips
 function umRadio(Q) { const R = UM_R * (Q.evoUlt ? 1.2 : 1), d = game.t - (Q.umQ0 === undefined ? game.t : Q.umQ0); return R * (1 - (1 - clamp(d / 0.32, 0, 1)) ** 3); }
 AIX.umbrarca.ground = function (Q, cx, cy) {
   const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t;
-  if (Q.umQ > 0) { const fi = 1 - acSuave(Q.umQ, 0, 0.5), R = umRadio(Q) * (1 - 0.86 * fi * fi), im = umBorde(), k = R / 0.8; g.save(); g.translate(x, y); g.rotate(t * 0.3 + fi * fi * 5); g.globalAlpha = 0.9; g.drawImage(im, -k, -k, k * 2, k * 2); g.rotate(t * 0.17 + 2 + fi * 2); g.globalAlpha = 0.42; g.drawImage(im, -k * 0.985, -k * 0.985, k * 1.97, k * 1.97); g.restore(); }   // al acabar, la noche se arremolina y se le mete dentro
+  if (Q.umQ > 0 && !t3HeDe(Q)) { const fi = 1 - acSuave(Q.umQ, 0, 0.5), R = umRadio(Q) * (1 - 0.86 * fi * fi), im = umBorde(), k = R / 0.8; g.save(); g.translate(x, y); g.rotate(t * 0.3 + fi * fi * 5); g.globalAlpha = 0.9; g.drawImage(im, -k, -k, k * 2, k * 2); g.rotate(t * 0.17 + 2 + fi * 2); g.globalAlpha = 0.42; g.drawImage(im, -k * 0.985, -k * 0.985, k * 1.97, k * 1.97); g.restore(); }   // al acabar, la noche se arremolina y se le mete dentro
   for (const [T, X, Y, k] of [[Q.umT, Q.umX, Q.umY, 1], [Q.umRT, Q.umRX, Q.umRY, 2]]) if (T > 0) {   // marcas: una mancha con ojos (la baja) o con la silueta de su dueño (la vuelta); el aro dice cuánto queda
     const mx = X - cx, my = Y - cy, f = Math.min(1, T * 2), m = Q === me, a = m ? 1 : 0.5; g.save(); g.translate(mx, my); g.globalAlpha = 0.8 * f * a; if (k === 1) { const z = 21 + 1.5 * Math.sin(t * 2); g.rotate(Math.sin(t * 0.7) * 0.2); g.drawImage(umMancha(), -z, -z, z * 2, z * 2); g.fillStyle = '#fff'; g.globalAlpha = f * a; const ab = Math.sin(t * 1.7) > -0.96 ? 1 : 0.15; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(s * 4.4, -1, 2.9, 1.7 * ab, s * 0.45, 0, TAU); g.fill(); } } else { const s = umSil(); if (s) { g.rotate(Math.sin(t * 0.9) * 0.3 - 1.2); g.globalAlpha = 0.62 * f * a; g.drawImage(s, -25, -25, 50, 50); } }
     if (m) { g.globalAlpha = 0.85 * f; g.strokeStyle = k === 1 ? '#e9e5ff' : '#a99cff'; g.lineWidth = 1.8; g.lineCap = 'round'; g.beginPath(); g.arc(0, 0, 25, -Math.PI / 2, -Math.PI / 2 + TAU * Math.min(1, T / (UM_MARCA + (Q.umMem || 0)))); g.stroke(); } g.restore();
@@ -188,12 +188,12 @@ AIX.umbrarca.ground = function (Q, cx, cy) {
     if (D.k) { g.globalCompositeOperation = 'source-over'; g.strokeStyle = '#ffffff'; g.lineWidth = 2.6; g.globalAlpha = 0.95; for (let i = 0; i < 4; i++) { const a = t * 1.6 + i * TAU / 4; efCurvo(g, 0, 0, 31 + Math.sin(t * 6) * 1.5, a, a + 0.9); } } else if (ok && D.d > 30) { g.globalAlpha = al; const z = 17; g.drawImage(umMancha(), -z, -z, z * 2, z * 2); }
     g.restore();
   }
-  const s = umSil(); if (s && !(Q.umQ > 0)) {   // su sombra va por libre: mira a otro lado, se estira y tarda en seguirle
+  const s = umSil(); if (s && !(Q.umQ > 0) && !t3HeDe(Q)) {   // su sombra va por libre: mira a otro lado, se estira y tarda en seguirle
     const W = Q._umW || (Q._umW = { x: Q.x, y: Q.y, a: Q.angle, t }), dt = clamp(t - W.t, 0, 0.1); W.t = t; const v = Math.min(1, dt * 7); if (Math.hypot(Q.x - W.x, Q.y - W.y) > 90) { W.x = Q.x; W.y = Q.y; } W.x += (Q.x - W.x) * v; W.y += (Q.y - W.y) * v; W.a += angDiff(Q.angle + 0.7 * Math.sin(t * 0.55) + 0.4 * Math.sin(t * 1.3), W.a) * Math.min(1, dt * 3);
     g.save(); g.translate(W.x - cx + 7, W.y - cy + 11); g.rotate(W.a); g.scale(1.08 + 0.1 * Math.sin(t * 0.9), 0.94); g.globalAlpha = 0.46; g.drawImage(s, -34, -34, 68, 68); g.restore(); }
 };
 AIX.umbrarca.air = function (Q, cx, cy) {   // la oscuridad que se le escapa por las fisuras durante el eclipse
-  if (!(Q.umQ > 0) || OPT.fx === 'bajo') return; const x = Q.x - cx, y = Q.y - cy, t = game.t; for (let i = 0; i < 6; i++) { const u = (t * 0.7 + i / 6) % 1, a = i * 1.05 + Q.angle + u * 0.8, d = 12 + u * 34; efBocanada(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d - u * 6, 7 + u * 9, 0.2 + u * 0.7, '#1a1430', 0.5 * (1 - u), i); }
+  if (!(Q.umQ > 0) || OPT.fx === 'bajo' || t3HeDe(Q)) return; const x = Q.x - cx, y = Q.y - cy, t = game.t; for (let i = 0; i < 6; i++) { const u = (t * 0.7 + i / 6) % 1, a = i * 1.05 + Q.angle + u * 0.8, d = 12 + u * 34; efBocanada(ctx, x + Math.cos(a) * d, y + Math.sin(a) * d - u * 6, 7 + u * 9, 0.2 + u * 0.7, '#1a1430', 0.5 * (1 - u), i); }
 };
 function umCanto(i) {   // la pieza con un canto de luz violeta por fuera y el cuerpo algo más claro: se lee sobre la noche del eclipse y sobre el suelo oscuro
   if (!artGet('fx-umbrarca')) return null; return efEstHoja('umcanto' + i, 192, (h, H) => { const pieza = () => withCtx(h, () => acPieza('fx-umbrarca', 4, i, 0, 0, H / 2)); const c = document.createElement('canvas'); c.width = c.height = 192; const q = c.getContext('2d'); q.translate(96, 96); withCtx(q, () => acPieza('fx-umbrarca', 4, i, 0, 0, H / 2)); q.globalCompositeOperation = 'source-in'; q.fillStyle = i > 5 ? '#ddd4ff' : '#cfc6ff'; q.fillRect(-96, -96, 192, 192);

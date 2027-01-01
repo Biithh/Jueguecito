@@ -53,7 +53,7 @@ function rbRayo() {
   for (let i = 0; e && i < 4 + (P.evoUlt ? 1 : 0); i++) {   // cada tramo tiene que verse desde el anterior y nunca vuelve a uno ya tocado
     visto.add(e); const q = Math.hypot(e.x - x, e.y - y) || 1, ux = (e.x - x) / q, uy = (e.y - y) / q; pts.push(e.x, e.y); x = e.x; y = e.y; const X = x, Y = y; onHit(e, d, ux, uy, 4); d *= 0.72; e = null; let m = RB_CADENA; for (const o of enemies) { if (!umVale(o) || visto.has(o)) continue; const l = Math.hypot(o.x - X, o.y - Y); if (l < m && !losBlocked(X, Y, o.x, o.y)) { m = l; e = o; } }
   }
-  rfx({ k: 'rbrayo', x: pts[0], y: pts[1], p: pts, life: 0.3, s: Math.floor(Math.random() * 999) }); sfx('rbrayo'); return true;
+  rfx({ k: 'rbrayo', q: P, x: pts[0], y: pts[1], p: pts, life: 0.3, s: Math.floor(Math.random() * 999) }); sfx('rbrayo'); return true;
 }
 const rbBoca = (Q, d) => ({ x: Q.x + Math.cos(Q.angle) * d, y: Q.y + Math.sin(Q.angle) * d });
 function rbSalta() {
@@ -69,7 +69,7 @@ function rbCae() {
   kfx({ k: 'rbpisa', x: P.x, y: P.y, r: P.rbF === 2 ? 44 : 32, life: 0.6, s: 2 }); P.fireCd = Math.min(P.fireCd, 0); sfx('rbcae');
   if (P.evoAb) for (const e of enemies.slice()) { if (!umVale(e)) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d - e.r < 64 && !losBlocked(P.x, P.y, e.x, e.y)) onHit(e, 28 * P.wDmg, dx / d, dy / d, 12); } }
 function rbPelos() { for (const z of acMios('rbdob')) z.life = z.t; for (const s of [-1, 1]) { const a = P.angle + s * 1.1; acPon('rbdob', P.x + Math.cos(a) * 44, P.y + Math.sin(a) * 44, 6, { sd: s }); rfx({ k: 'gppelo', x: P.x + Math.cos(P.angle) * 21, y: P.y + Math.sin(P.angle) * 21, x1: P.x + Math.cos(a) * 44, y1: P.y + Math.sin(a) * 44, life: 0.42 }); rfx({ k: 'gppuf', x: P.x + Math.cos(a) * 44, y: P.y + Math.sin(a) * 44, s: s + 2, life: 0.5 }).t = -0.2; } sfx('rbsopla'); }
-function rbQuilin() { P.rbQ = 10; P.rbQt = game.t; P.rbT = 0; P.rbF = 0; P.rbA = -9; P.rbAk = 0; kfx({ k: 'rbclava', x: P.x, y: P.y, r: 120, life: 1.2 }); rfx({ k: 'rbluz', x: P.x, y: P.y, q: P, life: 0.62 }); game.shake = Math.max(game.shake, 10); sfx('rbquilin'); }
+function rbQuilin() { P.rbQ = 10; P.rbQt = game.t; P.rbT = 0; P.rbF = 0; P.rbA = -9; P.rbAk = 0; kfx({ k: 'rbclava', x: P.x, y: P.y, r: 120, life: 2.4 }); rfx({ k: 'rbluz', x: P.x, y: P.y, q: P, life: 0.62 }); game.shake = Math.max(game.shake, 10); sfx('rbquilin'); }
 function rbFin(Q, todo) { Q.rbJt = 0; Q.rbA = -9; Q.rbAk = 0; Q.rbFu = -9; for (const z of zones) if (z.fx === 'rbdob' && z.o === Q) z.life = z.t; if (todo) { Q.rbF = Q.rbT = Q.rbQ = 0; } }
 function rbTick(dt) {
   if (P.rbN === undefined) P.rbN = 1;
@@ -214,7 +214,7 @@ function rbDoble(g, z, cx, cy) {
 }
 
 // ---------------------------------------------------------------- suelo, aire y efectos
-function rbAliento(Q, cx, cy, encima) {   // la masa del fuego va por debajo de los rivales; por encima, solo unas lenguas sueltas: así se ve a quién quema
+function rbAliento(Q, cx, cy, encima) { if (t3HeDe(Q)) return;   // la masa del fuego va por debajo de los rivales; por encima, solo unas lenguas sueltas: así se ve a quién quema
   const x = Q.x - cx, y = Q.y - cy, t = game.t, g = ctx; if (rbForma({ pl: Q }) === 4 && Q.rbAk === 7 && t - (Q.rbFu || -9) < 0.34 && Q.rbA >= Q.rbFu && Q.rbSo) {   // aliento: nace en la boca y se corta donde choca
     const R = RB_R.fuego * (Q.reachMult || 1), W = Q._rbW && t - Q._rbW.t < 0.05 && t >= Q._rbW.t ? Q._rbW : (Q._rbW = { t, l: [-0.36, -0.18, 0, 0.18, 0.36].map(d => rayClip(Q.x, Q.y, Q.angle + d, R)) }), low = OPT.fx === 'bajo', n = low ? 12 : 26, bx = 32, v = 1 - acSuave(t - Q.rbFu, 0.16, 0.34); g.save(); g.globalCompositeOperation = 'source-over';
     for (let i = 0; i < n; i++) { if ((i % 4 === 0) !== !!encima) continue; const p = (t * 2.3 + i / n) % 1, i5 = i % 5, d = -0.36 + i5 * 0.18 + 0.12 * (srnd(i, 61) - 0.5), l = W.l[i5], q = bx + (l - bx - 12) * p; if (l < bx + 14) continue; const a = Q.angle + d * (0.35 + 0.65 * p), s = 21 + 34 * p; if (!low && !encima && i % 3 === 0) efBocanada(g, x + Math.cos(a) * q, y + Math.sin(a) * q, s * 0.62, p, '#3a2420', 0.34 * p * v, i); const im = artGet('fx-fuego'); if (im && !encima && i % 2) { const N = im.naturalWidth / 4, k = 2 + Math.floor(p * 8); g.globalAlpha = v * Math.min(1, 0.55 + p * 5) * Math.min(1, (1 - p) * 2.4) * 0.9; efCuadro(g, im, N, k, x + Math.cos(a) * q, y + Math.sin(a) * q, s * 0.95, i * 2.4 + t, 1); } else efLengua(g, i % 8 ? 'fuego' : 'oro', x + Math.cos(a) * (q - s * 0.4), y + Math.sin(a) * (q - s * 0.4), s * 1.15, a + 0.2 * Math.sin(t * 13 + i), t + i * 0.13, v * (encima ? 0.6 : 0.95) * (1 - p * 0.8), i & 1); }
