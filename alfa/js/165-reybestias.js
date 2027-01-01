@@ -48,7 +48,7 @@ function rkDebrisSafe(x, y) { for (let i = 0; i < (OPT.fx === 'bajo' ? 3 : 8); i
 function rbRayo() {
   if (game.t - (P.rbQt || -9) < 0.3) return false;   // hasta que se ve al quilin no dispara
   rbGolpe(8); P.fireCd *= 1.5; const h = rbBoca(P, 34), a = P.angle, L = rbCono(RB_R.quilin * P.reachMult, 1.1, 99); L.sort((p, q) => (p[3] + 160 * Math.abs(angDiff(Math.atan2(p[2], p[1]), a))) - (q[3] + 160 * Math.abs(angDiff(Math.atan2(q[2], q[1]), a))));
-  const pts = [h.x, h.y], visto = new Set(); let e = L[0] && L[0][0], x = P.x, y = P.y, d = P.c.dmg * 2.2 * P.wDmg;
+  const pts = [h.x, h.y], visto = new Set(); let e = L[0] && L[0][0], x = P.x, y = P.y, d = P.c.dmg * 2.6 * P.wDmg;
   if (!e) { const l = rayClip(P.x, P.y, a, 170); pts.push(P.x + Math.cos(a) * l, P.y + Math.sin(a) * l); }
   for (let i = 0; e && i < 4 + (P.evoUlt ? 1 : 0); i++) {   // cada tramo tiene que verse desde el anterior y nunca vuelve a uno ya tocado
     visto.add(e); const q = Math.hypot(e.x - x, e.y - y) || 1, ux = (e.x - x) / q, uy = (e.y - y) / q; pts.push(e.x, e.y); x = e.x; y = e.y; const X = x, Y = y; onHit(e, d, ux, uy, 4); d *= 0.72; e = null; let m = RB_CADENA; for (const o of enemies) { if (!umVale(o) || visto.has(o)) continue; const l = Math.hypot(o.x - X, o.y - Y); if (l < m && !losBlocked(X, Y, o.x, o.y)) { m = l; e = o; } }
@@ -69,12 +69,20 @@ function rbCae() {
   kfx({ k: 'rbpisa', x: P.x, y: P.y, r: P.rbF === 2 ? 44 : 32, life: 0.6, s: 2 }); P.fireCd = Math.min(P.fireCd, 0); sfx('rbcae');
   if (P.evoAb) for (const e of enemies.slice()) { if (!umVale(e)) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d - e.r < 64 && !losBlocked(P.x, P.y, e.x, e.y)) onHit(e, 28 * P.wDmg, dx / d, dy / d, 12); } }
 function rbPelos() { for (const z of acMios('rbdob')) z.life = z.t; for (const s of [-1, 1]) { const a = P.angle + s * 1.1; acPon('rbdob', P.x + Math.cos(a) * 44, P.y + Math.sin(a) * 44, 6, { sd: s }); rfx({ k: 'gppelo', x: P.x + Math.cos(P.angle) * 21, y: P.y + Math.sin(P.angle) * 21, x1: P.x + Math.cos(a) * 44, y1: P.y + Math.sin(a) * 44, life: 0.42 }); rfx({ k: 'gppuf', x: P.x + Math.cos(a) * 44, y: P.y + Math.sin(a) * 44, s: s + 2, life: 0.5 }).t = -0.2; } sfx('rbsopla'); }
-function rbQuilin() { P.rbQ = 10; P.rbQt = game.t; P.rbT = 0; P.rbF = 0; P.rbA = -9; P.rbAk = 0; kfx({ k: 'rbclava', x: P.x, y: P.y, r: 120, life: 2.4 }); rfx({ k: 'rbluz', x: P.x, y: P.y, q: P, life: 0.62 }); game.shake = Math.max(game.shake, 10); sfx('rbquilin'); }
+// la tormenta del quilin: pisotón al aparecer, rayos del cielo mientras dura y un trueno final. Todo pega justo donde se ve
+const RB_TR = { pisa: 110, rp: 230, rayo: 30, rr: 58, cada: 0.8, n: 3, lejos: 340, fin: 90, rf: 200 };
+function rbTrueno(x, y, r, d, k, st) { for (const e of enemies.slice()) { if (!umVale(e)) continue; const dx = e.x - x, dy = e.y - y, l = Math.hypot(dx, dy) || 1; if (l - e.r >= r) continue; onHit(e, d * P.wDmg, dx / l, dy / l, k); if (st) stun(e, st); } }
+function rbTormenta(dt) {
+  const n = game.t - (P.rbQt || 0), m = P.evoUlt ? 1.2 : 1; if (n >= 0.85 && !P.rbQa) { P.rbQa = 1; P.rbTr = 0.5; kfx({ k: 'rbestampa', x: P.x, y: P.y, r: RB_TR.rp, life: 1.4 }); rbTrueno(P.x, P.y, RB_TR.rp, RB_TR.pisa * m, 16, 0.7); game.shake = Math.max(game.shake, 15); sfx('rbpisoton'); }
+  if (!P.rbQa) return; P.rbTr -= dt; if (P.rbTr > 0) return; P.rbTr = RB_TR.cada; const L = enemies.filter(e => umVale(e) && d2(e.x, e.y, P.x, P.y) < (RB_TR.lejos + e.r) ** 2).sort(() => Math.random() - 0.5), ya = []; for (const e of L) { if (ya.length >= RB_TR.n) break; if (ya.some(q => d2(q.x, q.y, e.x, e.y) < 50 * 50)) continue; ya.push(e); }
+  ya.forEach((e, i) => { const x = e.x, y = e.y; kfx({ k: 'rbcentella', x, y, r: RB_TR.rr, life: 0.75, s: Math.floor(Math.random() * 99) }); rbTrueno(x, y, RB_TR.rr, RB_TR.rayo * m, 5, 0.25); if (!i) { game.shake = Math.max(game.shake, 4); sfx('rbcielo'); } });
+}
+function rbQuilin() { P.rbQ = 10; P.rbQa = 0; P.rbQt = game.t; P.rbT = 0; P.rbF = 0; P.rbA = -9; P.rbAk = 0; kfx({ k: 'rbclava', x: P.x, y: P.y, r: 120, life: 2.4 }); rfx({ k: 'rbluz', x: P.x, y: P.y, q: P, life: 0.62 }); game.shake = Math.max(game.shake, 10); sfx('rbquilin'); }
 function rbFin(Q, todo) { Q.rbJt = 0; Q.rbA = -9; Q.rbAk = 0; Q.rbFu = -9; for (const z of zones) if (z.fx === 'rbdob' && z.o === Q) z.life = z.t; if (todo) { Q.rbF = Q.rbT = Q.rbQ = 0; } }
 function rbTick(dt) {
   if (P.rbN === undefined) P.rbN = 1;
   if (P.rbJt > 0) { const d = Math.min(dt, P.rbJt); mueveCuerpo(P, Math.cos(P.rbJa) * P.rbJv * d, Math.sin(P.rbJa) * P.rbJv * d); P.rbJt = Math.max(0, P.rbJt - dt); if (P.rbJt <= 0) rbCae(); }
-  if (P.rbQ > 0) { P.rbQ = Math.max(0, P.rbQ - dt); if (P.rbQ <= 0) { P.rbF = 0; P.rbT = 0; P.rbFt = game.t; rfx({ k: 'rbmuda', x: P.x, y: P.y, q: P, n: 0, life: 0.42 }); sfx('rbvuelve'); } }
+  if (P.rbQ > 0) { rbTormenta(dt); P.rbQ = Math.max(0, P.rbQ - dt); if (P.rbQ <= 0) { kfx({ k: 'rbcentella', x: P.x, y: P.y, r: RB_TR.rf, life: 1.1, s: 5 }); rbTrueno(P.x, P.y, RB_TR.rf, RB_TR.fin * (P.evoUlt ? 1.2 : 1), 14, 0.5); game.shake = Math.max(game.shake, 12); sfx('rbpisoton'); P.rbF = 0; P.rbT = 0; P.rbFt = game.t; rfx({ k: 'rbmuda', x: P.x, y: P.y, q: P, n: 0, life: 0.42 }); sfx('rbvuelve'); } }
   else if (P.rbT > 0) { P.rbT = Math.max(0, P.rbT - dt); if (P.rbT <= 0) { P.rbF = 0; P.rbFt = game.t; P.rbA = -9; P.rbAk = 0; rfx({ k: 'rbmuda', x: P.x, y: P.y, q: P, n: 0, life: 0.42 }); sfx('rbvuelve'); } }
   const L = acMios('rbdob'); if (L.length) acMueve(L, dt, { ve: 300, al: 74, cd: 0.7, dmg: 13 * (P.rbPel || 1), lejos: 340, n: 2, son: 'rbpalo', nace: 0.28 });
 }
@@ -249,6 +257,8 @@ aiReg('rb', {
     if (o.k === 'rbzarpa') {   // un solo zarpazo, abierto desde las uñas y hasta donde llega: va con él aunque corra
       const Q = o.q, X = Q ? Q.x - o.x + x : x, Y = Q ? Q.y - o.y + y : y, b = clamp(o.t / 0.09, 0, 1), al = 1 - acSuave(f, 0.38, 1), s = o.s || 1, a0 = o.a + s * 0.95, a1 = o.a + s * (0.95 - 1.75 * b); for (let i = 0; i < 3; i++) { const R = o.r - 5 - i * 10; if (R > 26) efZarpa(g, X, Y, R, Math.min(a0, a1), Math.max(a0, a1), 6 - Math.abs(i - 1) * 1.6, '#ff8a2a', al * (1 - i * 0.12)); } }
     else if (o.k === 'rbtoque') efImpacto(g, x, y, o.a, o.z ? '#ff8a2a' : '#ffc648', f, o.g ? 40 : 25, x * 0.1, o.g);
+    else if (o.k === 'rbestampa') efOnda(g, x, y, o.r, f, '#7ff0c8', 1 - f);
+    else if (o.k === 'rbcentella') { efOnda(g, x, y, o.r, f, '#7ff0c8', 1 - f); if (f < 0.4) efRelamp(g, x + 20, y - 320, x, y, '110,250,205', o.s + Math.floor(o.t * 20), 1 - f / 0.4, 6); }
     else if (o.k === 'rbmuda') { const Q = o.q; rbNube(g, Q ? Q.x - o.x + x : x, Q ? Q.y - o.y + y : y, f, RB_COL[o.n] || RB_COL[0]); }
     else if (o.k === 'rbluz') { const Q = o.q, X = Q ? Q.x - o.x + x : x, Y = Q ? Q.y - o.y + y : y, q = 1 - (1 - f) ** 2.4; g.save(); efOnda(g, X, Y, 120, f, '#7ff0c8', 0.9 * (1 - f)); g.globalCompositeOperation = 'lighter'; const v = 1 - acSuave(f, 0.1, 0.9), R = 46 + 60 * q; g.globalAlpha = 0.9 * v; g.drawImage(rkGlowSpr('150,255,220'), X - R, Y - R, R * 2, R * 2); g.translate(X, Y); efHaces(g, 60 + 80 * q, 11, '120,255,210', '235,255,248', 0.9 * v, f * 0.6); g.restore(); }
     else if (o.k === 'rbplum') { for (let i = 0; i < 4; i++) { const a = o.a + Math.PI + (srnd(i, o.s) - 0.5) * 2.4, d = 6 + 22 * (1 - (1 - f) ** 2) * (0.5 + srnd(i, o.s + 1)); g.globalAlpha = 1 - f; RP(17, x + Math.cos(a) * d, y + Math.sin(a) * d + f * 6, 4.6, a + f * 5 * (i % 2 ? 1 : -1), 1, Math.cos(f * 9 + i)); } }

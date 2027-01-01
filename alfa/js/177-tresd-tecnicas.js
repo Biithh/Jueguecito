@@ -7,7 +7,7 @@ const T3_MT = { tierra: { c1: '#c9a676', c2: '#8a6a46', c3: '#3c2a1c' }, tabla: 
 const t3Mat = () => T3_MT[typeof EF_FIRME !== 'undefined' && EF_FIRME[curBiome] || 'losas'] || T3_MT.losas, t3U = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
 const t3o = (p, o) => Object.assign({}, p, o);
 // piezas compuestas que usan varios: polvareda, cráter y chispas
-function t3Polvo(e, x, y, r, f, s, M = t3Mat()) { if (f >= 1) return; e(0, 'BOCA:14', x, y, r, t3o(M, { f, s, p: [1, 0.12, 0, 0], q: [0.55, 0.2, 0, 0], h: r * 0.4, w: 1.35, op: 0.92, bajo: 0 })); }
+function t3Polvo(e, x, y, r, f, s, M = t3Mat()) { if (f >= 1) return; e(0, 'BOCA:30', x, y, r, { c1: '#f7efe0', c2: M.c1, c3: M.c2, f, s, p: [1, 0.1, 0, 0], q: [0.66, 0.07, 0, 0], h: r * 0.4, w: 1.35, op: 0.85, bajo: 0 }); }
 function t3Crater(e, x, y, r, f, s, luz, n = 9) { e(0, 'GRIETA', x, y, r, t3o(luz, { f, s, p: [n, 1, 0, 0] })); }
 function t3Cascos(e, x, y, r, f, s, n = 14, M = t3Mat()) { e(1, 'ROCAS:' + n, x, y, r, t3o(M, { f, s, p: [0.75, 1.7, 5.2, 0.95], q: [0.32, Math.min(0.07, 7 / r), 0, 0], h: r * 0.8 })); }
 // ================================================================ Maestro de las Sombras
@@ -35,7 +35,12 @@ T3_FX.umvia = (o, f, e, t) => {   // donde estaba se hunde en su propio charco y
 };
 T3_FX.umtoca = (o, f, e, t) => {   // pone la palma en el suelo: se raja todo el círculo y sube la noche
   const R = o.r, u = o.t; t3Crater(e, o.x, o.y, R * 1.05, f, 7, T3_PAL.som, 15); e(1, 'ONDA', o.x, o.y, R * 1.06, t3o(T3_PAL.som, { f: Math.min(1, u / 0.6), s: 5, p: [0.55, 1, 2.4, 0.1], q: [1, 0, 0, 0], h: R * 0.55 }));
-  e(1, 'PICOS:20', o.x, o.y, R, t3o(T3_PAL.som, { f: Math.min(1, u / 0.85), s: 9, p: [0.5, 0.42, 0.25, 0.1], q: [0.075, 0.9, 0, 0.45], h: R * 0.6, w: 1.25 })); e(1, 'PILAR', o.x, o.y, 42, t3o(T3_PAL.som, { f, s: 2, al: t3On(u, 0, 0.06, 0.2, 0.6), p: [5, 1.5, 0.85, 0], h: 210 })); e(0, 'LLAMA:12', o.x, o.y, R, t3o(T3_PAL.som2, { f: Math.min(1, u / 0.8), s: 3, p: [0.9, 0.12, 0, 0], q: [0.4, 0.11, 0, 0], h: R * 0.6, bajo: 0 }));
+  e(1, 'PICOS:20', o.x, o.y, R, t3o(T3_PAL.som, { f: Math.min(1, u / 0.85), s: 9, p: [0.5, 0.42, 0.25, 0.1], q: [0.075, 0.9, 0, 0.45], h: R * 0.6, w: 1.25 })); e(1, 'PILAR', o.x, o.y, 42, t3o(T3_PAL.som, { f, s: 2, al: t3On(u, 0, 0.06, 0.2, 0.6), p: [5, 1.5, 0.85, 0], h: 260, w: 1.75 })); e(0, 'LLAMA:12', o.x, o.y, R, t3o(T3_PAL.som2, { f: Math.min(1, u / 0.8), s: 3, p: [0.9, 0.12, 0, 0], q: [0.4, 0.11, 0, 0], h: R * 0.6, bajo: 0 }));
+};
+T3_FX.umpua = (o, f, e, t) => e(1, 'PICOS:6', o.x, o.y, o.r * 1.5, t3o(T3_PAL.som, { f: Math.min(1, f * 1.05), s: o.s, a: o.s, p: [1.5, 0.1, -0.35, 0.1], q: [0.24, 0.9, 1, 0.5], h: o.r * 2, w: 1.4 }));
+T3_FX.umcierra = (o, f, e, t) => {   // la noche se cierra de golpe sobre el centro y revienta
+  const k = 1 - acSuave(f, 0, 0.3); if (f < 0.32) { e(0, 'CHARCO', o.x, o.y, o.r * (0.12 + 0.9 * k), t3o(T3_PAL.som, { s: 3, p: [9, 1, 1, 0.95], q: [0.3, 0, 0, 0] })); e(1, 'GIRO:6', o.x, o.y, o.r * (0.15 + 0.9 * k), t3o(T3_PAL.som, { s: 1, p: [1, 4, 14, 0.5], q: [0.5, 0.2, 0, 0], h: 90 })); return; }
+  const u = (f - 0.32) / 0.68; e(1, 'ONDA', o.x, o.y, o.r * 1.02, t3o(T3_PAL.som, { f: u, s: 4, p: [0.55, 1, 2.8, 0.05], q: [1, 0, 0, 0], h: o.r * 0.5 })); e(1, 'PICOS:14', o.x, o.y, o.r * 0.55, t3o(T3_PAL.som, { f: u, s: 6, p: [1.1, 0.5, 0, 0.1], q: [0.13, 1, 0, 0.35], h: o.r * 0.8, w: 1.4 })); t3Crater(e, o.x, o.y, o.r, u, 3, T3_PAL.som, 13);
 };
 T3_FX.umorden = (o, f, e, t) => { for (let i = 0; i < 2; i++) e(1, 'TAJO', o.x + Math.cos(o.a) * (10 + 34 * f), o.y + Math.sin(o.a) * (10 + 34 * f), 62 + i * 24, t3o(T3_PAL.som, { f: clamp(f * 1.15 - i * 0.08, 0.02, 1), s: i * 7, a: o.a, p: [i ? 1.1 : -1.1, i ? -1.1 : 1.1, 0.34, 0.45], h: 40, pr: 4 })); };
 T3_HE.umbrarca.fx = (S, e, t) => {
@@ -75,7 +80,9 @@ T3_FX.rbclava = (o, f, e, t) => {
   const u = o.t, x = o.x, y = o.y, R = o.R || 230; if (u < 0.95) { const a = t3On(u, 0, 0.07, 0.3, 0.8); e(1, 'PILAR', x, y, 84, t3o(T3_PAL.jade, { s: 3, al: a, p: [6.5, 1.35, 0.94, 0], h: 560, w: 1.75, px: 640 })); e(0, 'SELLO', x, y, 150, { c1: '#ffffff', c2: '#5dffd2', c3: '#0b6f78', f: u, al: a, p: [1.2, 14, 6, 0.3] }); }
   if (u < 0.5) { for (let i = 0; i < 4; i++) { const a = i * 1.6 + 0.5, v = u - i * 0.07; if (v > 0 && v < 0.3) t3Centella(e, x + Math.cos(a) * 150, y + Math.sin(a) * 120, v / 0.7, i * 11, 1.1); } e(1, 'ONDA', x, y, 130, t3o(T3_PAL.jade, { f: u / 0.5, s: 2, p: [0.6, 1, 2.4, 0.1], h: 80 })); }
   e(1, 'GIRO:6', x, y, 120, { c1: '#ffffff', c2: '#8dffe0', c3: '#1a8a94', s: 4, al: t3On(u, 0.05, 0.3, 0.7, 1.05), t: u, p: [1.05, 4, 7, 1.7], q: [0.55, 0.26, 0, 0], h: 210, bajo: 0 });
-  const p = (u - 0.85) / 1.4; if (p > 0 && p < 1) { t3Crater(e, x, y, R * 1.02, p, 11, T3_PAL.jade, 17); e(1, 'ONDA', x, y, R * 1.05, t3o(T3_PAL.jade, { f: Math.min(1, p / 0.42), s: 6, p: [0.42, 1, 2.5, 0.08], q: [1, 0, 0, 0], h: R * 0.4, px: 760 })); e(1, 'PICOS:16', x, y, R * 0.9, { c1: '#ffffff', c2: '#39d8b8', c3: '#0a5a6a', f: Math.min(1, p / 0.8), s: 8, p: [0.4, 0.5, 0, 0.12], q: [0.085, 0.7, 0, 0.5], h: R * 0.5, w: 1.25, px: 700 }); t3Cascos(e, x, y, R, Math.min(1, p * 1.3), 9, 22); t3Polvo(e, x, y, R * 0.95, p / 0.6, 2); }
+};
+T3_FX.rbestampa = (o, f, e) => {   // el pisotón: nace en el mismo instante en que hiere
+  const p = Math.min(0.999, f + 0.03), x = o.x, y = o.y, R = o.r; { t3Crater(e, x, y, R * 1.02, p, 11, T3_PAL.jade, 17); e(1, 'ONDA', x, y, R * 1.05, t3o(T3_PAL.jade, { f: Math.min(1, p / 0.3), s: 6, p: [0.42, 1, 2.5, 0.08], q: [1, 0, 0, 0], h: R * 0.4, px: 760 })); e(1, 'PICOS:16', x, y, R * 0.9, { c1: '#ffffff', c2: '#39d8b8', c3: '#0a5a6a', f: Math.min(1, 0.2 + p / 0.75), s: 8, p: [0.4, 0.5, 0, 0.12], q: [0.085, 0.7, 0, 0.5], h: R * 0.5, w: 1.25, px: 700 }); t3Cascos(e, x, y, R, Math.min(1, p * 1.3), 9, 26); }
 };
 T3_FX.rbluz = () => {};
 T3_FX.rbrayo = (o, f, e, t) => {   // la descarga sale de las astas y salta de rival en rival

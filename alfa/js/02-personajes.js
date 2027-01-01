@@ -773,6 +773,6 @@ const CHARS = [
     desc: 'Un guerrero mono salido de la leyenda del Viaje al Oeste. Encadena dos golpes de vara y un tercero en el que el bastón crece, o salta para convertirse en tigre, gorila, águila y dragón, cada uno con su forma de pelear.',
     bars: [0.78, 0.82, 0.82, 0.7], hp: 125, speed: 248, r: 16, dmg: 16, fireRate: 3.3, reach: 117, arc: 2.1, knock: 8,
     ability: { name: 'Setenta y dos formas', cd: 2.6, desc: 'Salta y cambia de forma 6 s, siempre en el mismo orden: tigre (zarpazos rápidos), gorila (golpe en área), águila (plumas a distancia y salto largo) y dragón (aliento de fuego). El marcador enseña cuál viene después.' },
-    ult: { name: 'Quilin celestial', desc: 'Clava el bastón y durante 10 s es un quilin: cada ataque es un rayo que salta a tres enemigos más. Puede seguir saltando.' } },
+    ult: { name: 'Quilin celestial', desc: 'Clava el bastón, cae un rayo del cielo y se convierte en un quilin enorme: pisa el suelo con un trueno, y durante 10 s caen rayos sobre los enemigos cercanos y cada ataque salta a tres más. Al acabar, un último trueno.' } },
 ];
 

@@ -246,11 +246,17 @@ for (const [m, l] of Object.entries({
   jab: 'titan prodigio boxeador elastico paragon anima impostor arrendajo mapache perrito omni aura hermano dio josuke blaster thanos estrella karateka proyector broly', maza: 'paladin kaiju coloso golem verde triplet escudera cole', ki: 'guerrero vegeta piccolo', plasma: 'voltio armadura cazadora visor', runa: 'hechicero doom', tec: 'claude chatgpt grok gemini copilot perplexity metaai forjadora',
   burbuja: 'esponja', hueso: 'huesos', tiroHielo: 'reyhielo escarcha', aafire: 'demonio furia', sombraS: 'infinito', frost: 'glacial madeline', cuerda: 'miku ritmo', ink: 'isaac tinta', sierraT: 'motosierra', swing: 'explorador', wall: 'minero', pluma: 'angel', spit: 'gloton cientifico', zap: 'cazaespectros jay caos mecamaru perplexity' })) for (const id of l.split(' ')) if (!AU_PROPIO[id]) AU_PROPIO[id] = m;
 const AU_BUF = {}, AU_PIDE = new Set(); let auHilo = null, auNom = null, auCapaOn = {}, auLugarK = '', auSuelto = {}, auLat = 0;
-const auNombres = () => auNom || (auNom = auTaller());
+const AU_HAY = typeof AU_MUE === 'undefined' ? {} : AU_MUE;   // sonidos grabados y montados por capas (180-muestras.js): mandan sobre los calculados del mismo nombre
+const auNombres = () => { if (!auNom) { auNom = auTaller(); for (const n in AU_HAY) if (!auNom.R[n]) auNom.R[n] = [0.5, 0.3, null]; } return auNom; };
+function auMuestra(n) {   // abre los clips de un sonido; funciona antes del primer toque y quita el silencio que añade el mp3 delante
+  const A = window.OfflineAudioContext || window.webkitOfflineAudioContext; AU_PIDE.add(n); if (!auMuestra.c) auMuestra.c = new A(1, 64, AU_SR);
+  for (const b of AU_HAY[n]) { const t = atob(b), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i);
+    auMuestra.c.decodeAudioData(u.buffer, B => { const d = B.getChannelData(0); let i = 0; while (i < d.length - 64 && Math.abs(d[i]) < 0.004) i++; auHecho(n, d.slice(Math.max(0, i - 30))); }, () => { AU_PIDE.delete(n); delete AU_HAY[n]; }); }
+}
 function auHecho(n, b) { AU_PIDE.delete(n); let B; try { B = new AudioBuffer({ length: b.length, numberOfChannels: 1, sampleRate: AU_SR }); } catch (e) { if (!SFX.ctx) return; B = SFX.ctx.createBuffer(1, b.length, AU_SR); }   // así se pueden tener listos antes del primer toque, cuando el navegador aún no deja sonar nada
   B.copyToChannel ? B.copyToChannel(b, 0) : B.getChannelData(0).set(b); (AU_BUF[n] || (AU_BUF[n] = [])).push(B); }
 function auPide(n) {   // manda calcular un sonido (tres versiones de los cortos, para que no se repita igual)
-  const T = auNombres(); if (AU_PIDE.has(n) || !(T.R[n] || T.C[n])) return; const L = AU_BUF[n], tope = T.C[n] || T.R[n][0] > 1.2 ? 1 : MOBILE ? 2 : 3; if (L && L.length >= tope) return; AU_PIDE.add(n);
+  const T = auNombres(); if (AU_PIDE.has(n) || !(T.R[n] || T.C[n])) return; const L = AU_BUF[n]; if (AU_HAY[n]) { if (!L) auMuestra(n); return; } const tope = T.C[n] || T.R[n][0] > 1.2 ? 1 : MOBILE ? 2 : 3; if (L && L.length >= tope) return; AU_PIDE.add(n);
   if (auHilo === null) { try { const u = URL.createObjectURL(new Blob([`const TAU_AU=Math.PI*2;const T=(${auTaller})();onmessage=e=>{const b=T.haz(e.data);postMessage([e.data,b],[b.buffer])}`], { type: 'text/javascript' })); auHilo = new Worker(u); auHilo.onmessage = e => auHecho(e.data[0], e.data[1]); auHilo.onerror = () => { auHilo = false; AU_PIDE.clear(); }; } catch (e) { auHilo = false; } }
   if (auHilo) auHilo.postMessage(n); else setTimeout(() => { if (AU_PIDE.has(n)) auHecho(n, T.haz(n)); }, 60 + AU_PIDE.size * 40);
 }
@@ -267,7 +273,8 @@ function auSfx(type, arg) {   // lo llama sfx(): devuelve true si ya ha sonado a
   if (type === 'ult') { if (AU_PREF[arg]) return true; if (T.R['ul' + arg]) n = 'ul' + arg; }   // Maestro y Rey ya lanzan el suyo
   if (type === 'magic') n = AU_MAT[id] || n; if (propio && AU_PROPIO[id] && !P.skin) n = AU_PROPIO[id];
   if (type === 'strum') n = arg === 'perfect' || arg === 'miss' ? 'strum' + arg : n; else if (type === 'bass') n = 'bajo' + (arg % 8 === 2 ? 1 : arg % 8 === 3 || arg % 8 === 7 ? 2 : arg % 8 === 6 ? 3 : 0); else if (type === 'note') n = 'nota' + (arg % 5);
-  if (!T.R[n]) return false; const v = OPT.vol / 70 * AU_VOL * (propio ? 0.8 * (AU_GANA[id] || 1) : n === 'hit' ? AU_ACIERTA[id] || 1 : 1); if (v <= 0) return true; MX.suena = performance.now();
+  if (id && !P.skin) { if (AU_HAY[type + '_' + id]) n = type + '_' + id; else if (AU_HAY[n + '_' + id]) n += '_' + id; }   // versión propia del personaje
+  if (!T.R[n]) return false; const v = OPT.vol / 70 * AU_VOL * (propio ? 0.8 * (AU_HAY[n] ? 1.15 : AU_GANA[id] || 1) : n === 'hit' ? AU_ACIERTA[id] || 1 : n.startsWith('hit_') ? 1.45 : 1); if (v <= 0) return true; MX.suena = performance.now();
   if (!AU_BUF[n]) { auPide(n); return n.startsWith('ui') || n === 'racha'; } const o = mxPide(n, propio); if (o) auToca(n, v, propio ? 0.86 + sndHash(id) * 0.3 : 1, null, o); return true;
 }
 const AU_VOL = 0.34, AU_GANA = { chef: 2, medico: 1.6, golem: 0.75, rockera: 0.85 }, AU_ACIERTA = { escopetera: 1.7, golem: 1.8, rockera: 1.5, reybestias: 1.5 };   // básicos que quedaban muy por debajo o por encima de los demás
@@ -301,6 +308,6 @@ for (const n of 'cartufuego bolafuego penasco jeringon'.split(' ')) SFX_EXTRA[n]
 for (const n of 'dragon1 ondac ampgo ulmedpulso ulmedtic ulmedfin'.split(' ')) if (!SFX_EXTRA[n]) SFX_EXTRA[n] = () => {};   // capas que el estilo clásico no lleva
 let auPre = 0; setInterval(() => {   // primero lo que suena siempre, luego el resto poco a poco
   if (OPT.snd === 'clasico' && !(SFX.ctx && SFX.ctx.state === 'running')) return; if (SFX.ctx && SFX.ctx.state === 'running') { auSalida(SFX.ctx); auAire(); } if (OPT.snd === 'clasico') return; if (game && me && me.c) for (const n of [AU_PROPIO[me.c.id], AU_MAT[me.c.id], me.c.sound]) if (n) auPide(n);
-  const T = auNombres().R; if (game && AU_PIDE.size < 6) for (const q of players) { const p = q && q.c && AU_PREF[q.c.id]; if (p && !AU_PREF['_' + p]) { AU_PREF['_' + p] = 1; for (const n in T) if (n.startsWith(p)) auPide(n); } const u = q && q.c && 'ul' + q.c.id; if (u && T[u]) auPide(u); const w = q && q.c && AU_SUYO[q.c.id]; if (w && !AU_PREF['_' + q.c.id]) { AU_PREF['_' + q.c.id] = 1; for (const n of w.split(' ')) if (T[n]) auPide(n); } }   // los que tienen todos sus sonidos propios los calculan al entrar
+  const T = auNombres().R; if (game && AU_PIDE.size < 6) for (const q of players) { const p = q && q.c && AU_PREF[q.c.id]; if (p && !AU_PREF['_' + p]) { AU_PREF['_' + p] = 1; for (const n in T) if (n.startsWith(p)) auPide(n); } const u = q && q.c && 'ul' + q.c.id; if (u && T[u]) auPide(u); const w = q && q.c && AU_SUYO[q.c.id]; if (w && !AU_PREF['_' + q.c.id]) { AU_PREF['_' + q.c.id] = 1; for (const n of w.split(' ')) if (T[n]) auPide(n); for (const n in AU_HAY) if (n.endsWith('_' + q.c.id)) auPide(n); } }   // los que tienen todos sus sonidos propios los calculan al entrar
   const L = auPre < 200 ? ['ui', 'uientra', 'uiabre', 'uicierra', 'uielige', 'punch', 'hit', 'kill', 'hurt', 'ready', 'boom', 'pickup', 'gem', 'uicartas', 'level', 'uiparte', 'racha', 'coin', 'magic', 'dash', 'zap', ...(MOBILE ? [] : Object.keys(T))] : null; if (L && AU_PIDE.size < 3) for (let i = 0; i < 3; i++) { const n = L[auPre % L.length]; auPre++; auPide(n); if (auPre >= L.length * 3) auPre = 200; }
 }, 400);

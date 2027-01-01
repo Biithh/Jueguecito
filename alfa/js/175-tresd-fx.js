@@ -69,7 +69,7 @@ void main(){ vec3 c = C2; float a = 1.; vec3 n = normalize(vN);
   float nz = fb(vec3(vL.xz * 5., vU.y * 2. - F * 5. + S)); float q = nz + .42 - vU.y * .9 - F * 1.1 * P.y; if (q < .12) discard; c = mix(C3, C2, smoothstep(.12, .3, q)); c = mix(c, C1, smoothstep(.42, .6, q)); a = smoothstep(.12, .2, q);
 #endif
 #ifdef BOCA
-  float er = fb(vL * 1.7 + vec3(0., -vF * 2., S)); float di = smoothstep(.72, 1., vF) * .8; if (er < di * .8) discard; float fr = max(dot(n, uMira), 0.); float ca = 1. - smoothstep(0., Q.w, vF); c = tono(n, (er - .5) * .35 - .13); vec3 hot = mix(C2 * 1.35 + .1, vec3(1.), smoothstep(.45, .8, fr + er * .3 - vF)); c = mix(c, hot, ca * .9); 
+  float er = fb(vL * 1.7 + vec3(0., -vF * 2., S)); float di = smoothstep(.72, 1., vF) * .8; if (er < di * .8) discard; float fr = max(dot(n, uMira), 0.); float ca = 1. - smoothstep(0., Q.w, vF); c = tono(n, (er - .5) * .14 - .11); vec3 hot = mix(C2 * 1.35 + .1, vec3(1.), smoothstep(.45, .8, fr + er * .3 - vF)); c = mix(c, hot, ca * .9); 
 #ifdef LLAMA
   float lh = clamp(vL.y * .2 + .1, 0., 1.); c = mix(C1, C2, smoothstep(.12, .5, 1. - fr + (er - .5) * .5)); c = mix(c, C3, smoothstep(.55, .78, 1. - fr + (er - .5) * .4)); 
 #endif

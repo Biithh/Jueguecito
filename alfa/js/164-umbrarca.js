@@ -94,10 +94,17 @@ function umEclipse() { P.umQ = 8; P.umQ0 = game.t; P.umQx = 0; kfx({ k: 'umtoca'
 function umFin(Q, todo) {   // al caer o cambiar de mapa no queda nada pendiente: ni marcas, ni espectros, ni golpes en camino
   Q.umT = Q.umRT = 0; Q.umJ = -9; for (const z of zones) if (z.fx === 'umesp' && z.o === Q) z.life = z.t; if (todo) Q.umS = Q.umQ = 0;
 }
+// el eclipse muerde: cada 0,85 s brotan púas que hieren a todo el que esté dentro y, al cerrarse, la noche los arrastra al centro y los aplasta
+const UM_PU = { cada: 0.85, d: 20, fin: 100 };
+function umPuas(dt, R) {
+  P.umPt = (P.umPt === undefined || P.umQ > 7.9 ? 0.5 : P.umPt) - dt; const fin = P.umQ <= 0; if (P.umPt > 0 && !fin) return; P.umPt = UM_PU.cada; let n = 0;
+  for (const e of enemies.slice()) { if (!umVale(e)) continue; const dx = P.x - e.x, dy = P.y - e.y, l = Math.hypot(dx, dy) || 1; if (l - e.r >= R) continue; n++; onHit(e, (fin ? UM_PU.fin : UM_PU.d) * P.wDmg, dx / l, dy / l, fin ? 14 : 0); if (!fin && n < 7) rfx({ k: 'umpua', x: e.x, y: e.y, r: e.r + 12, life: 0.5, s: Math.floor(Math.random() * 99) }); }
+  if (fin) { kfx({ k: 'umcierra', x: P.x, y: P.y, r: R, life: 0.7 }); game.shake = Math.max(game.shake, 11); sfx('umaplasta'); } else if (n) sfx('umpuas');
+}
 function umTick(dt) {
   if (P.umT > 0) P.umT = Math.max(0, P.umT - dt); if (P.umRT > 0) P.umRT = Math.max(0, P.umRT - dt);
   if (P.umQ > 0) {
-    P.umQ = Math.max(0, P.umQ - dt); const R = UM_R * (P.evoUlt ? 1.2 : 1); for (const e of enemies) if (umVale(e) && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) e.slow = Math.max(e.slow || 0, 0.25);
+    P.umQ = Math.max(0, P.umQ - dt); const R = UM_R * (P.evoUlt ? 1.2 : 1); umPuas(dt, R); for (const e of enemies) if (umVale(e) && e.type !== 'jefe' && d2(e.x, e.y, P.x, P.y) < (R + e.r) ** 2) e.slow = Math.max(e.slow || 0, 0.25);
     const D = acMios('umesp').filter(z => z.dom); if (P.umQ > 0) for (let i = D.length; i < 3; i++) { const a = i * TAU / 3 + 0.5; acPon('umesp', P.x + Math.cos(a) * 60, P.y + Math.sin(a) * 60, P.umQ, { sd: 3 + i, dom: 1 }); } else sfx('umsale');
     for (const z of D) z.life = z.t + P.umQ;
   }
@@ -226,10 +233,12 @@ aiReg('um', {
       if (h < 1) { const z = 30 * (1 - 0.3 * h); g.globalAlpha = 0.85 * (1 - h); g.drawImage(umMancha(), X0 - z, Y0 - z * 0.9, z * 2, z * 1.8); if (s) { const q = 34 * (1 - 0.72 * h); g.save(); g.translate(X0, Y0 + 3 * h); g.rotate((o.a || 0) + h * 0.9); g.globalAlpha = 1 - 0.55 * h; g.drawImage(s, -q, -q * (1 - 0.35 * h), q * 2, q * 2 * (1 - 0.35 * h)); g.restore(); } }
       const lim = Math.max(0.1, 1 - 15 / d), v1 = acSuave(f, 0, 0.2) * lim, v0 = acSuave(f, 0.08, 0.34) * lim; if (v1 - v0 > 0.02) { const n = 16, L = [], R = [], nx = -dy / d, ny = dx / d; for (let i = 0; i <= n; i++) { const u = i / n, v = v0 + (v1 - v0) * u, w = 7.5 * Math.sin(Math.PI * Math.min(1, u * 0.86 + 0.1)) ** 0.8, c = Math.sin(v * 9 + 1) * Math.min(9, d * 0.08) * Math.sin(Math.PI * v), px = X0 + dx * v + nx * c, py = Y0 + dy * v + ny * c; L.push([px + nx * w, py + ny * w]); R.push([px - nx * w, py - ny * w]); }
         g.globalAlpha = 0.95; g.beginPath(); L.concat(R.reverse()).forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.lineJoin = 'round'; g.strokeStyle = '#7b6af0'; g.lineWidth = 3; g.stroke(); g.fillStyle = '#0a0716'; g.fill(); } g.restore();
+    } else if (o.k === 'umcierra') { efOnda(g, x, y, o.r, f, '#8f7cff', 1 - f);
     } else if (o.k === 'umtoca') { const q = Math.min(1, f * 2.2); g.save(); g.translate(x, y); for (let i = 0; i < 12; i++) { const a = i * TAU / 12 + 0.2 * srnd(i, 5); if (!o._r) o._r = []; if (!o._r[i]) o._r[i] = efRayoPts(0, 0, o.r * Math.cos(a), o.r * Math.sin(a), i + 3, 14, 10); umRaja(g, o._r[i], 4 * (1 - f), q, 1 - acSuave(f, 0.5, 1)); } g.restore(); }
   },
   air(o, f, x, y, g) {
-    if (o.k === 'umbrota') {   // garras que brotan alrededor del rival, se cierran y se hunden
+    if (o.k === 'umpua') { g.save(); g.translate(x, y); for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + o.s; g.globalAlpha = 1 - f; g.strokeStyle = '#8f7cff'; g.lineWidth = 6; efPua(g, Math.cos(a) * o.r * 0.4, Math.sin(a) * o.r * 0.4, Math.cos(a) * o.r * (1 + f * 0.4), Math.sin(a) * o.r * (1 + f * 0.4)); } g.restore(); }
+    else if (o.k === 'umbrota') {   // garras que brotan alrededor del rival, se cierran y se hunden
       if (o.t < (o.w || 0)) return; const u = clamp((o.t - (o.w || 0)) / (o.life - (o.w || 0)), 0, 1), R = (Math.min(o.r, 46) + 9) / 1.32, sa = Math.min(1, u * 6), c = acSuave(u, 0.12, 0.34), fin = 1 - acSuave(u, 0.6, 1), e = (0.55 + 0.45 * sa) * (0.7 + 0.3 * fin); g.save(); g.translate(x, y); g.globalAlpha = fin * (1 - c); if (c < 1) UP(4, 0, 0, R * e, o.a + o.s); g.globalAlpha = fin * c; if (c > 0) UP(5, 0, 0, R * e, o.a + o.s); if (u < 0.4) { const p = (1 - u / 0.4) * 0.8; for (const s of [-0.35, 0, 0.35]) efZarpa(g, Math.cos(o.a) * -8, Math.sin(o.a) * -8 + s * 16, 17 + o.r * 0.4, o.a - 0.9, o.a - 0.9 + 1.9 * Math.min(1, u * 6), 3.4, '#b9adff', p); } g.restore();
     } else if (o.k === 'umfrag') {   // la sombra del caído va hasta la palma
       const Q = o.q; if (!Q) return; const u = acSuave(f, 0.08, 0.94), a = Q.angle + (Q.umAs || 1) * 0.35, hx = Q.x - o.x + Math.cos(a) * 24, hy = Q.y - o.y + Math.sin(a) * 24, d = Math.hypot(hx, hy) || 1, cu = (o.s % 2 ? 1 : -1) * Math.min(46, d * 0.3), pt = v => { const b = Math.sin(Math.PI * v) * cu; return [x + hx * v - hy / d * b, y + hy * v + hx / d * b - Math.sin(Math.PI * v) * 12]; };
