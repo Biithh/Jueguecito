@@ -69,7 +69,7 @@ const T3_GP = [['head', 0.15, 1.5, 0, 3], ['upperarml', 1.7, 0.7, 0.1, 1.5], ['u
 // ================================================================ Rockera: cañones de luz que caen con los altavoces, paredes de sonido y fuentes de chispas al compás
 const T3_FC = [[-150, 62], [150, 62], [-104, -96], [104, -96]];
 T3_FX.t3conc = (o, f, e, t) => {
-  const u = o.t, R = o.r, x = o.x, y = o.y, L = [T3_PAL.rosa, T3_PAL.cian, T3_PAL.oro]; if (u < 0.3) t3Luz(e, x, y, R * 1.6, '#ff70c8', 1 - u / 0.3); L.forEach((Pa, i) => { const q = (u - i * 0.15) / 0.7; if (q > 0 && q < 1) e(1, 'ONDA', x, y, R, t3o(Pa, { f: q, s: i * 4, p: [0.3, 1, 2, 0.06], q: [0.5, 0, 0, 0], h: R * 0.35 })); }); t3Chispas(e, x, y, R * 0.8, clamp(u / 0.95, 0, 1), 3, T3_PAL.oro, 20);
+  const u = o.t, R = o.r, x = o.x, y = o.y, L = [T3_PAL.rosa, T3_PAL.cian, T3_PAL.oro]; if (u < 0.3) t3Luz(e, x, y, R * 1.6, '#ff70c8', 1 - u / 0.3); L.forEach((Pa, i) => { const q = (u - i * 0.15) / 0.7; if (q > 0 && q < 1) e(0, 'ONDA', x, y, R, t3o(Pa, { f: q, s: i * 4, p: [0.26, 1, 2, 0.22], q: [0.5, 0, 0, 0], h: R * 0.35 })); }); t3Chispas(e, x, y, R * 0.8, clamp(u / 0.95, 0, 1), 3, T3_PAL.oro, 20);
 };
 function t3Focos(Q, e, t) {
   const st = Q._rkCon, k = rkConcertK(st), s = t - st.t0, bl = 60 / (((Q.c && Q.c.bpm) || 120) + (Q.bpmBonus || 0)), b = t / bl, pu = (1 - b % 1) ** 3, n = Math.floor(b), C = [T3_PAL.rosa, T3_PAL.cian, T3_PAL.oro, T3_PAL.lila]; if (st.x0 === undefined) { st.x0 = Q.x; st.y0 = Q.y; }

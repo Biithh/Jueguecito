@@ -66,4 +66,8 @@ Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCAR
 - **Un efecto `T3_FX.<k>` o `aiReg` nuevo no puede llamarse como otro**: se pisan sin dar error. Mirar antes con `grep`.
 - **Retratos y vestuario**: `t3Encaja` y `t3Vitrina`, siempre de cuerpo entero (los de cara están rechazados).
 - **Sonido**: recetas por capas en `arte/sonidos/recetas.py` → `python -B arte/sonidos/mezcla.py <carpeta de bibliotecas>` → `js/180-muestras.js`. Un sonido llamado `tipo_idPersonaje` lo usa solo ese personaje. El golpe de la receta va en t = 0: lo que se ve y lo que suena tienen que caer juntos. Solo grabaciones CC0, sin voces ni palabras.
-- **Después de tocar `172`-`178`**: `node pruebas/red-ocho.js --id medico --con chef` y `red-nuevos.js`; son las que avisan si falta algo.
+- **Escenas de las ultis** (`179-tresd-escenas.js`): `t3Pieza(capa, nombre, x, y, k, {z, yaw, tinte, canto, hu})` pinta un objeto modelado (dragón, meteorito, campana, festín, foco, cruz, eclipse, sierra, `salpica` = corona de líquido que se tiñe). Pieza nueva → guion en `arte/tresd/`, línea en `heroes.mjs`, `T3_PZ` y `T3_PD`.
+- **Cada ulti, una sola idea protagonista**, distinta de las demás, y el héroe siempre a la vista: los aros y ondas van en la capa 0. Explosión de fuego → tipo `FUEGO`; líquido → `t3Corona`/`t3Tinta`, no bolitas.
+- **Un efecto pasado a 3D no se dibuja también en 2D**: todo bucle que pinte `RFX` o `KFX` salta los que lleven `o._f3 === T3.f`. Por ahí venía buena parte de lo que se veía plano.
+- El arma apunta sola (`t3Apunta`) y de perfil el cuerpo se abre un poco hacia la cámara (`tres`), para que se vea la cara.
+- **Después de tocar `172`-`179`**: `node pruebas/red-ocho.js --id medico --con chef` y `red-nuevos.js`; son las que avisan si falta algo.

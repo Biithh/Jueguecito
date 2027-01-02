@@ -301,10 +301,10 @@ function rkConcertState(Q) {   // devuelve el estado visual del concierto de un 
   if (on && !Q._rkCon) {
     Q._rkCon = { t0: game.t, beat: -1, end: 0 };
     // acorde de arranque: destello, onda doble, rayos desde la guitarra y confeti
-    rkGlow(Q.x, Q.y, 220, 0.3, RK_PINK);
+    const d3 = t3Mio(Q); rkGlow(Q.x, Q.y, 220, 0.3, RK_PINK); if (!d3) {   // en 3D las ondas, los focos y las chispas los pone 179
     rkRing(Q.x, Q.y, 24, 330, 0.7, 14, RK_PINK, 8); rkRing(Q.x, Q.y, 10, 230, 0.5, 6, RK_GOLD, 0);
-    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + rand(-0.2, 0.2), L = rand(90, 170); rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * L, Q.y + Math.sin(a) * L, rand(0.25, 0.4), i % 2 ? RK_VIO : RK_PINK); }
-    rkConfetti(Q.x, Q.y, 40); rkSparks(Q.x, Q.y, 18, 420, RK_GOLD);
+    for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + rand(-0.2, 0.2), L = rand(90, 170); rkBolt(Q.x, Q.y, Q.x + Math.cos(a) * L, Q.y + Math.sin(a) * L, rand(0.25, 0.4), i % 2 ? RK_VIO : RK_PINK); } rkSparks(Q.x, Q.y, 18, 420, RK_GOLD); }
+    rkConfetti(Q.x, Q.y, d3 ? 24 : 40);
     if (game.shake !== undefined) game.shake = Math.max(game.shake, 8);
   }
   if (!on && Q._rkCon && !Q._rkCon.end) Q._rkCon.end = game.t;
@@ -315,15 +315,15 @@ function rkConcertK(st) { const a = Math.min(1, (game.t - st.t0) / 0.5); return 
 function rkStackPos(Q, side) { return [Q.x + side * 175, Q.y - 40]; }
 function drawConcertGround(Q, cx, cy) {
   const st = rkConcertState(Q); if (!st) return;
-  const g = ctx, k = rkConcertK(st), t = game.t, bl = 60 / ((Q.c.bpm || 120) + (Q.bpmBonus || 0)), beatN = Math.floor(t / bl), pump = Math.pow(1 - (t % bl) / bl, 3) * (st.end ? 0 : 1);
+  const d3 = t3Mio(Q), g = ctx, k = rkConcertK(st), t = game.t, bl = 60 / ((Q.c.bpm || 120) + (Q.bpmBonus || 0)), beatN = Math.floor(t / bl), pump = Math.pow(1 - (t % bl) / bl, 3) * (st.end ? 0 : 1);
   // cada pulso: onda ondulada hasta el borde de la pantalla (el daño es a todo lo que está en pantalla), columnas de fuego y golpes en los mobs
   if (!st.end && beatN !== st.beat) {
     const first = st.beat < 0; st.beat = beatN;
     if (!first) {
-      const rgb = RK_FRET_RGB[beatN % 5];
+      const rgb = RK_FRET_RGB[beatN % 5]; if (!d3) {
       rkRing(Q.x, Q.y, 40, Math.max(VW, VH) * 0.75, 0.55, 12, rgb, 9); rkRing(Q.x, Q.y, 20, Math.max(VW, VH) * 0.5, 0.4, 5, '255,255,255', 0);
       const n = OPT.fx === 'bajo' ? 3 : 6, a0 = beatN * 0.7;
-      for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU, px = Q.x + Math.cos(a) * 230, py = Q.y + Math.sin(a) * 230; rfx({ k: 'jet', x: px, y: py, life: 0.6, h: rand(110, 150) }); for (let j = 0; j < 5; j++) rfx({ k: 'chunk', x: px, y: py, z: 4, vz: rand(380, 560), g: 900, vx: rand(-40, 40), vy: rand(-40, 40), drag: 0.6, life: rand(0.6, 0.9), col: j % 2 ? '#fde047' : '#fb923c', rot: 0, vr: 0, w: 4, h: 4 }); rkSmoke(px, py, 20, 0.8, 50); }
+      for (let i = 0; i < n; i++) { const a = a0 + i / n * TAU, px = Q.x + Math.cos(a) * 230, py = Q.y + Math.sin(a) * 230; rfx({ k: 'jet', x: px, y: py, life: 0.6, h: rand(110, 150) }); for (let j = 0; j < 5; j++) rfx({ k: 'chunk', x: px, y: py, z: 4, vz: rand(380, 560), g: 900, vx: rand(-40, 40), vy: rand(-40, 40), drag: 0.6, life: rand(0.6, 0.9), col: j % 2 ? '#fde047' : '#fb923c', rot: 0, vr: 0, w: 4, h: 4 }); rkSmoke(px, py, 20, 0.8, 50); } }
       let m = 0; for (const e of enemies) { if (e.dead || m >= 30) continue; const ex = e.x - cx, ey = e.y - cy; if (ex < -20 || ey < -20 || ex > VW + 20 || ey > VH + 20) continue; m++; rkGlow(e.x, e.y, 30, 0.2, rgb); if (m % 3 === 0) rkNote(e.x, e.y, Math.random() * TAU, 40, rgb, 20); }
       if (beatN % 4 === 0) rkConfetti(Q.x, Q.y, 18);
     }
@@ -335,14 +335,14 @@ function drawConcertGround(Q, cx, cy) {
     const [wx, wy] = rkStackPos(Q, side), sx = wx - cx, sy = wy - cy, appear = Math.min(1, (t - st.t0) / 0.35), zf = (1 - appear) * 220;
     g.globalAlpha = 0.5 * k * appear; g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(sx + 8, sy + 10, 34, 46, 0, 0, TAU); g.fill();
     g.globalAlpha = k; g.strokeStyle = '#1a1520'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + sx) / 2, y + 40, sx, sy - zf + 30); g.stroke();
-    const J = (side < 0 ? Q._taL : Q._taR) && t3HeDe(side < 0 ? Q._taL : Q._taR); if (J) { g.globalAlpha = k; t3Copia(g, J, sx, sy + J.pies); } g.save(); g.translate(sx, sy - zf); const sc = J ? 0 : 1 + pump * 0.06; g.scale(sc, sc);
+    const J = (side < 0 ? Q._taL : Q._taR) && t3HeDe(side < 0 ? Q._taL : Q._taR); if (J) { g.globalAlpha = st.end ? k : Math.min(1, (t - st.t0) / 0.06); t3Copia(g, J, sx, sy + J.pies); } g.save(); g.translate(sx, sy - zf); const sc = J ? 0 : 1 + pump * 0.06; g.scale(sc, sc);
     const alta = artGet('fx-altavoz'); if (alta) { const q = alta.naturalHeight, d = 104; g.drawImage(alta, q, 0, q, q, -d / 2, -d / 2, d, d); rkConos(g, [[-17, -29], [17, -29], [-17, 2], [17, 2], [-17, 33], [17, 33]], 15, d / 130, pump, i => FRETS[(beatN + i) % 5]); } else {
     g.fillStyle = '#0b0910'; g.fillRect(-30, -42, 60, 84); const cab = g.createLinearGradient(-28, -40, 28, 40); cab.addColorStop(0, '#3a3242'); cab.addColorStop(1, '#141118'); g.fillStyle = cab; g.fillRect(-27, -39, 54, 78);
     g.strokeStyle = '#b8860b'; g.lineWidth = 1.4; g.strokeRect(-25, -37, 50, 74);
     for (let i = 0; i < 6; i++) { const ox = (i % 2 ? 12 : -12), oy = -24 + Math.floor(i / 2) * 24, r = 10 * (1 + pump * 0.18); g.fillStyle = '#17131c'; g.beginPath(); g.arc(ox, oy, r, 0, TAU); g.fill(); g.fillStyle = pump > 0.4 ? FRETS[(beatN + i) % 5] : '#4b4356'; g.beginPath(); g.arc(ox, oy, r * 0.35, 0, TAU); g.fill(); } }
     g.restore();
-    if (appear >= 1 && !st['l' + side]) { st['l' + side] = true; rkRing(wx, wy, 20, 120, 0.4, 7, RK_VIO, 0); for (let i = 0; i < 4; i++) rkSmoke(wx + (i % 2 ? 44 : -44) + rand(-8, 8), wy + rand(-30, 48), 15, 0.55, 15); }
-    if (pump > 0.6 && Math.random() < 0.5) rkRing(wx, wy, 30, 70, 0.3, 3, RK_PINK, 2);
+    if (appear >= 1 && !st['l' + side] && !d3) { st['l' + side] = true; rkRing(wx, wy, 20, 120, 0.4, 7, RK_VIO, 0); for (let i = 0; i < 4; i++) rkSmoke(wx + (i % 2 ? 44 : -44) + rand(-8, 8), wy + rand(-30, 48), 15, 0.55, 15); }
+    if (!d3 && pump > 0.6 && Math.random() < 0.5) rkRing(wx, wy, 30, 70, 0.3, 3, RK_PINK, 2);
   }
   g.globalAlpha = 1;
 }

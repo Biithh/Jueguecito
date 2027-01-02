@@ -288,3 +288,9 @@ Encargo del dueño: seguir de autónomo, con sus comprobaciones para el final.
 - **Cambio de equilibrio** (lo pidió el dueño: «hace poco daño»), medido con 12 enemigos alrededor: ulti del Rey, 936 → 3700 aprox.; ulti del Maestro, 1087 → 3500 aprox. (púas de 20, cierre de 100). Nadie más cambia.
 - **Créditos** en Ajustes y en `LEEME.txt`.
 - **Fallo mío corregido**: una subida dejó cortado `js/178-tresd-golpes.js` unas horas (faltaban técnicas 3D de seis personajes y daba error en la red). Lo sacó `red-ocho.js`.
+
+## Ocho héroes: escenas de las ultis y limpieza (02-01-2027)
+- **Qué se nota**: cada ulti tiene su pieza modelada (dragón de fuego, meteorito, campana y festín, Gólem que se desarma, cañones de luz y altavoces, cruz de oro, eclipse). La tarta y la jeringa gorda levantan una corona de líquido. El Maestro sale del suelo entre tinta. Jeringa y escopeta apuntan justo adonde va el tiro, y el Médico saca la sierra de verdad. De perfil se les ve la cara. El golpe de la sartén llega en 0,2 s (antes 0,45).
+- **Qué fallaba**: en Chef, Médico, Gólem, Mago y Rockera los dibujos planos antiguos se pintaban encima de los 3D.
+- **Daño añadido por la ulti** (ocho enemigos quietos, 12 s): Mago 3670, Rey 2930, Gólem 2800, Maestro 2780, Rockera 2170, Escopetera 710, Chef 600, Médico 0 (protege y cura).
+- **Pruebas**: `plantel.js`, `estados.js` y `red-ocho.js` (Médico, Chef, Rockera, Gólem) bien.
