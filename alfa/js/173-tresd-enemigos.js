@@ -42,7 +42,7 @@ function t3EnPosa(I, e, k, D, t, dt) {
   }
   const g = t - I.gol; if (g >= 0 && g < 0.3 && t3Clip(I, 'golpe') && !still) L.push(['golpe', -clamp(0.12 + g / 0.3 * 0.7, 0.001, 0.99), 2.2 * (1 - g / 0.3), '']);
   I.z = (D[4] || 0) * e.r + (e._salto || 0) + (k === 'saltador' ? (e.hop || 0) * 1.1 : 0) + (k === 'fantasma' ? 4 * Math.sin(t * 2.6 + I.ph) : 0);
-  const ap = g >= 0 && g < 0.22 ? Math.sin(Math.PI * g / 0.22) * 0.16 : 0; t3Coloca(I, alto * (D[0] === 'murcielago' ? 3 : 1) * 1.55 + 34 + I.z * 1.2, alto); I.an = mira; t3Mezcla(I, L, still ? 0 : dt, 14); I.ap = ap; t3Tinte(I, e, t); I.U.uAl.value = 1; I.U.uDis.value = 0;
+  const ap = g >= 0 && g < 0.22 ? Math.sin(Math.PI * g / 0.22) * 0.16 : 0; t3Coloca(I, alto * (D[0] === 'murcielago' ? 3 : 1) * 1.75 + 40 + I.z * 1.4, alto); I.an = mira; t3Mezcla(I, L, still ? 0 : dt, 14); I.ap = ap; t3Tinte(I, e, t); I.U.uAl.value = 1; I.U.uDis.value = 0;
   const na = t - (I.nac ?? (I.nac = t)); if (na < 0.35) { I.U.uDis.value = 0.95 * (1 - na / 0.35); I.U.uT.value = I.ph; }
 }
 function t3Prepara(cx, cy) {
@@ -55,7 +55,7 @@ function t3Prepara(cx, cy) {
     const x = e.x - cx, y = e.y - cy, m = e.r * D[1] + 30; if (x < -m || y < -m * 0.5 || x > VW + m || y > VH + m * 1.4) { if (e._t3) { t3Deja(e._t3); e._t3 = null; } continue; }
     let I = e._t3; if (!I) { I = e._t3 = t3Toma(k); if (!I) continue; I.nac = game.t - (e._conocido ? 1 : 0); e._conocido = 1; } t3EnPosa(I, e, k, D, t, dt); I.visto = 1; nv.push(e); V.push(I);
   }
-  T3.vis = nv; const cad = []; for (const c of T3.cad) { const s = t - c.t0; if (s < 0 || s > 0.95) { t3Deja(c.I); continue; } cad.push(c); const I = c.I, u = clamp(s / 0.34, 0, 1); I.z = c.z0 * (1 - u) + Math.sin(Math.PI * u) * c.h; I.yaw = t3Gira(I.yaw || 0, t3Yaw(c.a + Math.PI), Math.min(1, dt * 14)); t3Mezcla(I, [[t3Clip(I, 'muere') ? 'muere' : 'golpe', -clamp(0.1 + s / 0.62 * 0.9, 0.001, 0.999), 1, '']], dt, 22); I.U.uFlash.value.w = s < 0.08 ? 0.95 : 0; I.U.uTinte.value.w *= 0.9; I.U.uCanto.value.set(1.6, 1.2, 0.8, 1); I.U.uDis.value = clamp((s - 0.5) / 0.42, 0, 1); I.U.uT.value = I.ph; c.X = c.x + Math.cos(c.a) * c.d * easeOut(u); c.Y = c.y + Math.sin(c.a) * c.d * easeOut(u); V.push(I); } T3.cad = cad;
+  T3.vis = nv; const cad = []; for (const c of T3.cad) { const s = t - c.t0; if (s < 0 || s > 0.95) { t3Deja(c.I); continue; } cad.push(c); const I = c.I, u = clamp(s / 0.34, 0, 1); I.z = c.z0 * (1 - u) + Math.sin(Math.PI * u) * c.h; t3Coloca(I, I.alto * 2.6 + 40 + I.z * 1.4, I.alto); I.yaw = t3Gira(I.yaw || 0, t3Yaw(c.a + Math.PI), Math.min(1, dt * 14)); t3Mezcla(I, [[t3Clip(I, 'muere') ? 'muere' : 'golpe', -clamp(0.1 + s / 0.62 * 0.9, 0.001, 0.999), 1, '']], dt, 22); I.U.uFlash.value.w = s < 0.08 ? 0.95 : 0; I.U.uTinte.value.w *= 0.9; I.U.uCanto.value.set(1.6, 1.2, 0.8, 1); I.U.uDis.value = clamp((s - 0.5) / 0.42, 0, 1); I.U.uT.value = I.ph; c.X = c.x + Math.cos(c.a) * c.d * easeOut(u); c.Y = c.y + Math.sin(c.a) * c.d * easeOut(u); V.push(I); } T3.cad = cad;
   if (typeof t3HePrepara === 'function') t3HePrepara(cx, cy, t, dt, V); t3FxPrepara(V, t); t3Pinta(V);
 }
 const t3PieY = r => r * 0.75;   // los pies, algo por debajo del centro del cuerpo que choca

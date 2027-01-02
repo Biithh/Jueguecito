@@ -89,7 +89,7 @@ function gpBolaMago(b, x, y, a) {   // cometa: cola violeta por fuera, fuego por
 
 // ================================================================ capa de suelo de los efectos sueltos (la llama drawAiGround)
 function gpSuelo(cx, cy) {
-  const g = ctx; for (const o of RFX) if (o.k === 'sellomago' && o.t >= 0) { efSelloMago(g, o, cx, cy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  const g = ctx; for (const o of RFX) if (o.k === 'sellomago' && o.t >= 0 && !(o._f3 && o._f3 === T3.f)) { efSelloMago(g, o, cx, cy); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
 }
 const gpVuela = (g, x, y, a, ab, n, R, f, s, sd, col) => { for (let i = 0; i < n; i++) { const b = a + (srnd(i, sd + 861) - 0.5) * ab, d = R * (0.4 + 0.6 * srnd(i, sd + 862)) * gpSal(f * 1.2), h = Math.sin(Math.PI * Math.min(1, f * 1.15)) * (16 + 16 * srnd(i, sd + 863)); efPiedra(g, x + Math.cos(b) * d, y + Math.sin(b) * d - h, s * (0.6 + 0.6 * srnd(i, sd + 864)), i + sd, f * 8 + i, Math.min(1, (1 - f) * 3)); } };
 aiReg('gp', {

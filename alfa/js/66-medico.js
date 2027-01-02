@@ -51,9 +51,9 @@ let mdBaCv = null; function mdBano(Q, x, y, pinta) {   // dibuja al protegido en
 }
 function mdUberShine(Q, cx, cy, ub = 0) {   // quién está protegido y cuánto le queda: una cruz por segundo a su alrededor (la que se gasta revienta) y un latido que le sale del cuerpo. Los dos últimos segundos, en rojo
   const g = ctx, x = Q.x - cx, y = Q.y - cy, t = game.t, low = OPT.fx === 'bajo', fin = ub < 2, W = Q.r + 25, v = (ub * (ub < 1 ? 4 : fin ? 2 : 1)) % 1, la = 1 - v, on = !fin || v > 0.42, nace = clamp((8 - ub) / 0.3, 0, 1), n = Math.ceil(ub - 1e-4);
-  g.save(); { const Z = W * (1.75 + 0.35 * v); g.beginPath(); g.arc(x, y, Z, 0, TAU); g.arc(x, y, W * 0.7, 0, TAU, true); g.clip(); g.globalAlpha = (0.42 + 0.36 * v * v) * nace; g.drawImage(cdSoft(fin ? '255,70,30' : '255,160,20'), x - Z, y - Z, Z * 2, Z * 2); } g.restore();
+  const en3 = t3Mio(players.find(q => q.c.id === 'medico' && q.uber > 0)); if (!en3) { g.save(); { const Z = W * (1.75 + 0.35 * v); g.beginPath(); g.arc(x, y, Z, 0, TAU); g.arc(x, y, W * 0.7, 0, TAU, true); g.clip(); g.globalAlpha = (0.42 + 0.36 * v * v) * nace; g.drawImage(cdSoft(fin ? '255,70,30' : '255,160,20'), x - Z, y - Z, Z * 2, Z * 2); } g.restore();
   if (low && VO.no !== undefined) { g.save(); g.globalAlpha = 0.34 * (on ? 1 : 0.3); g.globalCompositeOperation = 'lighter'; const R = Q.r + 7; g.drawImage(rkGlowBig(fin ? MD_RED : '255,190,60'), x - R, y - R, R * 2, R * 2); g.restore(); }
-  mdLatido(g, x, y, W - 7 + 24 * la * la, 3, 7 + 5 * v, 2.1, nace * Math.min(1, la * 6) * (1 - la) ** 0.8, t * 2.2, fin);
+  mdLatido(g, x, y, W - 7 + 24 * la * la, 3, 7 + 5 * v, 2.1, nace * Math.min(1, la * 6) * (1 - la) ** 0.8, t * 2.2, fin); }
   for (let i = 0; i < 8; i++) { const vivo = i < n, a = -Math.PI / 2 + i * TAU / 8 + t * 0.7, u = i === n - 1 ? v : 1, s = (fin ? 8.5 + (on ? 2.5 : 0) : 6.8 + (i === n - 1 ? 1.2 : 0.7 * v)) * rkBack(clamp((8 - ub) * 5 - i * 0.12, 0, 1)), X = x + Math.cos(a) * W, Y = y + Math.sin(a) * W * 0.96;
     if (vivo) { if (!low) { g.save(); g.globalAlpha = 0.5; const z = s * 2.1; g.drawImage(cdSoft(fin ? '255,70,40' : '255,196,70'), X - z, Y - z, z * 2, z * 2); g.restore(); } mdCruz(g, X, Y, s * (u < 0.15 ? 1 + (0.15 - u) * 3 : 1), fin && !on ? 0.45 : 1, 0, !fin); }
     else if (i === n && la < 0.4 && ub > 0) { const f = la / 0.4; mdCruz(g, X + Math.cos(a) * 16 * f, Y + Math.sin(a) * 16 * f, s * (1.1 + 0.5 * f), 1 - f, f * 1.5, !fin); } }   // la que se acaba de gastar sale despedida
@@ -99,7 +99,7 @@ function mdSaw(Q, hits) {
   for (const e of hits) { rkSparks(e.x, e.y, 5, 260, '254,240,138', Math.atan2(e.y - Q.y, e.x - Q.x), 0.9); rkGlow(e.x, e.y, 26, 0.12, MD_RED); }
   if (hits.length) { game.shake = Math.max(game.shake, 3); for (let i = 0; i < hits.length && i < 4; i++) rfx({ k: 'mdcross', x: Q.x + (i - (Math.min(4, hits.length) - 1) / 2) * 24, y: Q.y - 14 - (i % 2) * 9, life: 1.05, s: 11 }).t = -0.22 - i * 0.07; }
 }
-function mdUberStart(Q, T) { rfx({ k: 'mdola', x: Q.x, y: Q.y, r: 220, a: Q.angle || 0, life: 0.75 }); if (T && T !== Q) rfx({ k: 'mdola', x: T.x, y: T.y, r: 74, a: 0, life: 0.6 }); }
+function mdUberStart(Q, T) { rfx({ k: 'mdola', x: Q.x, y: Q.y, r: 220, a: Q.angle || 0, life: 1.05 }); if (T && T !== Q) rfx({ k: 'mdola', x: T.x, y: T.y, r: 74, a: 0, life: 1.05 }); }
 
 // ---------------------------------------------------------------- capas
 function mdCharco(g, o, x, y) {   // la medicina de la jeringa: charco translúcido con canto claro, espuma que burbujea y gotas sueltas; se encoge al secarse
@@ -108,12 +108,12 @@ function mdCharco(g, o, x, y) {   // la medicina de la jeringa: charco translúc
   for (let i = 0; i < (OPT.fx === 'bajo' ? 6 : 15); i++) { const u = (game.t * (0.55 + 0.5 * srnd(k + i, 811)) + srnd(k + i, 812)) % 1, a = srnd(k + i, 813) * TAU, d = r * 0.78 * Math.sqrt(srnd(k + i, 814)), s = (2.2 + 4.2 * srnd(k + i, 815)) * (0.35 + 0.65 * u), v = al * (u > 0.88 ? (1 - u) / 0.12 : 1), X = Math.cos(a) * d, Y = Math.sin(a) * d; g.globalAlpha = 0.32 * v; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X, Y, s, 0, TAU); g.fill(); g.globalAlpha = 0.9 * v; g.strokeStyle = '#eafaff'; g.lineWidth = 1; efCurvo(g, X, Y, s, 2.6, 5.4); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(X - s * 0.35, Y - s * 0.4, s * 0.2, 0, TAU); g.fill(); }
   g.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = -2.5 + i * 0.6; g.save(); g.translate(Math.cos(a) * r * 0.42, Math.sin(a) * r * 0.42); g.rotate(a + 1.57); g.globalAlpha = al * 0.7; g.drawImage(cdSoft('255,255,255'), -r * 0.17, -r * 0.045, r * 0.34, r * 0.09); g.restore(); } g.restore();
 }
-function drawMedicoGround(cx, cy) { for (const o of KFX) if (o.k === 'mdsplat') mdCharco(ctx, o, o.x - cx, o.y - cy); }
+function drawMedicoGround(cx, cy) { for (const o of KFX) if (o.k === 'mdsplat' && !(o._f3 && o._f3 === T3.f)) mdCharco(ctx, o, o.x - cx, o.y - cy); }
 function drawMedicoAir(cx, cy) {
   const g = ctx;
   for (const Q of players) if (Q.c.id === 'medico' && Q.uber > 0 && !Q.dead) { mdUberShine(Q, cx, cy, Q.uber); const T = Q.beamIdx >= 0 ? players.find(o => o.idx === Q.beamIdx) : null; if (T && !T.dead && T !== Q) mdUberShine(T, cx, cy, Q.uber); }
   for (const Q of players) { const k = !Q.dead && Q.c.id === 'medico' && Q.uber > 0 ? 1 : 0; if (Q._mdU && !k && !Q.dead && Q.c.id === 'medico') { mdUberFin(Q); const T = Q.beamIdx >= 0 && players.find(o => o.idx === Q.beamIdx); if (T && !T.dead && T !== Q) mdUberFin(T); } Q._mdU = k; }
-  for (const o of RFX) {
+  for (const o of RFX) { if (o._f3 && o._f3 === T3.f) continue;
     if (o.t < 0 || o.k.charCodeAt(0) !== 109 || o.k.charCodeAt(1) !== 100) continue;   // solo las 'md…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'mdcross') { const yy = y - f * 30; const s = (o.s || 8) * rkBack(Math.min(1, f * 5)); mdCruz(g, x + Math.sin(f * 7 + o.x) * 3, yy, s, Math.min(1, (1 - f) * 2.6), Math.sin(f * 6 + o.x) * 0.16, o.gold); g.globalAlpha = 1; }

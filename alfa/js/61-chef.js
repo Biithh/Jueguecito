@@ -73,14 +73,14 @@ function drawCfBanquet(z, cx, cy) {
 // ---------------------------------------------------------------- capas
 function drawChefGround(cx, cy) {
   const g = ctx;
-  for (const o of KFX) if (o.k === 'cfsplat') { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f), x = o.x - cx, y = o.y - cy, N = artGet('fx-nata'); if (N) { const u = Math.min(1, o.t / 0.16), s = o.r * 2 * (0.35 + 0.65 * rkOut(u)) * (1 + (u >= 1 ? 0.04 * Math.exp(-(o.t - 0.16) * 8) * Math.cos((o.t - 0.16) * 30) : 0)); g.save(); g.translate(x, y); g.globalAlpha = 0.3 * Math.min(1, k * 2); g.drawImage(cdSoft('24,14,4'), -s * 0.46 + 5, -s * 0.46 + 8, s, s); g.rotate(o.seed); g.globalAlpha = Math.min(1, k * 2.2); g.imageSmoothingQuality = 'high'; g.drawImage(N, -s / 2, -s / 2, s, s); g.restore(); continue; } g.globalAlpha = 0.75 * k; g.fillStyle = '#fef3c7'; ckBlob(g, x, y, o.r * 0.7, o.seed, 18, 0.18); g.fill(); g.fillStyle = '#fffbeb'; ckBlob(g, x - 6, y - 6, o.r * 0.4, o.seed + 3, 12, 0.2); g.fill(); g.fillStyle = '#dc2626'; g.beginPath(); g.arc(x + 4, y - 2, 6, 0, TAU); g.fill(); }   // nata con la guinda
+  for (const o of KFX) if (o.k === 'cfsplat' && !(o._f3 && o._f3 === T3.f)) { const f = o.t / o.life, k = Math.min(1, o.t / 0.1) * (1 - f * f), x = o.x - cx, y = o.y - cy, N = artGet('fx-nata'); if (N) { const u = Math.min(1, o.t / 0.16), s = o.r * 2 * (0.35 + 0.65 * rkOut(u)) * (1 + (u >= 1 ? 0.04 * Math.exp(-(o.t - 0.16) * 8) * Math.cos((o.t - 0.16) * 30) : 0)); g.save(); g.translate(x, y); g.globalAlpha = 0.3 * Math.min(1, k * 2); g.drawImage(cdSoft('24,14,4'), -s * 0.46 + 5, -s * 0.46 + 8, s, s); g.rotate(o.seed); g.globalAlpha = Math.min(1, k * 2.2); g.imageSmoothingQuality = 'high'; g.drawImage(N, -s / 2, -s / 2, s, s); g.restore(); continue; } g.globalAlpha = 0.75 * k; g.fillStyle = '#fef3c7'; ckBlob(g, x, y, o.r * 0.7, o.seed, 18, 0.18); g.fill(); g.fillStyle = '#fffbeb'; ckBlob(g, x - 6, y - 6, o.r * 0.4, o.seed + 3, 12, 0.2); g.fill(); g.fillStyle = '#dc2626'; g.beginPath(); g.arc(x + 4, y - 2, 6, 0, TAU); g.fill(); }   // nata con la guinda
   g.globalAlpha = 1;
   for (const z of zones) if (z.type === 'banquet') drawCfBanquet(z, cx, cy);
 }
 function drawChefAir(cx, cy) {
   const g = ctx;
   for (const z of zones) if (z.type === 'plate') drawCfPlate(z, cx, cy);
-  for (const o of RFX) {
+  for (const o of RFX) { if (o._f3 && o._f3 === T3.f) continue;
     if (o.t < 0 || o.k.charCodeAt(0) !== 99 || o.k.charCodeAt(1) !== 102) continue;   // solo las 'cf…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'cfsteam') { const yy = y - o.t * 40, al = Math.sin(Math.min(1, f) * Math.PI) * 0.45; g.globalAlpha = al; const L = []; for (let i = 6; i >= 0; i--) { const q = i / 6; L.push([x + Math.sin(q * 6 + o.t * 5 + o.ph) * 4, yy - q * o.s * 2]); } g.fillStyle = `rgb(${CF_STEAM})`; g.fill(efTrazo(L, 5, 3)); }

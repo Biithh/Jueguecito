@@ -82,7 +82,7 @@ function rkNoteShape(s, two, rgb, alpha) {
 
 function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = aire
   const g = ctx;
-  for (const o of RFX) {
+  for (const o of RFX) { if (o._f3 && o._f3 === T3.f) continue;
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (x < -120 || y < -160 || x > VW + 120 || y > VH + 120) continue;
     if (layer === 0) {
@@ -129,7 +129,7 @@ function drawRfx(cx, cy, layer) {   // layer 0 = suelo (sombras, ondas), 1 = air
       g.globalCompositeOperation = 'lighter'; g.globalAlpha = a * 0.6; g.drawImage(rkGlowSpr(o.rgb), -16 * o.s, -20 * o.s, 32 * o.s, 32 * o.s); g.globalCompositeOperation = 'source-over';
       rkNoteShape(o.s * (0.85 + 0.25 * rkBack(f * 4)), o.two, o.rgb, a); g.restore();
     } else if (o.k === 'rkgolpe') { rkGolpe(g, o, x, y, f);
-    } else if (o.k === 'rksolo') {   // arranca el solo: un acorde redondo que se abre, cuerda a cuerda
+    } else if (o.k === 'rksolo') { if (o._f3 && o._f3 === T3.f) continue;   // arranca el solo: un acorde redondo que se abre, cuerda a cuerda
       for (let k = 0; k < 3; k++) { const u = clamp(f * 1.35 - k * 0.16, 0, 1); if (u <= 0 || u >= 1) continue; const r = 26 + 124 * rkOut(u), P = [], N = 90; for (let i = 0; i <= N; i++) { const a = i / N * TAU, d = r + Math.sin(a * (9 + k * 3)) * Math.cos(o.t * 44 + k) * 9 * (1 - u); P.push([x + Math.cos(a) * d, y + Math.sin(a) * d]); } g.lineJoin = 'round'; for (const [w, c, al] of [[2.1, '#3a0830', 0.45], [1.1, k % 2 ? '#a463ff' : '#ff3fa8', 1], [0.35, '#ffe3f4', 1]]) { g.globalAlpha = al * Math.min(1, (1 - u) * 2); g.strokeStyle = c; g.lineWidth = w * [6, 4.5, 3][k] * (1 - 0.6 * u); g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke(); } }
     } else if (o.k === 'smoke') {
       efBocanada(g, x, y - o.z, o.r * (0.5 + f * 0.75), f, '#7d7688', 0.85, o._bs === undefined ? (o._bs = Math.random() * 6) : o._bs);

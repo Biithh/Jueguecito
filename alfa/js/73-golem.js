@@ -46,7 +46,7 @@ function goRock(g, s, seed, col) { if (efPiedra(g, 0, 0, s * 1.05, seed, seed * 
 function drawGolemGround(cx, cy) {
   const g = ctx;
   for (const al of allies) if (al.golemita && !al._go) { al._go = 1; goAssemble(al); }
-  for (const o of RFX) if (o.k === 'gopillar' && o.t >= 0) {   // pilares de piedra que salen del suelo (vista desde arriba: crecen, se ven sus caras y su sombra) y se hunden
+  for (const o of RFX) if (o.k === 'gopillar' && o.t >= 0 && !(o._f3 && o._f3 === T3.f)) {   // pilares de piedra que salen del suelo (vista desde arriba: crecen, se ven sus caras y su sombra) y se hunden
     const f = o.t / o.life, up = f < 0.15 ? rkBack(f / 0.15) : f > 0.7 ? 1 - (f - 0.7) / 0.3 : 1, x = o.x - cx, y = o.y - cy, s = o.s * up, h = s * 1.1;
     if (s < 0.5) continue;
     g.save(); g.globalAlpha = 0.5; g.drawImage(cdSoft('10,8,6'), x - s * 1.2, y - s * 0.9, s * 3.4, s * 2.8); g.restore();
@@ -63,7 +63,7 @@ function drawGolemAir(cx, cy) {
     g.restore(); game.shake = Math.max(game.shake, pre * 5);
     if (Math.random() < pre) hkRocks(Q.x, Q.y, 1, 80);
   }
-  for (const o of RFX) {
+  for (const o of RFX) { if (o._f3 && o._f3 === T3.f) continue;
     if (o.t < 0 || o.k.charCodeAt(0) !== 103 || o.k.charCodeAt(1) !== 111) continue;   // solo las 'go…'
     const f = o.t / o.life, x = o.x - cx, y = o.y - cy;
     if (o.k === 'gochunk') {

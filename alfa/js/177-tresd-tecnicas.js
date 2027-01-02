@@ -18,7 +18,6 @@ T3_FX.umgri = (o, f, e, t) => {   // la grieta corre desde la mano hasta donde b
 T3_FX.umbrota = (o, f, e, t) => {   // una zarpa de sombra brota del suelo alrededor del rival, se cierra y se hunde
   const w = o.w || 0; if (o.t < w) return; const u = clamp((o.t - w) / (o.life - w), 0, 1), r = Math.min(o.r, 60) + 17;
   e(0, 'CHARCO', o.x, o.y, r * 1.15, t3o(T3_PAL.som2, { f: u, s: o.s, al: t3On(u, 0, 0.12, 0.6, 1), p: [2, 1, 1, 0.95] })); e(1, 'PICOS:6', o.x, o.y, r, t3o(T3_PAL.som, { f: 0.02 + u * 0.98, s: o.s, a: o.a + o.s, p: [1.55, 0.42, -0.72, 0.06], q: [0.27, 0.9, 1, 0.55], h: r * 1.4, w: 1.5 }));
-  if (u > 0.08) e(1, 'LLAMA:7', o.x, o.y, r * 0.95, t3o(T3_PAL.som2, { f: (u - 0.08) / 0.92, s: o.s, p: [0.9, 0.5, 0, 0], q: [0.3, 0.3, 0, 0], h: r * 1.3, bajo: 0 }));
 };
 T3_FX.umfrag = (o, f, e, t) => {   // la sombra del caído vuela hasta él, con la cola deshaciéndose
   const Q = o.q; if (!Q) return; const hx = Q.x - o.x, hy = Q.y - o.y, d = Math.hypot(hx, hy) || 1, cu = (o.s % 2 ? 1 : -1) * Math.min(56, d * 0.34), u = acSuave(f, 0.06, 0.95);
@@ -27,7 +26,7 @@ T3_FX.umfrag = (o, f, e, t) => {   // la sombra del caído vuela hasta él, con 
 };
 T3_FX.umcae = (o, f, e, t) => {   // sale del suelo: corona de púas justo hasta donde llega el golpe
   const u = o.t; t3Crater(e, o.x, o.y, o.r * 1.06, f, o.s, T3_PAL.som, 11); e(0, 'CHARCO', o.x, o.y, o.r * 0.8, t3o(T3_PAL.som2, { f, s: o.s, al: t3On(f, 0, 0.14, 0.5, 1), p: [3, 1, 1, 0.95] }));
-  e(1, 'PICOS:11', o.x, o.y, o.r * 0.9, t3o(T3_PAL.som, { f: Math.min(1, u / 0.52), s: o.s, a: o.s, p: [0.62, 0.55, 0.18, 0.05], q: [0.12, 0.9, 0, 0.5], h: o.r * 0.7, w: 1.35 })); e(1, 'ONDA', o.x, o.y, o.r, t3o(T3_PAL.som, { f: Math.min(1, u / 0.42), s: o.s, p: [0.5, 1, 2.6, 0.2], q: [1, 0, 0, 0], h: o.r * 0.5 })); e(1, 'LLAMA:10', o.x, o.y, o.r * 0.8, t3o(T3_PAL.som2, { f: Math.min(1, u / 0.6), s: o.s, p: [1, 0.5, 0, 0], q: [0.3, 0.26, 0, 0], h: o.r, bajo: 0 }));
+  e(0, 'PICOS:13', o.x, o.y, o.r * 0.95, t3o(T3_PAL.som, { f: Math.min(1, u / 0.52), s: o.s, a: o.s, p: [0.62, 0.55, 0.18, 0.05], q: [0.12, 0.9, 0, 0.5], h: o.r * 0.7, w: 1.35 })); e(1, 'ONDA', o.x, o.y, o.r, t3o(T3_PAL.som, { f: Math.min(1, u / 0.42), s: o.s, p: [0.3, 1, 2.6, 0.5], q: [1, 0, 0, 0], h: o.r * 0.35 })); 
 };
 T3_FX.umvia = (o, f, e, t) => {   // donde estaba se hunde en su propio charco y una sola sombra corre hasta donde sale
   const dx = o.x - o.x0, dy = o.y - o.y0, d = Math.hypot(dx, dy) || 1; e(0, 'SURCO', o.x0 + dx / 2, o.y0 + dy / 2, d / 2, t3o(T3_PAL.som, { f, s: d, a: Math.atan2(dy, dx), p: [Math.min(0.2, 24 / d), 4, 0.3, 4], q: [0.9, 0, 0, 0] })); e(0, 'CHARCO', o.x0, o.y0, 46, t3o(T3_PAL.som2, { f, s: 3, al: 1 - acSuave(f, 0.3, 1), p: [5, 1, 1, 0.95] }));
@@ -45,11 +44,11 @@ T3_FX.umcierra = (o, f, e, t) => {   // la noche se cierra de golpe sobre el cen
 T3_FX.umorden = (o, f, e, t) => { for (let i = 0; i < 2; i++) e(1, 'TAJO', o.x + Math.cos(o.a) * (10 + 34 * f), o.y + Math.sin(o.a) * (10 + 34 * f), 62 + i * 24, t3o(T3_PAL.som, { f: clamp(f * 1.15 - i * 0.08, 0.02, 1), s: i * 7, a: o.a, p: [i ? 1.1 : -1.1, i ? -1.1 : 1.1, 0.34, 0.45], h: 40, pr: 4 })); };
 T3_HE.umbrarca.fx = (S, e, t) => {
   const { Q, o } = S; const u = o.esp ? Q.u : t - (Q.umA || -9), s = o.esp ? (Q.nk & 1 ? 1 : -1) : Q.umAs || 1, k = o.esp ? 0.72 : 1;
-  if (u >= 0 && u < 0.32) for (let i = 0; i < 3; i++) e(1, 'TAJO', Q.x + Math.cos(Q.angle) * 8, Q.y + Math.sin(Q.angle) * 8, (74 - i * 15) * k, t3o(o.esp ? { c1: '#ffffff', c2: '#a58bff', c3: '#3a1aa0' } : T3_PAL.som, { f: clamp((u - i * 0.012) / 0.3, 0.02, 1), s: i * 5 + s, a: Q.angle, p: [-1.25 * s, 1.15 * s, 0.17, 0.42], h: 40, pr: 3.4 }));
+  if (u >= 0 && u < 0.32) for (let i = 0; i < 3; i++) e(1, 'TAJO', Q.x + Math.cos(Q.angle) * 8, Q.y + Math.sin(Q.angle) * 8, (74 - i * 15) * k, t3o(o.esp ? { c1: '#ffffff', c2: '#a58bff', c3: '#3a1aa0' } : T3_PAL.som, { f: clamp((u - i * 0.012) / 0.3, 0.02, 1), s: i * 5 + s, a: Q.angle, p: [-1.25 * s, 1.15 * s, 0.26, 0.42], h: 40, pr: 2.6 }));
   if (o.esp) return; if (S.mue > 0.3) e(0, 'LLAMA:6', Q.x - Math.cos(S.I.dir || 0) * 14, Q.y - Math.sin(S.I.dir || 0) * 14 + 4, 26, t3o(T3_PAL.som2, { f: 0.4, s: 1, p: [0.9, 0.1, 0, 1.9], q: [0.2, 0.34, 0, 0], h: 40, op: 0.9, bajo: 0 }));
   if (Q.umQ > 0) { const fi = 1 - acSuave(Q.umQ, 0, 0.5), R = umRadio(Q) * (1 - 0.86 * fi * fi), d = t - Q.umQ0;
     e(0, 'CHARCO', Q.x, Q.y, R * 1.05, t3o({ c1: '#b69bff', c2: '#3c1f9a', c3: '#080412' }, { s: 3, al: 1.06, p: [0.7 + 5 * fi, 0.95, 1, 0.9], q: [0.22, 0, 0, 0], px: 720 })); const n = OPT.fx === 'bajo' ? 1 : 2; for (let i = 0; i < n; i++) { const c = d / 1.7 + i * 0.5, f = c % 1; if (d > 0.5 + i * 0.4 && !fi) e(1, 'PICOS:9', Q.x, Q.y, R * (0.97 - i * 0.05), t3o(T3_PAL.som, { f, s: Math.floor(c) * 7 + i, a: Math.floor(c) * 1.7 + i, p: [0.3, 0.5, 0.2, 0.3], q: [0.055, 0.9, 0, 0.45], h: R * 0.35, w: 1.2 })); }
-    e(1, 'GIRO:4', Q.x, Q.y, R, t3o(T3_PAL.som2, { s: 2, al: 0.62 * (1 - fi), p: [0.92, 2.6, 1.3, 0.16], q: [1.03, 0.13, 0, 0], h: 50, bajo: 0 })); e(0, 'LLAMA:16', Q.x, Q.y, R * 0.93, t3o({ c1: '#a98aff', c2: '#3a1f96', c3: '#0a0518' }, { f: 0.5, s: 6, p: [1, 0.05, 0, 0.8], q: [0.55, 0.12, 0, 0], h: 60, al: 1 - fi, bajo: 0 })); }
+    e(1, 'GIRO:4', Q.x, Q.y, R, t3o(T3_PAL.som2, { s: 2, al: 0.62 * (1 - fi), p: [0.92, 2.6, 1.3, 0.16], q: [1.03, 0.13, 0, 0], h: 50, bajo: 0 }));  }
 };
 // ================================================================ Rey de las Bestias
 T3_HE.reybestias.fx = (S, e, t) => {   // el barrido arde por donde pasa la punta; el tercero es una estocada que revienta al final

@@ -6,7 +6,7 @@ NEG, OSC, VIV, FIL, LUZ = '#120c24', '#25184c', '#5b2ee0', '#b48cff', '#f4f0ff'
 CL = {b: [(s * .2, .06, 1.5), (s * .33, .14, 1.68), (s * .4, .28, 1.84), (s * .36, .46, 1.94)] for s, b in ((1, 'l'), (-1, 'r'))}; CC = [(0, .06, 1.56), (0, .16, 1.82), (0, .34, 2.02), (0, .58, 2.1)]
 dos(lambda s, b: cadena('humo' + b, CL[b], 'head')); cadena('humoc', CC, 'head')
 J = [(-.3, .14), (-.16, .22), (0, .25), (.16, .22), (.3, .14)]
-for i, (x, y) in enumerate(J): cadena(f'capa{i}_', [(x, y, .86), (x * 1.3, y + .1, .62), (x * 1.6, y + .24, .38), (x * 1.85, y + .42, .16)], 'chest')
+for i, (x, y) in enumerate(J): cadena(f'capa{i}_', [(x, y, .86), (x * 1.18, y + .09, .69), (x * 1.32, y + .2, .52), (x * 1.42, y + .33, .36)], 'chest')
 cuer = lambda p, n: mezcla(mezcla(NEG, OSC, (n[:, 2] + .3) * .8), VIV, np.clip(-n[:, 2] - .25, 0, 1) * .5)
 # cabeza: capucha que acaba en picos sobre las mejillas, hueco negro y cara encendida
 pieza(resta(une(.07, elip((0, .03, 1.24), (.375, .35, .37)), caps((0, .16, 1.46), (0, .44, 1.52), .2, .02), *[caps((s * .27, -.1, 1.1), (s * .42, -.1, .9), .12, .012) for s in (1, -1)], caps((0, -.2, 1.5), (0, -.37, 1.44), .12, .02)), elip((0, -.36, 1.2), (.285, .2, .265)), k=.05), lambda p, n: mezcla(mezcla(NEG, OSC, (n[:, 2] + .2) * .9), FIL, np.clip((-p[:, 1] - .2) / .1, 0, 1) * np.clip((n[:, 1] + .2) * 1.6, 0, 1) * .8), res=.014, tris=1700)
@@ -39,7 +39,7 @@ pieza(G(fal, [], V(-.44, -.44, 0), V(.44, .44, .52)), lambda p, n: mezcla(mezcla
 # capa de una pieza con cinco puntas articuladas
 T = []
 for i, (x, y) in enumerate(J):
-    P = [(x, y, .88), (x * 1.4, y + .09, .62), (x * 1.8, y + .22, .36), (x * 2.15, y + .42, .1)]; T.append(curva(P, [.11, .15, .13, .006], [f'capa{i}_{k}' for k in (1, 2, 3)], n=3))
+    P = [(x, y, .88), (x * 1.22, y + .08, .69), (x * 1.42, y + .2, .5), (x * 1.6, y + .36, .3)]; T.append(curva(P, [.11, .15, .13, .006], [f'capa{i}_{k}' for k in (1, 2, 3)], n=3))
 pieza(une(.05, *T), lambda p, n: mezcla(mezcla(FIL, VIV, (p[:, 2] - .1) / .1), NEG, (p[:, 2] - .24) / .22), res=.015, tris=1500, blando=.06)
 # seis fisuras: luces numeradas 0-5 (acabado .02 + .025·n). Las dos primeras, también en el pecho
 def fis(i, P, h, k=1): pieza(curva(P, [r * k for r in [.008, .04, .022, .036, .008][:len(P)]], h, n=2), LUZ, .02 + .025 * i, res=.007, tris=180)

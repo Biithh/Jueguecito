@@ -32,14 +32,15 @@ void main(){ vC = tinta; vB = position;
 #endif
 }`;
 const T3_FS = `
-varying vec4 vC; varying vec3 vN; varying vec3 vP; varying vec3 vB; uniform vec3 uMira; uniform vec4 uTinte, uFlash, uCanto, uLuz; uniform float uAl, uDis, uT, uEsc; uniform vec4 uSuelo; uniform vec3 uBorde; uniform float uCar;
+varying vec4 vC; varying vec3 vN; varying vec3 vP; varying vec3 vB; uniform vec3 uMira; uniform vec4 uTinte, uFlash, uCanto, uLuz; uniform float uAl, uDis, uT, uEsc; uniform vec4 uSuelo; uniform vec3 uBorde; uniform float uCar; uniform vec4 uCel;
 float ru(vec3 p){ return fract(sin(dot(floor(p), vec3(12.99, 78.23, 37.7))) * 43758.5); }
 float rs(vec3 p){ vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(mix(ru(i),ru(i+vec3(1,0,0)),f.x),mix(ru(i+vec3(0,1,0)),ru(i+vec3(1,1,0)),f.x),f.y),mix(mix(ru(i+vec3(0,0,1)),ru(i+vec3(1,0,1)),f.x),mix(ru(i+vec3(0,1,1)),ru(i+vec3(1,1,1)),f.x),f.y),f.z); }
 void main(){
+  if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCoord.x > uCel.z || gl_FragCoord.y > uCel.w) discard;   // cada cuerpo, dentro de su celda: si se sale no ensucia la del vecino
 #ifdef SOMBRA
   gl_FragColor = vec4(0.03, 0.02, 0.07, 1.0) * (0.42 * uAl); return;
 #endif
-  float ds = 0.0; if (uDis > 0.0) { float k = rs(vP * 0.16 + uT) * 0.6 + rs(vP * 0.4 - uT) * 0.4; if (k < uDis) discard; ds = smoothstep(uDis + 0.10, uDis, k); }
+  float ds = 0.0; if (uDis > 0.0) { float k = rs(vP * 0.075 + uT) * 0.72 + rs(vP * 0.17 - uT) * 0.28; if (k < uDis) discard; ds = smoothstep(uDis + 0.10, uDis, k); }
   vec3 c = pow(vC.rgb, vec3(2.2)); c = mix(c, pow(uTinte.rgb, vec3(2.2)) * (0.35 + 1.1 * dot(c, vec3(0.3, 0.6, 0.1)) + 0.25), uTinte.a);
 #ifdef HALO
   float ha = max(uBorde.r, max(uBorde.g, uBorde.b)); gl_FragColor = vec4(pow(uBorde / max(ha, 0.001), vec3(0.4545)), 1.0) * min(1.0, ha) * uAl; return;
@@ -59,7 +60,7 @@ function t3Arranca() {
   const T = TRES; let R; try { const cv = typeof OffscreenCanvas === 'function' && OffscreenCanvas.prototype.transferToImageBitmap ? new OffscreenCanvas(16, 16) : document.createElement('canvas'); cv.width = cv.height = 16; R = new T.WebGLRenderer({ canvas: cv, alpha: true, antialias: true, premultipliedAlpha: true, preserveDrawingBuffer: true, stencil: true, powerPreference: 'high-performance' }); } catch (e) { T3.no = true; return; }
   cvPierde(R.domElement); const mx = Math.min(4096, R.capabilities.maxTextureSize); T3.A = mx >= 4096 && !MOBILE ? 3072 : 2048; R.setPixelRatio(1); T3.H = 1024; R.setSize(T3.A, T3.H, false); R.setClearColor(0, 0); R.autoClear = false; R.outputColorSpace = T.LinearSRGBColorSpace; T3.R = R; T3.cv = R.domElement;
   T3.esc = new T.Scene(); T3.esc.matrixWorldAutoUpdate = true; T3.cam = new T.OrthographicCamera(0, 1, 0, -1, -4000, 4000); T3.cam.rotation.x = -(Math.PI / 2 - T3_IN); T3.cam.updateMatrixWorld(); T3.U = new T.Vector3(0, T3_S, -T3_C); T3.Qi = new T.Quaternion(); T3.Vi = new T.Vector3();
-  const u = () => ({ uGros: { value: 1.5 }, uSuelo: { value: new T.Vector4() }, uMira: { value: new T.Vector3(0, T3_C, T3_S) }, uTinte: { value: new T.Vector4(1, 1, 1, 0) }, uFlash: { value: new T.Vector4(1, 1, 1, 0) }, uCanto: { value: new T.Vector4(0.75, 0.9, 1.2, 0.85) }, uLuz: { value: new T.Vector4(1, 1, 1, 1) }, uAl: { value: 1 }, uDis: { value: 0 }, uT: { value: 0 }, uEsc: { value: 1 }, uBorde: { value: new T.Vector3() }, uCar: { value: 0 } });
+  const u = () => ({ uGros: { value: 1.5 }, uSuelo: { value: new T.Vector4() }, uMira: { value: new T.Vector3(0, T3_C, T3_S) }, uTinte: { value: new T.Vector4(1, 1, 1, 0) }, uFlash: { value: new T.Vector4(1, 1, 1, 0) }, uCanto: { value: new T.Vector4(0.75, 0.9, 1.2, 0.85) }, uLuz: { value: new T.Vector4(1, 1, 1, 1) }, uAl: { value: 1 }, uDis: { value: 0 }, uT: { value: 0 }, uEsc: { value: 1 }, uBorde: { value: new T.Vector3() }, uCar: { value: 0 }, uCel: { value: new T.Vector4(0, 0, 9999, 9999) } });
   T3.mat = (def, o) => new T.ShaderMaterial(Object.assign({ vertexShader: T3_VS, fragmentShader: T3_FS, uniforms: {}, defines: def, transparent: true, blending: T.CustomBlending, blendSrc: T.OneFactor, blendDst: T.OneMinusSrcAlphaFactor }, o)); T3.uni = u;
   T3.mC = T3.mat({}, {}); T3.mB = T3.mat({ BORDE: 1, HINCHA: '1.0' }, { side: T.BackSide }); T3.mH = T3.mat({ BORDE: 1, HALO: 1, HINCHA: '2.1' }, { side: T.BackSide, depthWrite: false }); T3.mS = T3.mat({ SOMBRA: 1 }, { depthTest: false, depthWrite: false, stencilWrite: true, stencilFunc: 514, stencilRef: 0, stencilZPass: 7682 });
   T3.L = new T.GLTFLoader().setMeshoptDecoder(T.MeshoptDecoder); T3.ya = true; for (const [n, b] of T3.esp || []) T3_MOD(n, b); T3.esp = null;
@@ -101,7 +102,7 @@ const t3Gira = (a, b, k) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * k
 // p: { x, y (mundo), alto (unidades), lado (celda en unidades), z (altura sobre el suelo), esc }
 function t3Coloca(I, lado, alto) { I.lado = lado; I.alto = alto; I.esc = alto / I.M.alto; }
 function t3Reparte(L, q) { const A = T3.A; let x = 0, y = T3.banda, h = 0; for (const I of L) { const s = Math.ceil(I.lado * q * (I.fino || 1)); if (x + s > A) { x = 0; y += h; h = 0; } if (y + s > A) return false; I.cx = x; I.cy = y; I.cs = s; x += s; h = Math.max(h, s); } return true; }
-function t3Posa(I, q) {   // sitúa el cuerpo dentro de su celda; los pies quedan a T3_PIE de la altura de la celda
+function t3Posa(I, q) { I.U.uCel.value.set(I.cx, T3.H - I.cy - I.cs, I.cx + I.cs, T3.H - I.cy);    // sitúa el cuerpo dentro de su celda; los pies quedan a T3_PIE de la altura de la celda
   const k = q * (I.fino || 1), u = 1 / q, px = (I.cx + I.cs / 2) * u, py = (I.cy + I.cs * (I.pf || T3_PIE)) * u, e = I.esc * (I.cs / I.lado) * u, r = I.raiz; r.position.set(px, 0, 0).addScaledVector(T3.U, -py); I.U.uSuelo.value.set(0, r.position.y, 0, 0); if (I.z) r.position.y += I.z * e / I.esc; r.scale.setScalar(e); if (I.sz) r.scale.z = e * I.sz; I.g.position.y = -I.M.pie; r.rotation.set(0, I.yaw || 0, 0); if (I.ladeo) r.rotation.z = I.ladeo; if (I.cabeceo) r.rotation.x = I.cabeceo; if (I.incX || I.incZ) r.quaternion.premultiply(T3.Qi.setFromAxisAngle(T3.Vi.set(I.incZ, 0, -I.incX).normalize(), Math.hypot(I.incX, I.incZ))); I.U.uGros.value = (I.gros || 1.35) * e / I.esc; if (!I.fx) { const B = I.U.uBorde.value, v = B.x + B.y + B.z > 0.01; for (const m of I.mallas) if (m[3]) m[3].visible = v; } r.visible = true;
 }
 const T3_PIE = 0.66;
@@ -110,8 +111,8 @@ function t3Camara(x, y, w, h, q) { const c = T3.cam; c.left = x / q; c.right = (
 function t3Alto(y) { const h = Math.min(T3.A, Math.max(1024, Math.ceil(y / 512) * 512)); if (h > T3.H || (h < T3.H && ++T3.bajo > 240)) { T3.H = h; T3.R.setSize(T3.A, h, false); T3.bajo = 0; } else if (h >= T3.H) T3.bajo = 0; }
 T3.bajo = 0;
 function t3Pinta(L) {   // toda la lista de una vez
-  if (!L.length) return; let q = clamp(cv.width / VW, 0.75, MOBILE ? 1.6 : 2); if (OPT.fx === 'bajo') q = Math.min(q, 1.1); while (!t3Reparte(L, q) && q > 0.3) q *= 0.88; for (const I of T3.V || []) I.raiz.visible = false; for (const I of L) { t3Posa(I, q); I.f = T3.f; }
-  T3.V = L; T3.q = q; const y1 = Math.min(T3.A, Math.max(...L.map(I => I.cy + I.cs))); t3Alto(y1); t3Camara(0, T3.banda, T3.A, y1 - T3.banda, q); T3.R.clear(true, true, true); T3.R.render(T3.esc, T3.cam); if (T3.cv.transferToImageBitmap) { if (T3.bm) T3.bm.close(); T3.bm = T3.cv.transferToImageBitmap(); }   // una sola copia por fotograma, aunque haya cien cuerpos
+  if (!L.length) return; let q = clamp(cv.width / VW, 0.75, MOBILE ? 1.6 : 2); if (OPT.fx === 'bajo') q = Math.min(q, 1.1); while (!t3Reparte(L, q) && q > 0.3) q *= 0.88; for (const I of T3.V || []) I.raiz.visible = false; const y1 = Math.min(T3.A, Math.max(...L.map(I => I.cy + I.cs))); t3Alto(y1); for (const I of L) { t3Posa(I, q); I.f = T3.f; }
+  T3.V = L; T3.q = q; t3Camara(0, T3.banda, T3.A, y1 - T3.banda, q); T3.R.clear(true, true, true); T3.R.render(T3.esc, T3.cam); if (T3.cv.transferToImageBitmap) { if (T3.bm) T3.bm.close(); T3.bm = T3.cv.transferToImageBitmap(); }   // una sola copia por fotograma, aunque haya cien cuerpos
 }
 function t3Copia(g, I, x, y) { const k = I.lado / I.cs, s = I.cs; g.drawImage(T3.bm || T3.cv, I.cx, I.cy, s, s, x - s * k / 2, y - s * k * (I.pf || T3_PIE), s * k, s * k); }
 // uno suelto, fuera de la pasada (menús, retratos, siluetas): se pinta al momento en la banda de arriba. cám: { in: inclinación, px: lado en píxeles }

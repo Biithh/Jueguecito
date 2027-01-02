@@ -44,7 +44,7 @@ const T3_BE = {
     t3BePon(I, 'raiz', 0, 0.12 + 0.1 * m * Math.max(0, -Math.cos(w + 0.5)) + 0.035 * t3Si(t * 2) + 0.34 * en, -0.22 * en);
   },
 };
-const T3_BED = { tigre: { k: 56, zan: 2.5, canto: [1.35, 0.95, 0.5, 1] }, gorila: { k: 54, zan: 1.9, canto: [0.9, 1.0, 1.5, 1] }, aguila: { k: 52, zan: 2, canto: [1.3, 1.1, 0.6, 1] }, dragon: { k: 50, zan: 2, canto: [1.4, 0.9, 0.4, 1.1], mide: 4.5 }, quilin: { k: 78, zan: 3.1, canto: [0.7, 1.9, 1.6, 1.7], mide: 2.5 } };
+const T3_BED = { tigre: { k: 56, zan: 2.5, canto: [1.35, 0.95, 0.5, 1] }, gorila: { k: 54, zan: 1.9, canto: [0.9, 1.0, 1.5, 1] }, aguila: { k: 52, zan: 2, canto: [1.3, 1.1, 0.6, 1], mide: 3.6 }, dragon: { k: 50, zan: 2, canto: [1.4, 0.9, 0.4, 1.1], mide: 4.5 }, quilin: { k: 78, zan: 3.1, mide: 2.5, canto: [0.7, 1.9, 1.6, 1.7], mide: 2.5 } };
 for (const n in T3_BED) { T3_HE['rb' + n] = Object.assign({ m: 'rb' + n, f: 'libre', n, gros: 1.7, bestia: 1 }, T3_BED[n]); } ['tigre', 'gorila', 'aguila', 'dragon', 'quilin'].forEach((n, i) => { T3_RBF[i + 1] = 'rb' + n; });
 T3_HF.libre = [];
 function t3BePosa(I, Q, D, t, dt, o) {   // lo mismo que t3HePosa para un cuerpo de esqueleto propio

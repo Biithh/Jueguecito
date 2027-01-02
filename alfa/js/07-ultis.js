@@ -303,7 +303,7 @@ function useUlt() {
     });
   } else if (id === 'escopetera') {
     P.ultBuff = { id: 'dragon', t: 6 };
-    P.reloading = false; P.ammo = magSize(); if (t3Mio(P)) { rfx({ k: 't3dragon', x: P.x, y: P.y, r: 190, life: 1.1 }); game.shake = Math.max(game.shake, 9); } else ultSimple(190, '#fb923c', '#ffe9b0');
+    P.reloading = false; P.ammo = magSize(); if (t3Mio(P)) { rfx({ k: 't3dragon', x: P.x, y: P.y, q: P, r: 190, life: 1.45 }); game.shake = Math.max(game.shake, 9); } else ultSimple(190, '#fb923c', '#ffe9b0');
   } else if (id === 'mago') {
     markers.push({ x: m.x, y: m.y, t: 0, life: 1.1, r: 260, color: '#f97316', meteor: true });
     sfx('meteor');
