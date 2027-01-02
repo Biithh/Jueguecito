@@ -5,7 +5,25 @@ SR=44100
 def bombo(f0=170,f1=48,d=.28,k=18,c=9):
     def bom(rng): return (lambda t:np.sin(2*np.pi*np.cumsum(f1+(f0-f1)*np.exp(-k*t))/SR)*np.exp(-c*t))(np.arange(int(d*SR))/SR)
     return bom
-def nota(f,d=.5,c=7,ar=(1,.5,.25,.12),de=.004): return lambda rng:(lambda t:sum(a*np.sin(2*np.pi*f*(i+1)*(1+de*(i%2))*t)*np.exp(-c*(1+.5*i)*t) for i,a in enumerate(ar)))(np.arange(int(d*SR))/SR)
+# Notas: instrumentos de verdad (VSCO 2 CE, CC0; _orq/), no osciladores. Carillón arriba, arpa debajo para que tenga cuerpo, marimba si es un toque seco y campana tubular para lo grave.
+import sys,os,subprocess
+INS={'glock':{'G4':787.6,'C5':1053.8,'G5':1578.7,'C6':2111.6,'G6':3164.7},'marimba':{'G2':195.8,'B2':247.3,'F3':349.2,'C4':524.5,'G4':782.9,'B4':987.8,'F5':1394.9},
+ 'arpa':{'G3':194.8,'B3':244.9,'D4':291.4,'F4':348.9,'A4':437.7,'C5':519.8,'E5':655.1,'G5':781.6,'B5':983.1,'D6':1169.9,'F6':1391.9,'A6':1740.8},'tubo':{'C4':261.6,'G4':392}}
+_i={}
+def toca(ins,f,d,c):   # la grabación más cercana, llevada a su nota y apagada a mano
+    n,f0=min(INS[ins].items(),key=lambda q:abs(np.log(q[1]/f))); k=ins+'_'+n
+    if k not in _i:
+        x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',sys.argv[1].rstrip('/')+'/_orq/'+k+'.wav','-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(np.float64)
+        e=np.abs(x); a=int(np.argmax(e>e.max()*.12)); x=x[max(0,a-30):]; x[:20]*=np.linspace(0,1,20); _i[k]=x/np.abs(x).max()
+    x=_i[k]; p=f/f0; N=int(d*SR); y=np.interp(np.arange(N)*p,np.arange(len(x)),x,right=0); t=np.arange(N)/SR; y=y*np.exp(-c*.45*t); m=max(1,int(N*.3)); y[-m:]*=np.linspace(1,0,m)**1.5; return y
+def nota(f,d=.5,c=7,ar=(1,.5,.25,.12),de=.004):
+    def fn(rng):
+        if f<240: y=toca('tubo',f,d,c)+.5*toca('arpa',f*2,d,c)
+        elif c>=12 and f<1900: y=toca('marimba',f,d,c*.5)+.35*toca('glock',max(f,760),d,c)
+        elif f<700: y=.9*toca('arpa',f,d,c*.6)+.6*toca('marimba',f,d,c)+.25*toca('glock',f*2,d,c)
+        else: y=.8*toca('glock',f,d,c)+.6*toca('arpa',f if f<1800 else f/2,d,c*.6)
+        return y/(np.abs(y).max()+1e-9)*min(1.3,sum(ar)*.75)
+    return fn
 def sube(f0,f1,d=.25,ar=(1,.4,.2)): return lambda rng:(lambda u:sum(a*np.sin((i+1)*2*np.pi*np.cumsum(f0*(f1/f0)**u)/SR) for i,a in enumerate(ar))*np.sin(np.pi*np.minimum(1,u*1.02)**.6))(np.linspace(0,1,int(d*SR)))
 def soplo(f0,f1,d=.4,q=.7,pi=.3):   # ruido que barre: aire, fuego, filo
     def fn(rng):
