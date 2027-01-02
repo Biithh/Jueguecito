@@ -2283,7 +2283,7 @@ efRastro(ctx, b, x, y, 58, 5.5, '96,206,255', '8,30,56'); efJeringa(ctx, x, y, a
 }
 
 function render() {
-  VO.n = 0; Fulgor.begin(); TXC.on = !game.lobby;
+  VO.n = 0; Fulgor.begin(); TXC.on = !game.lobby; mxPisa();
   caeCamara(DPR * ZOOM, cam.x, cam.y);   // cámara normal, o acercándose al que acaba de caer (158-caida.js)
   const sh = OPT.shake ? game.shake : 0, sx = sh > 0 ? rand(-sh, sh) : 0, sy = sh > 0 ? rand(-sh, sh) : 0;
   const cx = cam.x + sx, cy = cam.y + sy; t3Prepara(cx, cy);   // los modelos 3D de este fotograma (172-tresd.js)

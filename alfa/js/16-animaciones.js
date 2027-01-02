@@ -46,6 +46,7 @@ function animSpec(id, slot) { if (P && P.c && P.c.skin) { const d = SKD[P.c.skin
 function withAnim(slot, fn) {
   const w = startAnim(animSpec(P.c.id, slot)); if (slot === 2) efLanzar(w);
   if (w < 0.05) { fn(); return; }
+  const pr = slot === 2 ? 'prec' : slot === 0 ? 'prep' : ''; if (pr && !P.skin && AU_HAY[pr + '_' + P.c.id]) sfx(pr);   // se oye que va a salir algo
   P.animLock = Math.max(P.animLock || 0, w); const Q = P;
   later(w, () => { if (Q.dead || state !== 'playing') return; fn(); });
 }

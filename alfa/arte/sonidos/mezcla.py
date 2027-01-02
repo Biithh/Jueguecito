@@ -22,6 +22,7 @@ def filtro(x,lo=None,hi=None):
 def capa(n,o,rng,var):
     if callable(n): x=n(rng)
     else:
+        if '|' in n: L=n.split('|'); n=L[(var+o.get('k',0))%len(L)]   # lista a mano: una grabación por versión
         if '*' in n:   # familia: cada versión coge una grabación distinta
             L=sorted(set([os.path.relpath(p,G)[:-4] for p in __import__('glob').glob(G+n+'.mp3')]+[os.path.relpath(p,F)[:-5] for p in __import__('glob').glob(F+n+'.flac')])); n=L[(var+o.get('k',0))%len(L)]
         x=carga(n)
@@ -36,12 +37,14 @@ def capa(n,o,rng,var):
     a=int(o.get('a',0)*SR); r=int(min(o.get('r',.04)*SR,len(y)))
     if a: y[:a]*=np.linspace(0,1,a)**1.5
     if r: y[-r:]*=np.linspace(1,0,r)**1.6
-    return y*o.get('v',1)
+    if var and 'lo' not in o and len(y)<SR*.8: y=filtro(y,(15000,7000,11000,5600)[(var+len(str(n)))%4])   # cada versión con su brillo
+    return y*o.get('v',1)*(1+(rng.random()-.5)*(.5 if var else 0))
 def sala(x,seg,mezcla,rng,lo=5200):   # cola de eco corta, como si sonara en un sitio de verdad
     n=int(seg*SR); t=np.arange(n)/SR; h=rng.standard_normal(n)*np.exp(-6.5*t/seg); h[:int(.008*SR)]=0; h=filtro(h,lo,260); h/=np.sqrt((h**2).sum()); y=np.concatenate([x,np.zeros(n)]); L=len(y)+n; w=np.fft.irfft(np.fft.rfft(y,L)*np.fft.rfft(h,L))[:len(y)]; return y+w*mezcla
-def maestro(y,pico,brillo,rng):   # acabado común: limpia, aprieta, redondea y pone el techo
-    y=filtro(y,15500,34); lo=filtro(y,150); hi=filtro(y,None,750); md=y-lo-hi; arm=filtro(np.tanh(lo/(np.abs(lo).max()+1e-9)*5),1500,210)*np.abs(lo).max()*.3; E=lambda q:float((q[:int(.5*SR)]**2).sum())+1e-9   # que se oiga igual en un móvil que en unos altavoces grandes: los graves llevan armónicos y el chasquido no se pierde
+def maestro(y,pico,brillo,rng,ag=.07):   # acabado común: limpia, aprieta, redondea y pone el techo
+    y=filtro(y,15500,48); lo=filtro(y,150); hi=filtro(y,None,750); md=y-lo-hi; arm=filtro(np.tanh(lo/(np.abs(lo).max()+1e-9)*5),1500,210)*np.abs(lo).max()*.3; E=lambda q:float((q[:int(.5*SR)]**2).sum())+1e-9   # que se oiga igual en un móvil que en unos altavoces grandes: los graves llevan armónicos y el chasquido no se pierde
     gl=min(1,(.85*(E(md)+E(hi))/E(lo))**.5) if E(lo)>.45*E(y) else 1; gl=max(gl,.5); gh=min(3.4,max(1,(.34*(E(md)+E(lo)*gl*gl)/E(hi))**.5)); y=lo*gl+md+hi*gh+arm
+    al=filtro(y,None,3600); q=.5*float((al[:int(.5*SR)]**2).sum())+1e-9; y=y+al*(min(2.6,max(1,(ag*E(y)/q)**.5))-1)   # aire: lo que de verdad se oye en el altavoz de un móvil
     e=np.abs(y); g=np.zeros_like(e); k1=1-np.exp(-1/(.0015*SR)); k2=1-np.exp(-1/(.09*SR)); v=0
     b=32; m=e[:len(e)//b*b].reshape(-1,b).max(1); s=np.zeros(len(m)); a1=1-(1-k1)**b; a2=1-(1-k2)**b
     for i,q in enumerate(m): v+=(q-v)*(a1 if q>v else a2); s[i]=v
@@ -53,16 +56,19 @@ def monta(nom,R,var):
         z=capa(c[0],c[1] if len(c)>1 else {},rng,var); i=int((c[1].get('t',0) if len(c)>1 else 0)*SR); m=min(len(z),len(y)-i)
         if m>0: y[i:i+m]+=z[:m]
     if 'eco' in o: y=sala(y,o['eco'][0],o['eco'][1],rng)
-    y=maestro(y,pico,o.get('bri',.5),rng); e=np.abs(y); k=np.nonzero(e>.004)[0]; return y[:k[-1]+200] if len(k) else y
+    y=maestro(y,pico,o.get('bri',.5),rng,o.get('ag',.07)); e=np.abs(y); k=np.nonzero(e>.004)[0]; return y[:k[-1]+200] if len(k) else y
 def hash_(s):
     h=7
     for c in s: h=(h*131+ord(c))%2**31
     return h
 from recetas import R
-from mezcla_piezas import soplo
-for _n,_v in {'hit':.5,'hit_escopetera':.5,'hit_golem':.35,'hit_mago':.35,'hit_medico':.4,'hit_rockera':.35,'punch':.4,'punch_golem':.3,'jab':.45,'kick':.45,'rbpalo':.45,'umgolpe':.4,'hurt':.3,'maza':.3,'rbzarpa':.3,'claw':.3}.items():   # el chasquido seco del golpe
+from mezcla_piezas import soplo,chas
+# el chasquido seco de los golpes: un clic de 15 ms y su cola de aire; y el bombo, un 30 % más bajo, para que mande el material
+for _n,_v in {'hit':.7,'hit_escopetera':.8,'hit_golem':.7,'hit_mago':.45,'hit_chef':.5,'hit_medico':.6,'hit_rockera':.8,'hit_reybestias':.5,'hit_umbrarca':.75,'punch':.6,'punch_golem':.5,'punch_escopetera':.5,'jab':.6,'kick':.6,'rbpalo':.6,'rbvara':.35,'umgolpe':.6,'umgarra':.4,'hurt':.45,'maza':.45,'rbzarpa':.4,'claw':.4,'kill':.3,'killg':.4,'killb':.3,'boom':.5,'shotgun':.5,'strum':.25,'knife_chef':.4}.items():
     for _k in R:
-        if _k.split('@')[0]==_n: R[_k][2].append((soplo(3400,1100,.07,.9,.03),{'v':_v}))
+        if _k.split('@')[0]==_n:
+            if _n.startswith('hit') or _n in('punch','jab','kick','rbpalo','umgolpe','punch_escopetera'): R[_k][2][:]=[(c[0],dict(c[1],v=c[1]['v']*.7)) if callable(c[0]) and c[0].__name__=='bom' else c for c in R[_k][2]]
+            R[_k][2].extend([(chas(3200,.012),{'v':_v*1.1,'j':.3}),(soplo(4200,1600,.06,.9,.02),{'v':_v*.55,'j':.3})])
 def hace(a):
     nom,R1,v=a; y=monta(nom,R1,v); w=(np.clip(y,-1,1)*32767).astype('<i2').tobytes(); k='80k' if len(y)/SR<.5 else '72k'
     m=subprocess.run(['ffmpeg','-v','error','-f','s16le','-ar',str(SR),'-ac','1','-i','-','-c:a','libmp3lame','-b:a',k,'-write_xing','0','-f','mp3','-'],input=w,capture_output=True).stdout
@@ -75,7 +81,7 @@ if __name__=='__main__':
         b,_,k=n.partition('@')
         if SOLO and b not in SOLO: continue
         T+=[(b,r,i) for i in range(int(k or 1))]
-    for a in sorted({c[0] for _,r,_ in T for c in r[2] if isinstance(c[0],str) and '*' not in c[0]}): carga(a)
+    for a in sorted({c[0] for _,r,_ in T for c in r[2] if isinstance(c[0],str) and '*' not in c[0] and '|' not in c[0]}): carga(a)
     with ThreadPoolExecutor(6) as ex: S=list(ex.map(hace,T))
     sal=os.path.join(AQUI,'../../js/180-muestras.js'); D={}
     if SOLO and os.path.exists(sal): D=json.loads(re.search(r'AU_MUE = (\{.*\});',open(sal).read(),re.S).group(1))

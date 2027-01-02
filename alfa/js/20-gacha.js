@@ -132,7 +132,7 @@ function stepBalls(list, dt, inCircle, floorY, walls) {
 }
 function gachaSlots(n, W, H) { const es = W < 560, cols = n === 1 ? 1 : !es ? 5 : n === 5 ? 3 : 4, rows = Math.ceil(n / cols), cw = n === 1 ? 200 : Math.min(132, (W - (es ? 16 : 40)) / cols - 8), ch = n === 1 ? 250 : Math.min(150, (H - 38) / rows - 8), y0 = H / 2 - (rows * (ch + 8) - 8) / 2 + (es && rows > 2 ? 10 : 0);
   return { cw, ch, at: k => ({ x: W / 2 - (Math.min(cols, n - Math.floor(k / cols) * cols) * (cw + 8) - 8) / 2 + (k % cols) * (cw + 8), y: y0 + Math.floor(k / cols) * (ch + 8) }) }; }
-function openCap(k) { const A = gachaAnim; if (!A || A.phase !== 'pick') return; const c = A.caps[k]; if (!c || c.opened) return; c.opened = true; c.openT = 0; const r = RAR_ORDER.indexOf(A.res[k].rar); sfx(r >= 3 ? 'jackpot' : r >= 2 ? 'ult' : 'level'); }
+function openCap(k) { const A = gachaAnim; if (!A || A.phase !== 'pick') return; const c = A.caps[k]; if (!c || c.opened) return; c.opened = true; c.openT = 0; const r = RAR_ORDER.indexOf(A.res[k].rar); sfx(r >= 3 ? 'jackpot' : 'capsula' + Math.max(0, r)); }
 function revealAll() { const A = gachaAnim; if (!A) return; if (A.phase !== 'pick') skipGacha(); A.caps.forEach((c, k) => { if (!c.opened) setTimeout(() => openCap(k), 130 * k); }); }
 function skipGacha() { const A = gachaAnim; if (!A || A.phase === 'pick' || A.phase === 'done') return; const cv = $('gachaCv'), S = gachaSlots(A.n, cv.width / gcK, cv.height / gcK);   // salta a las cápsulas colocadas
   for (let k = A.caps.length; k < A.n; k++) A.caps.push({ x: GM.x - 40, y: GM.y + 120, vx: 0, vy: 0, r: A.n === 1 ? 34 : 24, rot: 0, col: RARITY[A.res[k].rar].glow });

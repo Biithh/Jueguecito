@@ -22,6 +22,7 @@ function onHit(e, base, dx, dy, knock, extra) {
       else if (extra.blEraser) { explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#4ade80', true); blEraserBoom(extra.x, extra.y, extra.boom.r); }   // Eraser Cannon (50-broly.js)
       else if (P.c.id === 'omni' && P.alienX) { const n = rings.length; explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.color || '#fde047', !extra.boom.cuts); rings.splice(n, 1); omPop(extra.x, extra.y, extra.boom.r); }   // láser de Alien X (89-omni.js)
       else explosionAt(extra.x, extra.y, base * extra.boom.k, extra.boom.r, extra.boom.col || (extra.color === '#ef4444' && /mis|finger/.test(extra.style || '') ? '#f97316' : extra.color) || '#fde047', !extra.boom.cuts);
+      if (!extra.boom.cuts && !P.skin && AU_HAY['estalla_' + P.c.id]) { sfx('estalla'); game.shake = Math.max(game.shake, 6); }   // lo que se lanza con la C también suena al llegar
       if (extra.boom.pillar) firePillar(extra.x, extra.y);
       if (P.c.id === 'mago' && extra.style === 'fireball') rfx({ k: 'sellomago', x: extra.x, y: extra.y, r: extra.boom.r, life: 0.95 });
       if (extra.boom.cuts) {   // estallido lleno de cortes
@@ -137,7 +138,7 @@ function killEnemy(e) {
       spawnItemNear(pickWeighted(list).k, e.x, e.y);
     } else if (P.foodChance > 0 && Math.random() < P.foodChance) spawnItemNear('comida', e.x, e.y);
   }
-  sfx('kill');
+  mxBaja(e);
 }
 function kamikazeBoom(e) {
   e.boomed = true;

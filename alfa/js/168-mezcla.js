@@ -10,9 +10,10 @@ const MX = { e: {}, ult: {}, vivos: [], de: 0, cad: 0, cadT: 0, on: true };
 const MX_FAM = {
   amenaza: { k: 0.08, tau: 1.2, sep: 0.09, p: 2, j: 0.05 }, peligro: { k: 0.05, tau: 1, sep: 0.09, p: 3, j: 0.05 }, aviso: { k: 0.25, tau: 1.6, sep: 0.12, p: 2, j: 0 }, menu: { k: 0.12, tau: 0.7, sep: 0.05, p: 1, j: 0 }, musica: { k: 0, tau: 1, sep: 0.03, p: 1, j: 0 },
   acierto: { k: 0.2, tau: 0.8, sep: 0.055, p: 0, j: 0.09 }, baja: { k: 0.26, tau: 1.1, sep: 0.06, p: 0, j: 0.09 }, recoge: { k: 0.3, tau: 1.2, sep: 0.075, p: 0, j: 0 }, moneda: { k: 0.3, tau: 1.2, sep: 0.09, p: 1, j: 0.02 },
+  carga: { k: 0.15, tau: 1, sep: 0.14, p: 1, j: 0.03 }, paso: { k: 0, tau: 1, sep: 0.1, p: 0, j: 0.08 }, cae: { k: 0.1, tau: 1, sep: 0.12, p: 1, j: 0.06 },
   ulti: { k: 0, tau: 1, sep: 0.12, p: 2, j: 0.02 }, estalla: { k: 0.22, tau: 1, sep: 0.07, p: 1, j: 0.08 }, basico: { k: 0.055, tau: 1.5, sep: 0.045, p: 0, j: 0.06 }, resto: { k: 0.1, tau: 0.8, sep: 0.045, p: 0, j: 0.05 },
 };
-const MX_DE = {}; for (const [f, l] of Object.entries({ amenaza: 'bossShot', peligro: 'hurt latido', aviso: 'ready level jackpot', menu: 'ui uiabre uicierra uielige uicartas uientra uiparte uicompra uino card', musica: 'strum strumperfect strummiss bajo0 bajo1 bajo2 bajo3 nota0 nota1 nota2 nota3 nota4 nota5 ondac ampgo', acierto: 'hit', baja: 'kill', recoge: 'gem', moneda: 'coin pickup', estalla: 'boom meteor metralla' })) for (const n of l.split(' ')) MX_DE[n] = f;
+const MX_DE = {}; for (const [f, l] of Object.entries({ amenaza: 'bossShot', peligro: 'hurt latido', aviso: 'ready level jackpot capsula0 capsula1 capsula2', menu: 'ui uiabre uicierra uielige uicartas uientra uiparte uicompra uino card', musica: 'strum strumperfect strummiss bajo0 bajo1 bajo2 bajo3 nota0 nota1 nota2 nota3 nota4 nota5 ondac ampgo', acierto: 'hit', baja: 'kill killb', cae: 'killg killm', carga: 'charge beam', recoge: 'gem', moneda: 'coin pickup', estalla: 'boom meteor metralla estalla' })) for (const n of l.split(' ')) MX_DE[n] = f;
 const MX_ESC = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 5 / 3, 3 / 2, 5 / 4, 9 / 8];   // las gemas en cadena suben y vuelven a bajar por una escala, no trinan siempre en lo más agudo
 const MX_ULTI = /^(ul(?!medtic|medpulso)[a-z]|umecl|umaplasta|rbquilin)/;   // la definitiva manda: nada la tapa ni la acorta
 function mxPide(n, propio) {   // decide si suena ahora y cómo: null = se junta con el anterior
@@ -38,3 +39,17 @@ function mxRacha(n) {   // racha de bajas: marca el arranque y cada quinta; ante
 addEventListener('click', e => {   // botones que no tienen sonido propio
   if (OPT.snd === 'clasico' || !e.isTrusted) return; const b = e.target.closest && e.target.closest('button, .char, .maprow, [data-p]'); if (!b || b.disabled || b.closest('#touchUI') || MX.suena > performance.now() - 60) return; sfx('ui');
 });
+// ---------------------------------------------------------------- bajas: según lo que cae y cuántos caen a la vez
+const MX_PATAS = new Set(['murcielago', 'arana', 'corredor', 'fantasma']);
+function mxBaja(e) {   // la llama killEnemy
+  const B = MX.baja || (MX.baja = { n: 0, t: -9, g: null }); if (B.g !== game) { B.g = game; B.n = 0; B.t = -9; } B.n = game.t - B.t < 0.13 ? B.n + 1 : 1; if (B.n === 1) B.t = game.t;
+  sfx(!AU_HAY.killg ? 'kill' : e.r >= 24 || e.elite ? 'killg' : B.n === 3 ? 'killm' : MX_PATAS.has(e.type) ? 'killb' : 'kill');
+}
+// ---------------------------------------------------------------- pasos del jugador: muy bajos, al compás de lo que anda y con el suelo que pisa
+const MX_SUELO = { barco: 'madera', tren: 'madera', hogwarts: 'piedra', sanctum: 'madera', nave: 'metal', estrella: 'metal', nieve: 'nieve', helado: 'nieve', laberinto: 'tierra', desierto: 'tierra', coliseo: 'tierra', volcan: 'tierra' }; for (const k of 'base bosque claro camping ooo jurasico pantano cementerio namek cubos reino'.split(' ')) MX_SUELO[k] = 'hierba';
+const MX_FLOTA = new Set(['umbrarca', 'angel', 'hechicero', 'infinito', 'fantasma', 'paragon', 'psiquico', 'rayo', 'furia', 'bola', 'centella']);
+function mxPisa() {   // una vez por fotograma, desde render()
+  const Q = me; if (!Q || !Q.c || Q.dead || !SFX.ctx || SFX.muted || OPT.snd === 'clasico' || !AU_HAY.paso_piedra) return; const M = MX.pie || (MX.pie = { x: Q.x, y: Q.y, d: 0, g: null }), d = Math.hypot(Q.x - M.x, Q.y - M.y); M.x = Q.x; M.y = Q.y;
+  if (M.g !== game) { M.g = game; return; } if (d > 40 || d < 0.05 || !Q.moving || MX_FLOTA.has(Q.c.id) || Q.fly > 0 || Q.dash > 0 || Q.roll > 0) return; const pesa = Q.c.id === 'golem'; M.d += d; if (M.d < (pesa ? 74 : 62)) return; M.d = 0;
+  const n = pesa ? 'paso_golem' : 'paso_' + (MX_SUELO[game.lobby ? 'base' : curBiome] || 'piedra'), v = OPT.vol / 70 * AU_VOL * (pesa ? 0.5 : 0.3); if (v > 0) auToca(n, v, 1, null, { v: 1, r: 0.94 + Math.random() * 0.12, p: 0, lp: 0, pan: 0 });
+}

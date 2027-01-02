@@ -10,7 +10,7 @@ R['jab@4']=(.24,.26,[(I+'medium-firm',{'v':.8,'p':1.05,'j':.15}),(IM+'Punch_medi
 R['maza@3']=(.6,.46,[(I+'heavy-hard',{'v':1,'p':.85}),(IM+'Plate_heavy_*',{'v':.45,'p':.9}),(bombo(150,38,.38,15,7),{'v':1}),(OG+'ground_slam-4',{'v':.6})],{'eco':(.28,.16)})
 R['kick@3']=(.3,.4,[(IM+'Punch_heavy_*',{'v':.8,'p':1.3}),(I+'light-hard',{'v':.7}),(bombo(240,62,.2),{'v':.8}),(S+'swish-hard',{'v':.3,'p':1.2})])
 R['kill@5']=(.36,.28,[(PO+'large-out',{'v':.9,'p':.9,'j':.2}),(OG+'squish-*',{'v':.22,'p':1.1,'lo':5200}),(sube(330,760,.1),{'t':.02,'v':.3}),('appear-and-vanish/appear-poof',{'v':.55,'p':1.25}),(bombo(260,90,.12,30,18),{'v':.5})])
-R['hurt@3']=(.4,.50,[(I+'heavy-firm',{'v':1}),(bombo(150,48,.28),{'v':.9}),(NO+'failure-thud',{'v':.5,'p':1.3}),(sube(420,190,.16,(1,.6,.4)),{'t':.01,'v':.22}),(IM+'Glass_heavy_*',{'v':.3,'p':.8})])
+R['hurt@4']=(.4,.50,[(I+'heavy-firm|'+I+'medium-hard|'+I+'heavy-hard|'+I+'deep-firm',{'v':1}),(IM+'Punch_heavy_*',{'v':.6}),(bombo(150,48,.28),{'v':.9}),(NO+'failure-thud',{'v':.5,'p':1.3}),(sube(420,190,.16,(1,.6,.4)),{'t':.01,'v':.22}),(IM+'Glass_heavy_*',{'v':.3,'p':.8})])
 R['bigclap']=(1.5,.7,[(OG+'clap-1',{'v':.6,'p':.75}),(C+'slam-big',{'v':.9}),(SF+'explosionCrunch_000',{'v':.45,'p':1.15}),(W+'medium-hard',{'v':.5,'t':.03})],{'eco':(.6,.25)})
 # ---------------------------------------------------------------- aire, filo y armas
 R['dash@3']=(.42,.22,[(W+'fast-hard',{'v':.8,'p':.85,'j':.1}),(S+'zip-out-medium',{'v':.5,'p':1.1}),(soplo(500,1700,.3),{'v':.5}),(bombo(120,60,.16,16,12),{'v':.35})])
@@ -92,12 +92,12 @@ R['cartufuego@2']=(.9,.44,[(OG+'gunshot-3',{'v':.6,'d':.5,'r':.35,'p':.92}),(sop
 R['dragon1@4']=(.6,.34,[(FS+'firework-3',{'v':.7,'p':.95,'d':.4,'r':.25}),(soplo(340,1700,.52,1,.15),{'v':1}),(bombo(170,40,.3),{'v':1}),(FS+'matchstick-*',{'v':.25,'d':.4,'lo':7000})],{'bri':.7})
 R['ulescopetera']=(1.75,.60,[(ME+'ratchet-heavy',{'v':.6}),(ME+'latch-heavy',{'v':.9,'t':0,'p':.8}),(OG+'roar-3',{'v':.55,'t':0,'p':.85,'d':1.3,'r':.7,'lo':2400}),(soplo(900,2400,1.2,1,.02),{'v':.9,'t':0}),(C+'slam-big',{'v':.9,'t':0}),(BB+'bass-rumble-short',{'v':.6,'t':0.03})],{'eco':(.5,.15)})
 # ================================================================ Mago
-R['magic_mago@4']=(.5,.26,[(PO+'medium-bubble',{'v':.5,'p':.8}),(sube(360,980,.14,(1,.45,.2)),{'v':.5}),(SH+'short-bright',{'v':.45,'p':1.1,'t':.02}),(nota(1174.7,.35,9,(1,.5,.2),.007),{'v':.25,'t':.06}),(bombo(260,110,.12,28,18),{'v':.5}),(S+'swish-medium',{'v':.4,'p':1.1})])
+R['magic_mago@4']=(.5,.33,[(PO+'medium-bubble',{'v':.5,'p':.8}),(sube(360,980,.14,(1,.45,.2)),{'v':.5}),(SH+'short-bright',{'v':.45,'p':1.1,'t':.02}),(nota(1174.7,.35,9,(1,.5,.2),.007),{'v':.25,'t':.06}),(bombo(260,110,.12,28,18),{'v':.5}),(S+'swish-medium',{'v':.4,'p':1.1})])
 R['hit_mago@4']=(.3,.22,[(IM+'Glass_heavy_*',{'v':.6,'p':1.1}),(SH+'short-bright',{'v':.35,'p':1.3}),(PO+'large-out',{'v':.6}),(bombo(300,100,.12,30,18),{'v':.6}),(nota(1568,.2,14,(1,.5),.01),{'v':.15})])
 R['bolafuego@3']=(.7,.28,[(soplo(300,1300,.6,.9,.2),{'v':1}),(W+'medium-hard',{'v':.6,'p':.8}),(bombo(190,60,.26),{'v':.8}),(SH+'short-soft',{'v':.35}),(FS+'matchstick-2',{'v':.25,'d':.4,'lo':7000})])
 R['ulmago']=(1.5,.55,[(nota(392,.5,5),{'v':.35,'t':0}),(nota(587.3,.5,5),{'v':.35,'t':0}),(nota(784,.5,5),{'v':.35,'t':0}),(nota(1174.7,1.1,3.2),{'v':.5,'t':0.02}),(SH+'long-bright',{'v':.5,'t':0,'d':1.2,'r':.6}),(C+'drum-big',{'v':.8,'t':0.02}),(W+'slow-hard',{'v':.4,'t':0.02})],{'eco':(.8,.24)})
 # ================================================================ Chef
-R['knife_chef@4']=(.2,.21,[(K+'snap-firm',{'v':.45,'p':1.3}),(RP+'drawKnife*',{'v':.4,'p':1.3,'d':.15,'lo':9000}),(S+'swish-hard',{'v':.9,'p':1.15,'j':.14}),(nota(2093,.18,15,(1,.6,.3),.013),{'v':.2}),(K+'snap-medium',{'v':.3})])
+R['knife_chef@4']=(.2,.32,[(K+'snap-firm',{'v':.45,'p':1.3}),(RP+'drawKnife*',{'v':.4,'p':1.3,'d':.15,'lo':9000}),(S+'swish-hard',{'v':.9,'p':1.15,'j':.14}),(nota(2093,.18,15,(1,.6,.3),.013),{'v':.2}),(K+'snap-medium',{'v':.3})])
 R['hit_chef@4']=(.2,.2,[(FS+'chop_food-*',{'v':.8,'d':.16,'p':1.1}),(I+'light-hard',{'v':.7}),(nota(2637,.12,20,(1,.5),.013),{'v':.12}),(bombo(240,95,.1,34,22),{'v':.5})])
 R['pan_chef@3']=(.95,.36,[(RP+'metalPot1',{'v':1,'p':.85}),(OG+'clang-2',{'v':.5,'p':1.3,'d':.7,'r':.4}),(I+'heavy-hard',{'v':.8,'p':.95}),(bombo(190,56,.24),{'v':.95}),(nota(698.5,.6,5.5,(1,.6,.5,.3),.018),{'v':.25})],{'eco':(.25,.12)})
 R['tarta@3']=(.5,.38,[(soplo(3000,900,.12,.9,.01),{'v':.5}),(OG+'squish-5',{'v':.55,'p':.75,'lo':4200}),(OG+'splash-4',{'v':.6}),(IM+'Soft_heavy_*',{'v':.8}),(bombo(200,62,.2),{'v':.8}),(PO+'large-in',{'v':.6,'p':.8})])
@@ -135,7 +135,7 @@ R['jeringon@3']=(.5,.36,[(soplo(3400,1100,.09,.9,.01),{'v':.55}),(OG+'steam_whis
 R['saw_medico@3']=(.34,.28,[(OG+'sawing-1',{'v':.7,'d':.28,'p':1.15,'j':.15}),(OG+'drill-2',{'v':.35,'d':.26,'lo':4200}),(S+'swish-hard',{'v':.5}),(bombo(200,80,.14),{'v':.4})])
 R['ulmedico']=(1.6,.55,[(ME+'lock-heavy',{'v':.6}),(DI+'power-up',{'v':.5,'d':.8,'r':.2}),(C+'metal-big',{'v':.8,'t':0}),(SH+'long-bright',{'v':.45,'t':0,'d':1.2,'r':.6}),(nota(523.25,1.1,3),{'v':.4,'t':0}),(nota(783.99,1.1,3),{'v':.35,'t':0}),(OG+'electric-1',{'v':.2,'ini':3,'t':0,'d':.7,'r':.5})],{'eco':(.6,.2)})
 R['ulmedfin']=(.8,.22,[(DI+'power-down',{'v':.6}),(S+'zip-out-soft',{'v':.5}),(ME+'latch-heavy',{'v':.5,'t':.42})])
-R['ulmedpulso@2']=(.9,.17,[(bombo(140,58,.3,12,8),{'v':.8}),(SH+'short-soft',{'v':.6}),(nota(659.25,.6,6),{'v':.4}),(soplo(500,1500,.5,.9,.3),{'v':.3})])
+R['ulmedpulso@2']=(.9,.3,[(bombo(140,58,.3,12,8),{'v':.8}),(SH+'short-soft',{'v':.6}),(nota(659.25,.6,6),{'v':.4}),(soplo(500,1500,.5,.9,.3),{'v':.3})])
 R['ulmedtic@2']=(.16,.13,[(PO+'small-bubble',{'v':.7}),(nota(1318.5,.13,18),{'v':.5})])
 # ================================================================ Maestro de las Sombras: todo aspirado, grave y con filo de cristal oscuro
 R['umgarra@4']=(.5,.36,[(RW+'short-strong',{'v':.35,'p':1.6,'d':.14}),(OG+'ground_slam-5',{'v':.35,'p':.8,'t':0,'lo':4200}),(RP+'knifeSlice*',{'v':.4,'p':.7,'t':.01,'lo':5200}),(bombo(190,44,.3),{'v':1,'t':.01}),(soplo(1100,260,.36,.8,.1),{'v':.6,'t':.01}),(nota(233.1,.35,7,(1,.6,.5),.02),{'v':.2,'t':.01})],{'eco':(.35,.18)})
@@ -148,7 +148,7 @@ R['umpuas@3']=(.5,.28,[(OG+'ground_slam-*',{'v':.4,'p':.95,'lo':4600}),(IM+'Glas
 R['umaplasta']=(1.9,.6,[(S+'zip-in-hard',{'v':.7,'p':.6}),(RW+'short-strong',{'v':.5}),(C+'slam-big',{'v':1,'t':0}),(SF+'explosionCrunch_000',{'v':.5,'t':0,'p':.8}),(bombo(150,28,.8,10,3.4),{'v':1.1,'t':0}),(soplo(1500,180,1.1,.8,.05),{'v':.5,'t':0}),(IM+'Glass_heavy_002',{'v':.4,'t':0,'p':.6})],{'eco':(.9,.26)})
 R['umsale']=(.9,.30,[(S+'zip-in-medium',{'v':.5,'p':.7}),(SH+'medium-soft',{'v':.35,'inv':1,'d':.5,'p':.7}),(SF+'lowFrequency_explosion_001',{'v':.8,'t':0})],{'eco':(.5,.2)})
 # ================================================================ Rey de las Bestias: madera de jade, gong y cada animal con su garganta
-R['rbvara@4']=(.34,.31,[(S+'swish-hard',{'v':.8,'p':.8,'j':.16}),(IM+'Wood_medium_*',{'v':.7,'p':1.15,'t':.02}),(nota(587.3,.25,12,(1,.6,.5,.3),.015),{'v':.18,'t':.02}),(bombo(220,80,.16),{'v':.6,'t':.02})])
+R['rbvara@4']=(.34,.39,[(S+'swish-hard',{'v':.8,'p':.8,'j':.16}),(IM+'Wood_medium_*',{'v':.7,'p':1.15,'t':.02}),(nota(587.3,.25,12,(1,.6,.5,.3),.015),{'v':.18,'t':.02}),(bombo(220,80,.16),{'v':.6,'t':.02})])
 R['rbpalo@4']=(.24,.26,[(IM+'Wood_heavy_*',{'v':.9,'p':1.2}),(IM+'Wood_medium_*',{'v':.6,'p':.95}),(I+'heavy-hard',{'v':.7}),(bombo(220,68,.16),{'v':.8}),(nota(880,.15,16,(1,.5),.015),{'v':.14})])
 R['rbcrece@2']=(.85,.42,[(sube(180,520,.16,(1,.5,.3)),{'v':.35}),(W+'slow-hard',{'v':.6,'p':.9}),(OG+'ground_slam-2',{'v':.5,'t':.16,'lo':5200}),(IM+'Wood_heavy_001',{'v':.9,'t':.16}),(OG+'clang-3',{'v':.35,'t':.16,'d':.6,'r':.4}),(bombo(160,38,.42,13,6),{'v':1.1,'t':.16})],{'eco':(.35,.14)})
 R['rbzarpa@4']=(.34,.36,[(OG+'roar-4',{'v':.28,'p':1.15,'d':.25,'r':.15,'lo':2600}),(RP+'knifeSlice*',{'v':.4,'p':.8,'lo':5600}),(S+'swish-hard',{'v':.7,'p':.95}),(S+'swish-hard',{'v':.5,'p':1.15,'t':0}),(I+'medium-firm',{'v':.7,'t':0}),(bombo(210,66,.18),{'v':.8,'t':0})])
@@ -193,3 +193,49 @@ R['magic_reybestias@3']=(.5,.28,[(PO+'large-out',{'v':.6}),(SH+'short-bright',{'
 R['magic_umbrarca@3']=(.5,.28,[(S+'zip-in-hard',{'v':.5,'p':.7}),(soplo(1600,300,.35,.8,.05),{'v':.6}),(bombo(190,55,.2),{'v':.7}),(nota(233.1,.4,8,(1,.6,.5),.015),{'v':.25})])
 R['boom_umbrarca@2']=(1.2,.5,[(C+'slam-big',{'v':.7,'p':.9}),(SF+'explosionCrunch_000',{'v':.5,'p':.85}),(soplo(2200,250,.7,.9,.01),{'v':.7}),(bombo(150,34,.5,13,6),{'v':1}),(RP+'knifeSlice2',{'v':.25,'p':.7,'lo':5200})],{'eco':(.6,.2)})
 R['boom_chef@2']=(1,.48,[(C+'slam-big',{'v':.6,'p':1.1}),(RP+'metalPot2',{'v':.3}),(OG+'splash-4',{'v':.35}),(soplo(2600,500,.4,.9,.01),{'v':.6}),(bombo(160,45,.35),{'v':.9})],{'eco':(.3,.1)})
+
+# ================================================================ Ronda del 2-1-2027: lo que faltaba (golpe de lo lanzado, preparación, bajas por tamaño, pasos, avisos, cápsulas)
+GL=IM+'Glass_heavy_*'
+# golpes: cada uno con su material por encima del bombo, y una grabación distinta por versión
+R['hit@5']=(.2,.22,[(I+'medium-firm|'+I+'light-firm|'+I+'medium-hard|'+I+'light-hard|'+I+'heavy-firm',{'v':.8,'p':1.15,'j':.16}),(IM+'Punch_medium_*',{'v':.8,'p':1.3,'j':.2}),(K+'snap-medium|'+K+'snap-firm|'+K+'clap-firm|'+K+'snap-soft|'+K+'tap-firm',{'v':.5,'p':1.1,'j':.2}),(bombo(260,95,.1,40,26),{'v':.55})])
+R['hit_escopetera@4']=(.2,.3,[(IM+'Metal_light_*',{'v':.55,'p':1.15,'j':.2}),(IM+'Generic_light_*',{'v':.8,'p':1.2}),(I+'light-hard|'+I+'medium-hard|'+I+'light-firm|'+I+'medium-firm',{'v':.8}),(OG+'twig_snap-*',{'v':.3,'d':.08,'p':1.2}),(bombo(230,85,.1,36,22),{'v':.5})])
+R['hit_golem@4']=(.34,.34,[(IM+'Mining_*',{'v':1.1,'p':1.1,'j':.2}),('casino-audio/die-throw-*',{'v':.5,'p':.7,'d':.2,'t':.02}),(I+'heavy-hard|'+I+'deep-hard|'+I+'heavy-firm|'+I+'medium-hard',{'v':.6}),(FS+'porcelain-*',{'v':.25,'p':.6,'d':.2,'lo':6000}),(bombo(180,62,.16),{'v':.7})],{'ag':.05})
+R['hit_medico@4']=(.24,.28,[(FS+'porcelain-*',{'v':.5,'p':1.5,'d':.16}),(OG+'squish-*',{'v':.5,'p':1.1,'lo':5500}),(PO+'small-out|'+PO+'medium-out|'+PO+'small-in|'+PO+'medium-in',{'v':.6,'p':1.1}),(I+'light-hard|'+I+'light-firm|'+I+'medium-firm|'+I+'light-soft',{'v':.6}),(bombo(260,110,.1,34,22),{'v':.45})])
+R['hit_rockera@4']=(.28,.25,[(FS+'tambourine-*',{'v':.55,'p':1.1,'d':.2,'r':.1}),(OG+'drum-*',{'v':.6,'p':1.3,'d':.2,'r':.1}),(riff(220,.16,5),{'v':.4}),(I+'medium-firm|'+I+'light-firm|'+I+'medium-hard|'+I+'light-hard',{'v':.5}),(bombo(220,80,.14),{'v':.6})])
+R['hit_umbrarca@4']=(.28,.24,[(soplo(3600,500,.2,1,.05),{'v':.8}),(RP+'knifeSlice*',{'v':.5,'p':.8,'d':.16,'lo':6500}),(OG+'whip-1',{'v':.25,'p':1.3,'d':.14}),(I+'medium-soft|'+I+'heavy-soft|'+I+'medium-firm|'+I+'light-soft',{'v':.7}),(bombo(220,80,.14),{'v':.6})])
+R['hit_reybestias@4']=(.22,.28,[(OG+'wood_chop-*',{'v':.7,'p':1.25,'d':.16}),(IM+'Wood_medium_*',{'v':.8,'p':1.25}),(nota(1174.7,.12,20,(1,.5),.015),{'v':.14}),(I+'medium-firm|'+I+'light-hard|'+I+'light-firm|'+I+'medium-hard',{'v':.4}),(bombo(250,100,.1,34,22),{'v':.5})])
+R['dart_medico@4']=(.22,.5,[(PO+'medium-out|'+PO+'small-out|'+PO+'large-out|'+PO+'medium-in',{'v':.7,'p':.95}),(OG+'hiss-*',{'v':.3,'d':.12,'r':.1,'lo':9500}),(K+'latch-firm',{'v':.5}),(ME+'switch-light|'+ME+'latch-light|'+ME+'lock-light|'+ME+'switch-heavy',{'v':.4,'d':.1,'p':1.3}),(bombo(300,110,.1,34,22),{'v':.5}),(K+'snap-firm|'+K+'snap-medium',{'v':.6,'p':1.1})])
+# bajas: pequeña, grande, con alas o patas, y varias a la vez
+R['kill@6']=(.36,.3,[(PO+'large-out|'+PO+'medium-out|'+PO+'large-bubble|'+PO+'large-in|'+PO+'medium-bubble|'+PO+'medium-in',{'v':.9,'p':.9,'j':.25}),(OG+'squish-*',{'v':.4,'p':1.15,'lo':6000,'j':.2}),(OG+'pop-*',{'v':.45,'j':.2,'d':.2}),(sube(330,760,.1),{'t':.02,'v':.25,'j':.3}),('appear-and-vanish/appear-poof',{'v':.5,'p':1.25,'j':.2}),(bombo(260,90,.12,30,18),{'v':.5})])
+R['killg@3']=(.8,.44,[(I+'deep-hard|'+I+'deep-firm|'+I+'heavy-hard',{'v':.9}),(OG+'ground_slam-*',{'v':.6}),(OG+'squish-*',{'v':.5,'p':.75,'lo':5000}),('appear-and-vanish/appear-burst',{'v':.5,'p':.85,'d':.5,'r':.3}),(IM+'Soft_heavy_*',{'v':.5,'t':.12}),(bombo(170,45,.32),{'v':1})],{'eco':(.25,.12)})
+R['killb@4']=(.3,.27,[(OG+'twig_snap-*',{'v':.7,'p':1.1,'d':.14}),(FS+'chop_food-*',{'v':.45,'p':1.2,'d':.14}),(OG+'wing_flap-*',{'v':.5,'p':1.4,'d':.2}),(OG+'squish-*',{'v':.45,'p':1.4,'lo':6000}),(PO+'medium-out|'+PO+'small-out',{'v':.6,'p':.9}),(bombo(280,110,.1,34,22),{'v':.4})])
+R['killm@3']=(.75,.5,[(I+'heavy-hard',{'v':.8}),(OG+'pop-*',{'v':.5}),(OG+'pop-*',{'v':.45,'t':.05,'k':1,'p':1.15}),(OG+'pop-*',{'v':.4,'t':.1,'k':2,'p':1.3}),(OG+'squish-*',{'v':.5,'lo':5500}),('appear-and-vanish/appear-burst',{'v':.6,'d':.5,'r':.3}),(IM+'Punch_heavy_*',{'v':.7}),(bombo(200,46,.3),{'v':1})],{'eco':(.25,.14)})
+# lo lanzado con la C, al estallar
+R['estalla_mago@3']=(1,.5,[(SF+'explosionCrunch_002|'+SF+'explosionCrunch_003|'+SF+'explosionCrunch_000',{'v':.6,'p':1.35,'d':.7,'r':.45}),(GL,{'v':.5,'p':1.05}),(soplo(3000,420,.55,1,.01),{'v':.9}),(SH+'short-bright',{'v':.3,'t':.02}),(FS+'matchstick-*',{'v':.3,'d':.5,'t':.04}),(bombo(190,46,.34),{'v':1})],{'eco':(.35,.14)})
+R['estalla_medico@3']=(.9,.5,[(GL,{'v':.8}),(FS+'porcelain-*',{'v':.5,'p':1.2,'d':.4}),(OG+'splash-*',{'v':.7,'d':.6,'r':.3,'lo':8000}),(OG+'squish-*',{'v':.5,'p':.85,'lo':5000}),(PO+'large-out',{'v':.6,'p':.8}),(OG+'hiss-2',{'v':.25,'d':.5,'r':.35,'t':.05}),(bombo(210,58,.26),{'v':.9})],{'eco':(.25,.1)})
+R['estalla_golem@3']=(1.1,.54,[(IM+'Mining_*',{'v':1}),(IM+'Mining_*',{'v':.7,'k':2,'t':.03,'p':.85}),(OG+'ground_slam-1|'+OG+'ground_slam-3|'+OG+'ground_slam-5',{'v':.7}),('casino-audio/dice-throw-*',{'v':.45,'t':.09,'p':.55,'d':.6,'r':.3}),(bombo(150,42,.4),{'v':1})],{'eco':(.3,.12)})
+# preparación: lo que se oye al pulsar, antes del golpe
+R['prep_mago@2']=(.34,.2,[(RW+'short-soft',{'v':.5,'p':1.5,'d':.3}),(sube(520,1560,.28,(1,.4,.3)),{'v':.35}),(SH+'short-sparkle',{'v':.35}),(OG+'electric-1',{'v':.2,'ini':3.2,'d':.25,'a':.1})])
+R['prep_golem@2']=(.34,.26,[(IM+'Mining_*',{'v':.5,'p':.7}),('casino-audio/dice-throw-1',{'v':.3,'p':.6,'d':.3}),(sube(80,170,.3,(1,.7,.5)),{'v':.6}),(W+'medium-soft',{'v':.5,'p':.8,'d':.34})])
+R['prep_chef@2']=(.24,.2,[(S+'swish-hard',{'v':.8,'p':.8}),(RP+'metalPot2',{'v':.3,'p':1.4,'d':.16}),(RP+'cloth*',{'v':.4,'d':.18}),(nota(1396,.2,12,(1,.6,.3),.015),{'v':.14})])
+R['prep_medico@2']=(.3,.24,[(ME+'switch-heavy',{'v':.6}),(OG+'drill-1|'+OG+'drill-3',{'v':.6,'ini':.05,'d':.28,'b':[.6,1.35],'a':.06,'lo':7500}),(K+'latch-firm',{'v':.5})])
+R['prec_mago']=(.4,.2,[(soplo(400,2200,.38,.9,.7),{'v':.9}),(FS+'matchstick-2',{'v':.5,'d':.35}),(sube(260,780,.36,(1,.4)),{'v':.3})])
+R['prec_golem']=(.5,.3,[(IM+'Mining_003',{'v':.7,'p':.75}),(OG+'dig-1',{'v':.5,'d':.35}),('casino-audio/dice-throw-3',{'v':.35,'p':.6,'d':.4}),(sube(70,150,.4,(1,.7,.5)),{'v':.6})])
+R['prec_medico']=(.45,.22,[('shape-changes/transform-fill',{'v':.5,'p':1.5,'d':.4}),(OG+'bubbles-2',{'v':.4,'d':.35}),(ME+'ratchet-light',{'v':.6}),(K+'latch-firm',{'v':.5,'t':.3})])
+R['prec_chef']=(.3,.18,[(S+'swish-medium',{'v':.7,'p':.9}),(RP+'cloth*',{'v':.5,'d':.2}),(PO+'medium-in',{'v':.5,'t':.1})])
+# avisos y rayos (los usan jefes y personajes de siempre)
+R['charge@2']=(.95,.26,[('risers-and-fallers/riser-1s-strong',{'v':.6,'d':.9,'r':.1}),(sube(140,620,.85,(1,.6,.5,.3)),{'v':.5}),(SF+'forceField_*',{'v':.4,'p':.9,'d':.85,'a':.3,'r':.1}),(soplo(500,3000,.85,.8,.85),{'v':.4})])
+R['beam@3']=(1.15,.4,[(SF+'laserLarge_*',{'v':.55,'p':.75}),(SF+'thrusterFire_*',{'v':.6,'ini':.2,'d':1,'r':.6}),(SF+'spaceEngine_*',{'v':.4,'p':1.5,'d':1,'r':.6}),(bombo(200,48,.4),{'v':1}),(soplo(3600,900,.9,.9,.02),{'v':.5}),(OG+'electric-1',{'v':.25,'ini':3.2,'d':.5,'r':.3})],{'eco':(.35,.14)})
+R['fire@3']=(.55,.3,[(soplo(380,1700,.5,.9,.12),{'v':.9}),(W+'medium-medium',{'v':.6,'p':.85}),(OG+'campfire-*',{'v':.45,'d':.5,'r':.3}),(FS+'matchstick-*',{'v':.3,'d':.3}),(bombo(150,55,.24),{'v':.8})])
+R['saber@4']=(.5,.24,[(SF+'laserRetro_*',{'v':.15,'p':.6,'d':.2,'lo':4000}),(S+'swish-hard',{'v':.9,'p':.75,'j':.16}),(sube(190,130,.42,(1,.8,.6,.5,.3)),{'v':.5}),(OG+'electric-1',{'v':.2,'ini':3.2,'d':.25,'r':.15}),(soplo(1800,700,.35,.7,.1),{'v':.4})])
+R['shield@2']=(.75,.28,[(SF+'forceField_*',{'v':.6,'p':1.1,'d':.7,'r':.4}),(IM+'Plate_light_*',{'v':.4,'p':1.2}),(nota(587.3,.6,5,(1,.5,.3),.006),{'v':.3}),(PO+'large-bubble',{'v':.5}),(bombo(200,80,.2),{'v':.6})])
+# pasos, muy bajos
+for m,f in {'hierba':'footstep_grass','piedra':'footstep_concrete','nieve':'footstep_snow','madera':'footstep_wood','tierra':'footstep_carpet'}.items(): R['paso_%s@5'%m]=(.2,.2,[('impact-sounds/'+f+'_*',{'v':1,'j':.1}),(RP+'cloth*',{'v':.12,'d':.12})],{'bri':.15,'ag':.03})
+R['paso_metal@5']=(.24,.2,[('impact-sounds/footstep_concrete_*',{'v':.8}),(IM+'Metal_light_*',{'v':.3,'p':.7,'lo':5000})],{'bri':.15,'ag':.03})
+R['paso_golem@4']=(.36,.34,[(IM+'Soft_heavy_*',{'v':.8,'p':.8}),(IM+'Mining_*',{'v':.4,'p':.8,'lo':5000}),(bombo(110,50,.2),{'v':.8})],{'bri':.15,'ag':.03})
+# cápsulas del gachapón: todas crujen; el premio suena según lo que sale
+CR=[(OG+'unlock-1',{'v':.5,'d':.25}),('everyday-props/props-box-open',{'v':.6,'d':.3}),(PO+'large-out',{'v':.7,'t':.05})]
+R['capsula0']=(.9,.24,CR+[(nota(659.25,.35,8),{'v':.5,'t':.1}),(nota(880,.5,6),{'v':.6,'t':.18})])
+R['capsula1']=(1.3,.28,CR+[(nota(587.3,.35,8),{'v':.5,'t':.1}),(nota(880,.35,8),{'v':.5,'t':.18}),(nota(1174.7,.8,4.5),{'v':.65,'t':.26}),(SH+'short-bright',{'v':.5,'t':.24}),(C+'drum-big',{'v':.25,'t':.1,'d':.6,'r':.4})],{'eco':(.35,.12)})
+R['capsula2']=(2.1,.4,CR+[(C+'drum-big',{'v':.9,'t':.12}),(RW+'short-strong',{'v':.4}),(nota(392,1.4,2.5),{'v':.4,'t':.14}),(nota(587.3,1.4,2.5),{'v':.45,'t':.22}),(nota(784,1.4,2.5),{'v':.5,'t':.3}),(nota(1174.7,1.5,2.4),{'v':.6,'t':.38}),(SH+'long-bright',{'v':.5,'t':.3,'d':1.5,'r':.8}),('celebration/celebration-popper',{'v':.35,'t':.14})],{'eco':(.7,.2)})
+R['ui@3']=(.13,.16,[(K+'rocker-firm',{'v':.9,'p':1.1}),(PO+'medium-in|'+PO+'small-in|'+PO+'small-out',{'v':.7}),(IM+'Wood_light_*',{'v':.35,'p':1.5,'d':.08}),(nota(587,.09,24),{'v':.25})])
