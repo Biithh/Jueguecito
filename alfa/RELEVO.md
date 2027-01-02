@@ -1,13 +1,15 @@
 # RELEVO · estado del encargo de la alfa
 
+**Instrucciones completas para la cuenta que entra: `alfa/TRASPASO.md`. Leerlo entero antes de tocar nada.**
+
 | Campo | Contenido |
 | --- | --- |
-| Turno | **trabajando: cuenta A** · 01-01-2027 |
-| Fase | Fallos leves de mapas y remates pendientes, terminados (`PROGRESO.md`, «Mapas y remates pendientes») |
-| Último commit probado | El de los remates (`171-remates.js`); probado lo afectado y diez partidas largas, no la batería completa |
-| Hecho | Detalle, notas y recuento de casos al final de `PROGRESO.md` |
-| A medias | Nada |
-| Agentes | Ninguno |
-| Decisiones | Del dueño, 28-12-2026: la rareza del Maestro y del Rey queda pendiente hasta que los pruebe (abiertos y fuera del gachapón, sin entrada en `PRICES`); las monedas cuentan la dificultad más baja jugada, cada jugador la suya y el invitado nunca por encima de la del anfitrión (hecho) |
-| Para revisar por el dueño | Oído (clips), móvil y tarjeta gráfica reales, dos casas distintas, rareza de los dos nuevos, oleadas con plan (`OL_ON`) |
-| Próxima acción | Esperar un encargo nuevo |
+| Turno | **libre** · lo cierra la cuenta A el 02-01-2027 para que siga la cuenta B |
+| Fase | Petición del 01-01-2027: los ocho personajes en 3D (modelos, técnicas y sonido) al nivel de un Brawl Stars, en bucle de revisar y arreglar |
+| Último commit probado | `b4afd10` (ronda 18): `plantel` 0-146, `choques --rapido`, `estados`, `red-ocho` de los seis y `red-nuevos` 1-3, bien. Después, solo la estela de la sierra del Médico y las herramientas |
+| Hecho | Rondas 1 a 18, al principio de `PROGRESO.md` |
+| A medias | Nada sin guardar. Fallo abierto: el dragón de la Escopetera se le enrosca como un flotador al empezar la ulti apuntando hacia abajo (`js/179`) |
+| Agentes | Ninguno en marcha. Evaluador, 15.ª vuelta: 7,9 de media y 7 graves, corregidos en la ronda 18 sin confirmar por otro. La 16.ª se paró al empezar, sin conclusiones |
+| Decisiones | Rareza del Maestro y del Rey, pendiente de que el dueño los pruebe (fuera del gachapón, sin `PRICES`); monedas por la dificultad más baja, con tope del anfitrión; la bola gigante de Ryu/Johnny/Gyro no se cambia sin su respuesta |
+| Para revisar por el dueño | `TRASPASO.md`, sección 7 |
+| Próxima acción | Arreglar esa entrada del dragón (`TRASPASO.md`, sección 4, punto 1) y lanzar un evaluador nuevo |

@@ -5,7 +5,7 @@
 import bpy, sys, os, math, numpy as np
 from skimage.measure import marching_cubes
 from mathutils import Vector, Euler
-RIG = os.environ.get('RIG', '/tmp/claude-0/s/411185339191/scratchpad/n/npm/_nice2dev_assets-3d-games/package/files/')
+RIG = os.environ.get('RIG', '/tmp/asedio-taller/rig/package/files/')
 V = lambda *a: np.array(a, float)
 def rotm(r): return np.array(Euler([math.radians(a) for a in r]).to_matrix())
 class G:   # una forma: función de distancia, hojas (para repartir huesos) y caja

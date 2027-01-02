@@ -2,6 +2,8 @@
 
 Valen para todo lo que se haga en `alfa/`. Si hay un encargo activo (`alfa/ENCARGO.md`), manda el encargo.
 
+**Cuenta o sesión nueva**: empezar por `alfa/TRASPASO.md` (qué se está haciendo, qué toca y cómo se usan las herramientas de `alfa/herramientas/`).
+
 ## Listón visual
 - **Meta**: calidad de juego comercial actual **sin dejar de parecer Asedio**: volumen, siluetas claras, animación con peso y anticipación, impactos que se notan y lectura inmediata en pantalla pequeña.
 - **Identidad**: vista desde arriba, proporciones, paleta, ambiente de cada mapa y tono actuales. No imitar personajes, contornos, colores, interfaz ni efectos de otro juego. Si una mejora hace que parezca otro juego, se descarta.

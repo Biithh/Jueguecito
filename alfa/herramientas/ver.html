@@ -1,0 +1,8 @@
+<!doctype html><body style="margin:0;background:#8a7a5c"><canvas id=c></canvas><script>
+const q0=new URLSearchParams(location.search),clamp=(a,b,c)=>Math.max(b,Math.min(c,a)),TAU=Math.PI*2,MOBILE=false,OPT={fx:'alto'};let VW=1600,cv={width:1600},game={t:0},ctx=c.getContext('2d');const efRGB=x=>'255,0,0';
+</script><script src="/js/172-tresd.js"></script><script>
+function t3Empieza(){const m=q0.get('m'),fam=q0.get('f')||'cm';t3Pide(...(fam==='cm'?['cm-general','cm-mueve','cm-mueve2','cm-melee','cm-rango','cm-extra','cm-vida','cm-oficio']:fam==='cg'?['cg-general','cg-mueve','cg-melee','cg-vida']:[]),m);
+const iv=setInterval(()=>{if([...T3.pide.values()].some(v=>v===1))return;clearInterval(iv);
+const V=(q0.get('v')||'quieto:.2:0,quieto:.2:90,corre:.2:20,dosBarre:.4:60').split(','),col=+(q0.get('col')||4),W=1600/col|0,R=Math.ceil(V.length/col),H=+(q0.get('h')||W);c.width=1600;c.height=R*H;ctx.imageSmoothingQuality='high';
+V.forEach((s,i)=>{const[cl,t,a]=s.split(':'),I=t3Crea(m,fam==='-'?'':fam);T3.M.get(m);I.yaw=t3Yaw(+a*Math.PI/180);const incl=q0.get('in')?+q0.get('in')*Math.PI/180:undefined;if(incl!==undefined)I.yaw=(90-+a)*Math.PI/180;t3Coloca(I,W*1.02,W*+(q0.get('k')||.5));t3Mezcla(I,[[cl,-Math.max(.001,+t),1,'']],0);if(window.t3Pose)t3Pose(I,cl,+t);I.U.uCar.value=+(q0.get('car')||3);I.gros=.9;t3Suelto(ctx,I,(i%col+.5)*W,((i/col|0)+.5)*H+W*.26,W,{in:incl,px:1.5});t3Quita(I)});document.title='ok'},50)}
+</script>

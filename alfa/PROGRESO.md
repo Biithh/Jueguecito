@@ -11,6 +11,7 @@ Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento e
 - **Maestro**: hacia arriba, las garras barren por delante y nada le cruza la nuca. El eclipse nace más alto.
 - **Rockera**: el solo mantiene ondas de color gordas hasta el final. **Médico**: con la Supercarga, las jeringas dejan estela de oro; sin ella, azul. **Chef**: la sartén va por delante del aire que levanta, la nata ya no suelta humo marrón y el muslo desaparece antes. **Rey**: los dos dobles no se montan uno encima del otro; las nubes del quilin dejan ver el suelo.
 - **Bosque**: los golpes y disparos pasan por encima del pedestal del centro (`FT_BAJO`, `146`). Andar sigue bloqueado.
+- Después de cerrar la ronda: la estela de la sierra del **Médico** sale de la hoja y acaba en ella (`179`), y las herramientas de captura y modelado pasan a `alfa/herramientas/` (antes solo existían en la sesión).
 
 ## 17.ª ronda de los ocho personajes (2 de enero de 2027)
 - **Roca de verdad** (`arte/tresd/brote.py`, `penasco.py`; `t3Brotes` en `179`): el Pisotón y la ulti del Gólem levantan brotes modelados de piedra y cristal que rompen el suelo y se vuelven a hundir (antes, cucuruchos); los del gorila toman el color del suelo del mapa. Las grietas también.
