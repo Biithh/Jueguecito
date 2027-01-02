@@ -1614,7 +1614,7 @@ function updateAllies(dt) {
     }
     const dx = tx - al.x, dy = ty - al.y, d = Math.hypot(dx, dy);
     if (d > 6) { const sp = Math.min(c.speed, 260); al.x += dx / d * sp * dt; al.y += dy / d * sp * dt; }
-    for (const q of allies) if (q !== al && !q.dead && !q.dummyAlly && !q.badeline && !al.badeline) { const X = al.x - q.x, Y = al.y - q.y, D = Math.hypot(X, Y), M = (al.r + q.r) * 0.92; if (D < M) { const k = Math.min((M - D) * 0.5, 150 * dt), a = D > 0.5 ? Math.atan2(Y, X) : nI * 2.4; al.x += Math.cos(a) * k; al.y += Math.sin(a) * k; } }   // ni se montan al atacar al mismo
+    for (const q of allies) if (q !== al && !q.dead && !q.dummyAlly && !q.badeline && !al.badeline) { const X = al.x - q.x, Y = al.y - q.y, D = Math.hypot(X, Y), M = al.golemita ? 60 : (al.r + q.r) * 0.92; if (D < M) { const k = Math.min((M - D) * 0.5, 150 * dt), a = D > 0.5 ? Math.atan2(Y, X) : nI * 2.4; al.x += Math.cos(a) * k; al.y += Math.sin(a) * k; } }   // ni se montan al atacar al mismo
     const pd = Math.hypot(al.x - P.x, al.y - P.y);       // no se pone encima del jugador
     if (pd < 55) {
       const a = pd > 0.1 ? Math.atan2(al.y - P.y, al.x - P.x) : Math.random() * TAU;

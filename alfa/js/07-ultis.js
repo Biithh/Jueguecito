@@ -89,7 +89,7 @@ function useUlt() {
   if (id === 'golem') {
     explosionAt(P.x, P.y, 250 * P.wDmg, 260, '#8a6a48', true); goBurst(P);   // 73-golem.js
     zones.push({ type: 'cracks', x: P.x, y: P.y, r: 260, t: 0, life: 6, ang: Math.random() * TAU, seed: Math.random() * 100 });
-    H.clones(2 + (P.moreGolems || 0), 20); for (const a of allies) if (a.clone && a.c === P.c) { a.golemita = true; a.hp = a.maxHp = 150 + P.level * 15; }
+    H.clones(2 + (P.moreGolems || 0), 20); { let i = 0; for (const a of allies) if (a.clone && a.c === P.c) { a.golemita = true; a.hp = a.maxHp = 150 + P.level * 15; if (a._go || a.o && a.o !== P) continue; const b = P.angle + [1.5, -1.5, Math.PI][i++ % 3], x = P.x + Math.cos(b) * 92, y = P.y + Math.sin(b) * 92; if (chqVale(x, y, a.r)) { a.x = x; a.y = y; } } }   // uno a cada lado: salían los dos en el mismo sitio
     game.shake = 25; return;
   }
   if (id === 'mechakaiju') {

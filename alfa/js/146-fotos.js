@@ -11,9 +11,10 @@ const ftOn = k => { k = k || curBiome; return !!(FT[k] && FT_DATA[k]); };
 const ftNom = k => (k = k || curBiome) === 'agencia' ? 'era_' + curEra : k;   // nombre de su foto: la agencia tiene una por época (147-epocas.js)
 const ftArt = k => { if (FT[k || curBiome].sinfoto) return null; k = ftNom(k); return artGet(MOBILE ? k + '-m' : k); };
 let ftLast = null, ftIn = 0;
+const FT_BAJO = { bosque: [[1600, 1520]] }, ftBajo = (x, y) => !!(FT_BAJO[curBiome] || []).some(o => o[0] === x && o[1] === y);   // estorban al andar, pero son bajos: los golpes y los disparos pasan por encima (pedestal de la espada)
 function ftGen() {   // lo que choca: igual en todos los jugadores, así que al invitado le basta el nombre del mapa
   const D = FT_DATA[curBiome], F = FT[curBiome]; ftPreload(curBiome); FT_TEL.v = 0; FT_TEL.t = null; for (const [x, y, w, h] of D.wall) mapWalls.push({ x, y, w, h, inv: true });
-  for (const [x, y, r] of D.sol) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r }); for (const [x, y, r] of D.agua) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: true });
+  for (const [x, y, r] of D.sol) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: ftBajo(x, y) }); for (const [x, y, r] of D.agua) props.push({ kind: 'cdsol', x, y, v: 0, s: 1, solid: r, low: true });
   if (F.gen) F.gen(); baseWalls = mapWalls.slice(); solids = props.filter(o => o.solid); buildSolidGrid(); if (mapDoors.length) rebuildWalls(); ftInicio();
 }
 function ftInicio() { const p = FT[curBiome] && FT[curBiome].ini; if (p) players.forEach((Q, i) => { Q.x = p[0] + (i % 2 ? -1 : 1) * 40 * Math.ceil(i / 2); Q.y = p[1]; }); }   // para mapas con algo macizo en el centro

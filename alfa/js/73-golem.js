@@ -10,7 +10,8 @@ const GO_CORE = '45,212,191', GO_CORE2 = '153,246,228';
 // ---------------------------------------------------------------- puños (básico)
 function goPunch(hits) {
   const a = P.angle; rfx({ k: 'gowhoosh', x: P.x, y: P.y, a, sw: -(P.swing || 1), life: 0.5 });
-  for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.7, hy = e.y - Math.sin(a) * e.r * 0.7; hkStar(hx, hy, 1.4, a); rkGlow(hx, hy, 50, 0.15, GO_CORE); rkSparks(hx, hy, 4, 240, GO_CORE2, a, 0.8); hkRocks(hx, hy, 4, 180, a, 0.9); hkDust(e.x, e.y, 2, 8, 70, 0.7); }
+  if (t3Mio(P)) for (const e of hits.slice(0, 5)) rfx({ k: 'gohit', x: e.x - Math.cos(a) * e.r * 0.55, y: e.y - Math.sin(a) * e.r * 0.55, a, r: 30 + e.r * 0.6, life: 0.46 });   // 178-tresd-golpes.js
+  else for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.7, hy = e.y - Math.sin(a) * e.r * 0.7; hkStar(hx, hy, 1.4, a); rkGlow(hx, hy, 50, 0.15, GO_CORE); rkSparks(hx, hy, 4, 240, GO_CORE2, a, 0.8); hkRocks(hx, hy, 4, 180, a, 0.9); hkDust(e.x, e.y, 2, 8, 70, 0.7); }
   if (hits.length) game.shake = Math.max(game.shake, 6);
 }
 

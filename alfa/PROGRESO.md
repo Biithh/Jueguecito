@@ -3,6 +3,15 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 18.ª ronda de los ocho personajes (2 de enero de 2027)
+- **De espaldas ya no parecen de frente**: el tigre tiene las orejas de punta, la nuca rayada y el nudo del pañuelo a un lado, y agacha la cabeza en vez de echarla atrás; el gorila lleva una bandolera con un broche en la paletilla y una franja de plata a lo ancho.
+- **Gólem**: el golpe se ve donde da (`gohit`: estrella de cristal, piedra y esquirlas en cada enemigo alcanzado), el puño acaba donde alcanza y lleva placa, cristales y runas. Fuera las losas curvas que parecían chapas (también en el gorila). Los dos golemitas salen uno a cada lado.
+- **Fuego del mismo tipo que el meteorito**: aliento y entrada del dragón del Rey, y chorros del concierto de la Rockera.
+- **Escopetera**: dragón rojo con el doble de cuerpo, patas y cola en llama; al disparar es él quien se mete en el cañón.
+- **Maestro**: hacia arriba, las garras barren por delante y nada le cruza la nuca. El eclipse nace más alto.
+- **Rockera**: el solo mantiene ondas de color gordas hasta el final. **Médico**: con la Supercarga, las jeringas dejan estela de oro; sin ella, azul. **Chef**: la sartén va por delante del aire que levanta, la nata ya no suelta humo marrón y el muslo desaparece antes. **Rey**: los dos dobles no se montan uno encima del otro; las nubes del quilin dejan ver el suelo.
+- **Bosque**: los golpes y disparos pasan por encima del pedestal del centro (`FT_BAJO`, `146`). Andar sigue bloqueado.
+
 ## 17.ª ronda de los ocho personajes (2 de enero de 2027)
 - **Roca de verdad** (`arte/tresd/brote.py`, `penasco.py`; `t3Brotes` en `179`): el Pisotón y la ulti del Gólem levantan brotes modelados de piedra y cristal que rompen el suelo y se vuelven a hundir (antes, cucuruchos); los del gorila toman el color del suelo del mapa. Las grietas también.
 - **Gólem**: hacia arriba, el puño se abre a un lado y su golpe queda detrás de la cabeza (`t3Atras`).

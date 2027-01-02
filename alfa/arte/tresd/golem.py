@@ -36,7 +36,11 @@ def brazo(s, b):
     bloque((s * 1.95, -.46, 1.68), (.19, .1, .11), 'hand.' + b, rot=(0, s * 24, s * 18), tris=160, col=clara, cor=3, red=.03, res=.025)
     pieza(curva([(s * .62, -.3, 2.2), (s * .72, -.12, 2.33), (s * .84, .04, 2.34), (s * .92, .2, 2.24)], [.014, .05, .044, .014], 'upperarm.' + b), Lu, .2, res=.016, tris=160)
     pieza(curva([(s * 1.28, -.12, 2.1), (s * 1.42, .02, 2.14), (s * 1.6, -.1, 2.1)], [.014, .048, .014], 'lowerarm.' + b), Lu, .2, res=.016, tris=120)
-dos(brazo)
+def puno(s, b):   # el puño se ve enorme al golpear: por fuera lleva placa, cristales y una runa en cada cara; liso parecía un bloque de cristal
+    B = 'hand.' + b; bloque((s * 1.83, .02, 2.13), (.2, .27, .07), B, rot=(0, s * 4, 0), tris=200, cor=5, col=clara, red=.03); bloque((s * 1.8, .4, 1.84), (.2, .07, .22), B, rot=(0, 0, s * -4), tris=200, cor=5, col=clara, red=.03); bloque((s * 1.8, .02, 1.5), (.18, .24, .06), B, tris=180, cor=5, col=clara, red=.03)
+    for x, y, z, dx, dy, dz in ((1.66, .1, 2.18, -.16, .06, .3), (1.84, .2, 2.18, -.06, .12, .26), (1.72, .46, 1.94, -.12, .26, .1), (1.9, .46, 1.8, -.02, .24, -.04)): pieza(caps((s * x, y, z), (s * (x + dx), y + dy, z + dz), .09, .008, B), lambda p, n: mezcla('#0f9c8c', '#c8fff6', .5 + .5 * n[:, 2]), .25, res=.02, tris=110)
+    for P in ([(-.12, -.16, 2.205), (.0, -.02, 2.215), (-.06, .1, 2.215)], [(-.14, .475, 1.72), (.02, .48, 1.86), (.1, .475, 1.7)], [(-.12, -.14, 1.435), (.02, .02, 1.43), (-.08, .16, 1.435)]): pieza(curva([(s * 1.84 + s * x, y, z) for x, y, z in P], [.02, .036, .012], B), Lu, .2, res=.014, tris=100)
+dos(brazo); dos(puno)
 def pierna(s, b): bloque((s * .25, 0, .72), (.2, .2, .2), 'upperleg.' + b, tris=320, col=oscura); bloque((s * .27, .01, .38), (.2, .21, .2), 'lowerleg.' + b, tris=360, col=oscura); bloque((s * .28, -.1, .12), (.24, .34, .13), 'foot.' + b, tris=420, cor=8)
 dos(pierna)
 for c, r in (((.34, .4, 2.3), .15), ((-.4, .34, 2.28), .13), ((0, .5, 2.2), .17), ((.14, .62, 1.9), .11), ((-.2, .62, 1.95), .1)): pieza(caps((c[0], c[1] - .05, c[2] - .1), (c[0] * 1.35, c[1] * 1.5, c[2] + .46), r, .01, 'chest'), lambda p, n, z=c[2]: mezcla('#0f9c8c', '#c8fff6', (p[:, 2] - z) / .42), .25, res=.022, tris=140)   # cristales de la espalda
