@@ -17,7 +17,7 @@ function rzCaja(g, z, x, y) {   // true = la ha pintado en el aire
 // ---------------------------------------------------------------- rocas lanzadas y discos: cada golpe que dan se nota donde lo dan
 function rzBalas() {   // en la simulación, una vez por fotograma
   for (const b of bullets) {
-    const roca = b.style === 'rock' && b.r > 15; if (!roca && b.style !== 'tdisc') continue; const id = b.o && b.o.c ? b.o.c.id : '';
+    const roca = b.style === 'rock' && b.r > 15 && !(typeof t3Mio === 'function' && t3Mio(b.o || P)); if (!roca && b.style !== 'tdisc') continue; const id = b.o && b.o.c ? b.o.c.id : '';
     if (b._rz !== undefined && b.hitsLeft < b._rz) { const a = Math.atan2(b.vy, b.vx); if (roca) rfx({ k: 'rzroca', x: b.x, y: b.y, a, am: id === 'cole' ? 1 : 0, r: b.r, life: 0.42, s: Math.floor(Math.random() * 90) }); else if (id === 'tron') rfx({ k: 'rzcubos', x: b.x, y: b.y, a, life: 0.5, s: Math.floor(Math.random() * 90) }); if (roca) hkRocks(b.x, b.y, 5, 220, a, 1); }
     b._rz = b.hitsLeft;
     if (b.dead && roca && !b._rzf) { b._rzf = 1; if (id === 'cole') { rfx({ k: 'rzroca', x: b.x, y: b.y, a: 0, am: 1, r: b.r * 1.9, life: 0.55, s: 7 }); kfx({ k: 'hkcrater', pj: 'cole', x: b.x, y: b.y, r: 52, life: 4, v: Math.floor(Math.random() * 4), rot: Math.random() * TAU }); hkRocks(b.x, b.y, 10, 280); hkDust(b.x, b.y, 7, 26, 150); game.shake = Math.max(game.shake, 6); } }

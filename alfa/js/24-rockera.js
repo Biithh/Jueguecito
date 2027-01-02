@@ -25,7 +25,7 @@ function rkBack(p) { p = clamp(p, 0, 1); const c = 1.9; return 1 + (c + 1) * Mat
 // ---------------------------------------------------------------- partículas propias (con altura z y sombra)
 const RFX = []; let rfxLast = -1;
 function rfx(o) { if (RFX.length >= (OPT.fx === 'bajo' ? 140 : 320)) RFX.shift(); o.t = 0; t3Nace(o); RFX.push(o); netFx(o, 0); return o; }
-function t3Nace(o) { if (typeof T3_FX !== 'undefined' && T3.on && !T3.no && T3_FX[o.k]) o._f3 = T3.f; }   // si nace mientras se pinta, este fotograma no sale en su versión plana: el siguiente ya va en 3D
+function t3Nace(o) { if (typeof T3_FX !== 'undefined' && T3.on && !T3.no && T3_FX[o.k]) { if (o.k === 'spark' || o.k === 'mddrop' || o.k === 'ring') { if (!t3Mio(P)) return; o.p3 = 1; } o._f3 = T3.f; } }   // si nace mientras se pinta, este fotograma no sale en su versión plana: el siguiente ya va en 3D
 function rfxTick() {
   const now = game.t; if (rfxLast < 0 || now < rfxLast - 0.5) { rfxLast = now; if (now < 0.1) RFX.length = 0; return; }
   const dt = Math.min(0.05, now - rfxLast); rfxLast = now; if (dt <= 0) return;
@@ -165,7 +165,7 @@ function rkHitEnemiesInCone(s) {   // impacto en cada mob alcanzado (se lanza un
     let da = Math.atan2(dy, dx) - s.ang; da = Math.atan2(Math.sin(da), Math.cos(da)); if (s.arc < TAU - 0.01 && Math.abs(da) > half + 0.15) continue;
     n++;
     const a = Math.atan2(dy, dx), hx = e.x - Math.cos(a) * e.r * 0.4, hy = e.y - Math.sin(a) * e.r * 0.4;
-    rfx({ k: 'rkgolpe', x: hx, y: hy, a, r: e.r, pf: perf ? 1 : 0, life: perf ? 0.3 : 0.24 }).t = -d / (R * 7.5);   // le da cuando el frente llega hasta él
+    rfx({ k: 'rkgolpe', x: hx, y: hy, a, r: e.r, pf: perf ? 1 : 0, life: perf ? 0.3 : 0.24 }).t = -d / (R * 14);   // le da cuando el frente llega hasta él
     if (perf && n < 4) rkNote(e.x, e.y, a + rand(-0.6, 0.6), rand(40, 80), RK_GOLD, 18);
   }
 }

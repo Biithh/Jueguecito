@@ -5,7 +5,7 @@ G0 = [(0, .03, 1.42), (0, .08, 1.62), (.03, .16, 1.84)]; cadena('gorro', G0, 'he
 cabeza(PIEL, r=(.315, .29, .28), ment=.12); ojos('#2a1a10', PELO, ang=-6, z=1.2, tam=.92); nariz('#ff9a7a', 1.105, .062)
 # bigote enorme de puntas rizadas y perilla
 dos(lambda s, b: pieza(curva([(s * .01, -.315, 1.055), (s * .1, -.325, 1.03), (s * .2, -.29, 1.02), (s * .3, -.24, 1.07), (s * .315, -.22, 1.15), (s * .27, -.23, 1.17)], [.045, .06, .05, .034, .02, .008], 'head', n=3), degr('#3a1c0c', '#7a4420', .98, 1.1), tris=340))
-pieza(caps((0, -.24, .95), (0, -.25, .86), .05, .01), PELO, tris=100); pieza(une(.05, elip((0, .07, 1.12), (.325, .27, .16)), elip((0, .12, 1.0), (.27, .2, .15))), degr('#3a1c0c', PELO, .98, 1.25), tris=300)
+pieza(caps((0, -.24, .95), (0, -.25, .86), .05, .01), PELO, tris=100); pieza(une(.035, elip((0, .075, 1.2), (.33, .272, .2)), elip((0, .11, 1.04), (.27, .215, .12)), *[caps((math.sin(a) * .2, .07 + math.cos(a) * .17, 1.08), (math.sin(a) * .29, .1 + math.cos(a) * .27, .87 + .03 * (i % 2)), .085, .012) for i, a in enumerate(np.linspace(-1.25, 1.25, 6))], *[caps((s * .3, -.03, 1.2), (s * .305, -.1, 1.03), .05, .012) for s in (1, -1)]), lambda p, n: mezcla(mezcla('#3a1c0c', PELO, np.clip((p[:, 2] - .88) / .3, 0, 1)), '#8a4f26', np.clip(np.sin(np.arctan2(p[:, 0], p[:, 1] - .05) * 11) * 1.4 - .3, 0, 1) * .55), .95, res=.012, tris=760)   # melena corta con mechones, hasta la cinta del gorro
 # gorro alto de chef, hinchado y con pliegues
 inf = une(.07, *[elip((.17 * math.cos(a), .06 + .16 * math.sin(a), 1.72), (.15, .15, .15), 'gorro1') for a in np.arange(6) * math.tau / 6], elip((.02, .1, 1.82), (.2, .2, .14), 'gorro2'))
 blk = lambda p, n: mezcla(BL2, BLA, .55 + n[:, 2] * .6)

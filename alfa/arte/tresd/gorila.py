@@ -20,7 +20,6 @@ pieza(une(.05, elip((0, -.6, 1.31), (.2, .085, .07), 'cabeza'), elip((.1, -.58, 
 pieza(elip((0, -.6, 1.03), (.165, .125, .06), 'boca'), CU2, tris=220); pieza(elip((0, -.65, 1.065), (.125, .09, .028), 'boca'), '#7a1c34', res=.009, tris=120)
 dos(lambda s, b: (pieza(elip((s * .05, -.755, 1.175), (.032, .02, .022), 'cabeza'), PE2, res=.007, tris=70), ojo(s, .1, -.66, 1.27, .78, '#7a3a08', fondo='#ffe9a0'), pieza(caps((s * .02, -.69, 1.315), (s * .2, -.635, 1.37), .042, .03, 'cabeza'), PE2, tris=140), pieza(caps((s * .09, -.72, 1.06), (s * .1, -.745, 1.14), .026, .008, 'boca'), '#fff8e6', .6, res=.007, tris=80), pieza(elip((s * .26, -.4, 1.25), (.04, .065, .075), 'cabeza'), CUE, tris=110)))
 diadema((0, -.42, 1.39), .222, rot=-16, ap=(1, 1.05, 1.1), g=.034, llama=1.1)
-# banda roja cruzada y faldón
-pieza(corta(casca(une(.1, elip((0, -.06, .98), (.43, .33, .33), 'pecho'), elip((0, .16, .78), (.335, .305, .295), 'pecho')), .018), medio((.62, .1, .78), .86), medio((-.62, -.1, -.78), -.72)), degr(RO2, ROJO, .6, 1.1), .9, res=.013, tris=700)
+# cinturón de oro
 pieza(une(.02, toro((0, .2, .62), .27, .05, 'grupa', rot=(-28, 0, 0), ap=(1.05, .95, 1))), degr(OR2, ORO, .5, .7), .6, tris=380)
 guarda()

@@ -306,9 +306,9 @@ function updateOwnedBullets(dt, Q) {
         const px = b.x - b.vx * dt, py = b.y - b.vy * dt, hx = obstacleAt(b.x, py), hy = obstacleAt(px, b.y);
         if (hx || !hy) b.vx = -b.vx; if (hy || !hx) b.vy = -b.vy; b.x = px; b.y = py; b.hit = [];
       } else if (b.boomer) { if (!b.ret) { b.ret = true; b.hit = []; } }
-      else if (!b.bounce) { b.dead = true; burst(b.x, b.y, b.color, 3, 100, 2); if (b.endBoom) { zrRompe(b); bolaChoca(b); } if (b.paint) paintSplat(b.x - b.vx * 0.03, b.y - b.vy * 0.03, rand(22, 30)); continue; }
+      else if (!b.bounce) { b.dead = true; if (!balaMuere(b)) burst(b.x, b.y, b.color, 3, 100, 2); if (b.endBoom) { zrRompe(b); bolaChoca(b); } if (b.paint) paintSplat(b.x - b.vx * 0.03, b.y - b.vy * 0.03, rand(22, 30)); continue; }
     }
-    if (b.life <= 0) { b.dead = true; if (b.endBoom) explosionAt(b.x, b.y, b.endBoom.dmg * P.wDmg, b.endBoom.r, b.style === 'hadou' ? b.color : '#c4b5fd'); if (b.paint) paintSplat(b.x, b.y, rand(24, 34)); continue; }
+    if (b.life <= 0) { b.dead = true; balaMuere(b); if (b.endBoom) explosionAt(b.x, b.y, b.endBoom.dmg * P.wDmg, b.endBoom.r, b.style === 'hadou' ? b.color : '#c4b5fd'); if (b.paint) paintSplat(b.x, b.y, rand(24, 34)); continue; }
     if (b.x < 0 || b.y < 0 || b.x > WORLD.w || b.y > WORLD.h) {
       if (b.boomer && !b.ret) { b.ret = true; b.hit = []; b.x = clamp(b.x, 0, WORLD.w); b.y = clamp(b.y, 0, WORLD.h); }
       else if (!b.boomer) { b.dead = true; continue; }

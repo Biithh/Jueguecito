@@ -39,8 +39,8 @@ pieza(G(fal, [], V(-.44, -.44, 0), V(.44, .44, .52)), lambda p, n: mezcla(mezcla
 # capa de una pieza con cinco puntas articuladas
 T = []
 for i, (x, y) in enumerate(J):
-    P = [(x, y, .88), (x * 1.22, y + .08, .69), (x * 1.42, y + .2, .5), (x * 1.6, y + .36, .3)]; T.append(curva(P, [.11, .15, .13, .006], [f'capa{i}_{k}' for k in (1, 2, 3)], n=3))
-pieza(une(.05, *T), lambda p, n: mezcla(mezcla(FIL, VIV, (p[:, 2] - .1) / .1), NEG, (p[:, 2] - .24) / .22), res=.015, tris=1500, blando=.06)
+    P = [(x, y, .88), (x * 1.22, y + .08, .69), (x * 1.42, y + .2, .5), (x * 1.6, y + .36, .3)]; T.append(curva(P, [.11, .135, .1, .005], [f'capa{i}_{k}' for k in (1, 2, 3)], n=3))
+pieza(une(.05, *T), lambda p, n: mezcla(mezcla(FIL, VIV, (p[:, 2] - .1) / .12), mezcla('#1a1040', '#5230cc', np.clip(n[:, 2] * 1.1 - .15, 0, 1)), (p[:, 2] - .26) / .24), res=.015, tris=1500, blando=.06)
 # seis fisuras: luces numeradas 0-5 (acabado .02 + .025·n). Las dos primeras, también en el pecho
 def fis(i, P, h, k=1): pieza(curva(P, [r * k for r in [.008, .04, .022, .036, .008][:len(P)]], h, n=2), LUZ, .02 + .025 * i, res=.007, tris=180)
 dos(lambda s, b: fis(0 if s < 0 else 1, [(s * .07, .3, .8), (s * .15, .41, .69), (s * .08, .46, .58), (s * .18, .53, .47), (s * .13, .58, .36)], 'chest'))

@@ -3,6 +3,14 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 9.ª ronda de los ocho personajes (2 de enero de 2027), sin tocar daños ni alcances
+- **Golpes de todos**: fuera las bolitas («palomitas»). Un toque común (`t3Toque`): estrella de dos capas con el color de cada uno y astillas en la dirección del golpe. Fogonazo de la Escopetera de lenguas afiladas (`t3Fogata`).
+- **Restos del dibujo antiguo**: medidos técnica a técnica. Chispas, gotas y ondas sueltas de los seis pasan al estilo nuevo (`o.p3`, puesto por `t3Nace`); la roca del Gólem ya no saca esquirlas planas.
+- **Mago**: bola de fuego rehecha (cometa con cola) y se apaga con un estallido contra un muro (`balaMuere`, `t3apaga`; solo aspecto). Anillo de fuego continuo antes del meteorito. De frente, el báculo va al lado.
+- **Maestro**: el espectro crece desde el charco y se coloca por encima del rival, de cara; púas del eclipse cortas; capa con volumen y corona derecha de espaldas.
+- **Rey**: vara visible desde cualquier lado, tercer golpe sin la banda, final de la ulti con tres rayos y onda, plumas de color desde las alas, gorila sin parche. **Chef**: melena hasta el gorro. **Gólem**: el peñasco se rompe en tierra parda.
+- Las formas del Rey y las piezas de las ultis se piden al aparecer: los primeros segundos salían con el dibujo viejo.
+
 ## 8.ª ronda de los ocho personajes (2 de enero de 2027)
 - Chispas: ya no son bolitas, son astillas de luz con cola (`ROCAS` con `q[3] = 1`, `t3Chispas`). Los tajos acaban en punta.
 - Médico: la jeringa se clava modelada y se vacía; Supercarga sin huevo: aro que se vacía con el tiempo, cruz en el suelo y dos cruces en órbita; la estela de la sierra va detrás de la hoja; la jeringa explosiva ya no tapa al enemigo.
