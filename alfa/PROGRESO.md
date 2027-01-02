@@ -295,3 +295,8 @@ Encargo del dueño: seguir de autónomo, con sus comprobaciones para el final.
 - **Qué fallaba**: en Chef, Médico, Gólem, Mago y Rockera los dibujos planos antiguos se pintaban encima de los 3D.
 - **Daño añadido por la ulti** (ocho enemigos quietos, 12 s): Mago 3670, Rey 2930, Gólem 2800, Maestro 2780, Rockera 2170, Escopetera 710, Chef 600, Médico 0 (protege y cura).
 - **Pruebas**: `plantel.js`, `estados.js` y `red-ocho.js` (Médico, Chef, Rockera, Gólem) bien.
+
+### Efectos, 3.ª ronda (02-01-2027)
+- **Qué se nota**: cada ulti tiene un golpe de verdad (púas de luz, suelo rajado que brilla, onda). El meteorito cae donde apuntas y arde en corona dejando ver a quien está dentro; el Médico se queda de oro los 8 s; la campana y el festín del Chef van detrás de él; el eclipse cierra en un solo golpe; la sierra y la jeringa explosiva son grandes; el amplificador cae al lado de la Rockera; los espectros brotan de su charco. Los rótulos propios no se pisan.
+- **Qué fallaba**: cuerpos que ya no salían seguían encendidos en la lámina 3D y tapaban a otros (asado negro, manos y dragón cortados); un comentario se comía la sombra y la luz del meteorito; la roca giraba sobre su base y caía a 75 unidades del objetivo; el oro del Médico era un baño 2D que no se aplicaba al modelo.
+- **Pruebas**: `red.js`, `red-nuevos.js` 1 y 3, `red-ocho.js` (Chef+Mago, Médico+Rockera, Gólem+Escopetera), `estados.js`, `menus.js` 1 y 2 y `sonido.js`, todo bien. Móvil apaisado y efectos en «bajo», mirados con el Mago y el Gólem.
