@@ -24,7 +24,8 @@ function rkBack(p) { p = clamp(p, 0, 1); const c = 1.9; return 1 + (c + 1) * Mat
 
 // ---------------------------------------------------------------- partículas propias (con altura z y sombra)
 const RFX = []; let rfxLast = -1;
-function rfx(o) { if (RFX.length >= (OPT.fx === 'bajo' ? 140 : 320)) RFX.shift(); o.t = 0; RFX.push(o); netFx(o, 0); return o; }
+function rfx(o) { if (RFX.length >= (OPT.fx === 'bajo' ? 140 : 320)) RFX.shift(); o.t = 0; t3Nace(o); RFX.push(o); netFx(o, 0); return o; }
+function t3Nace(o) { if (typeof T3_FX !== 'undefined' && T3.on && !T3.no && T3_FX[o.k]) o._f3 = T3.f; }   // si nace mientras se pinta, este fotograma no sale en su versión plana: el siguiente ya va en 3D
 function rfxTick() {
   const now = game.t; if (rfxLast < 0 || now < rfxLast - 0.5) { rfxLast = now; if (now < 0.1) RFX.length = 0; return; }
   const dt = Math.min(0.05, now - rfxLast); rfxLast = now; if (dt <= 0) return;
@@ -211,8 +212,7 @@ function drawNoteFx(b, x, y) {
   g.globalCompositeOperation = 'lighter';
   g.globalCompositeOperation = 'source-over'; { const X = x + cam.x, Y = y + cam.y; if (b._rx === undefined) { b._rx = X; b._ry = Y; } const L = Math.min(58, Math.hypot(X - b._rx, Y - b._ry)), n = OPT.fx === 'bajo' ? 1 : 3; if (L > 8) for (let j = 0; j < n; j++) { const P = [], o = (j - (n - 1) / 2) * 5.2; for (let i = 0; i <= 10; i++) { const u = i / 10, w = Math.sin(u * 9 - t * 30 + j * 1.3) * 2.6 * u, d = o * (1 - 0.35 * u) + w; P.push([x + px - ux * L * u - uy * d, y + py - uy * L * u + ux * d]); } g.globalAlpha = 0.4; g.fillStyle = '#2a0826'; g.fill(efTrazo(P, 4.6, j)); g.globalAlpha = 0.95; g.fillStyle = `rgb(${rgb})`; g.fill(efTrazo(P, 2.7, j)); } }   // tres líneas de pentagrama que arrastra detrás
   g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6; g.drawImage(rkGlowSpr(rgb), x + px - 21, y + py - 21, 42, 42); g.globalCompositeOperation = 'source-over';
-  g.save(); g.translate(x + px, y + py + 4); g.rotate(Math.sin(t * 10 + b._ph) * 0.25);
-  rkNoteShape(1.75, (b._ph * 10 | 0) % 3 === 0, rgb, 1); g.restore();
+  g.save(); g.translate(x + px, y + py + 4); g.rotate(Math.sin(t * 10 + b._ph) * 0.25); const k = 0.5 + 0.5 * Math.min(1, (b._na = (b._na || 0) + 1) / 7), dos = (b._ph * 10 | 0) % 3 === 0; g.save(); g.scale(k, k); for (let i = 0; i < 4; i++) { g.save(); g.translate([2.4, -2.4, 0, 0][i], [0, 0, 2.4, -2.4][i]); rkNoteShape(2.35, dos, '30,6,40', 1); g.restore(); } rkNoteShape(2.35, dos, rgb, 1); g.restore(); g.restore();
   if (Math.random() < 0.12) rfx({ k: 'spark', x: b.x - ux * 8, y: b.y - uy * 8, vx: -ux * 60 + rand(-40, 40), vy: -uy * 60 + rand(-40, 40), drag: 0.05, life: 0.3, rgb, len: 5 });
 }
 function drawSoloAura(Q, cx, cy, lay) { if (!lay && t3Mio(Q)) return;   // alrededor de la rockera mientras dura el solo (y 0,4 s de salida)
@@ -234,7 +234,7 @@ function drawAmpZone(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, life = z.life, R = z.r;
   if (z.ax === undefined) { const Q = z.o || P, a = Q ? Q.angle + Math.PI : 0; z.ax = Math.cos(a) * 46; z.ay = Math.sin(a) * 46; }
   const own = z.o || P, J = z._ta && t3HeDe(z._ta), bl = own && own.c ? 60 / ((own.c.bpm || 120) + (own.bpmBonus || 0)) : 0.5;
-  const drop = 0.32, landed = t >= drop, endT = life - t, dying = endT < 0.55;
+  const drop = 0.17, landed = t >= drop, endT = life - t, dying = endT < 0.55;
   const beatPh = (game.t % bl) / bl, pump = landed && !dying ? Math.pow(1 - beatPh, 3) : 0, beatN = Math.floor(game.t / bl);
   // sucesos (una vez): aterrizaje, cada pulso, avería y explosión final
   if (!z._rk) z._rk = { land: false, beat: beatN, boom: false, spark: 0 };
@@ -382,7 +382,7 @@ function drawRockGround(cx, cy) {
   for (const Q of players) {
     if (Q.dead) continue;
     if (Q.solo && !(Q._rkSolo && !Q._rkSolo.t1)) { Q._rkSolo = { t0: game.t, t1: 0 }; rfx({ k: 'rksolo', x: Q.x, y: Q.y, life: 0.5 }); }
-    if (!Q.solo && Q._rkSolo && !Q._rkSolo.t1) Q._rkSolo.t1 = game.t;
+    if (!Q.solo && Q._rkSolo && !Q._rkSolo.t1) { Q._rkSolo.t1 = game.t; if (t3Mio(Q) && !Q.dead) later(0.36, () => rfx({ k: 'rksolofin', x: Q.x, y: Q.y, life: 0.6 })); }
     if (Q._rkSolo && Q._rkSolo.t1 && game.t - Q._rkSolo.t1 > 0.5) Q._rkSolo = null;
     drawSoloAura(Q, cx, cy, 0);
     if (Q.ultBuff && Q.ultBuff.id === 'concert' || Q._rkCon) drawConcertGround(Q, cx, cy);

@@ -41,7 +41,7 @@ void main(){
   gl_FragColor = vec4(0.03, 0.02, 0.07, 1.0) * (0.42 * uAl); return;
 #endif
   float ds = 0.0; if (uDis > 0.0) { float k = rs(vP * 0.075 + uT) * 0.72 + rs(vP * 0.17 - uT) * 0.28; if (k < uDis) discard; ds = smoothstep(uDis + 0.10, uDis, k); }
-  vec3 c = pow(vC.rgb, vec3(2.2)); c = mix(c, pow(uTinte.rgb, vec3(2.2)) * (0.35 + 1.1 * dot(c, vec3(0.3, 0.6, 0.1)) + 0.25), uTinte.a);
+  vec3 c = pow(vC.rgb, vec3(2.2)); c = mix(c, pow(uTinte.rgb, vec3(2.2)) * (0.35 + 1.1 * dot(c, vec3(0.3, 0.6, 0.1)) + 0.25), uTinte.a * (vC.a < 0.3 ? 0.15 : 1.0));
 #ifdef HALO
   float ha = max(uBorde.r, max(uBorde.g, uBorde.b)); gl_FragColor = vec4(pow(uBorde / max(ha, 0.001), vec3(0.4545)), 1.0) * min(1.0, ha) * uAl; return;
 #endif

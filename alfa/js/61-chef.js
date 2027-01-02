@@ -34,7 +34,7 @@ function drawCfPan(s, x, y, f) {   // la sartén barre el arco (mango de madera,
 function cfSarten(s) {   // lo que suelta el sartenazo, una sola vez: el aire que empuja, el vapor y el olor que cura
   if (s._cf) return; s._cf = true; const own = s.o || P;
   if (own) gpSarten(own, s);
-  if (own) { cfSteam(own.x, own.y, 6, true); rfx({ k: 'cfsmell', x: own.x, y: own.y, o: own, life: 1.05, R: 260 }); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, own.x, own.y) < 260 * 260) rfx({ k: 'cffood', x: own.x, y: own.y, ...cfHacia(Q), n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); }
+  if (own) { if (!t3Mio(own)) cfSteam(own.x, own.y, 6, true); rfx({ k: 'cfsmell', x: own.x, y: own.y, o: own, life: 1.05, R: 260 }); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, own.x, own.y) < 260 * 260) rfx({ k: 'cffood', x: own.x, y: own.y, ...cfHacia(Q), n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); }
 }
 
 function cfGolpes(L) {   // a quién le ha dado la sartén: sale del golpe, no del dibujo (ya empujados, algunos quedaban fuera del arco y no se veía el impacto)
@@ -43,7 +43,7 @@ function cfGolpes(L) {   // a quién le ha dado la sartén: sale del golpe, no d
 }
 
 // ---------------------------------------------------------------- plato para el compañero (pasiva) y tarta (C)
-const cfHacia = Q => { const a = Math.random() * TAU; return { tx: Q.x + Math.cos(a) * 34, ty: Q.y + Math.sin(a) * 34 }; };   // la comida llega a la mano, no encima de la cabeza
+const cfHacia = Q => { const a = Math.random() * TAU; return { tx: Q.x + Math.cos(a) * 32, ty: Q.y + 8 + Math.abs(Math.sin(a)) * 20 }; };   // la comida llega a la mano, no encima de la cabeza
 function drawCfPlate(z, cx, cy) {   // plato con campana que vuela en arco hasta el compañero
   const g = ctx, f = z.t / z.life, p = rkOut(f), x = z.sx + (z.tx - z.sx) * p - cx, y = z.sy + (z.ty - z.sy) * p - cy, h = Math.sin(f * Math.PI) * 60;
   g.globalAlpha = 0.3; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 4, 12, 6, 0, 0, TAU); g.fill(); g.globalAlpha = 1;

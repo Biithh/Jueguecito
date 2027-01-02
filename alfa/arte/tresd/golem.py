@@ -25,7 +25,7 @@ pieza(caja((0, -.5, 2.49), (.305, .05, .15), .03, 'head'), '#0b0e22', .2, res=.0
 dos(lambda s, b: pieza(une(.02, caps((s * .085, -.545, 2.455), (s * .235, -.53, 2.525), .046, .072, 'head')), lambda p, n: mezcla('#14e0cf', '#f2fffc', 1.3 - np.hypot((np.abs(p[:, 0]) - .2) / .13, (p[:, 2] - 2.55) / .1)), .2, res=.01, tris=170))
 # mandíbula que asoma con dos colmillos de piedra
 dos(lambda s, b: pieza(caps((s * .17, -.6, 2.36), (s * .19, -.62, 2.47), .05, .012, 'head'), clara, tris=90))
-dos(lambda s, b: bloque((s * .2, -.05, 2.86), (.085, .09, .17), 'head', rot=(10, s * 20, 0), tris=240, cor=5))
+bloque((.27, -.04, 2.74), (.12, .13, .13), 'head', rot=(12, 48, 20), tris=240, cor=5); bloque((-.3, -.02, 2.68), (.1, .12, .09), 'head', rot=(-8, -62, -15), tris=200, cor=5, col=musgo)   # dos salientes bajos y desiguales: altos e iguales parecían orejas de conejo
 agranda()
 def brazo(s, b):
     bloque((s * .78, .02, 2.0), (.36, .36, .33), 'upperarm.' + b, rot=(0, s * 14, 0), col=musgo, tris=620, cor=9); bloque((s * 1.12, 0, 1.87), (.17, .17, .17), 'upperarm.' + b, tris=260, cor=5)
