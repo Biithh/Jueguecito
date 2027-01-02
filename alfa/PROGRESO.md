@@ -3,6 +3,14 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 14.ª ronda de los ocho personajes (2 de enero de 2027)
+- **Cada uno con su onda** (`T3_ONDAS`, `175` y `179`): losas que se levantan (Gólem), corro de descargas (Mago, quilin), aro limpio con eco (Médico, Chef), barras de sonido (Rockera) y llamas (Escopetera). Antes, el mismo aro de fuego en todos.
+- **Explosiones con volumen**: bolas con luz, sombra y vida propia que suben, se enrojecen y acaban en humo oscuro (`ASTRO` −2). Ninguna pasa por delante de un jugador (`t3Cerca`).
+- **Rayos y grietas continuos**: la cinta gira en cada codo y nace fina y transparente (`RAYO`, `q[2]` = 1 por el principio, −1 por el final); las grietas ya no doblan a escuadra.
+- **Quilin**: cabeza un 20 % mayor, crin pegada a la nuca y gola en el pecho (parecía un pegaso); su pisotón abre un anillo de nube de tormenta.
+- **Médico**: la cruz flota sobre la cabeza y la ulti arranca con un fogonazo limpio. **Rey**: golpea girando el cuerpo entero. **Escopetera**: retrocede con cada tiro. **Chef**: el cuchillo deja estela. **Mago**: cada choque de su estrella se ve. **Rockera**: el altavoz se rompe en altavoces.
+- **Gólem**: el puño y su onda se ven justo hasta donde hieren. **Maestro**: los espectros se colocan detrás de su presa. Los ocho ya no se vuelven transparentes al recibir daño, y los enemigos 3D arden por detrás.
+
 ## 13.ª ronda de los ocho personajes (2 de enero de 2027)
 - **Quilin (ulti del Rey)**: crin y cola con mechones de tres tonos (antes, ruido fino quemado a cian) y cuerpo vivo: cada disparo es una embestida con las astas y una patada; quieto respira, escarba y mueve la cola. El pisotón levanta nubes de tormenta unidas por rayos en vez de pinchos con pie de piedra, que eran los del Gólem.
 - **Cambios de forma**: `rbMorf` (`176`): el cuerpo de antes se enciende y se encoge en 0,09 s y el nuevo sale de esa misma silueta, pasa de largo y se asienta. Ya no se ve al mono entero ni a medio animal. Gorila con cresta de mechones.

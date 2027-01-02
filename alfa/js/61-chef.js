@@ -34,7 +34,7 @@ function drawCfPan(s, x, y, f) {   // la sartén barre el arco (mango de madera,
 function cfSarten(s) {   // lo que suelta el sartenazo, una sola vez: el aire que empuja, el vapor y el olor que cura
   if (s._cf) return; s._cf = true; const own = s.o || P;
   if (own) gpSarten(own, s);
-  if (own) { if (!t3Mio(own)) cfSteam(own.x, own.y, 6, true); rfx({ k: 'cfsmell', x: own.x, y: own.y, o: own, life: 1.05, R: 260 }); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, own.x, own.y) < 260 * 260) rfx({ k: 'cffood', x: own.x, y: own.y, ...cfHacia(Q), n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); }
+  if (own) { if (!t3Mio(own)) cfSteam(own.x, own.y, 6, true); rfx({ k: 'cfsmell', x: own.x, y: own.y, o: own, life: 1.05, R: 260 }); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, own.x, own.y) < 260 * 260) rfx({ k: 'cffood', x: own.x, y: own.y, ...cfHacia(Q), ...(Q === own && t3Mio(own) ? { x: own.x + Math.cos(own.angle) * 58, y: own.y + Math.sin(own.angle) * 46 - 22, tx: own.x + Math.cos(own.angle) * 15, ty: own.y - 24 } : null), n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); }   // la suya salta de la sartén a la boca
 }
 
 function cfGolpes(L) {   // a quién le ha dado la sartén: sale del golpe, no del dibujo (ya empujados, algunos quedaban fuera del arco y no se veía el impacto)

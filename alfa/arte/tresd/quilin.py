@@ -3,7 +3,7 @@ from fiera import *
 ES, E2, VIE, LUZ, MEL, ME2 = '#1f9a92', '#0c4a66', '#ffe9b0', '#eafff6', '#8dffe0', '#22c8b8'
 yd, yt, z = -.42, .46, 1.02
 COL = [(0, .56, 1.06), (0, .8, 1.16), (0, 1.02, 1.12), (0, 1.22, 1.2), (0, 1.4, 1.4)]
-ME = [(0, -.5, 1.72), (0, -.24, 1.78), (0, .02, 1.66), (0, .26, 1.6), (0, .48, 1.66)]; MB = lambda s: [(s * .1, -.62, 1.42), (s * .24, -.4, 1.34), (s * .32, -.16, 1.24), (s * .4, .08, 1.26)]
+ME = [(0, -.58, 1.76), (0, -.36, 1.74), (0, -.19, 1.56), (0, -.07, 1.36), (0, .06, 1.24)]; MB = lambda s: [(s * .12, -.72, 1.42), (s * .22, -.64, 1.26), (s * .23, -.56, 1.08), (s * .15, -.5, .9)]   # la crin baja pegada a la nuca y la gola cuelga por el pecho: echadas hacia atrás parecían alas
 cuatro(.2, yd, yt, z, 1.56, -.82, COL, dz=1.0)
 cadena('mele', ME, 'cabeza'); dos(lambda s, b: cadena('mela' + b, MB(s), 'cuello')); dos(lambda s, b: cadena('bigo' + b, [(s * .08, -1.22, 1.5), (s * .24, -1.3, 1.5), (s * .4, -1.18, 1.56), (s * .54, -.96, 1.58)], 'cabeza'))
 def esc(p, n):
@@ -29,8 +29,10 @@ def fue(ax, L0, L1):   # mechones: raíz honda, cuerpo turquesa y punta clara, c
     def c(p, n):
         u = np.clip((p[:, 1] - L0) / (L1 - L0), 0, 1); v = .5 + .5 * np.sin(np.arctan2(p[:, 2] - ax, p[:, 0] + 1e-4) * 7 + u * 5); b = mezcla('#0f7f8c', '#2fd3bd', .15 + .55 * v + n[:, 2] * .35); return mezcla(b, LUZ, (u - .6) / .4 + (v - .5) * .35)
     return c
-pieza(une(.035, curva(ME, [.13, .16, .15, .11, .008], [f'mele{i}' for i in (1, 2, 3, 4)], n=3), *[curva([(x, -.62, 1.68), (x * 2.1, -.32, 1.74 + d), (x * 3, .02, 1.66 + d * 1.6)], [.1, .1, .006], ['mele1', 'mele2'], n=3) for x in (.09, -.09) for d in (-.06, .06)]), fue(1.5, -.7, .5), .24, res=.0135, tris=1500, blando=.07)
-dos(lambda s, b: pieza(une(.03, curva(MB(s), [.11, .12, .09, .006], [f'mela{b}{i}' for i in (1, 2, 3)], n=3), curva([(s * .08, -.56, 1.26), (s * .2, -.36, 1.16), (s * .3, -.14, 1.1)], [.09, .09, .006], [f'mela{b}1', f'mela{b}2'], n=3)), fue(1.2, -.65, .12), .24, res=.0135, tris=760, blando=.07))
+TU = [(-.52, 1.78, .3, .15, 1), (-.4, 1.74, .34, .1, 1), (-.27, 1.62, .34, .02, 2), (-.16, 1.49, .32, -.05, 3), (-.06, 1.35, .28, -.09, 4)]   # mechones cortos que salen de la nuca: y, z, largo, subida, hueso
+pieza(une(.035, curva(ME, [.12, .14, .135, .11, .03], [f'mele{i}' for i in (1, 2, 3, 4)], n=3), *[curva([(x, y, z_), (x * 1.9, y + l * .5, z_ + d * .9), (x * 2.2, y + l, z_ + d * 1.5 - .03)], [.085, .075, .005], [f'mele{h}', f'mele{h}'], n=3) for y, z_, l, d, h in TU for x in (.05, -.05)]), fue(1.5, -.66, .32), .24, res=.0135, tris=1900, blando=.07)
+def gola(p, n): u = np.clip((1.46 - p[:, 2]) / .56, 0, 1); v = .5 + .5 * np.sin(p[:, 0] * 46 + u * 4); return mezcla(mezcla('#0f7f8c', '#2fd3bd', .2 + .5 * v + n[:, 2] * .3), LUZ, (u - .55) / .4 + (v - .5) * .35)
+dos(lambda s, b: pieza(une(.03, curva(MB(s), [.1, .12, .1, .006], [f'mela{b}{i}' for i in (1, 2, 3)], n=3), *[curva([(s * x, -.68, 1.34), (s * (x + .1), -.56, 1.2), (s * (x + .12), -.44, 1.02 + d)], [.08, .08, .005], [f'mela{b}1', f'mela{b}2'], n=3) for x, d in ((.15, .06), (.06, -.12))]), gola, .24, res=.0135, tris=1000, blando=.07))
 pieza(une(.03, curva(COL, [.075, .13, .17, .13, .008], [f'cola{i}' for i in (1, 2, 3, 4)], n=4), *[curva([(0, .84, 1.16), (x, 1.1, 1.12 + d), (x * 1.9, 1.34, 1.24 + d * 2)], [.08, .1, .006], ['cola2', 'cola3'], n=3) for x in (.13, -.13) for d in (-.07, .06)]), fue(1.16, .5, 1.42), .24, res=.0135, tris=1300, blando=.07)
 pieza(une(.01, caps((0, -1.1, 1.36), (0, -1.02, 1.16), .05, .006, 'boca'), caps((.05, -1.06, 1.36), (.07, -.98, 1.2), .035, .005, 'boca'), caps((-.05, -1.06, 1.36), (-.07, -.98, 1.2), .035, .005, 'boca')), fue(1.2, -1.12, -.96), .24, res=.01, tris=220)
 dos(lambda s, b: pieza(curva([(s * .08, -1.22, 1.5), (s * .24, -1.3, 1.5), (s * .4, -1.18, 1.56), (s * .54, -.96, 1.58)], [.022, .02, .016, .004], [f'bigo{b}{i}' for i in (1, 2, 3)], n=3), '#ffd25a', .6, res=.008, tris=180))

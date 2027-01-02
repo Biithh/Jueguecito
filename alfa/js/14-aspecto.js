@@ -1396,7 +1396,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
     else { lit = 1; mouth = 1; }
   }
   if (P.hurtFlash > (P._hfV || 0) + 0.02 || game.t < P._hfT) { P._hfR = game.t - P._hfT < 1.5 && game.t >= P._hfT; P._hfT = game.t; } P._hfV = P.hurtFlash;   // ¿golpes seguidos? Rodeado, el héroe ni parpadea ni se queda rojo: solo un destello corto por golpe
-  const blink = !P._hfR && P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0, rojo = P._hfR ? Math.max(0, P.hurtFlash - 0.17) : P.hurtFlash;
+  const blink = !P._hfR && !(P._t3h && T3.on && !T3.no) && P.hurtCd > 0 && Math.floor(P.hurtCd * 20) % 2 === 0, rojo = P._hfR ? Math.max(0, P.hurtFlash - 0.17) : P.hurtFlash;
   const thrown = (c.kind === 'boomer' || c.id === 'tirano' || c.id === 'giro' || c.id === 'estrella') && bullets.some(b => b.boomer && b.o === P);
   if (c.id === 'triplet' && P.giant > 0) lgTambor(ctx, P, x, y);   // 160-llegadas.js
   if (P.transform > 0) {   // aura dorada de la transformación

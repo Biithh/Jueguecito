@@ -320,7 +320,7 @@ function updateOwnedBullets(dt, Q) {
         b.hit.push(e);
         let dmg = b.dmg;
         if (b.pb && d2(P.x, P.y, e.x, e.y) < 160 * 160) dmg *= 1 + P.pointBlank;
-        onHit(e, dmg, b.vx / b.sp, b.vy / b.sp, b.knock, (b.burn || b.poison || b.slow || b.sprout || b.boom || b.iceStun || b.pull || b.frost || b.saltStun || b.gbub) ? b : null);
+        onHit(e, dmg, b.vx / b.sp, b.vy / b.sp, b.knock, (b.burn || b.poison || b.slow || b.sprout || b.boom || b.iceStun || b.pull || b.frost || b.saltStun || b.gbub) ? b : null); if (b.style === 'orb') t3Impacto(b, e);
         burst(b.x, b.y, b.style === 'ink' ? '#111' : b.color, 2, 120, 2);
         if (b.mk) mkMissileHit(b, e);
         if (b.style === 'fist' && P.c.id === 'escudera') brWhipHit(b, e);

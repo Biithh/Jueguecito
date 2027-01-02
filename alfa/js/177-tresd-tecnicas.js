@@ -104,7 +104,7 @@ T3_FX.gppuf = (o, f, e, t) => {   // ¡puf!: nubecilla de oro baja que se abre e
 };
 // ---- Quilin: cae un pilar de tormenta, se levanta de manos dentro de la luz y, al pisar, revienta el suelo
 function t3Centella(e, x, y, f, s, k = 1, PL = T3_PAL.trueno) {   // rayo que baja del cielo y golpea
-  if (f < 0.42) { e(1, 'RAYO:2', x, y, 70 * k, t3o(PL, { f: f / 0.42 * 0.8, s, a: s, p: [0.03, 6, 0.24, 0.17], q: [6, 0, 0, 0], h: 420 * k, px: 620 })); }
+  if (f < 0.42) { e(1, 'RAYO:2', x, y, 70 * k, t3o(PL, { f: f / 0.42 * 0.8, s, a: s, p: [0.03, 7, 0.24, 0.19], q: [6, 0, 1, 0], h: 420 * k, px: 620 })); }
   if (f < 0.6) e(0, 'ONDA', x, y, 62 * k, t3o(PL, { f: f / 0.6, s, p: [0.2, 1, 2.4, 0.3], q: [0.8, 0, 0, 0], h: 24 * k })); e(0, 'QUEMA', x, y, 46 * k, { c1: '#fff0b0', c2: '#ffb030', c3: '#241608', s, al: 0.75 * (1 - acSuave(f, 0.4, 1)), p: [Math.max(0, 1 - f * 1.6), 0, 0, 0] }); e(1, 'PICOS:9', x, y, 40 * k, t3o({ c1: '#ffffff', c2: PL.c1, c3: PL.c2 }, { f: Math.min(1, f * 2.2), s, p: [0.5, 1.15, 0.1, 0.02], q: [0.11, 1, 0, 0.3], h: 46 * k, w: 1.4 })); t3Chispas(e, x, y, 60 * k, Math.min(1, f * 1.3), s, PL, 7);
 }
 T3_FX.rbcentella = (o, f, e, t) => {   // el rayo de la tormenta; el último, al acabar, son tres a la vez en triángulo y una onda hasta donde pega: una sola columna ancha tapaba al Rey
@@ -121,7 +121,8 @@ T3_FX.rbclava = (o, f, e, t) => {   // el cielo se abre un instante: trueno de o
 T3_FX.rbestampa = (o, f, e) => {   // el pisotón: nace en el mismo instante en que hiere
   const p = Math.min(0.999, f + 0.03), x = o.x, y = o.y, R = o.r; { t3Crater(e, x, y, R * 1.02, p, 11, T3_PAL.jade, 17); e(1, 'ONDA', x, y, R * 1.05, t3o(T3_PAL.jade, { f: Math.min(1, p / 0.3), s: 6, p: [0.42, 1, 2.5, 0.08], q: [1, 0, 0, 0], h: R * 0.4, px: 760 })); t3Cascos(e, x, y, R, Math.min(1, p * 1.3), 9, 14);
     const u = o.t, n = OPT.fx === 'bajo' ? 6 : 11, lle = Math.min(1, u / 0.3), D = R * (0.3 + 0.58 * (1 - (1 - lle) ** 2.4)), NU = { c1: '#ffffff', c2: '#d2f4ee', c3: '#62aebb' };   // la tormenta sale de debajo de los cascos: nubes que ruedan hasta el borde del golpe, unidas por rayos
-    for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.2 + u * 0.35, s = Math.sin(a), X = x + Math.cos(a) * D, Y = y + s * D, r = R * (0.25 + 0.07 * srnd(i, 5)), z = clamp((u - 0.02 * (i % 3)) / 1.05, 0.02, 1); if (z < 1) e(s > 0.55 ? 1 : 0, 'ASTRO', X, Y - r * 0.3, r * (0.55 + 0.45 * lle), { ...NU, f: 0.12 + 0.88 * z ** 1.4, s: i * 3 + 1, p: [-2, 1.5, 0.15, -0.2], q: [0, 0, 0, 0], h: 14, px: 220, op: 0.94 });
+    const z = clamp(u / 1.05, 0.02, 1); if (z < 1) { e(0, 'ASTRO', x, y + 2, R * 1.1, { c1: '#f2fffb', c2: '#86bfca', c3: '#2c6480', f: 0.12 + 0.88 * z, s: 7, p: [-2, 6.4, 1.4, -0.2], h: 14, px: 560, op: 0.96 }); }   // un solo anillo de nube: nubarrón por abajo, claro por arriba, con el centro abierto
+    for (let i = 0; i < n; i++) { const a = i / n * TAU + 0.2 + u * 0.35;
       if (u < 0.75 && i % 2 === 0) { const q = Math.floor(u * 14) + i * 5, v = (u * 14) % 1; e(0, 'RAYO:2', x, y, D, t3o(T3_PAL.trueno, { f: 0.15 + v * 0.7, s: q, a: a + (srnd(q, 3) - 0.5) * 0.5, p: [1, 5, 0.14, 0.075], q: [0.02, 0.06, 0, 0], h: 40, op: 1 - u / 0.75 })); } } }
 };
 T3_FX.rbluz = () => {};
