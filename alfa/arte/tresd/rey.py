@@ -9,9 +9,10 @@ dos(lambda s, b: cadena('faja' + b, [(s * .06, .2, .84), (s * .12, .42, .82), (s
 cadena('cola', [(0, .16, .42), (0, .36, .36), (0, .56, .44), (0, .7, .62), (0, .72, .84), (0, .62, 1.0)], 'hips')
 # ---- cabeza: cabezota de mono con la cara clara en forma de corazón, patillas crema y diadema bien visible
 agranda((0, 0, .9), 1.24)
-pelo = lambda p, n: mezcla(mezcla(PE2, PEL, (p[:, 2] - .9) / .25), '#e8933c', np.clip(n[:, 2], 0, 1) ** 2 * .6)
+def pelo(p, n):   # mechones: hueco oscuro entre uno y otro, punta clara y raíz castaña
+    hue = np.clip(1 - cab.f(p + n * .07) / .07, 0, 1); C = mezcla(mezcla('#4a1e10', '#a8501f', (p[:, 2] - .9) / .3), '#d9782e', np.clip(n[:, 2], 0, 1) ** 2 * .5); C = mezcla(C, '#f6b45c', np.clip((p[:, 1] - .36) / .16, 0, 1) * .8); return mezcla(C, '#34120c', np.clip(hue * 2.6, 0, .85))
 mel = [caps((x, y, z), (x * 1.7, y + .24, z + d), r, .01) for x, y, z, r, d in [(0, .1, 1.36, .13, .1), (.13, .12, 1.3, .12, .06), (-.13, .12, 1.3, .12, .06), (0, .2, 1.2, .15, -.02), (.14, .16, 1.1, .13, -.06), (-.14, .16, 1.1, .13, -.06)]] + [caps((0, -.12, 1.42), (.02, .02, 1.6), .1, .01), caps((.07, -.06, 1.42), (.13, .1, 1.54), .08, .01), caps((-.07, -.06, 1.42), (-.13, .1, 1.54), .08, .01)]
-pieza(une(.06, elip((0, .01, 1.17), (.32, .29, .3)), *mel), pelo, tris=1200, res=.014)
+cab = une(.035, elip((0, .01, 1.17), (.32, .29, .3)), *mel); pieza(cab, pelo, tris=2200, res=.012)
 pat = [caps((s * .22, -.12, z), (s * x, -.06, z2), r, .01) for s in (1, -1) for z, x, z2, r in ((1.0, .42, .9, .09), (1.1, .46, 1.07, .09))]
 pieza(une(.03, *pat), degr('#f2bd74', '#fff0cc', .9, 1.1), tris=560)
 pieza(une(.03, elip((.115, -.2, 1.2), (.145, .1, .15)), elip((-.115, -.2, 1.2), (.145, .1, .15)), elip((0, -.25, 1.035), (.19, .135, .115)), elip((0, -.19, .96), (.12, .08, .07))), degr('#f4b987', CARA, .94, 1.12), tris=760)
