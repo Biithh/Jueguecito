@@ -1660,7 +1660,7 @@ function allyAttack(al, tgt, dist) {
       damageEnemy(e, dmg);
       if (e.type !== 'jefe') { e.x += ex / d * 8; e.y += ey / d * 8; }
     }
-    al.swing = -al.swing;
+    al.swing = -al.swing; if (al.golemita) sfx('golemita');
     slashes.push({ x: al.x, y: al.y, ang: a, arc, range, t: 0, life: 0.18, style: c.kind === 'strum' ? 'strum' : c.style || 'claw', flip: al.swing });
   }
 }

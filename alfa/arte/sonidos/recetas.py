@@ -1,5 +1,5 @@
 # Recetas de los sonidos (las lee mezcla.py). «nombre_personaje» = versión propia de ese personaje. Nada de voces ni palabras.
-from mezcla_piezas import bombo,nota,sube,soplo
+from mezcla_piezas import bombo,nota,sube,soplo,guitarra
 I='impacts/impact-'; W='whooshes/whoosh-'; S='swishes-and-zips/'; C='cinematic-hits/cinematic-'; BB='booms-and-bass/'; K='interface/click-'; RW='reverse-whooshes/reverse-whoosh-'; SH='shimmers/shimmer-'; IM='impact-sounds/impact'; SF='sci-fi-sounds/'; OG='opengameart/'; FS='freesound/'; RP='rpg-audio/'; ME='mechanical/mechanical-'; PO='pops/pop-'; NO='notifications/notification-'; DI='digital/digital-'
 P5=[523.25,587.33,659.25,783.99,880]
 R={}
@@ -109,17 +109,7 @@ R['penasco@3']=(.75,.44,[(IM+'Mining_*',{'v':.8}),(IM+'Mining_*',{'v':.5,'t':.09
 R['boom_golem@2']=(1.5,.56,[(C+'slam-big',{'v':.8}),(OG+'ground_slam-1',{'v':.8}),(SF+'explosionCrunch_004',{'v':.6,'p':1.2}),(IM+'Mining_000',{'v':.6,'t':.04}),(IM+'Mining_002',{'v':.5,'t':.15}),('casino-audio/dice-throw-3',{'v':.35,'t':.22,'p':.5,'d':.7,'r':.4}),(bombo(130,30,.6,11,4.5),{'v':1.1})],{'eco':(.5,.15)})
 R['ulgolem']=(2.2,.64,[(soplo(2200,500,.7,.9,.01),{'v':.7}),(BB+'bass-rumble-medium',{'v':.7}),(IM+'Mining_001',{'v':.5}),(IM+'Mining_003',{'v':.5,'t':0}),(IM+'Mining_004',{'v':.55,'t':0}),(C+'slam-massive',{'v':1,'t':0}),(OG+'ground_slam-1',{'v':.7,'t':0}),(nota(196,1.4,2.6,(1,.7,.5,.4),.01),{'v':.25,'t':0.02}),(bombo(120,28,.9,8,3),{'v':1,'t':0})],{'eco':(.8,.2)})
 # ================================================================ Rockera (las notas siguen siendo suyas: aquí va la guitarra con ampli y bombo)
-def riff(f,d=.9,gan=6):
-    import numpy as np
-    def fn(rng):
-        SR=44100; n=int(d*SR); y=np.zeros(n)
-        for i,m in enumerate((1,1.4983,2,2.9966)):
-            p=int(SR/(f*m)); b=rng.standard_normal(p); b=np.convolve(b,np.ones(3)/3,'same'); o=np.zeros(n); k=.9965-.0006*i; o[:p]=b
-            for s in range(p,n,p):
-                e=min(p,n-s); q=o[s-p:s]; o[s:s+e]=(k*(.52*q+.48*np.roll(q,1)))[:e]
-            s=int(i*.007*SR); y[s:]+=o[:n-s]*(1,.8,.7,.3)[i]
-        y=np.tanh(y/np.abs(y).max()*gan); X=np.fft.rfft(y); fr=np.fft.rfftfreq(n,1/SR); X*=1/np.sqrt(1+(fr/4200)**8)*(1+1.1*np.exp(-.5*(np.log2(np.maximum(fr,1)/2100)/.55)**2))/np.sqrt(1+(90/np.maximum(fr,1))**4); y=np.fft.irfft(X,n); y*=np.exp(-2.4*np.arange(n)/SR/d); return y/np.abs(y).max()
-    return fn
+def riff(f,d=.9,gan=6): return guitarra(f,d,gan)   # guitarra eléctrica grabada pasada por un amplificador saturado (mezcla_piezas.py)
 R['strum@4']=(.85,.20,[(riff(110),{'v':1,'j':.0}),(K+'clip-firm',{'v':.3}),(bombo(140,55,.16),{'v':.45})],{'eco':(.35,.14)})
 R['strumperfect@3']=(1.1,.3,[(riff(146.83,1.05,7),{'v':1,'j':0}),(bombo(180,48,.28),{'v':.9}),(OG+'hammer-5',{'v':.25}),(SH+'short-bright',{'v':.35,'t':.02}),(nota(1760,.5,6,(1,.4),.004),{'v':.12})],{'eco':(.5,.2)})
 R['strummiss@2']=(.22,.12,[(riff(104,.2,2),{'v':.8,'lo':1300}),(K+'clip-medium',{'v':.6})])
@@ -180,9 +170,9 @@ R['meteor_mago@2']=(1.1,.34,[('risers-and-fallers/faller-1s-strong',{'v':.7,'p':
 R['boom_mago@2']=(1.7,.72,[(C+'slam-big',{'v':.8}),(SF+'explosionCrunch_003',{'v':.8}),(IM+'Glass_heavy_*',{'v':.5,'p':.8}),(SH+'medium-bright',{'v':.35,'t':.03}),(soplo(2200,300,.9,1,.01),{'v':.8}),(FS+'frying_sizzle-4',{'v':.22,'t':.15,'d':1,'r':.8}),(bombo(150,32,.6,12,5),{'v':1.1})],{'eco':(.7,.2)})
 R['reload_medico@2']=(.5,.24,[(ME+'latch-heavy',{'v':.8}),(OG+'hiss-1',{'v':.3,'t':.1,'d':.2,'r':.15,'lo':7000}),(PO+'small-bubble',{'v':.5,'t':.18}),(PO+'small-bubble',{'v':.5,'t':.26,'p':1.3}),(ME+'lock-heavy',{'v':.7,'t':.34,'d':.15,'p':1.2})])
 # la Rockera entera con su guitarra: bajo del compás, notas del solo y bombo de su batería
-for i,f in enumerate((82.4,98,110,123.5)): R['bajo%d@2'%i]=(.42,.24,[(riff(f,.4,3),{'v':1,'lo':1200,'j':0}),(bombo(150,60,.12,26,18),{'v':.35})])
-for i,f in enumerate((329.6,392,440,493.9,587.3)): R['nota%d@2'%i]=(.6,.17,[(riff(f,.58,2.4),{'v':.8,'j':0}),(nota(f,.5,6),{'v':.45})],{'eco':(.35,.16)})
-R['cuerda@2']=(.5,.2,[(riff(659.3,.45,3),{'v':.8,'j':0}),(K+'snap-firm',{'v':.4,'p':1.2})],{'eco':(.3,.14)})
+for i,f in enumerate((82.4,98,110,123.5)): R['bajo%d@2'%i]=(.42,.24,[(guitarra(f,.4,3,(1,)),{'v':1,'lo':2400,'j':0}),(bombo(150,60,.12,26,18),{'v':.35})])
+for i,f in enumerate((329.6,392,440,493.9,587.3)): R['nota%d@2'%i]=(.6,.17,[(guitarra(f,.58,3,(1,)),{'v':1,'j':0}),(nota(f,.3,14),{'v':.1})],{'eco':(.35,.16)})
+R['cuerda@2']=(.5,.2,[(guitarra(659.3,.45,3,(1,)),{'v':.9,'j':0}),(K+'snap-firm',{'v':.4,'p':1.2})],{'eco':(.3,.14)})
 R['kick_rockera@2']=(.3,.3,[(OG+'drum-2',{'v':.8,'d':.25,'r':.12}),(bombo(190,55,.2,20,12),{'v':1}),(K+'tap-firm',{'v':.4})])
 R['punch_escopetera@4']=(.34,.46,[(I+'heavy-hard',{'v':.9}),(IM+'Metal_medium_*',{'v':.5,'p':.9}),(IM+'Punch_heavy_*',{'v':.6,'p':1.05}),(soplo(3200,900,.08,.9,.01),{'v':.4}),(bombo(200,55,.2),{'v':.8})])
 R['magic_escopetera@2']=(.5,.3,[(soplo(900,2600,.35,1,.05),{'v':.9}),(FS+'frying_sizzle-4',{'v':.25,'d':.4,'r':.2}),(bombo(240,80,.18),{'v':.7})])
@@ -239,3 +229,30 @@ R['capsula0']=(.9,.24,CR+[(nota(659.25,.35,8),{'v':.5,'t':.1}),(nota(880,.5,6),{
 R['capsula1']=(1.3,.28,CR+[(nota(587.3,.35,8),{'v':.5,'t':.1}),(nota(880,.35,8),{'v':.5,'t':.18}),(nota(1174.7,.8,4.5),{'v':.65,'t':.26}),(SH+'short-bright',{'v':.5,'t':.24}),(C+'drum-big',{'v':.25,'t':.1,'d':.6,'r':.4})],{'eco':(.35,.12)})
 R['capsula2']=(2.1,.4,CR+[(C+'drum-big',{'v':.9,'t':.12}),(RW+'short-strong',{'v':.4}),(nota(392,1.4,2.5),{'v':.4,'t':.14}),(nota(587.3,1.4,2.5),{'v':.45,'t':.22}),(nota(784,1.4,2.5),{'v':.5,'t':.3}),(nota(1174.7,1.5,2.4),{'v':.6,'t':.38}),(SH+'long-bright',{'v':.5,'t':.3,'d':1.5,'r':.8}),('celebration/celebration-popper',{'v':.35,'t':.14})],{'eco':(.7,.2)})
 R['ui@3']=(.13,.16,[(K+'rocker-firm',{'v':.9,'p':1.1}),(PO+'medium-in|'+PO+'small-in|'+PO+'small-out',{'v':.7}),(IM+'Wood_light_*',{'v':.35,'p':1.5,'d':.08}),(nota(587,.09,24),{'v':.25})])
+# ================================================================ ajuste final (02-01-2027)
+# la orquesta de las definitivas: bombo y timbal grabados en el golpe, y metales donde toca algo heroico. VSCO 2 CE (CC0)
+OQ='_orq/'
+def metal(L,t,v,d=1.1): return [(OQ+n,{'t':t,'v':v*w,'d':d,'r':d*.6,'a':.012,'p':p}) for n,w,p in L]
+REM=[('trombon_D2',1,1),('trombon_F2',.7,1.12),('tuba_D2',.8,1),('trombon_D2',.6,2)]; RED=[('trombon_D2',1,.9),('trombon_Ds3',.7,.95),('tuba_As1',.9,1)]
+for n,t0,b,m in (('ulmago',0,'bombo1',REM),('ulchef',0,'bombo3',0),('ulgolem',0,'bombo2',RED),('ulrockera',0,'bombo1',0),('ulmedico',0,'bombo3',REM),('ulescopetera',0,'bombo2',0),('umecl',.46,'bombo2',RED),('rbquilin',0,'bombo1',REM)):
+    R[n][2].extend([(OQ+b,{'v':1,'t':t0,'d':1.4,'r':.8}),(OQ+'timbal1',{'v':.6,'t':t0,'d':1.2,'r':.7})]+(metal(m,t0+.03,.42) if m else []))
+# el fuego cruje por arriba, no solo sopla por abajo
+for k in ('cartufuego@2','dragon1@4','bolafuego@3','rbfuego@3'):
+    R[k][2][:]=[(c[0],dict(c[1],v=c[1]['v']*.7)) if callable(c[0]) and c[0].__name__=='fn' else c for c in R[k][2]]
+    R[k][2].extend([(FS+'matchstick-*',{'v':.75,'hi':3600,'d':.5,'r':.25,'t':.02}),(OG+'campfire-*',{'v':.7,'hi':3200,'d':.55,'r':.3}),(soplo(7800,4600,.4,.7,.06),{'v':.28})]); R[k]=(R[k][0],R[k][1],R[k][2],dict(R[k][3] if len(R[k])>3 else {},ag=.14))
+# golpes fuertes desde el primer instante
+R['rbcrece@2'][2][:]=[(c[0],dict(c[1],t=max(0,c[1]['t']-.16))) if c[1].get('t')==.16 else c for c in R['rbcrece@2'][2]]
+# el disparo de la Escopetera pesa más y deja cola
+R['shotgun@4'][2].extend([(OG+'gunshot-*',{'v':.45,'p':.8,'d':.5,'r':.4,'lo':3200}),(SF+'explosionCrunch_*',{'v':.3,'p':1.5,'d':.35,'r':.25}),(ME+'latch-heavy',{'v':.3,'t':.3,'p':1.3})]); R['shotgun@4']=(.8,.66,R['shotgun@4'][2],{'eco':(.5,.2),'bri':.7})
+# fuerza: los aciertos suben, las habilidades dejan sitio a la definitiva, lo que se repite baja
+AJ={'boom_golem':.68,'estalla_medico':.72,'estalla_golem':.85,'strum':.8,'strumperfect':.8,'ondac':.8,'ulmago':1.15,'ulgolem':1.2,'ulmedico':1.35,'ulchef':1.25,'ulrockera':1.5,'umecl':1.2,'ulescopetera':1.15,'rbquilin':1.1,'ulmedpulso':1.7,'jeringon':1.5,'bolafuego':1.5,'dash_escopetera':1.25,'dart_medico':.72,'hit_mago':1.5,'hit_reybestias':1.5,'hit_chef':1.5,'hit_umbrarca':1.4,'hit_rockera':1.3,'hit_medico':1.25,'hit_escopetera':1.2,'hit_golem':1.15}
+for k in list(R):
+    b=k.split('@')[0]
+    if b in AJ: R[k]=(R[k][0],min(.8,R[k][1]*AJ[b]))+tuple(R[k][2:])
+# premio gordo: antes solo existía calculado
+R['jackpot']=(1.9,.34,[(nota(523.25,.5,6),{'v':.4}),(nota(659.25,.5,6),{'v':.4,'t':.09}),(nota(784,.5,6),{'v':.45,'t':.18}),(nota(1046.5,1.1,3),{'v':.6,'t':.27}),(OG+'ding-2',{'v':.5,'t':.27}),(SH+'long-bright',{'v':.5,'t':.25,'d':1.4,'r':.8}),('casino-audio/chips-collide-1',{'v':.6,'t':.1}),('casino-audio/chips-collide-3',{'v':.5,'t':.32}),('celebration/celebration-popper',{'v':.45,'t':.24}),(OQ+'bombo3',{'v':.5,'t':.27,'d':1,'r':.6})],{'eco':(.5,.16)})
+# lo que pega o dispara un jefe se reconoce: aviso con filo en la zona que mejor se oye
+k=[q for q in R if q.startswith('bossShot')][0]; R[k][2].extend([(soplo(3400,2300,.16,.5,.05),{'v':.9}),(OG+'whip-1',{'v':.5,'p':1.1,'d':.16,'hi':1400})])
+# lo que dura también se oye: las golemitas pegan con su piedra pequeña y la mesa del banquete sirve platos
+R['golemita@4']=(.26,.36,[(IM+'Mining_*',{'v':.8,'p':1.5,'j':.2}),('casino-audio/die-throw-*',{'v':.6,'p':1.1,'d':.16}),(bombo(230,95,.12,30,20),{'v':.6})],{'ag':.05})
+R['platos@4']=(.5,.24,[(OG+'dishes-1',{'v':.5,'ini':.0,'d':.3,'r':.2,'j':.2}),(FS+'porcelain-*',{'v':.6,'p':1.2,'d':.25}),(PO+'small-out',{'v':.5,'t':.03}),(nota(1568,.3,9,(1,.4),.01),{'v':.14,'t':.03})])

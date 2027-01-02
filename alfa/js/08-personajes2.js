@@ -414,7 +414,7 @@ function updateCharExtras(dt) {
       const tx = T.x + rand(-30, 30), ty = T.y + rand(-30, 30); zones.push({ type: 'plate', x: P.x, y: P.y, r: 10, t: 0, life: 0.5, sx: P.x, sy: P.y, tx, ty });
       later(0.5, () => spawnItemNear('comida', tx, ty)); sfx('dash'); }
   }
-  if (P.c.id === 'chef') for (const z of zones) if (z.o === P && z.type === 'banquet') { z.tick -= dt; if (z.tick <= 0) { z.tick = 0.5; healAround(z.x, z.y, z.r, 4 + P.maxHp * 0.015, null); } }
+  if (P.c.id === 'chef') for (const z of zones) if (z.o === P && z.type === 'banquet') { z.tick -= dt; if (z.tick <= 0) { z.tick = 0.5; healAround(z.x, z.y, z.r, 4 + P.maxHp * 0.015, null); z.pl = (z.pl | 0) + 1; if (z.pl % 2 && Math.hypot(P.x - z.x, P.y - z.y) < z.r) sfx('platos'); } }
   if (P.c.id === 'isaac') isaacTick(dt);
   if (P.c.id === 'thanos') thanosTick(dt);
   if (P.c.id === 'proyector') projTick(dt);

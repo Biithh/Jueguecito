@@ -10,7 +10,7 @@ G=B+'game-sound-effects/package/public/sounds/'; F=B+'_fastmotion_sfx/package/so
 _c={}
 def carga(n):
     if n in _c: return _c[n]
-    f=G+n+'.mp3' if os.path.exists(G+n+'.mp3') else F+n+'.flac'
+    f=next((q for q in (G+n+'.mp3',F+n+'.flac',B+n+'.wav') if os.path.exists(q)),'')
     if not os.path.exists(f): raise SystemExit('falta '+n)
     x=np.frombuffer(subprocess.run(['ffmpeg','-v','error','-i',f,'-ac','1','-ar',str(SR),'-f','f32le','-'],capture_output=True).stdout,np.float32).astype(np.float64)
     e=np.convolve(np.abs(x),np.ones(64)/64,'same'); k=np.nonzero(e>e.max()*.05)[0]; x=x[max(0,k[0]-40):]; x=x/(np.abs(x).max()+1e-9); _c[n]=x; return x
@@ -19,7 +19,9 @@ def filtro(x,lo=None,hi=None):
     if lo: X*=1/np.sqrt(1+(f/lo)**6)
     if hi: X*=1/np.sqrt(1+(hi/np.maximum(f,1))**4)
     return np.fft.irfft(X)[:len(x)]
-def capa(n,o,rng,var):
+# lo que se oye sin parar cambia de tono y de mezcla de una versión a otra
+TONO={k:(1,1.07,.93,1.13,.965) for k in 'rbvara umgolpe shotgun magic_mago zap_mago dart_medico rbzarpa umgarra knife_chef punch_golem hit_mago hit_chef hit_golem hit_rockera hit_medico hit_umbrarca hit_escopetera hit_reybestias hurt'.split()}
+def capa(n,o,rng,var,nom_=''):
     if callable(n): x=n(rng)
     else:
         if '|' in n: L=n.split('|'); n=L[(var+o.get('k',0))%len(L)]   # lista a mano: una grabación por versión
@@ -28,7 +30,7 @@ def capa(n,o,rng,var):
         x=carga(n)
     x=x[int(o.get('ini',0)*SR):]
     if o.get('inv'): x=x[:int(o.get('d',len(x)/SR)*SR)][::-1]
-    p=o.get('p',1)*(1+(rng.random()-.5)*o.get('j',.05)); N=int(min(len(x)/p,o.get('d',9)*SR))
+    p=o.get('p',1)*(1+(rng.random()-.5)*o.get('j',.05))*TONO.get(nom_,(1,))[var%len(TONO.get(nom_,(1,)))]; N=int(min(len(x)/p,o.get('d',9)*SR))
     if 'b' in o: u=np.linspace(0,1,N); r=p*(o['b'][0]+(o['b'][1]-o['b'][0])*u); pos=np.cumsum(r); pos=pos[pos<len(x)-2]
     else: pos=np.arange(N)*p; pos=pos[pos<len(x)-2]
     y=np.interp(pos,np.arange(len(x)),x)
@@ -53,7 +55,7 @@ def maestro(y,pico,brillo,rng,ag=.07):   # acabado común: limpia, aprieta, redo
 def monta(nom,R,var):
     seg,pico,C=R[:3]; o=R[3] if len(R)>3 else {}; rng=np.random.default_rng(hash_(nom)+var*77); y=np.zeros(int(seg*SR))
     for c in C:
-        z=capa(c[0],c[1] if len(c)>1 else {},rng,var); i=int((c[1].get('t',0) if len(c)>1 else 0)*SR); m=min(len(z),len(y)-i)
+        z=capa(c[0],c[1] if len(c)>1 else {},rng,var,nom); i=int((c[1].get('t',0) if len(c)>1 else 0)*SR); m=min(len(z),len(y)-i)
         if m>0: y[i:i+m]+=z[:m]
     if 'eco' in o: y=sala(y,o['eco'][0],o['eco'][1],rng)
     y=maestro(y,pico,o.get('bri',.5),rng,o.get('ag',.07)); e=np.abs(y); k=np.nonzero(e>.004)[0]; return y[:k[-1]+200] if len(k) else y

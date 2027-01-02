@@ -279,10 +279,10 @@ function auSfx(type, arg) {   // lo llama sfx(): devuelve true si ya ha sonado a
   if (!AU_BUF[n] && AU_VEZ[n] && AU_BUF[AU_VEZ[n]]) { auPide(n); n = AU_VEZ[n]; }
   if (!AU_BUF[n]) { auPide(n); return n.startsWith('ui') || n === 'racha'; } const o = mxPide(n, propio); if (o) auToca(n, v, propio && !AU_HAY[n] ? 0.86 + sndHash(id) * 0.3 : 1, null, o); return true;
 }
-const AU_VEZ = { killb: 'kill', killg: 'kill', killm: 'kill', capsula0: 'level', capsula1: 'level', capsula2: 'level' };   // mientras no está listo, el hermano que más se parece
+const AU_VEZ = { killb: 'kill', killg: 'kill', killm: 'kill', jackpot: 'level', golemita: 'hit', platos: 'gem', capsula0: 'level', capsula1: 'level', capsula2: 'level' };   // mientras no está listo, el hermano que más se parece
 for (const n in AU_VEZ) SOUNDS[n] = SOUNDS[AU_VEZ[n]];   // con el estilo clásico suenan como siempre
 const AU_VOL = 0.34, AU_GANA = { chef: 2, medico: 1.6, golem: 0.75, rockera: 0.85 }, AU_ACIERTA = { escopetera: 1.7, golem: 1.8, rockera: 1.5, reybestias: 1.5 };   // básicos que quedaban muy por debajo o por encima de los demás
-const AU_TIRA = { escopetera: 'cartufuego', mago: 'bolafuego', golem: 'penasco', medico: 'jeringon' }, AU_SUYO = { escopetera: 'dragon1 cartufuego', mago: 'bolafuego', golem: 'penasco', medico: 'jeringon ulmedpulso ulmedtic ulmedfin', rockera: 'ondac ampli ampgo strumperfect strummiss bajo0 bajo1 bajo2 bajo3 nota0 nota1 nota2 nota3 nota4 kick hat hit_rockera', chef: 'tarta dash', umbrarca: 'umgarra umpaso hit_umbrarca', reybestias: 'rbvara rbzarpa hit_reybestias' };   // lo que lanza cada uno con la C y lo que conviene tener listo al entrar
+const AU_TIRA = { escopetera: 'cartufuego', mago: 'bolafuego', golem: 'penasco', medico: 'jeringon' }, AU_SUYO = { escopetera: 'dragon1 cartufuego', mago: 'bolafuego', golem: 'penasco golemita', medico: 'jeringon ulmedpulso ulmedtic ulmedfin', rockera: 'ondac ampli ampgo strumperfect strummiss bajo0 bajo1 bajo2 bajo3 nota0 nota1 nota2 nota3 nota4 kick hat hit_rockera', chef: 'tarta dash platos', umbrarca: 'umgarra umpaso hit_umbrarca', reybestias: 'rbvara rbzarpa hit_reybestias' };   // lo que lanza cada uno con la C y lo que conviene tener listo al entrar
 
 // ---------------------------------------------------------------- cada lugar con su aire
 const AU_ECOS = { campo: [0.5, 0.35, 0.1], calle: [0.9, 0.4, 0.2], sala: [1.3, 0.5, 0.26], cueva: [2.6, 0.35, 0.4], metal: [1.5, 0.7, 0.24] };   // segundos, brillo, cantidad
