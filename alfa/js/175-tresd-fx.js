@@ -19,7 +19,7 @@ void main(){ vU = uv; vH = 0.; vec3 p = position, n = normal; vD = dat; vF = F; 
   float an = A + mix(P.x, P.y, uv.x), w = P.z * pow(sin(3.1416 * clamp(uv.x * .96 + .02, 0., 1.)), .6), ra = 1. - w * (1. - uv.y); p = vec3(cos(an) * ra, P.w + Q.x * (uv.x - .5) + .05 * sin(uv.y * 3.14), sin(an) * ra); n = vec3(0., 1., 0.);
 #endif
 #ifdef ONDA
-  float e = ea(F, P.z), ra = mix(P.w, 1., e) + Q.x * uv.y * .2 * e; float an = Q.y > 0. ? A + (uv.x - .5) * 2. * Q.y : uv.x * 6.28318; p = vec3(cos(an) * ra, uv.y * P.x * (1. - F * F) * (0.55 + 0.9 * no(vec3(cos(an) * 4., sin(an) * 4., S + F * 3.))), sin(an) * ra); n = vec3(cos(an), .3, sin(an)); vL = p;
+  float e = ea(F, P.z), ra = mix(P.w, 1., e) + Q.x * uv.y * .2 * e; float an = Q.y > 0. ? A + (uv.x - .5) * 2. * Q.y : uv.x * 6.28318; p = vec3(cos(an) * ra, uv.y * P.x * min(1., ra * ra * 2.4) * (1. - F * F) * (0.55 + 0.9 * no(vec3(cos(an) * 4., sin(an) * 4., S + F * 3.))), sin(an) * ra); n = vec3(cos(an), .3, sin(an)); vL = p;
 #endif
 #ifdef BOCA
   float f = P.w > 0. ? fract(T * P.w + dat.w) : clamp(F * (1. + .35 * dat.w) - .12 * dat.w, 0., 1.), e = ea(f, 2.6); vF = f; float si = dat.z * (P.w > 0. ? sin(3.1416 * pow(f, .6)) : (.35 + .65 * ea(f * 3., 2.)) * (1. - smoothstep(.42 + .2 * dat.w, 1., f))) * Q.y;
@@ -119,7 +119,7 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
     if (d < L && abs(dd) < 1.5) { float x = w - d * abs(sin(dd)); if (x / max(w, .001) > me) { me = x / max(w, .001); gw = w; sd = sign(dd); } }
     float r0 = (.26 + .3 * h3(vec3(k, S, 5.))) * ab, sg = h3(vec3(k, S, 6.)) > .5 ? 1. : -1., d2_ = dd - sg * (d - r0) * 1.5 / (d + .2), w2 = .034 * smoothstep(L * .95, r0, d); if (d > r0 && d < L * .95 && abs(d2_) < 1.5) { float x = w2 - d * abs(sin(d2_)); if (x / max(w2, .001) > me) { me = x / max(w2, .001); gw = w2; sd = sign(d2_); } } }
   float luB = P.y * (1. - smoothstep(.1, .42, F)) * (1. - .8 * d), bl = pxg * 1.2 / max(gw, .0005), lado = sd * dot(vec2(-sin(an), cos(an)), vec2(-.5, -.8)); if (me < -.55 - bl) discard;
-  if (me > 0.) { c = mix(C3 * .32, C3 * .1, smoothstep(0., .6, me)); c = mix(c, mix(C2, C1, smoothstep(.3, .9, me)), luB * smoothstep(.1, .5, me)); a = .95 * va * smoothstep(0., max(bl, .08), me); }
+  if (me > 0.) { c = mix(C3 * .32, C3 * .1, smoothstep(0., .6, me)); float lk = smoothstep(.12, .42, luB) * smoothstep(0., .18, me); c = mix(c, C2, lk); c = mix(c, C1, lk * smoothstep(.45, .8, me + luB * .3 - .15)); a = .95 * va * smoothstep(0., max(bl, .08), me); }
   else { c = lado < 0. ? vec3(1., .93, .8) : vec3(.05, .03, .06); a = .34 * abs(lado) * va * smoothstep(-.55, -.05, me); }
  #endif
  #ifdef CHARCO
