@@ -340,7 +340,7 @@ function meleeSwing() {
   const cursed = false, big = (c.id === 'perrito' && P.giant > 0 ? 2 : 1) * (c.id === 'aventurero' && P.grass > 0 ? 2 : 1);
   const range = c.reach * P.reachMult * big * (cursed ? 1.7 : 1), arc = Math.min(3.6, c.arc * (1 + (P.reachMult - 1) * 0.6) * (cursed ? 1.4 : 1));
   const merc = c.id === 'mercenario';
-  const hits = coneHit(range, arc, c.dmg * P.wDmg * (cursed ? 1.2 : 1) * (merc ? 2.6 : 1) * (big > 1 ? (c.id === 'perrito' ? 2.5 : 1.6) : 1), c.knock, false, undefined,
+  const go = c.id === 'golem', hits = go ? [] : coneHit(range, arc, c.dmg * P.wDmg * (cursed ? 1.2 : 1) * (merc ? 2.6 : 1) * (big > 1 ? (c.id === 'perrito' ? 2.5 : 1.6) : 1), c.knock, false, undefined,
     P.poison ? { poison: true } : c.id === 'cadena' ? { burn: 10 * P.burnMult, dotT: 3 } : null);
   if (c.id === 'motosierra' && hits.length) {   // cada golpe cura un poco
     P.sawAcc += hits.length * P.sawHeal * (ultBuff('frenzy2') || P.sawFrenzy ? 2 : 1) * 0.5;
@@ -371,7 +371,7 @@ function meleeSwing() {
   if (c.id === 'verde') hkPunch(hits);   // 69-verde.js
   if (c.id === 'paladin') plSwing(hits);   // 70-paladin.js
   if (c.id === 'motosierra') msCut(hits);   // 72-motosierra.js
-  if (c.id === 'golem') goPunch(hits);   // 73-golem.js
+  if (go) { const Q = P, vj = P._vj; later(0.05, () => { if (!Q.dead && Q._vj === vj && Q.c === c) goPunch(coneHit(range, arc, c.dmg * P.wDmg, c.knock, false, undefined, P.poison ? { poison: true } : null)); }); }   // pega cuando el puño está estirado, no al pulsar (73-golem.js)
   if (c.id === 'estrella') cqPunch(hits);   // 74-estrella.js
   if (c.id === 'aventurero' && (P.grass > 0 || P.demonSword)) bulletOut(P.x, P.y, P.angle, 680, c.dmg * 1.2 * P.wDmg, { life: 0.5, hitsLeft: 999, r: 14, color: P.demonSword ? '#ef4444' : '#4ade80', knock: 10, style: 'water', burn: P.demonSword ? 10 : 0 });
   stats.shots++;

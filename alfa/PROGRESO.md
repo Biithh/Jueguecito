@@ -3,6 +3,15 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 11.ª ronda de los ocho personajes (2 de enero de 2027)
+- **El arma llega cuando sale el daño**: al atacar, el cuerpo gira hacia el blanco casi al instante; el puño del Gólem hace el daño 0,05 s después de pulsar, con el brazo ya estirado; la sierra del Médico pasa por delante cuando hiere; el primer golpe del Rey lleva la vara al frente; el águila da un aletazo con las dos alas y saca las garras; el dragón levanta la cabeza y ondula al echar fuego.
+- **El Rey cambia de forma de cuatro maneras**: zarpazos (tigre), caída que revienta el suelo (gorila), remolino de viento (águila) y espiral de fuego (dragón). En la ulti, el quilin alzado patalea y junta la tormenta bajo los cascos hasta que pisa.
+- **Ultis que no se apagan a la mitad**: el dragón ronda a la Escopetera los 6 s (se va con cada tiro y vuelve) y el Médico lleva detrás un sol de rayos y un chorro más ancho. Los altavoces de la Rockera se van de un salto y encogen, sin volverse transparentes.
+- **Explosiones y polvo**: una sola masa que se abre y se deshace en humo, sin bolas sueltas. El ataque de la Rockera son tres ondas gordas de color.
+- **El Mago** sujeta el báculo apartado de la cara; su bola de fuego crece en la gema y sale de ahí.
+- El cráter del Gólem es más pequeño y pisa menos decorado. Los árboles se aclaran también cuando tapan el cuerpo del personaje, no solo los pies. El cuchillo del Chef tiene mango rojo y lomo.
+- **Falta**: que el usuario lo juegue con su gráfica y su móvil.
+
 ## 10.ª ronda de los ocho personajes (2 de enero de 2027)
 - **Qué se nota**: las explosiones son racimos de bocanadas redondas que se abren, se vacían por dentro (siempre se ve quién hay en medio) y acaban en humo; las usan el meteorito, las bolas de fuego, el cierre del eclipse (moradas) y el polvo de todo golpe contra el suelo (del color del terreno). El aliento del Rey dragón, el de la Escopetera y la cola del meteorito son chorros de fuego continuos. La Rockera abre su ulti con una estrella y el Médico con una cruz de luz (antes abrían cinco con el mismo erizo), y el Médico arde en dorado los 8 s. El peñasco del Gólem sube por encima de la cabeza sin taparla. La marca de vuelta del Maestro es una mano de sombra sobre su charco, que encoge con el tiempo que le queda. El Chef ya no se queda transparente al servir el banquete.
 - **Cambio que afecta a todos los personajes**: los enemigos en 3D sobresalen hacia arriba y un disparo o un tajo que los cruzaba por el pecho o la cabeza no daba. Ahora cuenta todo el cuerpo que se ve (`eAlza` en `06-combate.js`; lo usan `coneHit` y el choque de balas de `11-bucle.js`). Los daños no cambian; se acierta algo más disparando por encima de un enemigo.

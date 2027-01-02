@@ -339,7 +339,7 @@ function drawConcertGround(Q, cx, cy) {
     const [wx, wy] = rkStackPos(Q, side), sx = wx - cx, sy = wy - cy, appear = Math.min(1, (t - st.t0) / 0.35), zf = (1 - appear) * 220;
     g.globalAlpha = 0.5 * k * appear; g.fillStyle = '#05030a'; g.beginPath(); g.ellipse(sx + 8, sy + 10, 34, 46, 0, 0, TAU); g.fill();
     g.globalAlpha = k; g.strokeStyle = '#1a1520'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + sx) / 2, y + 40, sx, sy - zf + 30); g.stroke();
-    const J = (side < 0 ? Q._taL : Q._taR) && t3HeDe(side < 0 ? Q._taL : Q._taR); if (J) { g.globalAlpha = st.end ? k : Math.min(1, (t - st.t0) / 0.06); t3Copia(g, J, sx, sy + J.pies); } g.save(); g.translate(sx, sy - zf); const sc = J ? 0 : 1 + pump * 0.06; g.scale(sc, sc);
+    const J = (side < 0 ? Q._taL : Q._taR) && t3HeDe(side < 0 ? Q._taL : Q._taR); if (J) { g.globalAlpha = Math.min(1, (t - st.t0) / 0.06); t3Copia(g, J, sx, sy + J.pies); } g.save(); g.translate(sx, sy - zf); const sc = J ? 0 : 1 + pump * 0.06; g.scale(sc, sc);
     const alta = artGet('fx-altavoz'); if (alta) { const q = alta.naturalHeight, d = 104; g.drawImage(alta, q, 0, q, q, -d / 2, -d / 2, d, d); rkConos(g, [[-17, -29], [17, -29], [-17, 2], [17, 2], [-17, 33], [17, 33]], 15, d / 130, pump, i => FRETS[(beatN + i) % 5]); } else {
     g.fillStyle = '#0b0910'; g.fillRect(-30, -42, 60, 84); const cab = g.createLinearGradient(-28, -40, 28, 40); cab.addColorStop(0, '#3a3242'); cab.addColorStop(1, '#141118'); g.fillStyle = cab; g.fillRect(-27, -39, 54, 78);
     g.strokeStyle = '#b8860b'; g.lineWidth = 1.4; g.strokeRect(-25, -37, 50, 74);

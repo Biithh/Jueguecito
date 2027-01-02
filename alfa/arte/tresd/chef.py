@@ -21,8 +21,8 @@ piernas('#3f4a6a', '#262c46', '#2a2230', '#15101c', an=.105, x=.125)
 brazos(BLA, BL2, PIEL, PIEL, gr=.09, puno=ROJ, mg=1.1)
 # cuchillo de cocinero (derecha) y sartén (izquierda)
 x = -.62; hs = 'handslot.r'
-pieza(caps((x, .12, .73), (x, -.1, .73), .036, .032, hs), '#4a2418', tris=130); pieza(cil((x, -.1, .73), (x, -.135, .73), .046, .046, .01, hs), AMA, .6, tris=90)
-pieza(corta(caja((x - .02, -.36, .73), (.095, .25, .016), .01, hs), medio((-.55, -1, 0), .9)), lambda p, n: mezcla('#8a98b0', '#ffffff', (p[:, 0] + .72) / .1), .6, res=.009, tris=260)
+pieza(caps((x, .2, .73), (x, -.1, .73), .05, .042, hs), ROJ, tris=170); pieza(cil((x, -.1, .73), (x, -.15, .73), .062, .062, .014, hs), AMA, .6, tris=110)
+pieza(corta(caja((x - .02, -.38, .73), (.115, .26, .02), .012, hs), medio((-.55, -1, 0), .9)), lambda p, n: np.where((p[:, 0] > -.575)[:, None], hx('#5d6b88'), mezcla('#ffffff', '#b9c8e0', (p[:, 0] + .76) / .18)), .6, res=.009, tris=260)
 x = .62; hs = 'handslot.l'
 pieza(caps((x, .14, .73), (x, -.22, .73), .032, .028, hs), '#4a2418', tris=130); pieza(caps((x, -.2, .73), (x, -.33, .73), .026, .03, hs), MET, .6, tris=80)
 pieza(resta(cil((x - .045, -.53, .73), (x + .055, -.53, .73), .2, .225, .02, hs), cil((x - .01, -.53, .73), (x + .09, -.53, .73), .175, .2, .01, hs), k=.01), degr('#2c2a36', '#5d5a6e', .55, .95), .6, tris=620)
