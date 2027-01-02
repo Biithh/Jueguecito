@@ -24,15 +24,17 @@ const T3_EX = {
     const u = o.t, R = o.r; t3Crater(e, o.x, o.y, R * 1.03, f, o.s, T3_PAL.gol, 9); if (u < 0.4) e(1, 'ONDA', o.x, o.y, R * 1.02, t3o(T3_PAL.gol, { f: u / 0.4, s: 4, p: [0.4, 1, 2.6, 0.15], q: [1, 0, 0, 0], h: R * 0.45 }));
     e(1, 'PICOS:9', o.x, o.y, R * 0.7, t3o(T3_PAL.pie, { f: Math.min(1, u / 0.7), s: o.s, p: [0.75, 0.6, 0, 0.1], q: [0.2, 0.7, 0, 0.5], h: R * 0.7, w: 1.4 })); t3Polvo(e, o.x, o.y, R, clamp(u / 0.8, 0, 1), o.s); t3Cascos(e, o.x, o.y, R * 1.05, clamp(u / 0.95, 0, 1), o.s, 20, T3_PAL.pie);
   },
-  nata(o, f, e) {   // la tarta revienta: nata a pegotes, fresas que saltan y el charco se queda
-    const u = o.t, R = o.r; if (u < 0.66) e(1, 'BOCA:20', o.x, o.y, R * 1.02, t3o(T3_PAL.crema, { f: u / 0.66, s: o.s, p: [1, 0.5, 0.05, 0], q: [0.1, 0.26, 0, 0], h: R * 0.9 })); if (u < 0.36) e(1, 'ONDA', o.x, o.y, R * 1.02, t3o(T3_PAL.crema, { f: u / 0.36, s: 2, p: [0.45, 1, 2.6, 0.2], q: [1, 0, 0, 0], h: R * 0.45 }));
-    e(1, 'ROCAS:9', o.x, o.y, R * 0.95, t3o(T3_PAL.fresa, { f: clamp(u / 0.95, 0, 1), s: o.s, p: [0.85, 2, 5.2, 0.95], q: [0.1, 0.12, 0, 0], h: R })); e(1, 'ROCAS:10', o.x, o.y, R, { c1: '#ffe0a0', c2: '#e0a050', c3: '#8a5220', f: clamp(u / 0.95, 0, 1), s: o.s + 5, a: 1, p: [1, 1.5, 5.2, 0.95], q: [0.2, 0.08, 0, 0], h: R * 0.8, bajo: 0 });
+  nata(o, f, e) {   // la tarta revienta: corona de nata que se levanta y cae, fresas que saltan y el charco se queda
+    const u = o.t, R = o.r, x = o.x, y = o.y; t3Corona(x, y, R, u, o.s, [1, 0.95, 0.84, 0.35], [1.5, 1.3, 1, 1]);
+    e(1, 'ROCAS:9', x, y, R * 0.95, t3o(T3_PAL.fresa, { f: clamp(u / 0.95, 0, 1), s: o.s, p: [0.85, 2, 5.2, 0.95], q: [0.1, 0.12, 0, 0], h: R })); e(1, 'ROCAS:10', x, y, R, { c1: '#ffe0a0', c2: '#e0a050', c3: '#8a5220', f: clamp(u / 0.95, 0, 1), s: o.s + 5, a: 1, p: [1, 1.5, 5.2, 0.95], q: [0.2, 0.08, 0, 0], h: R * 0.8, bajo: 0 });
   },
-  med(o, f, e) {   // la jeringa gorda: medicina que salta y cristales
-    const u = o.t, R = o.r; if (u < 0.2) t3Luz(e, o.x, o.y, R * 1.6, '#8ae6ff', 0.8 * (1 - u / 0.2)); if (u < 0.66) e(1, 'BOCA:18', o.x, o.y, R, t3o(T3_PAL.med, { f: u / 0.66, s: o.s, p: [1, 0.7, 0.05, 0], q: [0.1, 0.27, 0, 0.3], h: R })); if (u < 0.4) e(1, 'ONDA', o.x, o.y, R * 1.03, t3o(T3_PAL.med, { f: u / 0.4, s: 2, p: [0.5, 1, 2.6, 0.2], q: [1, 0, 0, 0], h: R * 0.5 }));
-    e(1, 'PICOS:9', o.x, o.y, R * 0.6, t3o(T3_PAL.med, { f: Math.min(1, u / 0.5), s: o.s, p: [1, 0.6, 0.2, 0.1], q: [0.13, 1, 0, 0.45], h: R * 0.7, w: 1.4, bajo: 0 })); e(1, 'ROCAS:16', o.x, o.y, R, t3o(T3_PAL.med, { f: clamp(u / 0.95, 0, 1), s: o.s, p: [0.9, 1.9, 5.2, 0.95], q: [0.1, 0.07, 0, 0], h: R }));
+  med(o, f, e) {   // la jeringa gorda: corona de medicina y cristales que saltan
+    const u = o.t, R = o.r, x = o.x, y = o.y; if (u < 0.2) t3Luz(e, x, y, R * 1.6, '#8ae6ff', 0.8 * (1 - u / 0.2)); t3Corona(x, y, R, u, o.s, [0.3, 0.86, 1, 0.78], [1.2, 2.2, 2.6, 1.3]); if (u < 0.36) e(1, 'ONDA', x, y, R * 1.03, t3o(T3_PAL.med, { f: u / 0.36, s: 2, p: [0.35, 1, 2.6, 0.25], q: [1, 0, 0, 0], h: R * 0.4 }));
+    e(1, 'ROCAS:16', x, y, R, t3o(T3_PAL.med, { f: clamp(u / 0.95, 0, 1), s: o.s, p: [0.9, 1.9, 5.2, 0.95], q: [0.1, 0.07, 0, 0], h: R })); e(1, 'PICOS:9', x, y, R * 0.6, t3o(T3_PAL.med, { f: Math.min(1, u / 0.5), s: o.s, p: [0.8, 1, 0.2, 0.1], q: [0.09, 1, 0, 0.45], h: R * 0.7, w: 1.4, bajo: 0 }));
   },
 };
+// corona de líquido: nace aplastada, se levanta mientras se abre y se vuelve a hundir en el charco. El borde de las gotas llega justo al radio del golpe
+function t3Corona(x, y, R, u, s, tinte, canto) { const D = 0.62; if (u >= D) return; const a = 1 - (1 - clamp(u / 0.2, 0, 1)) ** 3, al = a * (1 - acSuave(u, 0.26, D) * 0.96); t3Pieza(1, 'salpica', x, y + 2, R * (0.38 + 0.37 * a) * (1 + 0.06 * u / D), { yaw: s, sin: 1, tinte, canto, fl: 0.6 * (1 - acSuave(u, 0, 0.1)), dis: 0.9 * acSuave(u, 0.46, D), hu: I => { const b = I.huesos.raiz; if (b) { b.scale.set(1, 0.06 + 1.15 * al, 1); b.updateMatrixWorld(true); } } }); }
 T3_FX.t3boom = (o, f, e, t) => (T3_EX[o.m] || T3_EX.fue)(o, f, e, t);
 const T3_MATE = { golem: 'roca', chef: 'nata', medico: 'med' };
 function t3Boom(x, y, r, color) {   // lo llama explosionAt: true = la explosión va en 3D
@@ -99,7 +101,7 @@ T3_FX.gpsart = (o, f, e, t) => {   // sartenazo: barrido gordo que empuja el air
   const M = t3Mat(); e(0, 'BOCA:14', o.x, o.y, R, { c1: '#efe0c4', c2: M.c1, c3: M.c2, f, s: 3, a: o.a, p: [1, 0.12, 0, 0], q: [0.3, 0.12, o.h, 0], h: 30, op: 0.85, bajo: 0 }); if (f < 0.5) t3Luz(e, o.x + Math.cos(o.a) * R * 0.5, o.y + Math.sin(o.a) * R * 0.5, R, '#ffc060', 0.6 * (1 - f * 2));
 };
 T3_FX.gpabolla = (o, f, e) => { const r = o.r * 1.25; e(1, 'PICOS:9', o.x, o.y - 10, r, t3o(T3_PAL.boca, { f: Math.min(1, f * 1.1), s: o.s, p: [0.1, 8, 0, 0], q: [0.18, 1, 0, 0.35], h: 20 })); e(1, 'BOCA:6', o.x, o.y - 8, r * 0.9, t3o(T3_PAL.cob, { f, s: o.s, a: o.a, p: [1, 0.3, 0.3, 0], q: [0, 0.34, 2, 0.8], h: 30 })); e(1, 'ONDA', o.x, o.y, r * 1.1, t3o(T3_PAL.cob, { f, s: o.s, p: [0.4, 1, 2.6, 0.2], h: 24 })); if (!o.m) t3Chispas(e, o.x, o.y, r * 1.8, f, o.s, T3_PAL.boca, 9, o.a, 1.8); };
-T3_FX.cfsplat = (o, f, e, t) => e(0, 'CHARCO', o.x, o.y, o.r, t3o(T3_PAL.crema, { s: o.x, al: Math.min(1.04, 0.3 + o.t * 5) * (1 - 0.5 * acSuave(f, 0.8, 1)), p: [0.15, 0.8, 1, 1 - acSuave(f, 0.85, 1)], q: [1, 0, 0, 0] }));
+T3_FX.cfsplat = (o, f, e, t) => e(0, 'CHARCO', o.x, o.y, o.r, t3o({ c1: '#ffffff', c2: '#fff6e4', c3: '#e9d3b4' }, { s: o.x, al: Math.min(1.08, 0.3 + o.t * 6) * (1 - 0.5 * acSuave(f, 0.8, 1)), p: [0.15, 0.8, 1, 1 - acSuave(f, 0.85, 1)], q: [1, 0, 0, 0] }));
 T3_FX.t3mesa = (o, f, e, t) => {   // ¡a la mesa!: el mantel cae de golpe, el aire dulce se abre y el olor sube en remolino
   const u = o.t, R = o.r; if (u < 0.3) t3Luz(e, o.x, o.y, R * 2, '#ffd890', 0.5 * (1 - u / 0.3)); e(1, 'ONDA', o.x, o.y, R * 1.05, t3o(T3_PAL.cob, { f: Math.min(1, u / 0.5), s: 5, p: [0.5, 1, 2.6, 0.2], q: [1, 0, 0, 0], h: R * 0.55 })); e(1, 'GIRO:5', o.x, o.y, R * 0.8, t3o(T3_PAL.cob, { s: 2, al: 1 - acSuave(f, 0.3, 0.9), p: [0.9, 3, 7, 1.4], q: [0.35, 0.22, 0, 0], h: R * 1.3 })); e(1, 'BOCA:14', o.x, o.y, R * 1.15, { c1: '#fff2d0', c2: '#ffd489', c3: '#d98a3a', f: clamp(u / 0.8, 0, 1), s: 4, p: [1, 0.25, 0, 0], q: [0.75, 0.11, 0, 0], h: R * 0.4 }); e(1, 'ROCAS:16', o.x, o.y, R * 1.2, { c1: '#ff6a5a', c2: '#e0303a', c3: '#7a1024', f: clamp(u / 0.95, 0, 1), s: 9, t, p: [1, 2.6, 5, 0.95], q: [0.2, 0.05, 0, 0], h: R, bajo: 0 }); t3Chispas(e, o.x, o.y, R * 1.2, clamp(u / 0.95, 0, 1), 3, T3_PAL.boca, 16);
 };

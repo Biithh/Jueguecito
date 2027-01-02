@@ -24,13 +24,16 @@ T3_FX.umfrag = (o, f, e, t) => {   // la sombra del caído vuela hasta él, con 
   for (let i = 5; i >= 0; i--) { const v = clamp(u - i * 0.045, 0, 1), b = t3Si(Math.PI * v); e(1, 'LLAMA:1', o.x + hx * v - hy / d * b * cu, o.y + hy * v + hx / d * b * cu - 26 * b, 17 - i * 2, t3o(i ? T3_PAL.som2 : { c1: '#ffffff', c2: '#a483ff', c3: '#2a1270' }, { f: 0.3, s: o.s + i, p: [0, 0, 0.4, 0], q: [0, 0.85, 0, 0], h: 40 })); }
   if (f < 0.55) e(0, 'ONDA', o.x, o.y, 44, t3o(T3_PAL.som, { f: f / 0.55, s: o.s, p: [0.5, 1, 2.2, 0.3], h: 24, bajo: 0 })); if (f > 0.86) e(1, 'ONDA', Q.x, Q.y, 46, t3o(T3_PAL.som, { f: 1 - (1 - f) / 0.14 * 0.7, p: [0.8, 0.6, 2, 0.4], h: 40 }));
 };
-T3_FX.umcae = (o, f, e, t) => {   // sale del suelo: corona de púas justo hasta donde llega el golpe
-  const u = o.t; t3Crater(e, o.x, o.y, o.r * 1.06, f, o.s, T3_PAL.som, 11); e(0, 'CHARCO', o.x, o.y, o.r * 0.8, t3o(T3_PAL.som2, { f, s: o.s, al: t3On(f, 0, 0.14, 0.5, 1), p: [3, 1, 1, 0.95] }));
-  e(0, 'PICOS:13', o.x, o.y, o.r * 0.95, t3o(T3_PAL.som, { f: Math.min(1, u / 0.52), s: o.s, a: o.s, p: [0.62, 0.55, 0.18, 0.05], q: [0.12, 0.9, 0, 0.5], h: o.r * 0.7, w: 1.35 })); e(1, 'ONDA', o.x, o.y, o.r, t3o(T3_PAL.som, { f: Math.min(1, u / 0.42), s: o.s, p: [0.3, 1, 2.6, 0.5], q: [1, 0, 0, 0], h: o.r * 0.35 })); 
+T3_FX.umcae = (o, f, e, t) => {   // brota del suelo entre una corona de tinta; las púas marcan justo hasta donde llega el golpe
+  const u = o.t, x = o.x, y = o.y, R = o.r; e(0, 'CHARCO', x, y, R * 0.98, t3o(T3_PAL.som2, { f, s: o.s, al: t3On(f, 0, 0.1, 0.45, 1), p: [2, 1, 1, 0.95] })); t3Tinta(x, y - 4, R * 1.06, u, o.s, 0.5, 0);
+  e(0, 'PICOS:13', x, y, R * 0.95, t3o(T3_PAL.som, { f: Math.min(1, u / 0.52), s: o.s, a: o.s, p: [0.5, 0.6, 0.18, 0.05], q: [0.11, 0.9, 0, 0.5], h: R * 0.6, w: 1.3, bajo: 0 }));
+  e(1, 'ROCAS:12', x, y, R, t3o({ c1: '#8a62ff', c2: '#3c1f9a', c3: '#120a2a' }, { f: clamp(u / 0.7, 0, 1), s: o.s, p: [0.8, 1.9, 5.2, 0.95], q: [0.2, 0.06, 0, 0], h: R }));
 };
-T3_FX.umvia = (o, f, e, t) => {   // donde estaba se hunde en su propio charco y una sola sombra corre hasta donde sale
-  const dx = o.x - o.x0, dy = o.y - o.y0, d = Math.hypot(dx, dy) || 1; e(0, 'SURCO', o.x0 + dx / 2, o.y0 + dy / 2, d / 2, t3o(T3_PAL.som, { f, s: d, a: Math.atan2(dy, dx), p: [Math.min(0.2, 24 / d), 4, 0.3, 4], q: [0.9, 0, 0, 0] })); e(0, 'CHARCO', o.x0, o.y0, 46, t3o(T3_PAL.som2, { f, s: 3, al: 1 - acSuave(f, 0.3, 1), p: [5, 1, 1, 0.95] }));
-  e(1, 'GIRO:5', o.x0, o.y0, 40, t3o(T3_PAL.som, { f, s: 4, al: 1 - acSuave(f, 0.35, 1), t: o.t, p: [0.9, 4, 11, 1.9 * (1 - f)], q: [0.15, 0.4, 0, 0], h: 76 }));
+// salpicadura de tinta negra con filo violeta (la misma pieza de la nata, teñida)
+function t3Tinta(x, y, R, u, s, D = 0.5, capa = 1) { if (u >= D) return; const a = 1 - (1 - clamp(u / 0.16, 0, 1)) ** 3, al = a * (1 - acSuave(u, 0.2, D) * 0.97); t3Pieza(capa, 'salpica', x, y + 3, R * (0.36 + 0.37 * a) * (1 - acSuave(u, D * 0.8, D)), { yaw: s, sin: 1, tinte: [0.085, 0.035, 0.24, 0.96], canto: [0.9, 0.5, 2.3, 1.1], hu: I => { const b = I.huesos.raiz; if (b) { b.scale.set(1, 0.06 + 0.95 * al, 1); b.updateMatrixWorld(true); } } }); }
+T3_FX.umvia = (o, f, e, t) => {   // donde estaba se hunde en su charco y una sola sombra corre hasta donde sale
+  const dx = o.x - o.x0, dy = o.y - o.y0, d = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx), u = clamp(o.t / 0.1, 0, 1); e(0, 'SURCO', o.x0 + dx / 2, o.y0 + dy / 2, d / 2, t3o(T3_PAL.som, { f, s: d, a, p: [Math.min(0.26, 30 / d), 4, 0.3, 4], q: [0.5, 0, 0, 0] })); e(0, 'CHARCO', o.x0, o.y0, 50 * (1 - 0.8 * acSuave(f, 0.3, 1)), t3o(T3_PAL.som2, { f, s: 3, al: 1, p: [5, 1, 1, 0.95] }));
+  t3Tinta(o.x0, o.y0, 44, o.t, 2, 0.34); if (u < 1) for (let i = 0; i < 3; i++) { const v = Math.max(0, u - i * 0.16); e(1, 'LLAMA:1', o.x0 + dx * v, o.y0 + dy * v, 26 - i * 5, t3o(T3_PAL.som2, { f: 0.3, s: i, a, p: [0, 0, 0, 0], q: [0, 1.2, 0, 1], h: 20 })); }
 };
 T3_FX.umtoca = (o, f, e, t) => {   // pone la palma en el suelo: se raja todo el círculo y sube la noche
   const R = o.r, u = o.t; t3Crater(e, o.x, o.y, R * 1.05, f, 7, T3_PAL.som, 15); e(1, 'ONDA', o.x, o.y, R * 1.06, t3o(T3_PAL.som, { f: Math.min(1, u / 0.6), s: 5, p: [0.55, 1, 2.4, 0.1], q: [1, 0, 0, 0], h: R * 0.55 }));

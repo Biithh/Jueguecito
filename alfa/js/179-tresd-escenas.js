@@ -3,7 +3,7 @@
 // Cabeza de dragón (Escopetera), meteorito (Mago), campana de plata y festín (Chef), el Gólem que se desarma, cañones de luz (Rockera), cruz de oro (Médico), eclipse (Maestro).
 // Ninguna comparte receta con otra: no volver a ponerles a todas «venas + púas + columna».
 // T3_PZ[pieza] = ancho en unidades del modelo. t3Pieza la coloca: k = unidades del mapa por unidad del modelo; z = altura sobre el suelo.
-const T3_PZ = { dragonfuego: 6.4, meteoro: 2.3, campana: 2.3, festin: 2.3, foco: 1.3, cruz: 2.2, eclipse: 4.4, sierra: 3.2 }, T3_PD = { dragonfuego: 'escopetera', meteoro: 'mago', campana: 'chef', festin: 'chef', foco: 'rockera', cruz: 'medico', sierra: 'medico', eclipse: 'umbrarca' };
+const T3_PZ = { dragonfuego: 6.4, meteoro: 2.3, campana: 2.3, festin: 2.3, foco: 1.3, cruz: 2.2, eclipse: 4.4, sierra: 3.2, salpica: 2.8 }, T3_PD = { dragonfuego: 'escopetera', meteoro: 'mago', campana: 'chef', festin: 'chef', foco: 'rockera', cruz: 'medico', sierra: 'medico', salpica: 'chef', eclipse: 'umbrarca' };
 for (const n in T3_PZ) T3_HE[n] = { m: n, f: 'libre', k: 1, gros: 1.7 };
 const T3_PP = {}, t3Px = new Map();
 function t3Pieza(capa, n, x, y, k, o = {}) {   // capa 0 = por debajo de los personajes, 1 = por encima. o: z, yaw, lad, cab, al, dis, fl (destello), canto, tinte, borde, cen (anclada por su centro), hu(I) mueve huesos

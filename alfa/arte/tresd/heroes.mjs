@@ -17,6 +17,7 @@ const P = 'propios/'; export const RECETAS = {
   festin: { glb: P + 'festin.glb', simple: 1 },
   foco: { glb: P + 'foco.glb', simple: 1 },
   cruz: { glb: P + 'cruz.glb', simple: 1 },
+  salpica: { glb: P + 'salpica.glb', simple: 1 },
   eclipse: { glb: P + 'eclipse.glb', simple: 1 },
   sierra: { glb: P + 'sierra.glb', simple: 1 },
   tarta: { glb: P + 'tarta.glb', simple: 1 },
