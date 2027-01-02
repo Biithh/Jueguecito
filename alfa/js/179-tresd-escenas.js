@@ -108,7 +108,7 @@ T3_HE.umbrarca.fx = (fx0 => (S, e, t) => { fx0(S, e, t); if (!S.o.esp && !S.o.fo
 T3_FX.rbclava = (o, f, e, t) => {
   const u = o.t, x = o.x, y = o.y, O = T3_PAL.trueno; if (u < 0.5) e(0, 'ONDA', x, y, 210, t3o(T3_PAL.oro, { f: u / 0.5, s: 3, p: [0.24, 1, 2.2, 0.25], q: [0.9, 0, 0, 0], h: 60 })); if (u < 0.3) t3Luz(e, x, y, 340, '#ffe08a', 1 - u / 0.3);
   if (u < 0.3) e(0, 'PILAR', x, y - 16, 34, { ...O, s: 3, al: t3On(u, 0, 0.02, 0.07, 0.3), p: [15, 1.1, 0.94, 0], h: 560, w: 1.75, px: 640 }); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.6, v = u - 0.06 - i * 0.07; if (v > 0 && v < 0.3) t3Centella(e, x + Math.cos(a) * 215, y + Math.sin(a) * 150, v / 0.6, i * 11, 0.9, O); }
-  if (u < 0.55) e(0, 'BOCA:30', x, y, 180, { c1: '#ffffff', c2: '#dff6ee', c3: '#8fc8c2', f: u / 0.55, s: 7, p: [1, 0.08, 0, 0], q: [0.45, 0.085, 0, 0], h: 50, op: 0.9 }); if (u < 0.8) t3Chispas(e, x, y, 200, u / 0.8, 5, O, 16);
+  if (u < 0.55) e(0, 'ONDA', x, y, 190, { c1: '#ffffff', c2: '#bff3df', c3: '#3fae96', f: u / 0.55, s: 7, p: [0.34, 1, 2, 0.25], q: [1, 0, 0, 0], h: 46, op: 0.9 }); if (u < 0.8) t3Chispas(e, x, y, 200, u / 0.8, 5, O, 16);
 };
 
 // lo que dura: lo llama t3FxPrepara a través de t3Sueltos

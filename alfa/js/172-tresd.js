@@ -110,14 +110,14 @@ function t3Camara(x, y, w, h, q) { const c = T3.cam; c.left = x / q; c.right = (
 // la lámina solo es tan alta como haga falta (de 512 en 512): copiarla entera en cada fotograma es lo que más cuesta
 function t3Alto(y) { const h = Math.min(T3.A, Math.max(1024, Math.ceil(y / 512) * 512)); if (h > T3.H || (h < T3.H && ++T3.bajo > 240)) { T3.H = h; T3.R.setSize(T3.A, h, false); T3.bajo = 0; } else if (h >= T3.H) T3.bajo = 0; }
 T3.bajo = 0;
-function t3Pinta(L) {   // toda la lista de una vez
-  if (!L.length) return; let q = clamp(cv.width / VW, 0.75, MOBILE ? 1.6 : 2); if (OPT.fx === 'bajo') q = Math.min(q, 1.1); while (!t3Reparte(L, q) && q > 0.3) q *= 0.88; for (const I of T3.V || []) I.raiz.visible = false; const y1 = Math.min(T3.A, Math.max(...L.map(I => I.cy + I.cs))); t3Alto(y1); for (const I of L) { t3Posa(I, q); I.f = T3.f; }
+function t3Pinta(L) {   // toda la lista de una vez. Antes se apaga TODO: uno que se quede encendido de otro fotograma tapa o ensucia la celda de los demás
+  if (!L.length) return; let q = clamp(cv.width / VW, 0.75, MOBILE ? 1.6 : 2); if (OPT.fx === 'bajo') q = Math.min(q, 1.1); while (!t3Reparte(L, q) && q > 0.3) q *= 0.88; for (const r of T3.esc.children) r.visible = false; const y1 = Math.min(T3.A, Math.max(...L.map(I => I.cy + I.cs))); t3Alto(y1); for (const I of L) { t3Posa(I, q); I.f = T3.f; }
   T3.V = L; T3.q = q; t3Camara(0, T3.banda, T3.A, y1 - T3.banda, q); T3.R.clear(true, true, true); T3.R.render(T3.esc, T3.cam); if (T3.cv.transferToImageBitmap) { if (T3.bm) T3.bm.close(); T3.bm = T3.cv.transferToImageBitmap(); }   // una sola copia por fotograma, aunque haya cien cuerpos
 }
 function t3Copia(g, I, x, y) { const k = I.lado / I.cs, s = I.cs; g.drawImage(T3.bm || T3.cv, I.cx, I.cy, s, s, x - s * k / 2, y - s * k * (I.pf || T3_PIE), s * k, s * k); }
 // uno suelto, fuera de la pasada (menús, retratos, siluetas): se pinta al momento en la banda de arriba. cám: { in: inclinación, px: lado en píxeles }
 function t3Suelto(g, I, x, y, lado, o = {}) {
-  const px = Math.min(T3.banda, Math.ceil(lado * (o.px || 2))), V = T3.V || []; for (const J of V) J.raiz.visible = false; const sv = [I.cx, I.cy, I.cs, I.lado, I.fino]; I.cx = 0; I.cy = 0; I.cs = px; I.lado = o.ve || lado; I.fino = 1; const q = px / I.lado;
+  const px = Math.min(T3.banda, Math.ceil(lado * (o.px || 2))), V = T3.V || []; for (const r of T3.esc.children) r.visible = false; const sv = [I.cx, I.cy, I.cs, I.lado, I.fino]; I.cx = 0; I.cy = 0; I.cs = px; I.lado = o.ve || lado; I.fino = 1; const q = px / I.lado;
   const c = T3.cam, U0 = T3.U.clone(), rx = c.rotation.x; if (o.in !== undefined) { c.rotation.x = -(Math.PI / 2 - o.in); T3.U.set(0, Math.sin(o.in), -Math.cos(o.in)); c.updateMatrixWorld(); I.U.uMira.value.set(0, Math.cos(o.in), Math.sin(o.in)); } const so = I.mallas.map(m => m[0].visible); if (o.sinSombra) for (const m of I.mallas) m[0].visible = false;
   const P0 = o.pie !== undefined ? o.pie : T3_PIE; t3Posa(I, q); I.raiz.position.addScaledVector(T3.U, -(P0 - T3_PIE) * px / q); I.U.uSuelo.value.y = I.raiz.position.y; t3Camara(0, 0, px, px, q); T3.R.clear(true, true, true); T3.R.render(T3.esc, c); I.raiz.visible = false; for (const J of V) J.raiz.visible = true;
   g.drawImage(T3.cv, 0, 0, px, px, x - lado / 2, y - lado * P0, lado, lado); c.rotation.x = rx; c.updateMatrixWorld(); T3.U.copy(U0); I.U.uMira.value.set(0, T3_C, T3_S); I.mallas.forEach((m, i) => { m[0].visible = so[i]; }); [I.cx, I.cy, I.cs, I.lado, I.fino] = sv; if (T3.V !== V || !V.includes(I)) I.raiz.visible = false;

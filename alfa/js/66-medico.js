@@ -46,7 +46,7 @@ let mdMetCv = null; function mdMetal(im, k) {   // la figura ya esculpida, baña
   g.globalCompositeOperation = 'destination-in'; g.globalAlpha = 1; g.drawImage(im, 0, 0); return mdMetCv;
 }
 let mdBaCv = null; function mdBano(Q, x, y, pinta) {   // dibuja al protegido en un lienzo aparte y lo devuelve bañado en oro; false si no toca (y entonces no ha dibujado nada)
-  const k = OPT.fx === 'bajo' ? 0 : mdOro(Q); if (k <= 0) return false; const O = ctx, T = O.getTransform(), h = Q.r * 5.4, n = clamp(Math.ceil(Math.hypot(T.a, T.b) * h * 2 / 64) * 64, 128, 448), z = n / (h * 2); if (!mdBaCv) { mdBaCv = document.createElement('canvas'); mdBaCv._g = mdBaCv.getContext('2d'); } if (mdBaCv.width !== n) mdBaCv.width = mdBaCv.height = n;
+  const k = OPT.fx === 'bajo' || (!Q.c.skin && t3HeOk(Q.c) && t3HeDe(Q)) ? 0 : mdOro(Q); if (k <= 0) return false; const O = ctx, T = O.getTransform(), h = Q.r * 5.4, n = clamp(Math.ceil(Math.hypot(T.a, T.b) * h * 2 / 64) * 64, 128, 448), z = n / (h * 2); if (!mdBaCv) { mdBaCv = document.createElement('canvas'); mdBaCv._g = mdBaCv.getContext('2d'); } if (mdBaCv.width !== n) mdBaCv.width = mdBaCv.height = n;
   const a = mdBaCv._g; a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.globalCompositeOperation = 'source-over'; a.clearRect(0, 0, n, n); a.save(); a.setTransform(z, 0, 0, z, n / 2 - x * z, n / 2 - y * z); ctx = a; try { pinta(); } finally { ctx = O; a.restore(); } O.drawImage(mdMetal(mdBaCv, k), x - h, y - h, h * 2, h * 2); return true;
 }
 function mdUberShine(Q, cx, cy, ub = 0) {   // quién está protegido y cuánto le queda: una cruz por segundo a su alrededor (la que se gasta revienta) y un latido que le sale del cuerpo. Los dos últimos segundos, en rojo

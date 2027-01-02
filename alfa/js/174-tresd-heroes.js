@@ -226,5 +226,5 @@ function t3Encaja(g, c, x, y, lado) {   // retrato de cuerpo entero dentro de un
 T3_HE.reybestias.an = 0.84; T3_HE.medico.an = 0.95; T3_HE.umbrarca.an = 0.9;   // altos de adorno: un poco más pequeños en los retratos
 function t3Oro(S) {   // Supercarga del Médico: él y quien lleva el rayo se vuelven de oro pulido (rojo los dos últimos segundos), con un brillo que los recorre
   const Q = S.Q, M = S.o.foto || S.o.al ? null : Q.uber > 0 ? Q : players.find(m => m.uber > 0 && !m.dead && m.beamIdx >= 0 && m.beamIdx === Q.idx); if (!M) return; const U = S.I.U, f = M.uber < 2 && Math.sin(S.t * 18) > 0, g = Math.pow(0.5 + 0.5 * Math.sin(S.t * 5), 6);
-  if (f) { U.uTinte.value.set(1, 0.2, 0.08, 0.45); U.uCanto.value.set(3, 1, 0.5, 1.4); } else { U.uTinte.value.set(1, 0.66, 0.12, 0.1); U.uCanto.value.set(3.2, 1.9, 0.4, 0.85 + 0.6 * g); U.uBorde.value.set(1, 0.62, 0.12); } U.uFlash.value.set(1, 0.95, 0.75, 0.1 * g);
+  if (f) { U.uTinte.value.set(1, 0.26, 0.1, 0.72); U.uCanto.value.set(3, 1, 0.5, 1.4); } else { U.uTinte.value.set(1, 0.72, 0.16, 0.8); U.uCanto.value.set(3.2, 2.1, 0.7, 1.3 + 0.7 * g); U.uBorde.value.set(1, 0.62, 0.12); } U.uFlash.value.set(1, 0.95, 0.75, 0.1 * g);
 }
