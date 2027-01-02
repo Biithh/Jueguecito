@@ -55,7 +55,7 @@ function cfPieSplat(x, y) { const low = OPT.fx === 'bajo', n = low ? 14 : 24; fo
 // ---------------------------------------------------------------- Gran banquete (ulti): la mesa servida
 function drawCfBanquet(z, cx, cy) {
   const g = ctx, x = z.x - cx, y = z.y - cy, t = z.t, R = z.r, k = Math.min(1, t / 0.35) * Math.min(1, (z.life - t) / 0.6), open = rkBack(Math.min(1, t / 0.4));
-  if (!z._cf) { z._cf = 1; rkGlow(z.x, z.y, 260, 0.4, CF_GOLD); rkRing(z.x, z.y, 10, 520, 0.8, 8, CF_GOLD, 0); cfSteam(z.x, z.y, 14, true); game.shake = Math.max(game.shake, 7); }
+  if (!z._cf) { z._cf = 1; rkGlow(z.x, z.y, 260, 0.4, CF_GOLD); if (!t3Mio(z.o || P)) rkRing(z.x, z.y, 10, 520, 0.8, 8, CF_GOLD, 0); cfSteam(z.x, z.y, 14, true); game.shake = Math.max(game.shake, 7); }
   // mantel de cuadros rojos y blancos (redondo)
   const MT = artGet('fx-mantel'), vapor = () => { if (Math.random() < 0.4 * k) cfSteam(z.x + rand(-R * 0.6, R * 0.6), z.y + rand(-R * 0.6, R * 0.6), 1, false);
     if (Math.random() < 0.15 * k) for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, z.x, z.y) < R * R) rfx({ k: 'cffood', x: z.x + Math.cos(z.t * 9) * 80, y: z.y + Math.sin(z.t * 9) * 80, ...cfHacia(Q), n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); g.globalAlpha = 1; };
