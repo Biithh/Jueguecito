@@ -34,7 +34,7 @@ void main(){ vU = uv; vH = 0.; vec3 p = position, n = normal; vD = dat; vF = F; 
 #ifdef LLAMA
   float hy = q.y * .5 + .5; q.xz *= (1. - .97 * pow(hy, 1.35)) * 1.05; q.y = q.y * 2.05 + 1.1; q.x += sin(T * 7. + dat.x * 5. + hy * 3.) * .34 * hy * hy; q.z += cos(T * 6. + dat.x * 3. + hy * 2.) * .2 * hy * hy; if (Q.w > .5) { float ca = cos(A), sa = sin(A); q = vec3(ca * q.y - sa * q.x, q.z, sa * q.y + ca * q.x); }
 #endif
-  vec3 qo = q * 1.9 + vec3(S + dat.x * 7., -T * .9, dat.y * 9.); float d = no(qo); vec3 gr = vec3(no(qo + vec3(.25, 0., 0.)) - d, no(qo + vec3(0., .25, 0.)) - d, no(qo + vec3(0., 0., .25)) - d); p = q * si * (.84 + .34 * d) + c; n = normalize(normal - gr * 2.2);
+  vec3 qo = q * 1.9 + vec3(S + dat.x * 7., -T * .9, dat.y * 9.); float d = no(qo); vec3 gr = vec3(no(qo + vec3(.25, 0., 0.)) - d, no(qo + vec3(0., .25, 0.)) - d, no(qo + vec3(0., 0., .25)) - d); p = q * si * (.84 + .34 * d) + c; n = normalize(normal - gr * (Q.w > 0. ? 2.2 : .9));
 #ifdef FUEGO
   float d2_ = 1. - abs(no(qo * 2.1 + 4.) * 2. - 1.); p = q * si * (.62 + .5 * d + .3 * d2_) + c; n = normalize(normal - gr * mix(3.4, 1.6, f));
 #endif
@@ -96,7 +96,7 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
   float k = vH * .6 + (1. - fr) * .62 + (er - .5) * .22; c = mix(C1, C2, smoothstep(.4, .5, k)); c = mix(c, C3, smoothstep(.8, .9, k)); 
 #endif
 #ifndef LLAMA
-  c = mix(c, mix(C2, C3, .8), smoothstep(.44, .3, fr));
+  c = mix(c, mix(C2, C3, Q.w > 0. ? .8 : .25), smoothstep(.44, .3, fr)); if (Q.w <= 0.) { c = mix(c, C1, .35); a *= 1. - .75 * smoothstep(.45, 1., vF); }   // polvo: bolas blandas que se aclaran, no piedras
 #endif
    c = mix(c, C1, smoothstep(.1, 0., er - di * .8) * step(.02, di) * .6); 
 #endif
