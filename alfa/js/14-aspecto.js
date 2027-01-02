@@ -1316,6 +1316,7 @@ function drawPlayer(cx, cy) { if (FE.foto && P === me) return;
   if (game.lobby && lobbyAnim && lobbyAnim.phase === 'war' && P === me && !lobbyAnim.dr) { const A = lobbyAnim, k = Math.max(0.02, 1 - (A.t / 0.55) ** 2 * 0.95), X = P.x - cx, Y = P.y - cy; A.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(k, k); ctx.translate(-X, -Y); drawPlayer(cx, cy); ctx.restore(); A.dr = 0; return; }   // el portal te traga
   if (P.tunnel) return;   // bajo tierra
   { const z = pasoZ(P); if (z !== 1 && !PASO.dr) { const X = P.x - cx, Y = P.y - cy; PASO.dr = 1; ctx.save(); ctx.translate(X, Y); ctx.scale(z, z); ctx.translate(-X, -Y); try { drawPlayer(cx, cy); } finally { ctx.restore(); PASO.dr = 0; } return; } }   // recién salido del portal (146-fotos.js)
+  if (!P.dead && T3_HE[P.c.id] && t3Llega(P, P.x - cx, P.y - cy)) return;   // su modelo aún está llegando
   if (P.c.id === 'tron' && tzCuerpo(cx, cy)) return;   // aún viaja hecho cubos (162-alardes.js)
   if (game.lobby && !P._sentado) {   // sentado en un banco de la base (134-ciudadela.js): silba si se queda un rato
     const s = cdSienta(P); if (s) { P._sentado = 1; ctx.save(); ctx.translate(s[0], s[1]); const z = 1 + 0.05 * Math.sin(Math.PI * s[2]); ctx.translate(P.x - cx, P.y - cy); ctx.scale(z, z); ctx.translate(cx - P.x, cy - P.y); drawPlayer(cx, cy); ctx.restore(); P._sentado = 0;
@@ -2979,7 +2980,7 @@ function avCabe(g, c, x, y, lado) {   // dibuja al personaje centrado en (x, y) 
 }
 function hudCara(c, N = 132, suelto = 0) {   // el personaje en partida, visto desde arriba, recortado en redondo; se repinta cada dos segundos por si aún cargaba su dibujo o cambia de ropa
   let o = suelto ? null : HUD_CARA.get(c), now = performance.now(); if (o && now - o.t < 2000) return o.c; if (HUD_CARA.size > 12) HUD_CARA.clear(); if (!o) { o = { c: document.createElement('canvas') }; if (!suelto) HUD_CARA.set(c, o); } o.t = now; o.c.width = o.c.height = N; const g = o.c.getContext('2d'), R = N / 2, G = g.createRadialGradient(R, R * 0.8, 4, R, R, R); G.addColorStop(0, shade(c.color, -0.1)); G.addColorStop(0.7, shade(c.color, -0.62)); G.addColorStop(1, '#070a12'); g.beginPath(); g.arc(R, R, R, 0, TAU); g.clip(); g.fillStyle = G; g.fillRect(0, 0, N, N);
-  g.drawImage(cdSoft('0,0,8'), R * 0.33, R * 0.6, R * 1.33, R * 1.27); if (suelto) avCabe(g, c, R, R * 1.02, N * 0.8); else if (t3Encaja(g, c, R, R * 1.16, N * 1.02)) { } else withCtx(g, () => { ctx.save(); try { drawAvatar(c, R, R * 1.05, 0.6, { t: 1.3, scale: N / 48 }); } catch (e) { } ctx.restore(); }); return o.c;
+  g.drawImage(cdSoft('0,0,8'), R * 0.33, R * 0.6, R * 1.33, R * 1.27); if (suelto) avCabe(g, c, R, R * 1.02, N * 0.8); else if (t3Encaja(g, c, R, R * 1.16, N * 1.02)) { } else withCtx(g, () => { ctx.save(); try { drawAvatar(c, R, R * 1.05, 0.6, { t: 1.3, scale: N / 48 }); } catch (e) { } ctx.restore(); }); if (t3Viene(c)) o.t = now - 1800; return o.c;
 }
 function hudAro(x, y, r) {   // marco de metal de los medallones
   const G = ctx.createLinearGradient(x - r, y - r, x + r * 0.5, y + r); G.addColorStop(0, '#f4f7ff'); G.addColorStop(0.35, '#8b95a8'); G.addColorStop(0.55, '#4b5366'); G.addColorStop(0.8, '#a9b3c6'); G.addColorStop(1, '#2a3040'); ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(4,5,12,.85)'; circle(x, y, r); ctx.stroke(); ctx.lineWidth = 2.6; ctx.strokeStyle = G; circle(x, y, r + 0.6); ctx.stroke();

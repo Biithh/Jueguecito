@@ -9,6 +9,14 @@ function t3Heroes() {   // primero el personaje elegido; los demás, sin prisa
 }
 const T3_HF = { cm: ['cm-general', 'cm-mueve', 'cm-mueve2', 'cm-melee', 'cm-rango', 'cm-vida'], cg: ['cg-general', 'cg-mueve', 'cg-melee', 'cg-vida'] };
 const t3HeOk = c => { const D = c && !c.skin && T3_HE[c.id]; return !!D && T3.on && !T3.no && T3.M.has(D.m) && T3_HF[D.f].every(n => T3.pide.get(n) === 2); };
+// mientras llega el modelo (al empezar nada más abrir el juego, o con internet lento) no se ve la ficha plana: una columna de luz de su color que se abre cuando está listo. A los 8 s se rinde y sale la ficha de siempre
+const T3_ESP = {};
+function t3Viene(c) { const D = c && !c.skin && T3_HE[c.id]; if (!D || T3.no || OPT.tresd === false || t3HeOk(c) || T3.pide.get(D.m) === -1) return false; const n = performance.now(); if (!T3_ESP[c.id]) T3_ESP[c.id] = n; return n - T3_ESP[c.id] < 8000; }
+function t3Llega(Q, x, y) {   // true = aún no hay cuerpo que pintar
+  const n = performance.now() / 1000, v = t3Viene(Q.c); if (v) Q._t3ll = n; const k = v ? 1 : 1 - (n - (Q._t3ll || -9)) / 0.45; if (k <= 0) return false;
+  const g = ctx, c = efRGB(Q.c.color), ab = v ? 1 : 1 + 1.4 * (1 - k); g.save(); g.globalAlpha = 0.75 * k; g.drawImage(rkGlowSpr(c), x - 54 * ab, y - 22 * ab + 8, 108 * ab, 54 * ab); g.globalAlpha = (0.85 + 0.1 * Math.sin(n * 7)) * k; g.drawImage(rkGlowSpr(c), x - 30 * ab, y - 92, 60 * ab, 120); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.7 * k; g.drawImage(rkGlowSpr('255,255,255'), x - 9 * ab, y - 74, 18 * ab, 92);
+  for (let i = 0; i < 7; i++) { const u = (n * 0.9 + i * 0.37) % 1, s = 7 * (1 - u) + 2; g.globalAlpha = Math.sin(Math.PI * u) * k; g.drawImage(rkGlowSpr('255,255,255'), x + Math.cos(i * 2.4 + n * 2) * 20 * ab - s / 2, y + 12 - u * 78 - s / 2, s, s); } g.restore(); return v;
+}
 function t3HeToma(id) { const D = T3_HE[id], L = T3.hp.get(D.m); let I = L && L.pop(); if (!I) { I = t3Crea(D.m, D.f); if (!I) return null; I.cad = []; I.raiz.traverse(b => { const q = T3_COL.find(c => c[0].test(b.name)); if (q && b.isBone) I.cad.push({ b, q0: b.quaternion.clone(), d: new TRES.Vector3(), c: q, n: +(/(\d)$/.exec(b.name) || [0, 1])[1], s: I.cad.length }); }); } I.nuevo = true; I.yaw = null; I.tor = 0; I.v = 0; I.z = 0; I.ladeo = I.cabeceo = 0; I.id = id; I.dir = undefined; I.px = undefined; for (const c of I.cad) c.d.set(0, 0, 0); return I; }
 function t3HeDeja(I) { I.raiz.visible = false; const k = I.M && T3_HE[I.id].m, L = T3.hp.get(k) || []; L.push(I); T3.hp.set(k, L); }
 // ---------------------------------------------------------------- piezas blandas: pelo, plumas, capa, cola… siguen al cuerpo con retraso y el aire las tiende hacia atrás
@@ -220,7 +228,7 @@ function t3Vitrina(g, c, N, a, t, v) {
   g.save(); g.beginPath(); g.rect(0, 0, N, Y); g.arc(X, Y, R + 8, 0, TAU); g.clip(); g.globalAlpha = 0.35 + 0.65 * en; withCtx(g, () => { ctx.save(); try { drawAvatar(c, X, Y + R * 0.55 - t3PieY(c.r) * z * sa, a, { t, scale: z * sa, u, n, noShadow: true }); } catch (e) { } ctx.restore(); }); g.restore();
 }
 function t3Encaja(g, c, x, y, lado) {   // retrato de cuerpo entero dentro de un cuadrado; false = que se dibuje la ficha de siempre
-  if (typeof T3 === 'undefined' || T3.no || !T3.on || !c || c.skin || !T3_HE[c.id]) return false; if (!t3HeOk(c)) { if (typeof ART_FALTA !== 'undefined') ART_FALTA++; return false; } const D = T3_HE[c.id]; if (!(T3.ret && T3.ret.get(c.id))) { const J = t3HeToma(c.id); if (!J) return false; (T3.ret = T3.ret || new Map()).set(c.id, J); }
+  if (typeof T3 === 'undefined' || T3.no || !c || c.skin || !T3_HE[c.id]) return false; if (!T3.on) return t3Viene(c); if (!t3HeOk(c)) { if (typeof ART_FALTA !== 'undefined') ART_FALTA++; return t3Viene(c); } const D = T3_HE[c.id]; if (!(T3.ret && T3.ret.get(c.id))) { const J = t3HeToma(c.id); if (!J) return false; (T3.ret = T3.ret || new Map()).set(c.id, J); }
   const z = lado * 1.04 * (D.an || 1) / (D.k * T3.ret.get(c.id).M.alto); withCtx(g, () => { ctx.save(); try { drawAvatar(c, x, y + lado * 0.44 - t3PieY(c.r) * z, 0.95, { t: 1.3, scale: z, noShadow: true }); } catch (e) { } ctx.restore(); }); return true;
 }
 T3_HE.reybestias.an = 0.84; T3_HE.medico.an = 0.95; T3_HE.umbrarca.an = 0.9;   // altos de adorno: un poco más pequeños en los retratos
