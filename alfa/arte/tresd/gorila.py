@@ -4,7 +4,9 @@ PEL, PE2, PLA, CUE, CU2 = '#4a3a86', '#281c4c', '#c9d2ee', '#8a7ab0', '#5a4a80'
 L = [('raiz', (0, 0, 0), (0, 0, .1), None), ('grupa', (0, .2, .66), (0, .34, .5), 'raiz'), ('pecho', (0, .16, .7), (0, -.16, 1.02), 'raiz'), ('cuello', (0, -.18, 1.08), (0, -.32, 1.2), 'pecho'), ('cabeza', (0, -.3, 1.16), (0, -.5, 1.26), 'cuello'), ('boca', (0, -.5, 1.1), (0, -.68, 1.04), 'cabeza')]
 for s, b in ((1, 'l'), (-1, 'r')): L += [('da1' + b, (s * .36, -.12, 1.06), (s * .5, -.16, .62), 'pecho'), ('da2' + b, (s * .5, -.16, .62), (s * .46, -.34, .2), 'da1' + b), ('da3' + b, (s * .46, -.34, .2), (s * .45, -.44, .05), 'da2' + b), ('ta1' + b, (s * .17, .28, .56), (s * .25, .16, .32), 'grupa'), ('ta2' + b, (s * .25, .16, .32), (s * .25, .3, .1), 'ta1' + b), ('ta3' + b, (s * .25, .3, .1), (s * .26, .12, .04), 'ta2' + b)]
 empieza_libre(L)
-pel = lambda p, n: mezcla(mezcla(PE2, PEL, .35 + n[:, 2] * .75 + .25 * ruido(p * 20)), PLA, np.clip((n[:, 2] - .25) * 2.2, 0, 1) * np.clip((p[:, 1] + .02) / .12, 0, 1) * np.clip((p[:, 2] - .6) / .1, 0, 1))
+def pel(p, n):   # lomo de plata: una silla de montar de borde dentado, limpia, no manchas de brillo
+    b = mezcla(PE2, PEL, .35 + n[:, 2] * .75 + .25 * ruido(p * 20)); d = np.abs(p[:, 0]) - (.27 - .5 * np.clip(.8 - p[:, 2], 0, 1) + .035 * np.abs(((p[:, 2] * 9) % 1) - .5) * 2)
+    return np.where(((d < 0) & (p[:, 1] > .04 + .5 * np.abs(p[:, 0]) - .2 * np.clip(p[:, 2] - .9, 0, 1)) & (n[:, 2] > -.35))[:, None], mezcla('#7875bd', '#bac0f2', .2 + n[:, 2] * .8), b)
 pieza(rugoso(une(.14, elip((0, -.08, .98), (.4, .3, .3), 'pecho'), elip((0, .14, .78), (.31, .28, .27), 'pecho'), elip((0, .28, .58), (.25, .23, .2), 'grupa'), elip((.27, -.1, 1.1), .2, 'pecho'), elip((-.27, -.1, 1.1), .2, 'pecho')), .008, 46), pel, res=.016, tris=1500, blando=.07)
 pieza(une(.05, elip((.13, -.33, .98), (.16, .09, .14), 'pecho'), elip((-.13, -.33, .98), (.16, .09, .14), 'pecho')), degr(CU2, CUE, .85, 1.05), tris=420)
 def brazo(s, b):
@@ -22,4 +24,7 @@ dos(lambda s, b: (pieza(elip((s * .05, -.755, 1.175), (.032, .02, .022), 'cabeza
 diadema((0, -.42, 1.39), .222, rot=-16, ap=(1, 1.05, 1.1), g=.034, llama=1.1)
 # cinturón de oro
 pieza(une(.02, toro((0, .2, .62), .27, .05, 'grupa', rot=(-28, 0, 0), ap=(1.05, .95, 1))), degr(OR2, ORO, .5, .7), .6, tris=380)
+# arnés: correas rojas que se cruzan en la espalda y medallón de jade
+pieza(une(.012, *[curva([(s * .07, .2, 1.15), (s * .19, .05, 1.27), (s * .27, -.12, 1.305), (s * .29, -.27, 1.17)], [.04, .045, .045, .035], 'pecho', n=4) for s in (1, -1)], curva([(0, .31, 1.03), (0, .41, .85), (0, .45, .68)], [.045, .045, .04], 'pecho', n=4)), degr('#8e1a24', '#e8402f', .7, 1.3), tris=620)
+pieza(une(.01, toro((0, .25, 1.1), .1, .034, 'pecho', rot=(-37, 0, 0))), degr(OR2, ORO, 1.0, 1.16), .6, tris=300); pieza(elip((0, .265, 1.115), (.088, .06, .088), 'pecho'), JADE, .22, res=.009, tris=200)
 guarda()

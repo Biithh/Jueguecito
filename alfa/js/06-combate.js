@@ -206,6 +206,7 @@ function ePast(e) {
   for (let i = h.length - 1; i > 0; i--) if (h[i - 1][0] <= T) { const a = h[i - 1], b = h[i], f = (T - a[0]) / Math.max(0.0001, b[0] - a[0]); return { x: a[1] + (b[1] - a[1]) * f, y: a[2] + (b[2] - a[2]) * f }; }
   return { x: h[0][1], y: h[0][2] };
 }
+let coneYa = null, coneHasta = 1;   // golpe que viaja (la onda de la Rockera): a quién ha dado ya y hasta qué parte del alcance ha llegado
 function coneHit(range, arc, base, knock, full, angle, extra) {
   const hitList = [];
   const ang = angle === undefined ? P.angle : angle;
@@ -220,10 +221,10 @@ function coneHit(range, arc, base, knock, full, angle, extra) {
     if (e.dead || e.charm > 0) continue;
     const ep = ePast(e), dx = ep.x - P.x, dy = ep.y - P.y, d = Math.hypot(dx, dy) || 1;
     const al = eAlza(e), dm = al ? Math.min(d, Math.hypot(dx, clamp(0, dy - al, dy))) || 1 : d;
-    if (dm - e.r > range) continue;
+    if (dm - e.r > range || (coneYa && (coneYa.has(e) || dm - e.r > range * coneHasta))) continue;
     if (!full) { const g0 = angDiff(Math.atan2(dy, dx), ang), g1 = al ? angDiff(Math.atan2(dy - al, dx), ang) : g0; if (!(g0 * g1 < 0 && Math.abs(g0 - g1) < 2) && Math.min(Math.abs(g0), Math.abs(g1)) > arc / 2 + Math.atan2(e.r, dm)) continue; }
     if (losBlocked(P.x, P.y, ep.x - dx / d * e.r * 0.8, ep.y - dy / d * e.r * 0.8)) continue;   // no se pega a través de paredes ni árboles
-    hitList.push(e);
+    hitList.push(e); if (coneYa) coneYa.add(e);
     onHit(e, base, dx / d, dy / d, knock, extra);
   }
   return hitList;
@@ -395,7 +396,8 @@ function strum(quality) {
   P.bestCombo = Math.max(P.bestCombo, P.combo);
   const bonus = 1 + Math.min(P.comboCap, P.combo * 0.05);
   const range = c.reach * P.reachMult;
-  coneHit(range, c.arc, c.dmg * mult * bonus, c.knock, P.strumFull);
+  { const Q = P, vj = P._vj, an = P.angle, ya = new Set(), dm = c.dmg * mult * bonus, da = q => { if (Q.dead || Q._vj !== vj || Q.c !== c) return; coneYa = ya; coneHasta = q; try { coneHit(range, c.arc, dm, c.knock, Q.strumFull, an); } finally { coneYa = null; } };
+    da(0.3); later(0.05, () => da(0.5)); later(0.1, () => da(0.75)); later(0.16, () => da(1)); }   // cada uno recibe el golpe cuando le llega la onda
   slashes.push({ x: P.x, y: P.y, ang: P.angle, arc: P.strumFull ? TAU : c.arc, range, t: 0, life: 0.35, style: 'strum', perfect: quality === 'perfect', fallo: quality === 'miss' });
   if (label) addText(P.x, P.y - 34, label + (quality === 'perfect' && P.combo > 1 ? ` x${P.combo}` : ''), col, quality === 'perfect' ? 17 : 13, true, 0.6);
   stats.shots++;

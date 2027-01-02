@@ -79,10 +79,10 @@ T3_FX.rbsismo = (o, f, e, t) => {   // los nudillos hunden el suelo: cráter, bl
 };
 T3_FX.rbpisa = (o, f, e, t) => { if (o.s === 2) { t3Crater(e, o.x, o.y, o.r * 1.2, f, o.x, { c1: '#ffe9a0', c2: '#ffb52e', c3: t3Mat().c3 }, 7); e(0, 'ONDA', o.x, o.y, o.r * 1.5, t3o(t3Mat(), { f, s: 1, p: [0.35, 1, 2.2, 0.2], h: 20 })); } t3Polvo(e, o.x, o.y, o.r * 1.5, f, o.y); };
 T3_FX.rbmuda = (o, f, e, t) => {   // cambio de forma: un destello tapa el cambio de cuerpo y cada animal llega a su manera
-  const Q = o.q || o, n = o.n || 0, C = RB_COL[n] || RB_COL[0], x = Q.x, y = Q.y, u = o.t, a = Q.angle || 0, v = clamp(u / 0.3, 0, 1); if (v < 1) t3Toque(e, x + Math.cos(a) * 8, y - (n === 3 ? 44 : 34), undefined, n === 2 ? 84 : 74, v, 3 + n, { c1: '#ffffff', c2: '#fff0b8', c3: C }, n === 0 ? 12 : 9, 8);
+  const Q = o.q || o, n = o.n || 0, C = RB_COL[n] || RB_COL[0], x = Q.x, y = Q.y, u = o.t, a = Q.angle || 0, v = clamp(u / 0.3, 0, 1); if (u < 0.5) e(0, 'ASTRO', x, y - 14, 78, { c1: '#ffffff', c2: t3Claro(C, 0.55), c3: C, f: 0.06 + 0.94 * u / 0.5, s: 5 + n, p: [-2, 3.1, 0.7, -0.1], h: 20 });   // una nube de su color por detrás: el cuerpo crece de un salto delante, sin nada que lo tape
+  if (v < 1) t3Luz(e, x, y - 14, 150, C, 0.8 * (1 - v));
   if (n === 1) {   // tigre: tres zarpazos rasgan el aire y el animal sale de ellos
-    for (let i = 0; i < 3; i++) { const w = clamp((u - 0.05 - i * 0.05) / 0.38, 0, 1); if (w > 0 && w < 1) e(1, 'TAJO', x + (i - 1) * 20, y - 10 + (i - 1) * 16, 92, { c1: '#ffffff', c2: '#ffb02c', c3: '#e0401a', f: clamp(w, 0.02, 1), s: i * 3 + 1, a: a + 0.5, p: [1.35, -1.35, 0.3, 0.3], h: 34, pr: 3.2 }); }
-    t3Polvo(e, x, y + 8, 62, clamp(u / 0.7, 0, 1), 3);
+    for (let i = 0; i < 3; i++) { const w = clamp((u - i * 0.04) / 0.36, 0, 1); if (w > 0 && w < 1) e(1, 'TAJO', x + (i - 1) * 20, y - 10 + (i - 1) * 16, 92, { c1: '#ffffff', c2: '#ffb02c', c3: '#e0401a', f: clamp(w, 0.02, 1), s: i * 3 + 1, a: a + 0.5, p: [1.35, -1.35, 0.3, 0.3], h: 34, pr: 3.2 }); }
   } else if (n === 2) {   // gorila: cae a plomo y revienta el suelo
     t3Crater(e, x, y, 92, f, 4, { c1: '#ffe9a0', c2: '#ffb52e', c3: t3Mat().c3 }, 9); t3Cascos(e, x, y, 96, f, 6, 16); t3Polvo(e, x, y, 104, f, 2); e(0, 'ONDA', x, y, 112, t3o(t3Mat(), { f: clamp(u / 0.45, 0, 1), s: 1, p: [0.4, 1, 2.4, 0.15], q: [1, 0, 0, 0], h: 34 }));
   } else if (n === 3) {   // águila: un remolino de viento que sube y suelta plumas
@@ -94,13 +94,13 @@ T3_FX.rbmuda = (o, f, e, t) => {   // cambio de forma: un destello tapa el cambi
 };
 T3_FX.rbplum = (o, f, e, t) => t3Toque(e, o.x, o.y - 6, o.a + Math.PI, 17, f, o.s, { c1: '#ffffff', c2: '#ffc24a', c3: '#1d5fd0' }, 6, 5);
 const T3_PELO = { c1: '#fff3c0', c2: '#ffb83a', c3: '#b8560e' };
-function t3Mechon(e, x, y, r, n, t, v, op, s) { for (let i = 0; i < n; i++) { const a = i * 2.4 + t * v * (0.8 + 0.4 * srnd(i, s)), d = r * (0.25 + 0.75 * srnd(i, s + 1)); e(1, 'TAJO', x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8 - 12 * srnd(i, s + 2), 19 + 8 * srnd(i, s + 3), t3o(T3_PELO, { f: 0.42, s: i + s, a: a + 1.5, p: [-0.9, 0.9, 0.34, 0.5], h: 26, pr: 2.4, op })); } }   // pelos sueltos: hilos curvos de oro que giran
+function t3Mechon(e, x, y, r, n, t, v, op, s) { for (let i = 0; i < n; i++) { const a = i * 2.4 + t * v * (0.8 + 0.4 * srnd(i, s)), d = r * (0.3 + 0.7 * srnd(i, s + 1)), l = (11 + 6 * srnd(i, s + 3)) * (0.4 + 0.6 * op); e(Math.sin(a) > 0 ? 1 : 0, 'ASTRO', x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8 - 10 * srnd(i, s + 2), l, { c1: '#fff6cf', c2: '#ffc23a', c3: '#b8660e', f: 0.3, s: i + s, t: t * 0.6, a: a + 1.5, p: [1, 0.3, 0, 0], q: [0, 0, 0, 0], h: 12, op: Math.min(1, op * 2), px: 90 }); } }   // pelos sueltos: mechones de oro con cuerpo que giran
 T3_FX.gppelo = (o, f, e, t) => {   // el soplido se abre en dos remolinos de pelo que giran cada vez más cerrados hasta donde nace el doble
   const u = acSuave(f, 0, 0.8), x = o.x + (o.x1 - o.x) * u, y = o.y + (o.y1 - o.y) * u, al = 1 - acSuave(f, 0.8, 1); t3Mechon(e, x, y - 16, 13 + 15 * Math.sin(Math.PI * u), OPT.fx === 'bajo' ? 5 : 9, o.t, 13 * (o.s || 1), al, 20 + (o.s || 0) * 7);
   e(1, 'GIRO:3', x, y - 6, 12 + 16 * u, t3o(T3_PELO, { s: o.s, al: 0.8 * al, p: [0.6, 1.6, 9, 1.1], q: [1, 0.14, 0, 0], h: 34, bajo: 0 }));
 };
 T3_FX.gppuf = (o, f, e, t) => {   // ¡puf!: nubecilla de oro baja que se abre en aro, y el doble ya está de pie en medio
-  e(1, 'ASTRO', o.x, o.y - 16, 46, { c1: '#fffdf2', c2: '#ffe3a0', c3: '#e0a548', f: 0.05 + 0.9 * f, s: o.s, p: [-2, 2.7, 1.1, -0.1], h: 20 }); e(0, 'ONDA', o.x, o.y, 50, t3o(T3_PELO, { f, s: 2, p: [0.26, 1, 2.2, 0.2], h: 22 })); if (f < 0.7) t3Mechon(e, o.x, o.y - 14, 18 + 38 * acSuave(f, 0, 0.7), 6, o.t, 3, 1 - f / 0.7, 60 + o.s);
+  e(0, 'ASTRO', o.x, o.y - 10, 40, { c1: '#fffdf2', c2: '#ffe3a0', c3: '#e0a548', f: 0.05 + 0.9 * f, s: o.s, p: [-2, 2.7, 1.1, -0.1], h: 20 }); e(0, 'ONDA', o.x, o.y, 50, t3o(T3_PELO, { f, s: 2, p: [0.26, 1, 2.2, 0.2], h: 22 })); if (f < 0.7) t3Mechon(e, o.x, o.y - 14, 18 + 38 * acSuave(f, 0, 0.7), 6, o.t, 3, 1 - f / 0.7, 60 + o.s);
 };
 // ---- Quilin: cae un pilar de tormenta, se levanta de manos dentro de la luz y, al pisar, revienta el suelo
 function t3Centella(e, x, y, f, s, k = 1, PL = T3_PAL.trueno) {   // rayo que baja del cielo y golpea
@@ -133,7 +133,7 @@ T3_HE.rbaguila.fx = (S, e, t) => {   // aletazo: las dos alas barren el aire hac
 };
 T3_HE.rbdragon.fx = (S, e, t) => {   // el fuego sale de la boca y llega justo hasta donde quema (y se corta donde choca)
   const Q = S.Q, so = Q.rbSo && S.ua < 0.34 && Q.rbA >= Q.rbFu; S.I.fu = (S.I.fu || 0) + ((so ? 1 : 0) - (S.I.fu || 0)) * (1 - Math.exp(-S.dt * (so ? 20 : 9))); const k = S.I.fu; if (k < 0.04) return; const h = t3HePunto(Q, 'boca', [0, 0.25, 0]) || { x: Q.x, y: Q.y, h: 30 }, a = Q.angle, x = h.x, y = h.y + h.h * T3_S, R = Math.min(RB_R.fuego * (Q.reachMult || 1), rayClip(Q.x, Q.y, a, 400)) - Math.hypot(x - Q.x, y - Q.y) * 0.7;
-  e(0, 'QUEMA', x + Math.cos(a) * R * 0.62, y + Math.sin(a) * R * 0.62, R * 0.5, { c1: '#ffb52e', c2: '#ff6a18', c3: '#1c0d0a', s: 4, al: 0.6 * k, p: [1, 0, 0, 0] }); // un solo chorro: el cuerpo va por el suelo, para que se vea a quien quema, y el arranque por encima de los dientes
+  e(0, 'QUEMA', x + Math.cos(a) * R * 0.62, y + Math.sin(a) * R * 0.62, R * 0.5, { c1: '#ffb52e', c2: '#ff6a18', c3: '#1c0d0a', s: 4, al: 0.6 * k * acSuave(S.I.fuL || 0, 0.7, 1), p: [1, 0, 0, 0] }); // un solo chorro: el cuerpo va por el suelo, para que se vea a quien quema, y el arranque por encima de los dientes
   S.I.fuL = so ? Math.min(1, (S.I.fuL || 0) + S.dt * 5) : S.I.fuL || 0; S.I.fuA = so ? 0 : Math.min(1, (S.I.fuA || 0) + S.dt * 4.5); if (S.I.fuA >= 1) S.I.fuL = 0; const la = 0.2 + 0.9 * S.I.fuL, ap = S.I.fuA, Fu = { c1: '#fff6b0', c2: '#ff9a1a', c3: '#e0340e' }, Y = h.y + 2, b = Math.atan2(Q.y + Math.sin(a) * (R + 26) - Y, Q.x + Math.cos(a) * (R + 26) - x), L = Math.hypot(Q.y + Math.sin(a) * (R + 26) - Y, Q.x + Math.cos(a) * (R + 26) - x);
   t3Chorro(e, 0, x, Y, b, L * 1.1, 66, 9, 3, Fu, la, ap, { q: [0.45, 1.1, 0, 0] }); t3Chorro(e, Math.sin(a) < -0.4 ? 0 : 1, x, Y, b, L * 0.55, 22, 7, 8, { c1: '#fffbe0', c2: '#ffc23a', c3: '#ff7a14' }, Math.min(0.95, la), ap, { q: [0.2, 1.3, 0, 0] });
 };

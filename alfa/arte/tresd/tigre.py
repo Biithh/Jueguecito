@@ -22,7 +22,7 @@ pieza(une(.04, elip((.085, -.82, .8), (.11, .1, .085), 'cabeza'), elip((-.085, -
 pieza(une(.03, elip((0, -.77, .71), (.13, .12, .055), 'boca')), BLA, tris=200); pieza(elip((0, -.8, .745), (.09, .09, .03), 'boca'), '#b0243a', res=.009, tris=120)
 pieza(elip((0, -.91, .85), (.052, .03, .036), 'cabeza'), '#e0506a', .6, res=.008, tris=110); dos(lambda s, b: pieza(caps((s * .075, -.86, .755), (s * .075, -.885, .665), .027, .006, 'cabeza'), '#ffffff', .6, res=.007, tris=90))
 dos(lambda s, b: (ojo(s, .125, -.825, .94, .95, '#0c6a50', fondo='#fff6c8'), ceja(s, .13, -.845, 1.03, 1.1, NEG)))
-dos(lambda s, b: (pieza(une(.02, caps((s * .2, -.5, 1.05), (s * .26, -.47, 1.17), .1, .055, 'cabeza')), lambda p, n: np.where((n[:, 1] > .2)[:, None], hx(NEG), hx(NAR)), tris=200), pieza(elip((s * .235, -.555, 1.12), (.045, .03, .06), 'cabeza'), '#ffb49a', tris=90)))
+dos(lambda s, b: (pieza(une(.02, caps((s * .2, -.5, 1.05), (s * .26, -.47, 1.17), .1, .055, 'cabeza')), lambda p, n: np.where(((n[:, 1] > .3) & (p[:, 2] > 1.13))[:, None], hx(NEG), np.where(((n[:, 1] > .3) & (p[:, 2] > 1.07))[:, None], hx(BLA), hx(NA2))), tris=260), pieza(elip((s * .235, -.555, 1.12), (.045, .03, .06), 'cabeza'), '#ffb49a', tris=90)))
 diadema((0, -.56, 1.035), .262, rot=-14)
 # pañuelo, faldón y cola
 pieza(une(.02, toro((0, -.41, .69), .215, .058, 'cuello', rot=(58, 0, 0)), elip((0, -.3, .9), (.1, .07, .06), 'cuello')), degr(RO2, ROJO, .5, .85), tris=420)
