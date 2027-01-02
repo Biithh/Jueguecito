@@ -25,11 +25,14 @@ dos(lambda s, b: (pieza(elip((s * .145, -.94, 1.645), (.07, .04, .05), 'cabeza',
 # astas de luz
 dos(lambda s, b: pieza(une(.022, curva([(s * .1, -.72, 1.72), (s * .2, -.6, 1.94), (s * .33, -.42, 2.1), (s * .36, -.2, 2.3)], [.05, .044, .034, .007], 'cabeza', n=4), curva([(s * .2, -.6, 1.93), (s * .36, -.66, 2.02), (s * .44, -.7, 2.18)], [.036, .03, .006], 'cabeza', n=3), curva([(s * .31, -.45, 2.08), (s * .48, -.4, 2.18), (s * .56, -.34, 2.34)], [.03, .026, .006], 'cabeza', n=3), caps((s * .3, -.48, 2.04), (s * .2, -.44, 2.26), .028, .006, 'cabeza')), degr('#ffb52e', '#f4fff0', 1.76, 1.98), .24, res=.0115, tris=900))
 # melena, barba y cola de fuego
-fue = lambda z0, z1: (lambda p, n: mezcla(ME2, LUZ, .35 + .5 * ruido(p * 24) + n[:, 2] * .45))
-pieza(une(.035, curva(ME, [.13, .16, .15, .11, .008], [f'mele{i}' for i in (1, 2, 3, 4)], n=3), *[curva([(x, -.62, 1.68), (x * 2.1, -.32, 1.74 + d), (x * 3, .02, 1.66 + d * 1.6)], [.1, .1, .006], ['mele1', 'mele2'], n=3) for x in (.09, -.09) for d in (-.06, .06)]), fue(0, 0), .24, res=.0135, tris=1500, blando=.07)
-dos(lambda s, b: pieza(une(.03, curva(MB(s), [.11, .12, .09, .006], [f'mela{b}{i}' for i in (1, 2, 3)], n=3), curva([(s * .08, -.56, 1.26), (s * .2, -.36, 1.16), (s * .3, -.14, 1.1)], [.09, .09, .006], [f'mela{b}1', f'mela{b}2'], n=3)), fue(0, 0), .24, res=.0135, tris=760, blando=.07))
-pieza(une(.03, curva(COL, [.075, .13, .17, .13, .008], [f'cola{i}' for i in (1, 2, 3, 4)], n=4), *[curva([(0, .84, 1.16), (x, 1.1, 1.12 + d), (x * 1.9, 1.34, 1.24 + d * 2)], [.08, .1, .006], ['cola2', 'cola3'], n=3) for x in (.13, -.13) for d in (-.07, .06)]), fue(0, 0), .24, res=.0135, tris=1300, blando=.07)
-pieza(une(.01, caps((0, -1.1, 1.36), (0, -1.02, 1.16), .05, .006, 'boca'), caps((.05, -1.06, 1.36), (.07, -.98, 1.2), .035, .005, 'boca'), caps((-.05, -1.06, 1.36), (-.07, -.98, 1.2), .035, .005, 'boca')), fue(0, 0), .24, res=.01, tris=220)
+def fue(ax, L0, L1):   # mechones: raíz honda, cuerpo turquesa y punta clara, con vetas anchas a lo largo (antes, ruido fino que parecía un damero)
+    def c(p, n):
+        u = np.clip((p[:, 1] - L0) / (L1 - L0), 0, 1); v = .5 + .5 * np.sin(np.arctan2(p[:, 2] - ax, p[:, 0] + 1e-4) * 7 + u * 5); b = mezcla('#0f7f8c', '#2fd3bd', .15 + .55 * v + n[:, 2] * .35); return mezcla(b, LUZ, (u - .6) / .4 + (v - .5) * .35)
+    return c
+pieza(une(.035, curva(ME, [.13, .16, .15, .11, .008], [f'mele{i}' for i in (1, 2, 3, 4)], n=3), *[curva([(x, -.62, 1.68), (x * 2.1, -.32, 1.74 + d), (x * 3, .02, 1.66 + d * 1.6)], [.1, .1, .006], ['mele1', 'mele2'], n=3) for x in (.09, -.09) for d in (-.06, .06)]), fue(1.5, -.7, .5), .24, res=.0135, tris=1500, blando=.07)
+dos(lambda s, b: pieza(une(.03, curva(MB(s), [.11, .12, .09, .006], [f'mela{b}{i}' for i in (1, 2, 3)], n=3), curva([(s * .08, -.56, 1.26), (s * .2, -.36, 1.16), (s * .3, -.14, 1.1)], [.09, .09, .006], [f'mela{b}1', f'mela{b}2'], n=3)), fue(1.2, -.65, .12), .24, res=.0135, tris=760, blando=.07))
+pieza(une(.03, curva(COL, [.075, .13, .17, .13, .008], [f'cola{i}' for i in (1, 2, 3, 4)], n=4), *[curva([(0, .84, 1.16), (x, 1.1, 1.12 + d), (x * 1.9, 1.34, 1.24 + d * 2)], [.08, .1, .006], ['cola2', 'cola3'], n=3) for x in (.13, -.13) for d in (-.07, .06)]), fue(1.16, .5, 1.42), .24, res=.0135, tris=1300, blando=.07)
+pieza(une(.01, caps((0, -1.1, 1.36), (0, -1.02, 1.16), .05, .006, 'boca'), caps((.05, -1.06, 1.36), (.07, -.98, 1.2), .035, .005, 'boca'), caps((-.05, -1.06, 1.36), (-.07, -.98, 1.2), .035, .005, 'boca')), fue(1.2, -1.12, -.96), .24, res=.01, tris=220)
 dos(lambda s, b: pieza(curva([(s * .08, -1.22, 1.5), (s * .24, -1.3, 1.5), (s * .4, -1.18, 1.56), (s * .54, -.96, 1.58)], [.022, .02, .016, .004], [f'bigo{b}{i}' for i in (1, 2, 3)], n=3), '#ffd25a', .6, res=.008, tris=180))
 diadema((0, -.78, 1.7), .17, rot=-10, g=.034, llama=1.35)
 # arnés: collar y mantilla del Rey

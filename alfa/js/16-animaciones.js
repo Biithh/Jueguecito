@@ -151,7 +151,7 @@ function drawAnimFx(Q, x, y, layer) {
   ctx.save();
   if (layer === 'under') {
     switch (A.k) {
-      case 'toca': case 'lanzaf': case 'mete': runeCircle(x, y + 4, r * (A.k === 'mete' ? 2.3 : 1.8) * easeOut(Math.min(1, p * 3)), A.k === 'toca' ? col : '#fb923c', t * 2, Math.sin(p * Math.PI)); break;   // Mago (169-piezas.js)
+      case 'toca': case 'lanzaf': case 'mete': if (!t3Mio(Q)) runeCircle(x, y + 4, r * (A.k === 'mete' ? 2.3 : 1.8) * easeOut(Math.min(1, p * 3)), A.k === 'toca' ? col : '#fb923c', t * 2, Math.sin(p * Math.PI)); break;   // Mago (169-piezas.js)
       case 'cast': case 'summon': if (AN_MAGO.has(c.id)) runeCircle(x, y + 4, r * (A.k === 'summon' ? 2.6 : 1.9) * easeOut(Math.min(1, p * 3)), c.id === 'hechicero' ? '#fb923c' : col, t * 2, Math.sin(p * Math.PI)); else if (c.id !== 'shinobi') { const k = Math.sin(p * Math.PI), R = r * (4.4 - 2.6 * easeOut(p)); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.4 * k; ctx.drawImage(cdSoft(efRGB(col)), x - r * 3, y - r * 3, r * 6, r * 6); ctx.globalCompositeOperation = 'source-over'; efOnda(ctx, x, y + 4, R, 0.2 + p * 0.45, col, k * 0.75, true, c.id); ctx.globalAlpha = 1; } break;   // quien no es mago no dibuja runas: su poder se recoge hacia él
       case 'power': if (hit) { dustRing(x, y, r * (1.2 + post * 2.4), (1 - post) * 0.8); efOnda(ctx, x, y, r * (1.2 + easeOut(post) * 4), post * 0.95, col, (1 - post) * 0.95, true, c.id); ctx.globalAlpha = 1; } break;
       case 'stomp': case 'slam': if (hit) { const fx = A.k === 'slam' ? x + Math.cos(a) * r * 2.6 : x, fy = A.k === 'slam' ? y + Math.sin(a) * r * 2.6 : y + 6;

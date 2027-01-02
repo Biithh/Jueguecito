@@ -3,6 +3,14 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 13.ª ronda de los ocho personajes (2 de enero de 2027)
+- **Quilin (ulti del Rey)**: crin y cola con mechones de tres tonos (antes, ruido fino quemado a cian) y cuerpo vivo: cada disparo es una embestida con las astas y una patada; quieto respira, escarba y mueve la cola. El pisotón levanta nubes de tormenta unidas por rayos en vez de pinchos con pie de piedra, que eran los del Gólem.
+- **Cambios de forma**: `rbMorf` (`176`): el cuerpo de antes se enciende y se encoge en 0,09 s y el nuevo sale de esa misma silueta, pasa de largo y se asienta. Ya no se ve al mono entero ni a medio animal. Gorila con cresta de mechones.
+- **Explosiones que no tapan**: el meteorito del Mago, la Supercarga y el arranque del concierto se abren por el centro desde el principio; los enemigos y el personaje quedan siempre por encima. La cruz de la Supercarga cae detrás del Médico. El concierto abre con doce fuegos artificiales en vez de una estrella plana.
+- **Lo que se ve es lo que hiere**: la sierra del Médico barre el ancho justo del golpe y el puñetazo del Gólem es una onda en el puño, no una cuchilla más ancha que su alcance. Los golpes del tigre y del águila chispean en el enemigo.
+- **Chef**: tarta al 60 % y al lado de la cara; los 48 cuchillos de la ulti salen en tres brazos que giran (en 0,15 s; mismo daño). **Mago**: círculo mágico macizo. **Rockera**: el altavoz revienta en tablas y astillas.
+- **Maestro**: capa en jirones, cresta y púas de hombro por la espalda. Los estallidos salían estirados un 23 % en vertical; corregido para todos.
+
 ## 11.ª ronda de los ocho personajes (2 de enero de 2027)
 - **El arma llega cuando sale el daño**: al atacar, el cuerpo gira hacia el blanco casi al instante; el puño del Gólem hace el daño 0,05 s después de pulsar, con el brazo ya estirado; la sierra del Médico pasa por delante cuando hiere; el primer golpe del Rey lleva la vara al frente; el águila da un aletazo con las dos alas y saca las garras; el dragón levanta la cabeza y ondula al echar fuego.
 - **El Rey cambia de forma de cuatro maneras**: zarpazos (tigre), caída que revienta el suelo (gorila), remolino de viento (águila) y espiral de fuego (dragón). En la ulti, el quilin alzado patalea y junta la tormenta bajo los cascos hasta que pisa.

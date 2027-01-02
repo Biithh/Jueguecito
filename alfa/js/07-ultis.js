@@ -424,8 +424,8 @@ function useUlt() {
     healAround(P.x, P.y, 520, 0, '#fbbf24', 0.5);
     if (t3Mio(P)) rfx({ k: 't3mesa', x: P.x, y: P.y, r: 150, life: 1.1 }); zones.push({ type: 'banquet', x: P.x, y: P.y, r: 150, t: 0, life: 6, tick: 0 });
     for (let w = 0; w < 2; w++) later(w * 0.4, () => {
-      for (let i = 0; i < 24; i++) bulletOut(P.x, P.y, i * TAU / 24 + w * 0.13, 650, P.c.dmg * P.wDmg * 1.5,
-        { life: 1.0, hitsLeft: 3, r: 5, color: '#e5e7eb', knock: 8, style: 'knife', burn: P.burnKnives ? 10 : 0 });
+      for (let i = 0; i < 24; i++) later((i % 8) * 0.022, () => bulletOut(P.x, P.y, i * TAU / 24 + w * 0.13, 650, P.c.dmg * P.wDmg * 1.5,
+        { life: 1.0, hitsLeft: 3, r: 5, color: '#e5e7eb', knock: 8, style: 'knife', burn: P.burnKnives ? 10 : 0 }));   // salen en tres brazos que giran, no en una corona rígida
       sfx('knife');
     });
   }

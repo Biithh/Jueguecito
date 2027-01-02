@@ -17,7 +17,9 @@ def brazo(s, b):
     pieza(une(.03, elip((s * .26, .17, .06), (.115, .17, .065), 'ta3' + b), elip((s * .26, .03, .055), (.1, .06, .05), 'ta3' + b)), degr(CU2, CUE, .0, .12), tris=260)
 dos(brazo)
 # cabeza: cresta alta, cara ancha y ceño
-pieza(rugoso(une(.07, elip((0, -.42, 1.26), (.25, .25, .25), 'cabeza'), elip((0, -.33, 1.47), (.13, .2, .13), 'cabeza'), elip((0, -.3, 1.2), (.24, .2, .2), 'cuello')), .006, 46), lambda p, n: mezcla(mezcla(PE2, PEL, .45 + n[:, 2] * .6), '#e07a3a', np.clip((p[:, 2] - 1.44) / .1, 0, .85)), res=.013, tris=820)
+pieza(rugoso(une(.07, elip((0, -.42, 1.26), (.25, .25, .25), 'cabeza'), elip((0, -.33, 1.47), (.13, .2, .13), 'cabeza'), elip((0, -.3, 1.2), (.24, .2, .2), 'cuello')), .006, 46), lambda p, n: mezcla(mezcla(PE2, PEL, .45 + n[:, 2] * .6), '#8a4a5a', np.clip((p[:, 2] - 1.46) / .14, 0, .6)), res=.013, tris=820)
+# cresta de mechones que cae hacia la nuca: de espaldas la cabeza era una bola lisa
+pieza(une(.012, *[caps((x * .8, y, z), (x * 1.5, y + .2, z + .07), .062, .008, 'cabeza') for x, y, z in ((0, -.5, 1.53), (.07, -.42, 1.53), (-.07, -.42, 1.53), (0, -.34, 1.56), (.11, -.3, 1.47), (-.11, -.3, 1.47), (0, -.2, 1.49), (.08, -.17, 1.4), (-.08, -.17, 1.4))]), degr('#b8401e', '#ffa04a', 1.44, 1.64), .9, res=.01, tris=700)
 pieza(une(.05, elip((0, -.6, 1.31), (.2, .085, .07), 'cabeza'), elip((.1, -.58, 1.235), (.11, .085, .09), 'cabeza'), elip((-.1, -.58, 1.235), (.11, .085, .09), 'cabeza'), elip((0, -.63, 1.13), (.19, .13, .105), 'cabeza')), degr(CU2, CUE, 1.05, 1.3), tris=720)
 pieza(elip((0, -.6, 1.03), (.165, .125, .06), 'boca'), CU2, tris=220); pieza(elip((0, -.65, 1.065), (.125, .09, .028), 'boca'), '#7a1c34', res=.009, tris=120)
 dos(lambda s, b: (pieza(elip((s * .05, -.755, 1.175), (.032, .02, .022), 'cabeza'), PE2, res=.007, tris=70), ojo(s, .1, -.66, 1.27, .78, '#7a3a08', fondo='#ffe9a0'), pieza(caps((s * .02, -.69, 1.315), (s * .2, -.635, 1.37), .042, .03, 'cabeza'), PE2, tris=140), pieza(caps((s * .09, -.72, 1.06), (s * .1, -.745, 1.14), .026, .008, 'boca'), '#fff8e6', .6, res=.007, tris=80), pieza(elip((s * .26, -.4, 1.25), (.04, .065, .075), 'cabeza'), CUE, tris=110)))
