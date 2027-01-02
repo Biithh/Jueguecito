@@ -37,7 +37,7 @@ function drawCfPan(s, x, y, f) {   // la sartén barre el arco (mango de madera,
 
 function cfGolpes(L) {   // a quién le ha dado la sartén: sale del golpe, no del dibujo (ya empujados, algunos quedaban fuera del arco y no se veía el impacto)
   L.forEach((e, i) => { const a = Math.atan2(e.y - P.y, e.x - P.x); rfx({ k: 'gpabolla', x: e.x, y: e.y, e, a, r: 26 + e.r * 0.6, life: 0.42, s: i + 1, m: L.length > 4 && i % 3 ? 1 : 0 }); rkSparks(e.x, e.y, 3, 260, CF_GOLD, a, 0.9); rfx({ k: 'cfstars', x: e.x, y: e.y, e, life: 1.2 }); });
-  if (L.length) { const R = 115 * P.reachMult; rfx({ k: 'gpclang', x: P.x + Math.cos(P.angle) * (R + 62), y: P.y + Math.sin(P.angle) * R * 0.7 - 78, life: 0.62 }); game.shake = Math.max(game.shake, 7); }
+  if (L.length) { const R = 115 * P.reachMult; rfx({ k: 'gpclang', x: L[0].x + Math.cos(P.angle) * 26, y: L[0].y - L[0].r - 46, life: 0.62 }); game.shake = Math.max(game.shake, 7); }
 }
 
 // ---------------------------------------------------------------- plato para el compañero (pasiva) y tarta (C)
