@@ -3,6 +3,13 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 16.ª ronda de los ocho personajes (2 de enero de 2027)
+- **Fuego que da luz** (`ASTRO` −2, `175`): las explosiones ya no son bolas pintadas; el calor sale de dentro (blanco, amarillo, naranja, rojo) y solo el humo tiene sombra. Meteorito y bola del Mago.
+- **Quilin**: pisotón y cascos levantan volutas de tormenta; fuera los rayos del suelo y el garabato del hocico.
+- **Escopetera**: las llamaradas que no hacen daño ya no llegan a nadie, y el dragón la ronda a buen tamaño toda la ulti.
+- **Chef**: mantel sin la fuente central bajo sus pies (`fx-mantel-solo`, `arte/mantel_solo.py`), bocados que llegan por un lado y se encogen en la boca, y cuchillo de dos tonos que destella al girar.
+- **Médico**: la cruz cae sin que nada la tape; el rótulo sale con el impacto. **Rockera**: focos más estrechos, de dos en dos colores. **Gólem**: golpe limpio, sin tira marrón. **Tigre**: el zarpazo sale por delante de la cara.
+
 ## 15.ª ronda de los ocho personajes (2 de enero de 2027)
 - **Médico**: las jeringas se clavan cada una en un sitio y con su ángulo, hasta cinco a la vez: el enemigo acaba lleno de ellas. El cañón escupe un fogonazo de medicina.
 - **Rockera**: el concierto arranca con ocho chorros de fuego de color alrededor de la tarima; los focos ya no queman el centro.

@@ -107,7 +107,7 @@ function useUlt() {
   }
   if (id === 'medico') {
     P.uber = 8; H.shield(8); const T = beamTarget(P); if (T && T !== P) T.shield = Math.max(T.shield || 0, 8); mdUberStart(P, T);
-    for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (220 + e.r) ** 2) stun(e, 1.2); H.say('¡SUPERCARGA!', '#ffd75e');   // la onda la dibuja mdOlaUber (66-medico.js), con ese mismo alcance
+    for (const e of enemies) if (!e.dead && d2(e.x, e.y, P.x, P.y) < (220 + e.r) ** 2) stun(e, 1.2); t3Mio(P) ? later(0.14, () => addText(P.x, P.y - 142, '¡SUPERCARGA!', '#ffd75e', 18, true, 1)) : H.say('¡SUPERCARGA!', '#ffd75e');   // la onda la dibuja mdOlaUber (66-medico.js), con ese mismo alcance
     return;
   }
   if (id === 'taladro') {
