@@ -192,6 +192,11 @@ function blackFlash(hit, dmg) {
   return hit;
 }
 
+// los cuerpos en 3D se ven de pie: el pecho y la cabeza quedan por encima del punto del suelo con el que chocan. Lo que cruza el cuerpo que se ve, acierta
+function eAlza(e) {
+  if (e.dhc !== undefined || e.dummy || typeof T3_EN === 'undefined' || !T3.on || T3.no) return 0; const k = foKey(e), D = T3_EN[k]; if (!D || !t3EnOk(k)) return 0;
+  return e.r * clamp((D[1] + (D[4] || 0)) * 0.78 - 2.2, 0, 2.2);
+}
 // compensación del retraso: para un invitado, el enemigo está donde él lo veía en su pantalla (un poco en el pasado)
 function ePast(e) {
   const lc = P && P.lagComp;
@@ -214,8 +219,9 @@ function coneHit(range, arc, base, knock, full, angle, extra) {
   for (const e of enemies) {
     if (e.dead || e.charm > 0) continue;
     const ep = ePast(e), dx = ep.x - P.x, dy = ep.y - P.y, d = Math.hypot(dx, dy) || 1;
-    if (d - e.r > range) continue;
-    if (!full && Math.abs(angDiff(Math.atan2(dy, dx), ang)) > arc / 2 + Math.atan2(e.r, d)) continue;
+    const al = eAlza(e), dm = al ? Math.min(d, Math.hypot(dx, clamp(0, dy - al, dy))) || 1 : d;
+    if (dm - e.r > range) continue;
+    if (!full) { const g0 = angDiff(Math.atan2(dy, dx), ang), g1 = al ? angDiff(Math.atan2(dy - al, dx), ang) : g0; if (!(g0 * g1 < 0 && Math.abs(g0 - g1) < 2) && Math.min(Math.abs(g0), Math.abs(g1)) > arc / 2 + Math.atan2(e.r, dm)) continue; }
     if (losBlocked(P.x, P.y, ep.x - dx / d * e.r * 0.8, ep.y - dy / d * e.r * 0.8)) continue;   // no se pega a través de paredes ni árboles
     hitList.push(e);
     onHit(e, base, dx / d, dy / d, knock, extra);

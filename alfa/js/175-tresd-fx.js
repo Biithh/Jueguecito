@@ -160,7 +160,20 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
 #endif
 #ifdef ASTRO
   vec2 p = mat2(cos(A), -sin(A), sin(A), cos(A)) * vU;
-  if (P.x < 1.5) {   // estela: una sola cola que se afila hacia atrás (la cabeza está en +x)
+  if (P.x < -1.5) {   // estallido de fuego: racimo de bocanadas redondas que se abre, se vacía por dentro y se vuelve humo. F avance, P.y bocanadas a lo ancho, P.z cuánto se vacía el centro, P.w humo al final (0-1; negativo = polvo, sin contorno)
+    p *= 1.2; float R = .34 + .66 * (1. - pow(1. - min(F * 1.5, 1.), 3.)), gi = S * 1.7 + .5 * F; mat2 gm = mat2(cos(gi), -sin(gi), sin(gi), cos(gi)); vec2 w = p / R; w += (vec2(no(vec3(p * 4., S + F * 3.)), no(vec3(p * 4. + 9., S + F * 3.))) - .5) * .16;
+    vec2 k = gm * w * P.y, g = floor(k), mc = vec2(0.); float top = -1., id = 0., bo = 0., ec = 0., cu = 0., bl = step(P.w, -.01), ul = max(P.w, 0.);
+    for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { vec2 o = g + vec2(float(i), float(j)); float h1 = fract(sin(dot(o, vec2(127.1, 311.7)) + S) * 43758.5), h2 = fract(sin(dot(o, vec2(269.5, 183.3)) + S) * 43758.5), h3b = fract(h1 * 17.3 + h2 * 5.1); vec2 ce = o + .5 + .3 * (vec2(h1, h2) * 2. - 1.), r = k - ce; float dc = length(ce) / P.y;
+      float ra = (.74 + .36 * h3b) * smoothstep(1.02, .74, dc) * (1. - smoothstep(.04, .4, F - .36 * dc * P.z - .26 * h2 - .18 * (1. - P.z))), l = length(r) / max(ra, .001); cu = max(cu, smoothstep(1., .94, l)); if (l < 1. && h3b > top) { top = h3b; mc = r / ra; id = h2; bo = l; ec = dc; } }   // cada bocanada es una bola que encoge a su ritmo; las de dentro, antes
+    if (top < 0.) discard; mc = mc * gm; float z = sqrt(max(0., 1. - bo * bo)), luz = clamp(dot(vec3(mc, z), vec3(-.42, -.6, .68)), 0., 1.), cal = 1.2 - F * 1.15 - ul * F * .7 + (luz - .6) * mix(.62, .5, bl) + (id - .5) * .26 - ec * .2;
+    a = cu; vec3 hb = mix(C3, vec3(.62, .54, .52), .78), hu = mix(hb * .62, hb * 1.12, smoothstep(.42, .5, luz)); c = mix(hu, C3, smoothstep(-.06, 0., cal)); c = mix(c, C2, smoothstep(.28, .34, cal)); c = mix(c, mix(C2, C1, .6), smoothstep(.6, .66, cal)); c = mix(c, C1, smoothstep(.9, .96, cal)); c *= mix(mix(.72, .9, bl), 1., smoothstep(1., .86, bo));
+  } else if (P.x < -.5) {   // chorro de fuego: nace en -x y corre hacia +x. P.y medio ancho al final, P.z al salir, P.w hasta dónde ha llegado (0-1), F desde dónde queda (al apagarse), Q.x lenguas más hondas, Q.y velocidad
+    p *= 1.4; float u = p.x * .5 + .5, ve = Q.y > 0. ? Q.y : 1., w = mix(P.z, P.y, pow(max(u, 0.), .75)) * sqrt(min(1., u * 14. + .02)); if (u < 0. || u > 1.) discard;
+    float se = (no(vec3(u * 3.2 - T * 6. * ve, 1.7, S)) - .5) * w * 1.1 * u, v = abs(p.y - se) / max(w, .001);
+    float cw = P.z > P.y ? max(w, P.z * .45) : P.y, n1 = no(vec3(u * 4.6 - T * 8.5 * ve, p.y / cw * 2.6, S)), n2 = no(vec3(u * 10. - T * 14. * ve, p.y / cw * 6., S + 5.));
+    float q = 1.02 - v * v * .8 - u * .34 + ((n1 - .5) * 1.5 + (n2 - .5) * .55) * (.25 + u) * (1. + Q.x); q -= smoothstep(P.w - .42, P.w, u) * 1.35 + smoothstep(.72, 1., u) * (1.1 + Q.x); q -= (1. - smoothstep(F - .02, F + .3, u)) * step(.001, F) * 1.6; if (q < .02) discard;
+    a = smoothstep(.02, .06, q); q = q < .12 ? q : max(.12, q - Q.z); c = mix(C3 * .5, C3, smoothstep(.05, .1, q)); c = mix(c, C2, smoothstep(.27, .33, q)); c = mix(c, mix(C2, C1, .5), smoothstep(.6, .65, q)); c = mix(c, C1, smoothstep(.9, .96, q));
+  } else if (P.x < 1.5) {   // estela: una sola cola que se afila hacia atrás (la cabeza está en +x)
     float u = clamp(p.x * .5 + .5, 0., 1.), w = P.y * pow(u, .8) * sqrt(max(0., 1. - pow(u, 9.))), on = .1 * sin(p.x * 7. + T * 26. + S) * (1. - u); float v = abs(p.y - on) / max(w, .001); if (v > 1. || u < .03) discard; float nz = no(vec3(p.x * 5. + T * 12., p.y * 9., S)); c = mix(C1, C2, smoothstep(.2, .55, v + (nz - .5) * .7 + (1. - u) * .5)); c = mix(c, C3, smoothstep(.66, .84, v)); a = smoothstep(1., .9, v) * smoothstep(.02, .3, u);
   } else {   // estrella de P.x puntas y filo P.y
     float an = atan(p.y, p.x), g = 6.28318 / P.x, h = abs(mod(an, g) - g * .5) / (g * .5), d = length(p), R = mix(P.y, 1., pow(h, 2.4)) * .97, v = d / R; if (v > 1.) discard; c = P.z > .5 ? C3 : mix(C1, C2, smoothstep(.34, .5, v)); if (P.z < .5) c = mix(c, C3, smoothstep(.72, .9, v)); a = smoothstep(1., .93, v);
@@ -192,6 +205,8 @@ function t3FxToma(k) {
   const I = { fx: 1, n: k, M: { alto: 1, pie: 0 }, raiz, g, U, mallas: [], sz: 1 / T3_C, yaw: 0, z: 0 }; L.push(I); return I;
 }
 const T3_COLS = new Map(), t3RGB = c => { if (Array.isArray(c)) return c; let v = T3_COLS.get(c); if (!v) { const n = parseInt(c.slice(1), 16); v = [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; T3_COLS.set(c, v); } return v; };
+// chorro de fuego desde (x, y) hacia `a`, largo L; an, medio ancho al final; bo, al salir. `hasta` 0-1 = lo que ha corrido, `ap` 0-1 = desde dónde queda al apagarse
+function t3Chorro(e, capa, x, y, a, L, an, bo, s, Pa, hasta = 1, ap = 0, o) { if (L < 6) return; const h = L / 2; e(capa, 'ASTRO', x + Math.cos(a) * h, y + Math.sin(a) * h, h * 1.4, { c1: Pa.c1, c2: Pa.c2, c3: Pa.c3, f: ap, s, a, p: [-1, an / h, bo / h, hasta], q: [0, 0, 0, 0], h: 4, w: 1.05, ...o }); }
 // capa 0 suelo, 1 aire (por encima de los personajes), 2 entre los personajes (ordenado con ellos no: se pinta justo antes)
 function t3Fx(capa, k, x, y, r, o) {
   const V = T3F.V; if (!V || r < 2 || !cdSee(x, y, r * 1.6 + 60) || T3F.cu > (OPT.fx === 'bajo' ? 26 : 90)) return; T3F.cu++; if (OPT.fx === 'bajo' && o.bajo === 0) return; const I = t3FxToma(k), U = I.U, u = U.P.value, q = U.Q.value; I.x = x; I.y = y;

@@ -18,10 +18,9 @@ const T3_EX = {
     const u = o.t, R = o.r, G = R > 150, x = o.x, y = o.y; if (u < 0.2) t3Luz(e, x, y, R * 1.9, '#ffb060', 0.9 * (1 - u / 0.2));
     e(0, 'QUEMA', x, y, R * 0.86, { c1: '#ff9a3a', c2: '#c8481a', c3: '#1c1012', s: o.s, al: Math.min(1, u * 9) * (1 - acSuave(f, 0.55, 1)), p: [0.8 * (1 - f), 0, 0, 0] });
     t3Crater(e, x, y, R * 0.98, f, o.s, T3_PAL.boca, G ? 13 : 8); const b = clamp(u / (G ? 1.05 : 0.7), 0, 1);
-    if (b < 1) { const E = { c1: '#fff8d8', c2: '#ff9a1e', c3: '#d8340e', f: b, s: o.s, p: [0.8, G ? 0.7 : 0.55, 0.04, 0], q: [0.04, G ? 0.25 : 0.34, 0, 0], h: R * 1.3, px: 700 }; if (!G) { const ca = players.some(Q => !Q.dead && Q.y > y - 14 && d2(Q.x, Q.y, x, y) < (R * 1.2) ** 2) ? 0 : 1; e(ca, 'FUEGO:9', x, y, R, E); if (b > 0.22 && R > 50) { const v = (b - 0.22) / 0.78; if (OPT.fx !== 'bajo') for (let i = 0; i < 5; i++) { const a = i * 2.4 + o.s, d = R * (0.2 + 0.34 * v) * (0.5 + srnd(i, 6)); e(ca, 'LUZ', x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8 - R * (0.15 + 0.7 * v) * (0.6 + 0.6 * srnd(i, 7)), R * (0.3 + 0.3 * v), { c1: '#ffe9d6', c2: '#a08c8a', c3: '#a08c8a', al: 0.55 * Math.min(1, v * 5) * (1 - v), p: [1, 0, 0, 0], px: 90 }); } } } }
+    if (b < 1) { const E = { c1: '#fff8d8', c2: '#ff9a1e', c3: '#d8340e', f: b, s: o.s, p: [0.8, G ? 0.7 : 0.55, 0.04, 0], q: [0.04, G ? 0.25 : 0.34, 0, 0], h: R * 1.3, px: 700 }; if (!G) { const ca = players.some(Q => !Q.dead && Q.y > y - 14 && d2(Q.x, Q.y, x, y) < (R * 1.2) ** 2) ? 0 : 1; e(ca, 'ASTRO', x, y - R * 0.12 * b, R * 1.15, { ...E, c2: '#ff9a1c', c3: '#d23a0e', f: b, p: [-2, R > 70 ? 4.4 : 3.2, 0.8, 0.45], q: [0, 0, 0, 0], h: 6, px: 360 }); if (b > 0.22 && R > 50) { const v = (b - 0.22) / 0.78; if (OPT.fx !== 'bajo') for (let i = 0; i < 5; i++) { const a = i * 2.4 + o.s, d = R * (0.2 + 0.34 * v) * (0.5 + srnd(i, 6)); e(ca, 'LUZ', x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8 - R * (0.15 + 0.7 * v) * (0.6 + 0.6 * srnd(i, 7)), R * (0.3 + 0.3 * v), { c1: '#ffe9d6', c2: '#a08c8a', c3: '#a08c8a', al: 0.55 * Math.min(1, v * 5) * (1 - v), p: [1, 0, 0, 0], px: 90 }); } } } }
     if (G) t3Fogonazo(e, x, y, R, u, o.s, { c1: '#ffffff', c2: '#ffe27a', c3: '#ff9a1e' });   // fogonazo del choque
-    if (G && u < 0.9) e(0, 'FUEGO:14', x, y, R * 0.92, { c1: '#fff3b8', c2: '#ff9418', c3: '#c42c0a', f: 0.1 + 0.8 * (u / 0.9), s: o.s + 6, p: [1, 0.12, 0.01, 0], q: [0.25, 0.17, -1, 0], h: R * 0.5, px: 520, bajo: 0 });   // lecho de fuego que une las llamas por abajo
-    if (G && u < 0.7) { const v = u / 0.7, n = OPT.fx === 'bajo' ? 8 : 14, ab = 1 - (1 - v) ** 2.6, viv = acSuave(v, 0, 0.1) * (1 - acSuave(v, 0.5, 1)); for (let i = 0; i < n; i++) { const a = (i + 0.4 * srnd(i, 4)) / n * TAU + o.s, d = R * (0.2 + 0.62 * ab) * (0.84 + 0.26 * srnd(i, 5)), y1 = Math.sin(a) * d * 0.88, k = (y1 > 0 ? 0.2 : 0.32) * (0.4 + 1.25 * srnd(i, 8) ** 1.6) * viv; if (k > 0.02) e(y1 > -R * 0.15 ? 1 : 0, 'LLAMA:3', x + Math.cos(a) * d, y + y1, R * k, { c1: '#fff1a8', c2: '#ff9a1c', c3: '#dd3a0c', f: 0.3, s: o.s + i * 5, t: t0 * 1.3 + i, p: [0.5, 0.2, 0, 0.8], q: [0.5, 0.66, 0, 0], h: R * k * 2.2, px: 220 }); } if (v < 0.4) e(0, 'BOCA:8', x, y, R * 0.5, { c1: '#ffffff', c2: '#ffd060', c3: '#ff8a1a', f: v / 0.4, s: o.s + 2, p: [1, 0.5, 0.02, 0], q: [0.1, 0.34, 0, 0.8], h: R * 0.6, px: 240 }); }   // se abre en corona: el centro queda despejado y se ve quién hay dentro
+    if (G && u < 1) { const v = u, C = { c1: '#fff6c0', c2: '#ff9a1c', c3: '#c8330c', s: o.s, h: 6 }; e(0, 'ASTRO', x, y, R * 1.3, { ...C, f: v, p: [-2, 6.4, 0.55, 0.4], px: 560 }); if (v < 0.5) e(1, 'ASTRO', x, y - R * (0.06 + 0.3 * v), R * 0.86, { ...C, s: o.s + 11, f: v * 2, p: [-2, 5, 1, 0.1], px: 480 }); }   // se abre en corona: el centro queda despejado y se ve quién hay dentro
     if (u < 0.42) e(1, 'ONDA', x, y, R * 1.03, t3o(T3_PAL.boca, { f: u / 0.42, s: o.s + 3, p: [G ? 0.34 : 0.42, 1, 2.8, 0.12], q: [1, 0, 0, 0], h: R * 0.45 }));
     if (G) { t3Polvo(e, x, y, R * 1.12, clamp((u - 0.08) / 1, 0, 1), o.s); }
     t3Cascos(e, x, y, R, clamp(u / 0.95, 0, 1), o.s, G ? 22 : 11, { c1: '#ffc060', c2: '#8a3a22', c3: '#2c1418' });
@@ -69,7 +68,7 @@ T3_HE.escopetera.fx = (S, e, t) => {
   }
   if (Q.dash && Math.hypot(Q.dash.vx, Q.dash.vy) > 2) {   // embestida: morro de fuego delante del hombro y dos colas detrás
     const d = Math.atan2(Q.dash.vy, Q.dash.vx), [X, Y] = [Q.x + Math.cos(d) * 10, Q.y + Math.sin(d) * 10 - 12]; for (let i = 0; i < 2; i++) e(1, 'TAJO', X, Y, Q.r + 30 + i * 9, t3o(T3_PAL.boca, { f: 0.36 + 0.08 * ((t * 9 + i * 0.5) % 1), s: i * 5 + Math.floor(t * 18), a: d, p: [-1.35, 1.35, 0.42, 0.1], h: 22, pr: 9, op: i ? 0.7 : 1 })); 
-    for (let i = 0; i < 4; i++) { const l = (i < 2 ? 1 : 0.6) * (i & 1 ? 1 : -1), [U, W] = t3Rot(Q.x, Q.y - 10, d, 14, l * Q.r * 0.95); e(0, 'LLAMA:1', U, W, (i < 2 ? 24 : 30) * (1 + 0.1 * Math.sin(t * 30 + i * 2)), t3o(T3_PAL.llama, { f: 0.35, s: i * 7, t: t * 2 + i, a: d + Math.PI - l * 0.12 + 0.07 * Math.sin(t * 26 + i), p: [0, 0, 0, 0], q: [0, 1.25, 0, 1], h: 30 })); }
+    for (let i = 0; i < 2; i++) { const l = i ? 1 : -1, [U, W] = t3Rot(Q.x, Q.y - 10, d, 20, l * Q.r * 0.7); t3Chorro(e, 0, U, W, d + Math.PI - l * 0.07, 150, 7, 22, i * 7 + 2, T3_PAL.llama, 1.2, 0, { q: [1.1, 1.2, 0.3, 0] }); }   // dos chorros que se afilan hacia atrás
   }
 };
 T3_FX.gpplomo = (o, f, e) => t3Toque(e, o.x, o.y - 6, o.a + Math.PI, 15, f, o.s, T3_PAL.boca, 5);
@@ -80,7 +79,7 @@ T3_FX.gpfreno = (o, f, e) => { t3Pisa(e, o, f, 54 + 10 * (o.n || 0), o.a, 10); i
 T3_FX.gpmuro = (o, f, e) => { t3Pisa(e, o, f, 60, o.a + Math.PI, 14); t3Crater(e, o.x, o.y, 46, f, o.s, T3_PAL.boca, 7); e(1, 'ONDA', o.x, o.y, 52, t3o(T3_PAL.boca, { f, s: 1, p: [0.5, 1, 2.6, 0.2], h: 30 })); };
 T3_FX.gparro = (o, f, e) => { const r = o.r * 1.15; t3Toque(e, o.x, o.y - 8, o.a, r * 0.95, f, o.s, T3_PAL.boca, 11, 8); };
 T3_FX.gppolvo = (o, f, e) => { const M = t3Mat(); e(0, 'BOCA:3', o.x, o.y, o.r * 1.5, { c1: '#efe0c4', c2: M.c1, c3: M.c2, f: 0.15 + 0.85 * f, s: o.s, p: [0.6, 0.4, 0, 0], q: [0.3, 0.62, 0, 0], h: 16, op: 0.85, bajo: 0 }); };
-T3_FX.gpsurco = (o, f, e) => e(0, 'SURCO', o.x, o.y, o.L * 0.7, { c1: '#ffb04a', c2: '#5a2a18', c3: '#1c1210', f, s: o.a * 9, a: o.a, p: [0.13, 9, 0.55, 3], q: [0.7, 0, 0, 0] });
+T3_FX.gpsurco = () => {};   // el polvo ya dice por dónde ha pasado: la raja negra parecía un palo
 T3_FX.kzdrag = (o, f, e) => { t3Luz(e, o.x + Math.cos(o.a) * 90, o.y + Math.sin(o.a) * 90, 220, '#ff9a40', 0.8 * (1 - f)); t3Llamarada(e, o.x, o.y, o.a, 220, clamp(o.t / 0.5, 0, 1), 5); };   // Cartucho de dragón
 T3_FX.t3dragon = (o, f, e, t) => {   // la ulti: se carga el dragón. Aro de fuego que barre, lenguas altas alrededor y suelo encendido
   const u = o.t, R = o.r; if (u < 0.3) t3Luz(e, o.x, o.y, R * 2, '#ff9a40', 0.9 * (1 - u / 0.3)); t3Crater(e, o.x, o.y, R * 0.95, f, 4, T3_PAL.boca, 13); e(1, 'ONDA', o.x, o.y, R, t3o(T3_PAL.boca, { f: Math.min(1, u / 0.5), s: 5, p: [0.5, 1, 2.6, 0.1], q: [1, 0, 0, 0], h: R * 0.55 }));
@@ -125,7 +124,7 @@ T3_FX.t3mesa = (o, f, e, t) => {   // ¡a la mesa!: el mantel cae de golpe, el a
 // ================================================================ Gólem
 T3_FX.gowhoosh = (o, f, e) => {   // manotazo de piedra: barrido turquesa, suelo que se raja y losas que saltan
   const s = o.sw < 0 ? -1 : 1, R = 70, [x, y] = [o.x, o.y], [X, Y] = [o.x + Math.cos(o.a) * 46, o.y + Math.sin(o.a) * 46]; for (let i = 0; i < 1; i++) e(Math.sin(o.a) < -0.3 ? 0 : 1, 'TAJO', x, y, R + 8, t3o(i ? T3_PAL.pie : T3_PAL.gol, { f: clamp(f * 1.1 - i * 0.05, 0.02, 1), s: i * 9, a: o.a, p: [-0.95 * s, 0.95 * s, 0.24, 0.3], h: 40, pr: 3.2 }));
-  e(1, 'ONDA', X, Y, 30, t3o(T3_PAL.gol, { f, s: 2, p: [0.5, 1, 2.6, 0.2], h: 24 })); t3Cascos(e, X, Y, 44, f * 0.8, 4, 7);
+  e(Math.sin(o.a) < -0.3 ? 0 : 1, 'ONDA', X, Y, 30, t3o(T3_PAL.gol, { f, s: 2, p: [0.5, 1, 2.6, 0.2], h: 24 })); t3Cascos(e, X, Y, 44, f * 0.8, 4, 7);
 };
 T3_FX.t3rompe = (o, f, e) => { t3Polvo(e, o.x, o.y, 62, f, 3); t3Cascos(e, o.x, o.y, 78, f, 5, 10); if (f < 0.6) e(1, 'PICOS:9', o.x, o.y - 6, 34, t3o(T3_PAL.gol, { f: f / 0.6, s: 2, p: [0.1, 8, 0, 0], q: [0.16, 1, 0, 0.3], h: 24 })); };   // el peñasco se parte
 T3_FX.mdlamina = (o, f, e) => { const r = o.s * 1.9 * (1 - acSuave(f, 0.55, 1)) * (0.75 + 0.25 * Math.sin(o.rot * 2)); e(1, 'ASTRO', o.x, o.y - (o.z || 0), r, { c1: '#ffffff', c2: '#ffd84a', c3: '#e08a10', f: 0.3, s: 1, t: 0, a: o.rot * 0.4, p: [4, 0.34, 0, 0], q: [0, 0, 0, 0], h: 10 }); };   // el oro de la Supercarga se va en destellos
@@ -177,7 +176,7 @@ T3_HE.medico.fx = (S, e, t) => {
 // ================================================================ balas, tajos, ondas y rayos sueltos
 function t3Penasco(e, c, x, y, s, v, t) { e(c, 'ROCAS:14', x, y, s, { c1: '#b08a62', c2: '#7d5a3e', c3: '#402b20', f: 0.5, s: v, t, a: t * 8, p: [0.7, 0, 1, 1], q: [0.05, 0.66, 0, 0], h: s * 1.6, w: 1.6 }); e(c, 'ROCAS:9', x, y - s * 0.5, s * 0.95, { c1: '#8fbf5a', c2: '#55893a', c3: '#33582a', f: 0.5, s: v + 3, t, a: t * 8, p: [0.8, 0, 1, 1], q: [0.05, 0.2, 0, 0], h: s, w: 1.4, bajo: 0 }); }   // tierra parda con musgo: en gris azulado se confundía con él
 T3_HE.golem.fx = (fx0 => (S, e, t) => {   // arranca el peñasco del suelo con tierra colgando y lo sube por encima de la cabeza antes de tirarlo
-  fx0(S, e, t); const g = S.gs ? S.gs('arranca') : -1; if (g < 0.03 || g > 0.34) return; const { Q } = S, a = Q.angle || 0, u = acSuave(g, 0.05, 0.22), x = Q.x + Math.cos(a) * 44 * (1 - u), y = Q.y + Math.sin(a) * 40 * (1 - u) - 6, X = Q.x + Math.cos(a) * 44, Y = Q.y + Math.sin(a) * 40; if (g < 0.3) t3Penasco(e, 1, x, y - 92 * u, 33 * acSuave(g, 0.03, 0.12), 7, t * 0.4);
+  fx0(S, e, t); const g = S.gs ? S.gs('arranca') : -1; if (g < 0.03 || g > 0.34) return; const { Q } = S, a = Q.angle || 0, u = acSuave(g, 0.12, 0.25), al = acSuave(g, 0.05, 0.19), x = Q.x + Math.cos(a) * 44 * (1 - u), y = Q.y + Math.sin(a) * 40 * (1 - u) - 6, X = Q.x + Math.cos(a) * 44, Y = Q.y + Math.sin(a) * 40; if (g < 0.3) t3Penasco(e, 1, x, y - 108 * al, 33 * acSuave(g, 0.03, 0.12), 7, t * 0.4);
   const f = clamp((g - 0.03) / 0.32, 0, 1); t3Cascos(e, X, Y, 56, f * 0.9, 6, 10); t3Polvo(e, X, Y, 60, f, 4); e(0, 'GRIETA', X, Y, 50, t3o(T3_PAL.gol, { s: 3, al: 1 - f, p: [5, 0.9, 0, 0] }));
 })(T3_HE.golem.fx);
 const T3_BA = {
@@ -190,7 +189,7 @@ const T3_BA = {
   rock(b, x, y, a, e, t) { b._f3 = T3.f; const s = b.r * 1.5, O = b.o || P, dd = Math.hypot(x - O.x, y - O.y), v = (b._t3s ??= Math.floor(Math.random() * 60)); if (O.c.id === 'golem') y -= 56 * (1 - acSuave(dd, 0, 110)); t3Penasco(e, 1, x, y, s, v, t); e(0, 'BOCA:5', x - Math.cos(a) * s * 1.1, y - Math.sin(a) * s * 1.1, s * 0.9, t3o(t3Mat(), { f: 0.35 + 0.3 * ((t * 3) % 1), s: v, t, a: a + Math.PI, p: [0.9, 0.3, 0, 1.6], q: [0.1, 0.4, 1.2, 0.3], h: s, op: 0.5, bajo: 0 })); },
 };
 T3_BA.fire = T3_BA.fireball;
-const T3_MU = { orb: 20, fireball: 30, fire: 22, knife: 15 };
+const T3_MU = { orb: 20, fireball: 30, fire: 22, knife: 9 };
 function balaMuere(b) { const r = T3_MU[b.style]; if (!r || b.endBoom || !t3Mio(b.o || P)) return false; rfx({ k: 't3apaga', x: b.x, y: b.y - balaAlto(b), a: Math.atan2(b.vy, b.vx), n: b.style, r: r + (b.r || 6) * 0.5, s: Math.floor(b.x * 7 + b.y) % 97, life: r > 25 ? 0.42 : 0.28 }); return true; }
 T3_FX.t3apaga = (o, f, e) => { const fu = o.n === 'fireball' || o.n === 'fire', P0 = fu ? T3_PAL.llama : o.n === 'orb' ? { c1: '#ffffff', c2: '#b06bff', c3: '#4a14c8' } : T3_CUCH; t3Toque(e, o.x, o.y, o.a + Math.PI, o.r, f, o.s, P0, fu ? 9 : 5, fu ? 9 : 4); if (fu) { e(1, 'FUEGO:6', o.x, o.y, o.r * 1.5, t3o(T3_PAL.llama, { f: 0.1 + 0.9 * f, s: o.s, a: o.a + Math.PI, p: [0.85, 0.5, 0.05, 0], q: [0.1, 0.3, 1.6, 0.4], h: 40 })); t3Luz(e, o.x, o.y, o.r * 3.4, '#ff9a40', 0.7 * (1 - f)); } };   // una bala que se acaba contra un muro o al final de su alcance: no hace daño, pero se ve dónde murió
 const T3_TJ = {
@@ -233,7 +232,7 @@ function t3Cosa(n, g, x, y, ang, s, al = 1) {   // `s` = unidades del juego por 
   const L = s * 3.5, a0 = g.globalAlpha; g.globalAlpha = a0 * al; g.imageSmoothingQuality = 'high'; g.drawImage(c, x - L / 2, y - L / 2, L, L); g.globalAlpha = a0; return true;
 }
 function t3CosaBala(b, x, y, a) {   // el cuchillo del Chef gira y la jeringa del Médico va recta; las dos llevan su sombra por el suelo
-  const Q = b.o || P; if ((b.style !== 'knife' && b.style !== 'syringe') || !t3Mio(Q) || (Q.c.id !== 'chef' && Q.c.id !== 'medico')) return false; const G = b.r >= 8 && b.style === 'syringe', s = b.style === 'knife' ? 29 : G ? 66 : 29, n = b.style === 'knife' ? 'cuchillo' : 'jeringa', g = ctx;
+  const Q = b.o || P; if ((b.style !== 'knife' && b.style !== 'syringe') || !t3Mio(Q) || (Q.c.id !== 'chef' && Q.c.id !== 'medico')) return false; const G = b.r >= 8 && b.style === 'syringe', s = (b.style === 'knife' ? 29 : G ? 66 : 29) * (G ? 0.45 + 0.55 * acSuave(game.t - (b._jt ??= game.t), 0, 0.14) : 1), n = b.style === 'knife' ? 'cuchillo' : 'jeringa', g = ctx;
   if (!t3HeOk({ id: n })) return false; g.save(); g.globalAlpha = 0.34; g.drawImage(cdSoft('8,4,20'), x - s * 0.9, y + 15 - s * 0.35, s * 1.8, s * 0.8); g.restore(); return t3Cosa(n, g, x, y, n === 'cuchillo' ? a + (b.rot || 0) : a, s);
 }
 Object.assign(T3_BA, {

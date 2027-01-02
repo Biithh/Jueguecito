@@ -3,6 +3,11 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 10.ª ronda de los ocho personajes (2 de enero de 2027)
+- **Qué se nota**: las explosiones son racimos de bocanadas redondas que se abren, se vacían por dentro (siempre se ve quién hay en medio) y acaban en humo; las usan el meteorito, las bolas de fuego, el cierre del eclipse (moradas) y el polvo de todo golpe contra el suelo (del color del terreno). El aliento del Rey dragón, el de la Escopetera y la cola del meteorito son chorros de fuego continuos. La Rockera abre su ulti con una estrella y el Médico con una cruz de luz (antes abrían cinco con el mismo erizo), y el Médico arde en dorado los 8 s. El peñasco del Gólem sube por encima de la cabeza sin taparla. La marca de vuelta del Maestro es una mano de sombra sobre su charco, que encoge con el tiempo que le queda. El Chef ya no se queda transparente al servir el banquete.
+- **Cambio que afecta a todos los personajes**: los enemigos en 3D sobresalen hacia arriba y un disparo o un tajo que los cruzaba por el pecho o la cabeza no daba. Ahora cuenta todo el cuerpo que se ve (`eAlza` en `06-combate.js`; lo usan `coneHit` y el choque de balas de `11-bucle.js`). Los daños no cambian; se acierta algo más disparando por encima de un enemigo.
+- **Qué fallaba**: el surco del puño del Gólem se veía como un palo negro; las púas del gorila y los cristales del quilin tapaban al personaje.
+
 ## 9.ª ronda de los ocho personajes (2 de enero de 2027), sin tocar daños ni alcances
 - **Golpes de todos**: fuera las bolitas («palomitas»). Un toque común (`t3Toque`): estrella de dos capas con el color de cada uno y astillas en la dirección del golpe. Fogonazo de la Escopetera de lenguas afiladas (`t3Fogata`).
 - **Restos del dibujo antiguo**: medidos técnica a técnica. Chispas, gotas y ondas sueltas de los seis pasan al estilo nuevo (`o.p3`, puesto por `t3Nace`); la roca del Gólem ya no saca esquirlas planas.

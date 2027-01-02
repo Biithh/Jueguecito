@@ -316,7 +316,7 @@ function updateOwnedBullets(dt, Q) {
     for (const e of enemies) {
       if (e.dead || e.ghostly || e.charm > 0 || b.hit.includes(e)) continue;
       const rr = e.r + b.r, ep = ePast(e);
-      if (d2(b.x, b.y, ep.x, ep.y) < rr * rr) {
+      if (Math.abs(b.x - ep.x) < rr && d2(b.x, b.y, ep.x, b.y < ep.y ? Math.max(b.y, ep.y - eAlza(e)) : ep.y) < rr * rr) {
         b.hit.push(e);
         let dmg = b.dmg;
         if (b.pb && d2(P.x, P.y, e.x, e.y) < 160 * 160) dmg *= 1 + P.pointBlank;
