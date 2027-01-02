@@ -84,9 +84,10 @@ function umPaso() {
   for (const e of enemies.slice()) { if (!umVale(e)) continue; const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy) || 1; if (d - e.r > R || losBlocked(P.x, P.y, e.x - dx / d * e.r * 0.8, e.y - dy / d * e.r * 0.8)) continue; umDa(e, dmg, dx / d, dy / d, 14); if (P.evoAb && !e.dead) e.slow = Math.max(e.slow || 0, 1.2); }
   game.shake = Math.max(game.shake, 3); sfx('umpaso');
 }
+const UM_LLAMA = 62;   // a qué distancia salen: con 40 se montaban encima de él y no se distinguían
 function umCorte() {
   const S = P.umS || 0, mas = Math.min(2, Math.floor(S / 3)); for (const z of acMios('umesp')) if (!z.dom) z.life = z.t; P.umS = S - mas * 3;
-  for (let i = 0; i <= mas; i++) { const a = P.angle + (i - mas / 2) * 1.1; const X = P.x + Math.cos(a) * 40, Y = P.y + Math.sin(a) * 40; acPon('umesp', X, Y, 6, { sd: i }); kfx({ k: 'gpnace', x: X, y: Y, x0: P.x, y0: P.y, s: i * 3 + 2, life: 0.9 }); rfx({ k: 'gpsube', x: X, y: Y, s: i, life: 0.6 });
+  for (let i = 0; i <= mas; i++) { const a = P.angle + (i - mas / 2) * 1.1; const X = P.x + Math.cos(a) * UM_LLAMA, Y = P.y + Math.sin(a) * UM_LLAMA; acPon('umesp', X, Y, 6, { sd: i }); kfx({ k: 'gpnace', x: X, y: Y, x0: P.x, y0: P.y, s: i * 3 + 2, life: 0.9 }); rfx({ k: 'gpsube', x: X, y: Y, s: i, life: 0.6 });
     if (i) for (let j = 0; j < 3; j++) rfx({ k: 'gpgasta', x: P.x, y: P.y, x1: X, y1: Y, s: j, life: 0.26 + 0.05 * j }); }
   rfx({ k: 'umorden', x: P.x, y: P.y, a: P.angle, n: mas + 1, life: 0.36 }); sfx('umorden');
 }

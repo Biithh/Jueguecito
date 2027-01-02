@@ -46,7 +46,13 @@ T3_FX.umcierra = (o, f, e, t) => {   // la noche se cierra de golpe sobre el cen
   const k = 1 - acSuave(f, 0, 0.3); if (f < 0.32) { e(0, 'CHARCO', o.x, o.y, o.r * (0.12 + 0.9 * k), t3o(T3_PAL.som, { s: 3, p: [9, 1, 1, 0.95], q: [0.3, 0, 0, 0] })); e(1, 'GIRO:6', o.x, o.y, o.r * (0.15 + 0.9 * k), t3o(T3_PAL.som, { s: 1, p: [1, 4, 14, 0.5], q: [0.5, 0.2, 0, 0], h: 90 })); return; }
   const u = (f - 0.32) / 0.68; e(1, 'ONDA', o.x, o.y, o.r * 1.02, t3o(T3_PAL.som, { f: u, s: 4, p: [0.55, 1, 2.8, 0.05], q: [1, 0, 0, 0], h: o.r * 0.5 })); e(1, 'PICOS:14', o.x, o.y, o.r * 0.55, t3o(T3_PAL.som, { f: u, s: 6, p: [1.1, 0.5, 0, 0.1], q: [0.13, 1, 0, 0.35], h: o.r * 0.8, w: 1.4 })); t3Crater(e, o.x, o.y, o.r, u, 3, T3_PAL.som, 13);
 };
-T3_FX.umorden = (o, f, e, t) => { for (let i = 0; i < 2; i++) e(1, 'TAJO', o.x + Math.cos(o.a) * (14 + 60 * f), o.y + Math.sin(o.a) * (14 + 60 * f) - 14, 88 + i * 30, t3o(T3_PAL.som, { f: clamp(f * 1.15 - i * 0.08, 0.02, 1), s: i * 7, a: o.a, p: [i ? 1.1 : -1.1, i ? -1.1 : 1.1, 0.34, 0.45], h: 40, pr: 4 })); };
+T3_FX.umorden = (o, f, e, t) => {   // abre las manos y su sombra se desgarra hacia cada sitio donde va a salir un espectro: es una llamada, no un tajo
+  const n = o.n || 1, v = acSuave(f, 0, 0.42), al = 1 - acSuave(f, 0.55, 1); for (let i = 0; i < n; i++) { const a = o.a + (i - (n - 1) / 2) * 1.1, L = UM_LLAMA * v, x = o.x + Math.cos(a) * L / 2, y = o.y + Math.sin(a) * L / 2; e(0, 'SURCO', x, y, L / 2 + 10, t3o(T3_PAL.som, { f: 0.2 + 0.5 * f, s: i * 5 + 2, a, p: [0.24, 0.7, 0, 0], q: [0.5, 0, 0, 0], op: al, bajo: 0 })); e(1, 'LLAMA:3', o.x + Math.cos(a) * L, o.y + Math.sin(a) * L, 26, t3o(T3_PAL.som, { f: 0.2 + 0.6 * f, s: i, t: t * 2, a, p: [0.6, 0.5, 0.1, 1.8], q: [0.1, 0.4, 0, 0], h: 40, op: al })); }
+  e(0, 'ONDA', o.x, o.y + 4, 46, t3o(T3_PAL.som, { f, s: 1, p: [0.16, 1, 2.2, 0.2], h: 16 }));
+};
+T3_FX.gpgasta = (o, f, e, t) => {   // cada sombra guardada salta de su cuerpo al charco
+  const u = acSuave(f, 0, 1), b = Math.sin(Math.PI * u), dx = o.x1 - o.x, dy = o.y1 - o.y, d = Math.hypot(dx, dy) || 1, c = (o.s - 1) * 22 * b; e(1, 'LLAMA:1', o.x + dx * u - dy / d * c, o.y + dy * u + dx / d * c, 9, t3o(T3_PAL.som, { f: 0.35, s: o.s * 9 + o.x % 7, t: t * 2, a: Math.atan2(dy, dx) + Math.PI, p: [0, 0, 0, 0], q: [0, 1.2, 0, 1], h: 24 + 44 * b, op: Math.min(1, (1 - f) * 6) }));
+};
 T3_HE.umbrarca.fx = (S, e, t) => {
   const { Q, o } = S; const u = o.esp ? Q.u : t - (Q.umA || -9), s = o.esp ? (Q.nk & 1 ? 1 : -1) : Q.umAs || 1, k = o.esp ? 0.72 : 1;
   if (u >= 0 && u < 0.32) for (let i = 0; i < 3; i++) e(1, 'TAJO', Q.x + Math.cos(Q.angle) * 8, Q.y + Math.sin(Q.angle) * 8, (74 - i * 15) * k, t3o(o.esp ? { c1: '#ffffff', c2: '#a58bff', c3: '#3a1aa0' } : T3_PAL.som, { f: clamp((u - i * 0.012) / 0.3, 0.02, 1), s: i * 5 + s, a: Q.angle, p: [-1.25 * s, 1.15 * s, 0.26, 0.42], h: 40, pr: 2.6 }));
@@ -57,7 +63,8 @@ T3_HE.umbrarca.fx = (S, e, t) => {
 };
 // ================================================================ Rey de las Bestias
 T3_HE.reybestias.fx = (S, e, t) => {   // el barrido arde por donde pasa la punta; el tercero es una estocada que revienta al final
-  const { Q, o } = S, u = S.ur; if (!S.tip || u === undefined || u > 0.5) return; const a = Q.angle, R = RB_R.v1 * (Q.reachMult || 1) * (o.esp ? 0.62 : 1), P0 = o.esp ? { c1: '#ffffff', c2: '#ffd84a', c3: '#e08a10' } : T3_PAL.oro;
+  const { Q, o } = S, u = S.ur, so = S.gs('sopla'); if (so >= 0.05 && so < 0.3 && !o.esp) { const h = t3HePunto(Q, 'handr'); if (h) t3Mechon(e, h.x, h.y + 8, 5 + 4 * so / 0.3, 6, t, 9, acSuave(so, 0.05, 0.1), 40); }   // el mechón que se ha arrancado
+  if (!S.tip || u === undefined || u > 0.5) return; const a = Q.angle, R = RB_R.v1 * (Q.reachMult || 1) * (o.esp ? 0.62 : 1), P0 = o.esp ? { c1: '#ffffff', c2: '#ffd84a', c3: '#e08a10' } : T3_PAL.oro;
   if (S.ap < 3) { const s = S.ap === 2 ? -1 : 1, f = (u - 0.035) / 0.34; if (f > 0 && f < 1) { e(1, 'TAJO', Q.x, Q.y, R, t3o(P0, { f, s: S.ap, a, p: [-1.25 * s, 1.3 * s, 0.34, 0.26], h: 36, pr: 3.6 })); e(0, 'TAJO', Q.x, Q.y, R * 0.97, t3o(t3Mat(), { f: clamp(f * 0.9, 0, 1), s: 4, a, p: [-1.1 * s, 1.2 * s, 0.16, 0.02], op: 0.55, pr: 3.6, bajo: 0 })); } return; }
   const f = (u - 0.04) / 0.36, L = S.vr || RB_R.v3; if (f > 0 && f < 1) { e(1, 'HAZ', Q.x, Q.y, L, t3o(P0, { f: acSuave(f, 0.25, 1), s: 1, a, p: [0.96, 0.05, 0.3, 0], q: [0.3, 0.1, 0, 0], h: 60, op: 0.55 * (1 - f) })); const x = Q.x + Math.cos(a) * L, y = Q.y + Math.sin(a) * L; if (!o.esp) { e(1, 'ONDA', x, y, 48, t3o(P0, { f, s: 2, p: [0.7, 1, 2.2, 0.15], h: 40 })); t3Crater(e, x, y, 52, f, 4, P0, 7); t3Cascos(e, x, y, 50, f, 3, 9); } }
 };
@@ -73,7 +80,15 @@ T3_FX.rbmuda = (o, f, e, t) => {   // cambio de forma: estalla en una nube de cu
   e(0, 'ONDA', Q.x, Q.y, 88, { c1: '#ffffff', c2: C, c3: '#c43a16', f, s: 1, p: [0.3, 1, 2.4, 0.2], h: 26 }); e(1, 'ROCAS:12', Q.x, Q.y, 84, { c1: '#ffffff', c2: '#ffe08a', c3: C, f, s: 5, p: [1, 1.8, 4.4, 0.95], q: [0.2, 0.06, 0, 0], h: 80, bajo: 0 });
 };
 T3_FX.rbplum = (o, f, e, t) => { e(1, 'BOCA:5', o.x, o.y, 26, t3o(T3_PAL.oro, { f, s: o.s, a: o.a + Math.PI, p: [1, 0.4, 0.3, 0], q: [0, 0.3, 2, 0.5], h: 30 })); e(1, 'PICOS:7', o.x, o.y, 15, t3o(T3_PAL.oro, { f: Math.min(1, f * 1.4), s: o.s, a: o.s, p: [1.6, 1.1, 0, 0], q: [0.16, 1, 0, 0.3], h: 30, w: 2.2 })); };
-T3_FX.gppuf = (o, f, e, t) => { e(1, 'BOCA:10', o.x, o.y, 42, t3o(T3_PAL.nub, { f, s: o.s, p: [1, 0.6, 0.1, 0], q: [0.05, 0.4, 0, 0.35], h: 50 })); };
+const T3_PELO = { c1: '#fff3c0', c2: '#ffb83a', c3: '#b8560e' };
+function t3Mechon(e, x, y, r, n, t, v, op, s) { for (let i = 0; i < n; i++) { const a = i * 2.4 + t * v * (0.8 + 0.4 * srnd(i, s)), d = r * (0.25 + 0.75 * srnd(i, s + 1)); e(1, 'TAJO', x + Math.cos(a) * d, y + Math.sin(a) * d * 0.8 - 12 * srnd(i, s + 2), 19 + 8 * srnd(i, s + 3), t3o(T3_PELO, { f: 0.42, s: i + s, a: a + 1.5, p: [-0.9, 0.9, 0.34, 0.5], h: 26, pr: 2.4, op })); } }   // pelos sueltos: hilos curvos de oro que giran
+T3_FX.gppelo = (o, f, e, t) => {   // el soplido se abre en dos remolinos de pelo que giran cada vez más cerrados hasta donde nace el doble
+  const u = acSuave(f, 0, 0.8), x = o.x + (o.x1 - o.x) * u, y = o.y + (o.y1 - o.y) * u, al = 1 - acSuave(f, 0.8, 1); t3Mechon(e, x, y - 16, 13 + 15 * Math.sin(Math.PI * u), OPT.fx === 'bajo' ? 5 : 9, o.t, 13 * (o.s || 1), al, 20 + (o.s || 0) * 7);
+  e(1, 'GIRO:3', x, y - 6, 12 + 16 * u, t3o(T3_PELO, { s: o.s, al: 0.8 * al, p: [0.6, 1.6, 9, 1.1], q: [1, 0.14, 0, 0], h: 34, bajo: 0 }));
+};
+T3_FX.gppuf = (o, f, e, t) => {   // ¡puf!: nubecilla de oro baja que se abre en aro, y el doble ya está de pie en medio
+  e(1, 'BOCA:9', o.x, o.y, 34, t3o({ c1: '#fffdf2', c2: '#ffe3a0', c3: '#d99a3a' }, { f: 0.12 + 0.88 * f, s: o.s, p: [1, 0.5, 0.3, 0], q: [0.25, 0.46, 0, 0.3], h: 34 })); e(0, 'ONDA', o.x, o.y, 50, t3o(T3_PELO, { f, s: 2, p: [0.26, 1, 2.2, 0.2], h: 22 })); if (f < 0.7) t3Mechon(e, o.x, o.y - 14, 18 + 38 * acSuave(f, 0, 0.7), 6, o.t, 3, 1 - f / 0.7, 60 + o.s);
+};
 // ---- Quilin: cae un pilar de tormenta, se levanta de manos dentro de la luz y, al pisar, revienta el suelo
 function t3Centella(e, x, y, f, s, k = 1, PL = T3_PAL.trueno) {   // rayo que baja del cielo y golpea
   if (f < 0.42) { e(1, 'RAYO:2', x, y, 70 * k, t3o(PL, { f: f / 0.42 * 0.8, s, a: s, p: [0.03, 7, 0.55, 0.17], q: [6, 0, 0, 0], h: 420 * k, px: 620 })); }

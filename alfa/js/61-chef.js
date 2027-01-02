@@ -29,7 +29,9 @@ function drawCfPan(s, x, y, f) {   // la sartén barre el arco (mango de madera,
   else { g.globalAlpha = 0.45 * (1 - f); g.strokeStyle = '#e5e7eb'; g.lineWidth = 14; g.lineCap = 'round'; g.beginPath(); g.arc(x, y, r, s.ang - s.arc / 2, a); g.stroke();   // estela del golpe
   g.globalAlpha = Math.min(1, (1 - f) * 3); g.strokeStyle = '#78350f'; g.lineWidth = 6; efPua(g, x + Math.cos(a) * 12, y + Math.sin(a) * 12, x + Math.cos(a) * (r - 16), y + Math.sin(a) * (r - 16));
   hcirc(px, py, 18, '#1f2937', '#030712', 2); hcirc(px, py, 13, '#374151'); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(px - 5, py - 6, 6, 3, -0.6, 0, TAU); g.fill(); }
-  g.globalAlpha = 1;
+  g.globalAlpha = 1; cfSarten(s);
+}
+function cfSarten(s) {   // lo que suelta el sartenazo, una sola vez: el aire que empuja, el vapor y el olor que cura
   if (s._cf) return; s._cf = true; const own = s.o || P;
   if (own) gpSarten(own, s);
   if (own) { cfSteam(own.x, own.y, 6, true); rfx({ k: 'cfsmell', x: own.x, y: own.y, o: own, life: 1.05, R: 260 }); for (const Q of players) if (!Q.dead && d2(Q.x, Q.y, own.x, own.y) < 260 * 260) rfx({ k: 'cffood', x: own.x, y: own.y, ...cfHacia(Q), n: Math.floor(Math.random() * 3), life: 0.7, rot: Math.random() * TAU }); }
@@ -37,7 +39,7 @@ function drawCfPan(s, x, y, f) {   // la sartén barre el arco (mango de madera,
 
 function cfGolpes(L) {   // a quién le ha dado la sartén: sale del golpe, no del dibujo (ya empujados, algunos quedaban fuera del arco y no se veía el impacto)
   L.forEach((e, i) => { const a = Math.atan2(e.y - P.y, e.x - P.x); rfx({ k: 'gpabolla', x: e.x, y: e.y, e, a, r: 26 + e.r * 0.6, life: 0.42, s: i + 1, m: L.length > 4 && i % 3 ? 1 : 0 }); rkSparks(e.x, e.y, 3, 260, CF_GOLD, a, 0.9); rfx({ k: 'cfstars', x: e.x, y: e.y, e, life: 1.2 }); });
-  if (L.length) { const R = 115 * P.reachMult; rfx({ k: 'gpclang', x: L[0].x + Math.cos(P.angle) * 26, y: L[0].y - L[0].r - 46, life: 0.62 }); game.shake = Math.max(game.shake, 7); }
+  if (L.length) { const R = 115 * P.reachMult; rfx({ k: 'gpclang', x: L[0].x + Math.cos(P.angle) * 26, y: L[0].y - L[0].r - 84, life: 0.5 }); game.shake = Math.max(game.shake, 7); }
 }
 
 // ---------------------------------------------------------------- plato para el compañero (pasiva) y tarta (C)

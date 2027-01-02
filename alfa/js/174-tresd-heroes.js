@@ -117,7 +117,7 @@ T3_HE.mago = { m: 'mago', f: 'cm', k: 53, canto: [0.9, 0.7, 1.6, 1.1],
   pose(S) {
     const { u } = S, gT = S.gs('toca'), gF = S.gs('lanzaf'), gM = S.gesto('mete');
     if (gT >= 0) { t3Golpe(S, 'dosTajo', gT, 0.3, 0.53, 0.18, 0.85, '', 9, 1.1); S.entero = 1; S.cab = -0.14 * Math.sin(Math.PI * clamp(gT / 0.3, 0, 1)) + 0.2 * fpGolpe(gT - 0.28, 0.04, 0.3); return; }
-    if (gF >= 0) { t3Golpe(S, 'lanza', gF, 0.3, 0.47, 0.12, 0.8, '^', 9, 1.1); S.cab = -0.16 * Math.sin(Math.PI * clamp(gF / 0.28, 0, 1)) + 0.24 * fpGolpe(gF - 0.28, 0.04, 0.3); return; }
+    if (gF >= 0) { const al = 1 - acSuave(gF, 0.2, 0.27); if (al > 0) S.L.push(['alza', -(0.06 + 0.34 * acSuave(gF, 0, 0.18)), 9 * al, '^']); S.atq = 1; if (gF > 0.2) t3Golpe(S, 'lanza', gF, 0.3, 0.47, 0.34, 0.8, '^', 9 * (1 - al), 1.1); S.cab = -0.16 * Math.sin(Math.PI * clamp(gF / 0.28, 0, 1)) + 0.24 * fpGolpe(gF - 0.28, 0.04, 0.3); return; }
     if (gM >= 0) { S.L.push(['alza', -clamp(0.05 + gM * 0.7, 0.001, 0.99), 9, '']); S.atq = 1; S.entero = 1; S.z = 10 * Math.sin(Math.PI * gM); return; }
     if (u < 0.5) { t3Golpe(S, 'conjura', u, 0.04, 0.13, 0.04, 0.5, '^', 9, 1); S.cab = 0.1 * fpGolpe(u, 0.04, 0.2); }
   },
@@ -131,7 +131,19 @@ T3_HE.chef = { m: 'chef', f: 'cm', k: 50, canto: [1.1, 0.9, 0.8, 1],
     if (gT >= 0) { t3Golpe(S, 'lanza', gT, 0.2, 0.47, 0.2, 0.55, '^', 9, 1.3); S.cab = 0.18 * fpGolpe(gT - 0.16, 0.05, 0.25); return; }
     if (u < 0.45) { t3Golpe(S, 'lanza', u, 0.045, 0.49, 0.38, 0.45, '^', 9, 1.25); S.cab = 0.1 * fpGolpe(u, 0.05, 0.2); S.la = 1; }
   },
-  tras(S) { const I = S.I, b = I.huesos.handslotr; if (b) { const k = S.la ? (S.u < 0.045 ? 1 : acSuave(S.u, 0.17, 0.25)) : 1; b.scale.setScalar(Math.max(0.001, k)); b.updateMatrixWorld(true); } if (S.la) { const y = I.yaw + (I.tor || 0); t3Mano(I, 'l', t3Punto(I, 'hips', 0, 0, 0, 'ch').add(t3v('cd').set(Math.cos(y) * 0.5 - Math.sin(y) * 0.05, -0.06, -Math.sin(y) * 0.5 - Math.cos(y) * 0.05)), 0.85 * (1 - acSuave(S.u, 0.3, 0.45))); } } };   // el cuchillo que vuela es el que tenía en la mano; la sartén baja para no taparle la cara
+  tras(S) { const gS = S.gs('sarten'); if (gS >= 0 && gS < 0.6) { t3Sarten(S, gS); return; } if (S.I.huesos.handslotl) S.I.huesos.handslotl.scale.setScalar(1); const I = S.I, b = I.huesos.handslotr; if (b) { const k = S.la ? (S.u < 0.045 ? 1 : acSuave(S.u, 0.17, 0.25)) : 1; b.scale.setScalar(Math.max(0.001, k)); b.updateMatrixWorld(true); } if (S.la) { const y = I.yaw + (I.tor || 0); t3Mano(I, 'l', t3Punto(I, 'hips', 0, 0, 0, 'ch').add(t3v('cd').set(Math.cos(y) * 0.5 - Math.sin(y) * 0.05, -0.06, -Math.sin(y) * 0.5 - Math.cos(y) * 0.05)), 0.85 * (1 - acSuave(S.u, 0.3, 0.45))); } } };   // el cuchillo que vuela es el que tenía en la mano; la sartén baja para no taparle la cara
+function t3Ejes(I, n) {   // hacia dónde mira lo que lleva una mano (frente y arriba del modelo), en el espacio de ese hueso
+  const K = I.ejes || (I.ejes = {}); if (K[n]) return K[n]; let M = null; I.raiz.traverse(o => { if (!M && o.skeleton) { const i = o.skeleton.bones.indexOf(I.huesos[n]); if (i >= 0) M = o.skeleton.boneInverses[i]; } }); return K[n] = M ? [new TRES.Vector3(0, 0, 1).transformDirection(M), new TRES.Vector3(0, 1, 0).transformDirection(M)] : null;
+}
+function t3Blande(S, n, D, U) {   // pone un hueso de la mano apuntando a D con la cara hacia U
+  const I = S.I, b = I.huesos[n], E = t3Ejes(I, n); if (!b || !E) return; const M = T3._mb || (T3._mb = [new TRES.Matrix4(), new TRES.Matrix4(), new TRES.Vector3(), new TRES.Vector3()]), base = (m, d, u) => { const x = M[2].crossVectors(u, d).normalize(), y = M[3].crossVectors(d, x).normalize(); return m.makeBasis(x, y, d); };
+  base(M[0], D, U); base(M[1], E[0], E[1]); const W = t3q('sw').setFromRotationMatrix(M[0].multiply(M[1].transpose())), P = b.parent.getWorldQuaternion(t3q('sp')).invert(); t3Toca(I, b); b.quaternion.copy(P.multiply(W)); b.updateMatrixWorld(true);
+}
+function t3Sarten(S, u) {   // sartenazo a dos manos: la sartén crece, barre el arco entero con la cara por delante y se queda temblando
+  const I = S.I, ch = I.huesos.chest, b = I.huesos.handslotl, kn = I.huesos.handslotr; if (!ch || !b) return; if (kn) { kn.scale.setScalar(0.001); kn.updateMatrixWorld(true); }
+  const w = 1 - acSuave(u, 0.42, 0.6), a0 = S.Q.angle, a = a0 + (1.3 + 0.35 * acSuave(u, 0, 0.14)) * (1 - acSuave(u, 0.17, 0.27)) - 1.2 * acSuave(u, 0.17, 0.27) + 0.12 * Math.sin((u - 0.27) * 60) * Math.exp(-Math.max(0, u - 0.27) * 14) * (u > 0.27 ? 1 : 0), y = t3Yaw(a), D = t3v('sd').set(Math.sin(y), 0.02, Math.cos(y)).normalize(), C = ch.getWorldPosition(t3v('sc')), m = 0.34 + 0.16 * acSuave(u, 0.12, 0.2), H = t3v('sh').set(C.x + D.x * m, C.y - 0.02, C.z + D.z * m);
+  t3Mano(I, 'l', H, w); t3Mano(I, 'r', t3v('sr').copy(H).addScaledVector(D, -0.13), w); if (w > 0.5) t3Blande(S, 'handslotl', D, t3v('su').set(Math.cos(y) * 0.6, 0.8, -Math.sin(y) * 0.6)); b.scale.setScalar(1 + 0.85 * acSuave(u, 0.03, 0.15) * w); b.updateMatrixWorld(true); S.lado = Math.max(S.lado || 0, S.k * 4.6);
+}
 // ---- Gólem: enorme y pesado; puñetazo con cada brazo
 T3_HE.golem = { m: 'golemHeroe', f: 'cg', k: 33, zan: 1.5, corre: 'anda', canto: [0.4, 1.3, 1.25, 1], echa: 0.05, gros: 2,
   pose(S) {
@@ -175,24 +187,24 @@ T3_HE.umbrarca = { m: 'umbrarca', f: 'cm', k: 53, tres: 0.8, corre: 'quieto', ca
     const { Q, t, o } = S; S.z = 5 + 2.5 * Math.sin(t * 2.3 + (o.esp ? Q.sd || 0 : 0)); const u = o.esp ? Q.u : o.foto ? 9 : t - (Q.umA || -9), gE = S.gs('eclip'), gO = S.gs('orden'), sg = o.esp ? (Q.nk & 1 ? 1 : -1) : Q.umAs || 1;
     if (!o.foto) { S.L.push(['guardia', S.re, 0.8 + S.mue, '^']); }
     if (gE >= 0) { S.L.push(['invoca', -(gE < 0.52 ? 0.3 + 0.42 * acSuave(gE, 0, 0.52) ** 1.4 : 0.72 + 0.14 * clamp((gE - 0.52) / 0.5, 0, 1)), 9, '']); S.atq = 1; S.entero = 1; S.z += 34 * acSuave(gE, 0, 0.34) * (1 - acSuave(gE, 0.42, 0.53)) - 5 * acSuave(gE, 0.46, 0.53); return; }
-    if (gO >= 0) { t3Golpe(S, 'puño', gO, 0.14, 0.4, 0.2, 0.55, '^', 9, 0.9); S.cab = 0.16 * fpGolpe(gO - 0.1, 0.05, 0.3); return; }
+    if (gO >= 0) { S.L.push(['invoca', -(gO < 0.14 ? 0.3 + 0.12 * acSuave(gO, 0, 0.14) : 0.42 + 0.34 * acSuave(gO, 0.14, 0.3)), 9 * (1 - acSuave(gO, 0.42, 0.6)), '^']); S.atq = 1; S.cab = -0.2 * fpGolpe(gO - 0.12, 0.08, 0.35); S.z += 12 * fpGolpe(gO - 0.1, 0.1, 0.35); return; }
     if (u < 0.42) { if (sg > 0) t3Golpe(S, 'tajoDiag', u, 0.05, 0.44, 0.28, 0.42, '^', 10, 1.3); else t3Golpe(S, 'dosBarre', u, 0.05, 0.36, 0.2, 0.42, '^', 10, 1.3); S.cab = 0.24 * fpGolpe(u, 0.06, 0.28); }
   },
   antes(S) {   // al salir del suelo brota estirado, se pasa de alto y se asienta
     const b = S.I.huesos.root; if (!b) return; const j = S.o.esp || S.o.foto ? 9 : S.t - (S.Q.umJ || -9), k = j >= 0 && j < 0.34, h = k ? 0.04 + 1.24 * acSuave(j, 0, 0.12) - 0.36 * acSuave(j, 0.1, 0.22) + 0.08 * acSuave(j, 0.2, 0.34) : 1, w = k ? 1.5 - 0.72 * acSuave(j, 0, 0.12) + 0.3 * acSuave(j, 0.1, 0.22) - 0.08 * acSuave(j, 0.2, 0.34) : 1; b.scale.set(w, h, w); if (k) b.updateMatrixWorld(true);
   },
   luz(S) {
-    const { Q, t, o, I } = S, U = I.U; if (o.esp) { U.uCar.value = 0; U.uTinte.value.set(0.2, 0.11, 0.58, 0.8); U.uCanto.value.set(0.9, 0.6, 2.4, 1.6); U.uAl.value = 0.9; U.uDis.value = Math.max(0, 1 - Q.na) * 0.95 + (1 - Q.fi) * 0.95; U.uT.value = Q.sd || 0; return; }
+    const { Q, t, o, I } = S, U = I.U; if (o.esp) { U.uCar.value = 0; U.uTinte.value.set(0.4, 0.29, 0.92, 0.72); U.uCanto.value.set(1.9, 1.6, 3.4, 2.4); U.uBorde.value.set(0.78, 0.68, 1); U.uAl.value = 0.88; U.uDis.value = Math.max(0, 1 - Q.na) * 0.95 + (1 - Q.fi) * 0.95; U.uT.value = Q.sd || 0; return; }
     if (o.foto) { U.uCar.value = 6; return; } const lu = umLuces({ pl: Q, t }); U.uCar.value = lu.v.reduce((a, b) => a + b, 0) + (Q.umQ > 0 ? 6 : 0); const f = Math.max(...lu.f, 0), j = t - (Q.umJ || -9); if (f > 0) U.uFlash.value.set(0.75, 0.66, 1, Math.max(U.uFlash.value.w, f * 0.4)); if (j >= 0 && j < 0.4) { U.uFlash.value.set(0.8, 0.7, 1, 0.5 * Math.max(0, 1 - j / 0.12)); const q = 1 - j / 0.4; U.uCanto.value.set(1.6 + 2.2 * q, 1.2 + 2 * q, 3 + 2 * q, 1.5 + 2 * q); U.uBorde.value.set(0.85 * q, 0.75 * q, q); } if (Q.umQ > 0) { const q = 1 + 0.25 * Math.sin(t * 6); U.uCanto.value.set(2.6 * q, 2.2 * q, 4.2 * q, 2.8); U.uBorde.value.set(0.8, 0.68, 1); }
   } };
 // ---- Rey de las Bestias: la vara va a la espalda, la saca al golpear y en el tercer golpe crece de verdad hasta donde pega
 T3_HE.reybestias = { m: 'reybestias', f: 'cm', k: 54, canto: [1.35, 0.95, 0.5, 1.1], zan: 1.9, echa: 0.2,
   id(Q) { const F = rbForma({ pl: Q }); return F ? T3_RBF[F] && t3Hay(T3_HE[T3_RBF[F]].m) ? T3_RBF[F] : null : 'reybestias'; },
   pose(S) {
-    const { Q, t, o } = S, u = o.esp ? Q.u : o.foto ? 9 : t - (Q.rbA || -9), k = o.esp ? (u < 0.7 ? 1 + (Q.nk & 1) : 0) : Q.rbAk || 0, gC = S.gs('clava'), gS = S.gs('sopla'); S.e = 0; S.est = 1; S.tip = 0;
+    const { Q, t, o } = S, u = o.esp ? Q.u : o.foto ? 9 : t - (Q.rbA || -9), k = o.esp ? (u < 0.7 ? 1 + (Q.nk & 1) : 0) : Q.rbAk || 0, gC = S.gs('clava'), gS = S.gs('sopla'); S.e = 0; S.est = 1; S.tip = 0; S.sop = -1;
     if (Q.rbJt > 0 && Q.rbJd > 0) { const f = 1 - Q.rbJt / Q.rbJd; S.L.push(['esquiva', -clamp(f, 0.001, 0.99), 9, '']); S.z = 26 * Math.sin(Math.PI * f); S.rumbo = Q.rbJa; S.atq = 1; S.entero = 1; return; }
     if (gC >= 0) { t3Golpe(S, 'dosTajo', gC, 0.5, 0.53, 0.14, 1.1, '', 9, 1); S.entero = 1; S.e = 1; S.est = 1 + 0.5 * acSuave(gC, 0.1, 0.45); S.z = 46 * Math.sin(Math.PI * clamp((gC - 0.1) / 0.4, 0, 1)); return; }
-    if (gS >= 0) { S.L.push(['usa', -clamp(0.1 + gS, 0.001, 0.99), 9, '^']); S.atq = 1; return; }
+    if (gS >= 0) { S.sop = gS; S.cab = -0.2 * acSuave(gS, 0.1, 0.27) * (1 - acSuave(gS, 0.28, 0.34)) + 0.3 * fpGolpe(gS - 0.28, 0.04, 0.26); return; }
     if (k > 0 && k < 4 && u < 0.66) {
       const c = k === 1 ? t3Golpe(S, 'dosBarre', u, 0.075, 0.37, 0.2, 0.62, '^', 10, 1.35) : k === 2 ? t3Golpe(S, 'dosGiro', u, 0.075, 0.31, 0.22, 0.62, '^', 10, 1.5) : t3Golpe(S, 'dosEstoca', u, 0.08, 0.27, 0.14, 0.66, '^', 10, 0.7); S.e = c > 0.02 ? 1 : 0; S.ap = k; S.ur = u;
       const R = (k === 3 ? RB_R.v3 * (Q.rbLargo || 1) : RB_R.v1) * (Q.reachMult || 1) * (o.esp ? 0.62 : 1); S.tip = R * (k === 3 ? (1 - (1 - clamp((u - 0.03) / 0.06, 0, 1)) ** 3) * (1 - acSuave(u, 0.24, 0.4)) : Math.sin(Math.PI * clamp((u + 0.06) / 0.44, 0, 1)) ** 0.5); S.cab = (k === 3 ? 0.3 : 0.16) * fpGolpe(u, 0.07, 0.3); S.k3 = k === 3 && u < 0.4; }
@@ -207,9 +219,10 @@ T3_HE.reybestias = { m: 'reybestias', f: 'cm', k: 54, canto: [1.35, 0.95, 0.5, 1
       const Q = S.Q, a0 = Q.angle, s2 = S.ap === 2 ? -1 : 1, a = S.k3 ? a0 : a0 + s2 * (-1.35 - 0.3 * acSuave(S.ur, 0, 0.03) + 2.6 * acSuave(S.ur, 0.03, 0.125) + 0.35 * acSuave(S.ur, 0.12, 0.34)), R = S.o.esp ? S.tip : Math.min(S.tip, rayClip(Q.x, Q.y, a, S.tip) + 3), lm = R * Math.hypot(Math.cos(a), Math.sin(a) / T3_C) / S.k, ya = t3Yaw(a), y0 = t3Yaw(a0);
       const D = t3v('vd').set(Math.sin(ya), S.k3 ? -0.02 : -0.05, Math.cos(ya)).normalize(), C = ch.getWorldPosition(t3v('vc')), m = S.k3 ? 0.1 + 0.3 * clamp((S.ur - 0.02) / 0.06, 0, 1) : 0.24, H = t3v('vh').set(C.x + Math.sin(y0) * m, C.y + 0.02, C.z + Math.cos(y0) * m), es = Math.max(0.8, (lm - m * Math.cos(ya - y0)) / T3_VL), g = S.k3 ? 1 + 0.75 * clamp(es - 1, 0, 1) : 1.25, f = (e - 0.5) * 2;
       const pu = (k, d) => t3v(k).copy(H).addScaledVector(D, d); t3Mano(I, 'r', pu('v1', -0.14), f); t3Mano(I, 'l', pu('v2', 0.2), f); const P = t3q('va'), W = t3q('vb').setFromUnitVectors(t3v('ey').set(0, 1, 0), D), B = pu('v3', 0); h.updateMatrixWorld(true); h.worldToLocal(B); h.getWorldQuaternion(P).invert(); v.position.lerp(B, f); v.quaternion.slerp(P.multiply(W), f); v.scale.set(1 + (g - 1) * f, 1 + (es - 1) * f, 1 + (g - 1) * f); S.va = a; S.vr = R; S.lado = Math.max(R * 2.1 + 90, S.k * I.M.alto * 1.7 + 40); v.updateMatrixWorld(true); return; }
+    else if (S.sop >= 0) { const g = S.sop, w = acSuave(g, 0, 0.07) * (1 - acSuave(g, 0.42, 0.55)), y = I.yaw + (I.tor || 0), q = acSuave(g, 0.07, 0.2), s = acSuave(g, 0.27, 0.34), Ca = t3Punto(I, 'head', 0, 0, 0, 'so'); Ca.addScaledVector(t3v('sf').set(Math.sin(y), 0, Math.cos(y)), 0.3 + 0.16 * s).add(t3v('sg').set(-Math.cos(y) * 0.1 * (1 - q), -0.34 + 0.24 * q, Math.sin(y) * 0.1 * (1 - q))); t3Mano(I, 'r', Ca, w); }   // se arranca un mechón del pecho, se lo lleva a la boca y sopla
     else if (S.est > 1) { v.scale.set(S.est, S.est * 1.25, S.est); S.lado = S.k * I.M.alto * 2.6 + S.z * 1.3; } v.updateMatrixWorld(true); if (S.e && e > 0.7 && !S.k3) t3Mano(I, 'l', t3Punto(I, 'vara', 0, 0.3 / v.scale.y, 0), 0.8);
   },
-  luz(S) { const { Q, t, o, I } = S, U = I.U; if (o.esp) { U.uTinte.value.set(1, 0.66, 0.1, 0.62); U.uCanto.value.set(3, 2.1, 0.7, 2); U.uAl.value = 0.92; U.uDis.value = Math.max(0, 1 - Q.na) * 0.95 + (1 - Q.fi) * 0.95; return; } if (o.foto) return; const g = S.gs('clava'); if (g > 0) { U.uTinte.value.set(0.45, 1, 0.8, 0.5 * acSuave(g, 0.1, 0.48)); U.uCanto.value.set(0.8, 3, 2.3, 2); } const m = t - (Q.rbFt || -9); if (m >= 0 && m < 0.3) U.uFlash.value.set(1, 0.95, 0.8, 0.9 * (1 - m / 0.3)); } };
+  luz(S) { const { Q, t, o, I } = S, U = I.U; if (o.esp) { U.uTinte.value.set(1, 0.72, 0.16, 0.34); U.uCanto.value.set(3.4, 2.5, 0.9, 2.6); U.uBorde.value.set(1, 0.8, 0.3); U.uAl.value = 1; U.uDis.value = Math.max(0, 1 - Q.na) * 0.95 + (1 - Q.fi) * 0.95; return; } if (o.foto) return; const g = S.gs('clava'); if (g > 0) { U.uTinte.value.set(0.45, 1, 0.8, 0.5 * acSuave(g, 0.1, 0.48)); U.uCanto.value.set(0.8, 3, 2.3, 2); } const m = t - (Q.rbFt || -9); if (m >= 0 && m < 0.3) U.uFlash.value.set(1, 0.95, 0.8, 0.9 * (1 - m / 0.3)); } };
 const T3_VL = 0.98, T3_RBF = { };
 // ---------------------------------------------------------------- espectros del Maestro y dobles de pelo del Rey: su mismo cuerpo, en sombra o en oro
 function t3HeZona(z, pon, t) {
@@ -234,5 +247,5 @@ function t3Encaja(g, c, x, y, lado) {   // retrato de cuerpo entero dentro de un
 T3_HE.reybestias.an = 0.84; T3_HE.medico.an = 0.95; T3_HE.umbrarca.an = 0.9;   // altos de adorno: un poco más pequeños en los retratos
 function t3Oro(S) {   // Supercarga del Médico: él y quien lleva el rayo se vuelven de oro pulido (rojo los dos últimos segundos), con un brillo que los recorre
   const Q = S.Q, M = S.o.foto || S.o.al ? null : Q.uber > 0 ? Q : players.find(m => m.uber > 0 && !m.dead && m.beamIdx >= 0 && m.beamIdx === Q.idx); if (!M) return; const U = S.I.U, f = M.uber < 2 && Math.sin(S.t * 18) > 0, g = Math.pow(0.5 + 0.5 * Math.sin(S.t * 5), 6);
-  if (f) { U.uTinte.value.set(1, 0.26, 0.1, 0.72); U.uCanto.value.set(3, 1, 0.5, 1.4); } else { U.uTinte.value.set(1, 0.7, 0.14, 0.64); U.uCanto.value.set(3.2, 2.1, 0.7, 1.3 + 0.7 * g); U.uBorde.value.set(1, 0.62, 0.12); } U.uFlash.value.set(1, 0.95, 0.75, 0.1 * g);
+  if (f) { U.uTinte.value.set(1, 0.26, 0.1, 0.72); U.uCanto.value.set(3, 1, 0.5, 1.4); } else { U.uTinte.value.set(1, 0.7, 0.1, 0.1 + 0.3 * g); U.uCanto.value.set(2.6, 1.6, 0.3, 1.1 + 0.5 * g); U.uBorde.value.set(1, 0.7, 0.14); } U.uFlash.value.set(1, 0.95, 0.75, 0.16 * g);
 }
