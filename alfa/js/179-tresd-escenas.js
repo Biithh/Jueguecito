@@ -114,4 +114,7 @@ T3_FX.rbclava = (o, f, e, t) => {
 };
 
 // lo que dura: lo llama t3FxPrepara a través de t3Sueltos
-{ const sue0 = t3Sueltos; t3Sueltos = (e, t) => { sue0(e, t); for (const z of zones) if (z.type === 'banquet' && t3Mio(z.o || P)) t3Festin(z, e, t); for (const Q of players) if (Q._rkCon && !Q.dead && t3Mio(Q)) t3Focos(Q, e, t); }; }
+{ const sue0 = t3Sueltos; t3Sueltos = (e, t) => { sue0(e, t);
+  for (const z of zones) if (z.fx === 'umesp' && z.t < 0.75 && cdSee(z.x, z.y, 120)) {   // cada espectro brota de su charco entre una corona de sombra: así se ve cuántos has llamado y dónde
+    const f = z.t / 0.75, k = t3On(f, 0, 0.16, 0.55, 1); e(0, 'CHARCO', z.x, z.y, 52 * k + 4, t3o(T3_PAL.som, { s: z.x % 50, p: [9, 1, 1, 0.95], q: [0.3, 0, 0, 0] })); e(me && z.y < me.y + 6 ? 0 : 1, 'PICOS:9', z.x, z.y, 54, t3o(T3_PAL.som, { f, s: z.y % 50, p: [0.85, 0.35, 0.3, 0.1], q: [0.15, 0.9, 0, 0.4], h: 60, w: 1.4 })); e(0, 'ONDA', z.x, z.y, 74, t3o(T3_PAL.som, { f: Math.min(1, f * 1.5), s: 3, p: [0.35, 1, 2.2, 0.3], h: 30 })); }
+  for (const z of zones) if (z.type === 'banquet' && t3Mio(z.o || P)) t3Festin(z, e, t); for (const Q of players) if (Q._rkCon && !Q.dead && t3Mio(Q)) t3Focos(Q, e, t); }; }

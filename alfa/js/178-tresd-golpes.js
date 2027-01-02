@@ -202,11 +202,11 @@ function t3Cosa(n, g, x, y, ang, s, al = 1) {   // `s` = unidades del juego por 
   const L = s * 2.5, a0 = g.globalAlpha; g.globalAlpha = a0 * al; g.imageSmoothingQuality = 'high'; g.drawImage(c, x - L / 2, y - L / 2, L, L); g.globalAlpha = a0; return true;
 }
 function t3CosaBala(b, x, y, a) {   // el cuchillo del Chef gira y la jeringa del Médico va recta; las dos llevan su sombra por el suelo
-  const Q = b.o || P; if ((b.style !== 'knife' && b.style !== 'syringe') || !t3Mio(Q) || (Q.c.id !== 'chef' && Q.c.id !== 'medico')) return false; const G = b.r >= 8 && b.style === 'syringe', s = b.style === 'knife' ? 29 : G ? 42 : 27, n = b.style === 'knife' ? 'cuchillo' : 'jeringa', g = ctx;
+  const Q = b.o || P; if ((b.style !== 'knife' && b.style !== 'syringe') || !t3Mio(Q) || (Q.c.id !== 'chef' && Q.c.id !== 'medico')) return false; const G = b.r >= 8 && b.style === 'syringe', s = b.style === 'knife' ? 29 : G ? 66 : 27, n = b.style === 'knife' ? 'cuchillo' : 'jeringa', g = ctx;
   if (!t3HeOk({ id: n })) return false; g.save(); g.globalAlpha = 0.34; g.drawImage(cdSoft('8,4,20'), x - s * 0.9, y + 15 - s * 0.35, s * 1.8, s * 0.8); g.restore(); return t3Cosa(n, g, x, y, n === 'cuchillo' ? a + (b.rot || 0) : a, s);
 }
 Object.assign(T3_BA, {
   knife(b, x, y, a, e, t) { if ((b.o || P).c.id !== 'chef') return; e(0, 'HAZ', x - Math.cos(a) * 64, y - Math.sin(a) * 64, 60, t3o(T3_PAL.acero, { f: 0.35, s: Math.floor(t * 24), a, p: [1, 0.1, 0.1, 0], q: [0.5, 0.9, 0, 0], h: 14, op: 0.6, bajo: 0 })); },
-  syringe(b, x, y, a, e, t) { if ((b.o || P).c.id !== 'medico') return; const s = b.r >= 8 ? 15 : 9, at = b.r >= 8 ? 32 : 20; e(0, 'LLAMA:1', x - Math.cos(a) * at, y - Math.sin(a) * at, s, t3o(T3_PAL.med, { f: 0.35, s: 3, t: t * 2, a: a + Math.PI, p: [0, 0, 0, 0], q: [0, 0.8, 0, 1], h: 12, bajo: s > 12 ? 1 : 0 })); },
+  syringe(b, x, y, a, e, t) { if ((b.o || P).c.id !== 'medico') return; const G = b.r >= 8, s = G ? 24 : 9, at = G ? 46 : 20; if (G) { t3Luz(e, x, y, 70, '#5fe0ff', 0.6); e(1, 'GIRO:3', x, y, 26, t3o(T3_PAL.med, { s: 2, al: 0.9, p: [1, 2, 12, 0.4], q: [0.8, 0.2, 0, 0], h: 26, bajo: 0 })); } e(0, 'LLAMA:1', x - Math.cos(a) * at, y - Math.sin(a) * at, s, t3o(T3_PAL.med, { f: 0.35, s: 3, t: t * 2, a: a + Math.PI, p: [0, 0, 0, 0], q: [0, 0.8, 0, 1], h: 12, bajo: s > 12 ? 1 : 0 })); },
 });
 T3_FX.t3huella = (o, f, e) => { t3Polvo(e, o.x, o.y, 46, f, o.s); const M = t3Mat(); e(0, 'ROCAS:6', o.x, o.y, 44, { c1: M.c1, c2: M.c2, c3: M.c3, f, s: o.s, p: [0.7, 1.5, 5, 0.9], q: [0.25, 0.1, 0, 0], h: 40, bajo: 0 }); };   // pisada del Gólem
