@@ -75,7 +75,7 @@ T3_FX.gppuf = (o, f, e, t) => { e(1, 'BOCA:10', o.x, o.y, 42, t3o(T3_PAL.nub, { 
 // ---- Quilin: cae un pilar de tormenta, se levanta de manos dentro de la luz y, al pisar, revienta el suelo
 function t3Centella(e, x, y, f, s, k = 1, PL = T3_PAL.trueno) {   // rayo que baja del cielo y golpea
   if (f < 0.42) { e(1, 'RAYO:2', x, y, 70 * k, t3o(PL, { f: f / 0.42 * 0.8, s, a: s, p: [0.03, 7, 0.55, 0.17], q: [6, 0, 0, 0], h: 420 * k, px: 620 })); }
-  e(1, 'ONDA', x, y, 62 * k, t3o(PL, { f, s, p: [0.55, 1, 2.6, 0.12], q: [1, 0, 0, 0], h: 40 * k })); t3Crater(e, x, y, 60 * k, f, s, PL, 8); e(1, 'BOCA:8', x, y, 38 * k, { c1: PL.c1, c2: PL.c2, c3: PL.c3, f, s, p: [1, 0.7, 0, 0], q: [0.05, 0.36, 0, 0.4], h: 50 * k, bajo: 0 });
+  if (f < 0.6) e(0, 'ONDA', x, y, 62 * k, t3o(PL, { f: f / 0.6, s, p: [0.2, 1, 2.4, 0.3], q: [0.8, 0, 0, 0], h: 24 * k })); e(0, 'QUEMA', x, y, 46 * k, { c1: '#fff0b0', c2: '#ffb030', c3: '#241608', s, al: 0.75 * (1 - acSuave(f, 0.4, 1)), p: [Math.max(0, 1 - f * 1.6), 0, 0, 0] }); e(1, 'BOCA:8', x, y, 38 * k, { c1: PL.c1, c2: PL.c2, c3: PL.c3, f, s, p: [1, 0.7, 0, 0], q: [0.05, 0.36, 0, 0.4], h: 50 * k, bajo: 0 });
 }
 T3_FX.rbcentella = (o, f, e, t) => t3Centella(e, o.x, o.y, f, o.s, (o.r || 60) / 60);
 T3_FX.rbclava = (o, f, e, t) => {   // el cielo se abre un instante: trueno de oro fino, nubes que se apartan y el quilin ya se ve alzado dentro

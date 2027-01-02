@@ -92,7 +92,7 @@ T3_HE.medico.fx = (fx0 => (S, e, t) => {
 
 // ================================================================ Maestro: el eclipse se cuelga sobre la noche y, al final, cae y la cierra
 T3_FX.umtoca = (o, f, e, t) => {
-  const R = o.r, u = o.t; e(1, 'ONDA', o.x, o.y, R * 1.06, t3o(T3_PAL.som, { f: Math.min(1, u / 0.6), s: 5, p: [0.3, 1, 2.4, 0.1], q: [1, 0, 0, 0], h: R * 0.35 })); e(0, 'PICOS:16', o.x, o.y, R * 1.02, t3o(T3_PAL.som, { f: Math.min(1, u / 0.85), s: 9, p: [0.34, 0.5, 0.3, 0.1], q: [0.06, 0.9, 0, 0.45], h: R * 0.45, w: 1.25 })); 
+  const R = o.r, u = o.t; e(0, 'ONDA', o.x, o.y, R * 1.06, t3o(T3_PAL.som, { f: Math.min(1, u / 0.6), s: 5, p: [0.26, 1, 2.4, 0.3], q: [1, 0, 0, 0], h: R * 0.35 })); e(0, 'PICOS:16', o.x, o.y, R * 1.02, t3o(T3_PAL.som, { f: Math.min(1, u / 0.85), s: 9, p: [0.34, 0.5, 0.3, 0.1], q: [0.06, 0.9, 0, 0.45], h: R * 0.45, w: 1.25 })); 
 };
 function t3Eclipse(Q, e, t) {
   const d = t - Q.umQ0, fin = Q.umQ, na = acSuave(d, 0.02, 0.3), ca = acSuave(1 - fin, 0.62, 1), k = (30 + 5 * Math.sin(t * 2.3)) * (0.25 + 0.75 * na) * (1 + 0.5 * ca), z = 40 + 128 * na - 130 * ca + 5 * Math.sin(t * 1.7), x = Q.x, y = Q.y - 34 * (1 - ca); t3Luz(e, x, y - z * T3_S, k * 6, '#8a5cff', 0.7 * na);
@@ -100,13 +100,13 @@ function t3Eclipse(Q, e, t) {
 }
 T3_FX.umcierra = (o, f, e, t) => {   // el eclipse cae, se traga la noche y revienta
   const k = 1 - acSuave(f, 0, 0.3); if (f < 0.3) { e(0, 'CHARCO', o.x, o.y, o.r * (0.12 + 0.9 * k), t3o(T3_PAL.som, { s: 3, p: [9, 1, 1, 0.95], q: [0.3, 0, 0, 0] })); e(0, 'GIRO:6', o.x, o.y, o.r * (0.15 + 0.9 * k), t3o(T3_PAL.som, { s: 1, p: [1, 4, 14, 0.5], q: [0.5, 0.2, 0, 0], h: 90 })); t3Pieza(0, 'eclipse', o.x, o.y, 50 * (0.6 + 0.4 * k), { cen: 1, sin: 1, cab: -0.85, z: 30 * k, canto: [1.6, 1.1, 3.2, 1.6], fl: 0.7 * (1 - k) }); return; }
-  const u = (f - 0.3) / 0.7; t3Luz(e, o.x, o.y, o.r * 1.6, '#a47cff', 1 - u); e(1, 'ONDA', o.x, o.y, o.r * 1.02, t3o(T3_PAL.som, { f: u, s: 4, p: [0.4, 1, 2.8, 0.05], q: [1, 0, 0, 0], h: o.r * 0.4 })); e(0, 'PICOS:18', o.x, o.y, o.r * 0.9, t3o(T3_PAL.som, { f: u, s: 6, p: [0.55, 1.1, 0, 0.1], q: [0.07, 1, 0, 0.35], h: o.r * 0.6, w: 1.4 })); t3Chispas(e, o.x, o.y, o.r, u, 7, T3_PAL.som, 20);
+  const u = (f - 0.3) / 0.7; t3Luz(e, o.x, o.y, o.r * 1.6, '#a47cff', 1 - u); e(0, 'ONDA', o.x, o.y, o.r * 1.02, t3o(T3_PAL.som, { f: u, s: 4, p: [0.4, 1, 2.8, 0.15], q: [1, 0, 0, 0], h: o.r * 0.4 })); e(0, 'PICOS:18', o.x, o.y, o.r * 0.9, t3o(T3_PAL.som, { f: u, s: 6, p: [0.55, 1.1, 0, 0.1], q: [0.07, 1, 0, 0.35], h: o.r * 0.6, w: 1.4 })); t3Chispas(e, o.x, o.y, o.r, u, 7, T3_PAL.som, 20);
 };
 T3_HE.umbrarca.fx = (fx0 => (S, e, t) => { fx0(S, e, t); if (!S.o.esp && !S.o.foto && S.Q.umQ > 0) t3Eclipse(S.Q, e, t); })(T3_HE.umbrarca.fx);
 
 // ================================================================ Rey: el trueno cae detrás y el quilin se ve desde el primer instante
 T3_FX.rbclava = (o, f, e, t) => {
-  const u = o.t, x = o.x, y = o.y, O = T3_PAL.trueno; if (u < 0.6) e(0, 'SELLO', x, y, 150, { c1: '#ffffff', c2: '#ffdf7a', c3: '#b8730c', f: u, al: t3On(u, 0, 0.05, 0.3, 0.6), p: [1.2, 14, 6, 0.3] }); if (u < 0.3) t3Luz(e, x, y, 340, '#ffe08a', 1 - u / 0.3);
+  const u = o.t, x = o.x, y = o.y, O = T3_PAL.trueno; if (u < 0.5) e(0, 'ONDA', x, y, 210, t3o(T3_PAL.oro, { f: u / 0.5, s: 3, p: [0.24, 1, 2.2, 0.25], q: [0.9, 0, 0, 0], h: 60 })); if (u < 0.3) t3Luz(e, x, y, 340, '#ffe08a', 1 - u / 0.3);
   if (u < 0.3) e(0, 'PILAR', x, y - 16, 34, { ...O, s: 3, al: t3On(u, 0, 0.02, 0.07, 0.3), p: [15, 1.1, 0.94, 0], h: 560, w: 1.75, px: 640 }); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.6, v = u - 0.06 - i * 0.07; if (v > 0 && v < 0.3) t3Centella(e, x + Math.cos(a) * 215, y + Math.sin(a) * 150, v / 0.6, i * 11, 0.9, O); }
   if (u < 0.55) e(0, 'BOCA:30', x, y, 180, { c1: '#ffffff', c2: '#dff6ee', c3: '#8fc8c2', f: u / 0.55, s: 7, p: [1, 0.08, 0, 0], q: [0.45, 0.085, 0, 0], h: 50, op: 0.9 }); if (u < 0.8) t3Chispas(e, x, y, 200, u / 0.8, 5, O, 16);
 };

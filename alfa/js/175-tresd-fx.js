@@ -59,7 +59,9 @@ void main(){ vU = uv; vH = 0.; vec3 p = position, n = normal; vD = dat; vF = F; 
   float l = uv.x, an = uv.y * 6.28318, g = P.y * (.93 + .07 * sin(T * 40. + l * 14.)) * mix(Q.y, 1., smoothstep(0., .12, l)) * sqrt(max(0., 1. - pow(smoothstep(.9, 1., l), 2.))) * (1. - F); vec3 dir = vec3(cos(A), 0., sin(A)), sd = vec3(-sin(A), 0., cos(A)); p = dir * (P.x * l + Q.x) + (sd * cos(an) + vec3(0., 1., 0.) * sin(an)) * g + vec3(0., P.z, 0.); n = sd * cos(an) + vec3(0., 1., 0.) * sin(an);
 #endif
 #ifdef RAYO
-  float l = uv.x, k = floor(l * P.y + .5), se = floor(T * 22.) + S; vec3 a = vec3(0., Q.x, 0.), b = vec3(P.x * cos(A), Q.y, P.x * sin(A)), m = mix(a, b, l); float am = P.z * sin(3.1416 * clamp(l, 0., 1.)) ; vec3 j = (vec3(h3(vec3(k, se, 1. + dat.x)), h3(vec3(k, se, 2. + dat.x)), h3(vec3(k, se, 3. + dat.x))) - .5) * 2. * am * (1. + dat.x * .55); m += j; vec3 d = normalize(b - a), si = normalize(cross(d, uMira)); float g = P.w * (1. - F * .8) * (dat.x > 0. ? .45 : 1.) * (.55 + .7 * h3(vec3(k, se, 5.))); p = m + si * (uv.y - .5) * 2. * g; n = uMira;
+  float l = uv.x, kq = l * P.y * 1.5, k = floor(kq), kf = kq - k, k2 = floor(kq * 2.6), k3 = kq * 2.6 - k2, se = floor(T * 22.) + S; vec3 a = vec3(0., Q.x, 0.), b = vec3(P.x * cos(A), Q.y, P.x * sin(A)), m = mix(a, b, l); float am = P.z * sin(3.1416 * clamp(l, 0., 1.)), dx = dat.x;
+  #define HJ(q) (vec3(h3(vec3(q, se, 1. + dx)), h3(vec3(q, se, 2. + dx)), h3(vec3(q, se, 3. + dx))) - .5)
+  vec3 j = (mix(HJ(k), HJ(k + 1.), kf) * 2. + mix(HJ(k2 + 40.), HJ(k2 + 41.), k3) * .6) * am * (1. + dx * .7); m += j; vec3 d = normalize(b - a), si = normalize(cross(d, uMira)); float g = P.w * (1. - F * .8) * (dx > 0. ? .4 : 1.) * (.6 + .6 * mix(h3(vec3(k, se, 5.)), h3(vec3(k + 1., se, 5.)), kf)) * (1. - .55 * l * step(.5, dx)); p = m + si * (uv.y - .5) * 2. * g; n = uMira;
 #endif
 #ifdef GIRO
   float l = uv.x, an = dat.x + A + l * P.y + T * P.z, ra = mix(P.x, Q.x, pow(l, .7)) * (.92 + .1 * sin(dat.x * 3. + T * 5.)); float y = l * P.w; p = vec3(cos(an) * ra, y + (uv.y - .5) * Q.y * sin(3.1416 * l), sin(an) * ra); n = vec3(cos(an), .2, sin(an));
@@ -111,12 +113,12 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
   vec2 p = vL.xz; float d = length(p), an = atan(p.y, p.x); a = 0.;
  #ifdef GRIETA
   // suelo roto en losas: cada una se hunde hacia el centro y solo brilla el fondo de la raja, un instante
-  float ab = ea(F * 9., 2.), es = 2.3 + P.x * .17; vec2 g = p * es, ig = floor(g), fg = g - ig, mg = vec2(0.), mr = vec2(0.); float md = 9., bd = 9.;
+  float ab = ea(F * 9., 2.), es = 2.3 + P.x * .17; float pxg = fwidth(p.x) * es; vec2 g = p * es, ig = floor(g), fg = g - ig, mg = vec2(0.), mr = vec2(0.); float md = 9., bd = 9.;
   for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { vec2 b = vec2(float(i), float(j)), r = b + .08 + .84 * vec2(h3(vec3(ig + b, S)), h3(vec3(ig + b, S + 7.3))) - fg; float e = dot(r, r); if (e < md) { md = e; mr = r; mg = b; } }
   for (int j = -2; j < 3; j++) for (int i = -2; i < 3; i++) { vec2 b = mg + vec2(float(i), float(j)), r = b + .08 + .84 * vec2(h3(vec3(ig + b, S)), h3(vec3(ig + b, S + 7.3))) - fg, v = r - mr; if (dot(v, v) > 1e-4) bd = min(bd, dot(.5 * (mr + r), normalize(v))); }
   vec2 ce = (g + mr) / es; float dc = length(ce), hc = h3(vec3(ig + mg, S + 3.1)), va = 1. - smoothstep(.62, 1., F); if (dc > ab * (.5 + .44 * hc) + .04) discard;
-  float th = (.1 * pow(1. - min(dc, 1.), 1.4) * (.45 + 1.1 * h3(vec3(ig + mg, S + 9.))) + .014) * ab, lu = P.y * (1. - smoothstep(.1, .42, F)) * (1. - .8 * dc), x = (th - bd) / max(th, .001); float in_ = dot(ce / max(dc, .05), vec2(.5, .8));
-  if (x > 0.) { c = mix(C3 * .16, C2, smoothstep(.15, .6, x) * lu); c = mix(c, C1, smoothstep(.55, .95, x) * lu); a = .93 * va; }
+  float th = (.1 * pow(1. - min(dc, 1.), 1.4) * (.45 + 1.1 * h3(vec3(ig + mg, S + 9.))) + .006) * ab, fi = clamp(th / (pxg * .8), 0., 1.); th = max(th, pxg * .8); float lu = P.y * (1. - smoothstep(.1, .42, F)) * (1. - .8 * dc), x = (th - bd) / max(th, .001); float in_ = dot(ce / max(dc, .05), vec2(.5, .8));
+  if (x > 0.) { c = mix(C3 * .16, C2, smoothstep(.15, .6, x) * lu); c = mix(c, C1, smoothstep(.55, .95, x) * lu); a = .93 * va * fi * fi * (1. - smoothstep(.6, .98, dc)); }
   else { float bo = smoothstep(.07, .0, bd - th) * (1. - dc), s = clamp(in_ * .7 + (hc - .5) * .7, -1., 1.) * (1. - .55 * dc); c = s + bo * .5 > 0. ? vec3(1., .93, .8) : vec3(.05, .03, .06); a = (abs(s) * .26 + max(0., bo) * .2) * va; }
  #endif
  #ifdef CHARCO
@@ -155,7 +157,7 @@ function t3FxGeo(k) {
   const su = G => { const p = G.attributes.position.array, n = []; for (let i = 0; i < p.length; i += 3) { const l = Math.hypot(p[i], p[i + 1], p[i + 2]) || 1; n.push(p[i] / l, p[i + 1] / l, p[i + 2] / l); } G.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); return G; };
   const r = (i, s) => srnd(i, s), [t, n0] = k.split(':'), n = +n0 || 1;
   switch (t) {
-    case 'TAJO': return malla(40, 8); case 'ONDA': return malla(72, 8); case 'HAZ': return malla(26, 14); case 'PILAR': return malla(30, 12); case 'GIRO': return malla(44, 4, n, q => [q / n * TAU, 0, 0, 0]); case 'RAYO': return malla(28, 2, n, q => [q, 0, 0, 0]);
+    case 'TAJO': return malla(40, 8); case 'ONDA': return malla(72, 8); case 'HAZ': return malla(26, 14); case 'PILAR': return malla(30, 12); case 'GIRO': return malla(44, 4, n, q => [q / n * TAU, 0, 0, 0]); case 'RAYO': return malla(64, 2, n, q => [q, 0, 0, 0]);
     case 'BOCA': case 'LLAMA': case 'FUEGO': return copias(su(new T.IcosahedronGeometry(1, 3)), n, q => [q * 2.39996 + r(q, 11) * 0.5, Math.sqrt((q + 0.35) / n), 0.62 + 0.5 * r(q, 12), r(q, 13)]);
     case 'PICOS': { const c = new T.ConeGeometry(1, 1, 7, 7, true); c.translate(0, 0.5, 0); const g = c.toNonIndexed(), p = g.attributes.position.array; for (let i = 0; i < p.length; i += 3) { const y = p[i + 1], l = Math.hypot(p[i], p[i + 2]) || 1; p[i] /= l; p[i + 2] /= l; if (y > 0.999) p[i] = p[i + 2] = 0; } return copias(g, n, q => [q / n * TAU + (r(q, 21) - 0.5) * 2.2 / n, 0.72 + 0.28 * r(q, 22), 0.62 + 0.5 * r(q, 23), r(q, 24)]); }
     case 'ROCAS': return copias(new T.IcosahedronGeometry(1, 0), n, q => [q * 2.39996 + r(q, 31), 0.35 + 0.65 * r(q, 32), 0.55 + 0.6 * r(q, 33), r(q, 34)]);
