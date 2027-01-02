@@ -16,9 +16,11 @@ pieza(elip((0, -.5, 1.92), (.25, .17, .25), 'chest'), Lu, .2, res=.02, tris=260)
 for a in np.arange(5) * math.tau / 5 + .3: pieza(curva([(.33 * math.cos(a), -.55, 1.92 + .33 * math.sin(a)), (.44 * math.cos(a + .2), -.545, 1.92 + .38 * math.sin(a + .2)), (.6 * math.cos(a), -.5, 1.92 + .44 * math.sin(a))], [.038, .034, .008], 'chest'), Lu, .2, res=.015, tris=90)
 agranda((0, -.1, 2.3), 1.35)
 # cabeza baja entre los hombros, ceja de piedra y dos ojos
-bloque((0, -.2, 2.52), (.34, .32, .27), 'head', col=musgo, tris=620); bloque((0, -.47, 2.62), (.33, .11, .085), 'head', rot=(12, 0, 0), tris=300, cor=5); bloque((0, -.4, 2.35), (.27, .16, .1), 'head', tris=300, cor=5)
-pieza(caja((0, -.5, 2.49), (.305, .05, .13), .03, 'head'), '#12162e', .2, res=.018, tris=160)
-dos(lambda s, b: pieza(une(.01, caja((s * .155, -.535, 2.49), (.115, .04, .088), .03, 'head', rot=(0, s * 16, 0))), '#3dffe6', .2, res=.012, tris=130))
+bloque((0, -.2, 2.52), (.34, .32, .27), 'head', col=musgo, tris=620); dos(lambda s, b: bloque((s * .17, -.5, 2.655), (.2, .12, .075), 'head', rot=(10, -s * 20, 0), tris=260, cor=5, col=clara)); bloque((0, -.44, 2.3), (.3, .19, .1), 'head', tris=340, cor=6, col=clara)
+pieza(caja((0, -.5, 2.49), (.305, .05, .15), .03, 'head'), '#0b0e22', .2, res=.018, tris=160)
+dos(lambda s, b: pieza(une(.02, caps((s * .085, -.545, 2.455), (s * .235, -.53, 2.525), .046, .072, 'head')), lambda p, n: mezcla('#14e0cf', '#f2fffc', 1.3 - np.hypot((np.abs(p[:, 0]) - .2) / .13, (p[:, 2] - 2.55) / .1)), .2, res=.01, tris=170))
+# mandíbula que asoma con dos colmillos de piedra
+dos(lambda s, b: pieza(caps((s * .17, -.6, 2.36), (s * .19, -.62, 2.47), .05, .012, 'head'), clara, tris=90))
 dos(lambda s, b: bloque((s * .2, -.05, 2.86), (.085, .09, .17), 'head', rot=(10, s * 20, 0), tris=240, cor=5))
 agranda()
 def brazo(s, b):
