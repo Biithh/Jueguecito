@@ -28,7 +28,7 @@ T3_FX.umfrag = (o, f, e, t) => {   // la sombra del caído vuela hasta él, con 
 };
 T3_FX.umcae = (o, f, e, t) => {   // brota del suelo entre una corona de tinta; las púas marcan justo hasta donde llega el golpe
   const u = o.t, x = o.x, y = o.y, R = o.r; e(0, 'CHARCO', x, y, R * 0.98, t3o(T3_PAL.som2, { f, s: o.s, al: t3On(f, 0, 0.1, 0.45, 1), p: [2, 1, 1, 0.95] })); t3Tinta(x, y - 4, R * 1.06, u, o.s, 0.5, 0);
-  e(0, 'PICOS:13', x, y, R * 0.95, t3o(T3_PAL.som, { f: Math.min(1, u / 0.52), s: o.s, a: o.s, p: [0.5, 0.6, 0.18, 0.05], q: [0.11, 0.9, 0, 0.5], h: R * 0.6, w: 1.3, bajo: 0 }));
+  e(0, 'PICOS:13', x, y, R * 0.95, t3o(T3_PAL.som, { f: Math.min(1, u / 0.52), s: o.s, a: o.s, p: [0.42, 0.75, 0.18, 0.2], q: [0.09, 0.9, 0, 0.5], h: R * 0.6, w: 1.3, bajo: 0 }));
   e(1, 'ROCAS:12', x, y, R, t3o({ c1: '#8a62ff', c2: '#3c1f9a', c3: '#120a2a' }, { f: clamp(u / 0.7, 0, 1), s: o.s, p: [0.8, 1.9, 5.2, 0.95], q: [0.2, 0.06, 0, 0], h: R }));
 };
 // salpicadura de tinta negra con filo violeta (la misma pieza de la nata, teñida)
@@ -69,7 +69,7 @@ T3_FX.rbsismo = (o, f, e, t) => {   // los nudillos hunden el suelo: cráter, bl
 };
 T3_FX.rbpisa = (o, f, e, t) => { if (o.s === 2) { t3Crater(e, o.x, o.y, o.r * 1.2, f, o.x, { c1: '#ffe9a0', c2: '#ffb52e', c3: t3Mat().c3 }, 7); e(0, 'ONDA', o.x, o.y, o.r * 1.5, t3o(t3Mat(), { f, s: 1, p: [0.35, 1, 2.2, 0.2], h: 20 })); } t3Polvo(e, o.x, o.y, o.r * 1.5, f, o.y); };
 T3_FX.rbmuda = (o, f, e, t) => {   // cambio de forma: estalla en una nube de cuento con un torbellino de su color
-  const Q = o.q || o, C = RB_COL[o.n] || RB_COL[0]; e(0, 'BOCA:14', Q.x, Q.y - 4, 74, t3o(T3_PAL.nub, { f: 0.12 + 0.88 * f, s: o.n || 0, p: [1, 0.3, 0.05, 0], q: [0.3, 0.3, 0, 0.3], h: 60, w: 1.4 })); e(1, 'GIRO:5', Q.x, Q.y, 62, { c1: '#ffffff', c2: C, c3: C, f, s: 2, al: 1 - acSuave(f, 0.45, 1), t: o.t, p: [0.95, 3, 9, 1.5 * acSuave(f, 0, 0.5)], q: [0.6, 0.24, 0, 0], h: 90 });
+  const Q = o.q || o, C = RB_COL[o.n] || RB_COL[0]; e(0, 'BOCA:14', Q.x, Q.y - 16, 78, t3o(T3_PAL.nub, { f: 0.2 + 0.8 * f, s: o.n || 0, p: [1, 0.25, 0.02, 0], q: [0.5, 0.2, 0, 0.3], h: 60, w: 1.4 })); e(1, 'GIRO:5', Q.x, Q.y, 62, { c1: '#ffffff', c2: C, c3: C, f, s: 2, al: 1 - acSuave(f, 0.45, 1), t: o.t, p: [1, 3, 9, 1.1 * acSuave(f, 0, 0.5)], q: [0.9, 0.16, 0, 0], h: 70 });
   e(0, 'ONDA', Q.x, Q.y, 88, { c1: '#ffffff', c2: C, c3: '#c43a16', f, s: 1, p: [0.3, 1, 2.4, 0.2], h: 26 }); e(1, 'ROCAS:12', Q.x, Q.y, 84, { c1: '#ffffff', c2: '#ffe08a', c3: C, f, s: 5, p: [1, 1.8, 4.4, 0.95], q: [0.2, 0.06, 0, 0], h: 80, bajo: 0 });
 };
 T3_FX.rbplum = (o, f, e, t) => { e(1, 'BOCA:5', o.x, o.y, 26, t3o(T3_PAL.oro, { f, s: o.s, a: o.a + Math.PI, p: [1, 0.4, 0.3, 0], q: [0, 0.3, 2, 0.5], h: 30 })); e(1, 'PICOS:7', o.x, o.y, 15, t3o(T3_PAL.oro, { f: Math.min(1, f * 1.4), s: o.s, a: o.s, p: [1.6, 1.1, 0, 0], q: [0.16, 1, 0, 0.3], h: 30, w: 2.2 })); };

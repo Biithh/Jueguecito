@@ -19,7 +19,7 @@ void main(){ vU = uv; vH = 0.; vec3 p = position, n = normal; vD = dat; vF = F; 
   float an = A + mix(P.x, P.y, uv.x), w = P.z * pow(sin(3.1416 * clamp(uv.x * .96 + .02, 0., 1.)), .6), ra = 1. - w * (1. - uv.y); p = vec3(cos(an) * ra, P.w + Q.x * (uv.x - .5) + .05 * sin(uv.y * 3.14), sin(an) * ra); n = vec3(0., 1., 0.);
 #endif
 #ifdef ONDA
-  float e = ea(F, P.z), ra = mix(P.w, 1., e) + Q.x * uv.y * .2 * e; float an = Q.y > 0. ? A + (uv.x - .5) * 2. * Q.y : uv.x * 6.28318; p = vec3(cos(an) * ra, uv.y * P.x * min(1., ra * ra * 2.4) * (1. - F * F) * (0.55 + 0.9 * no(vec3(cos(an) * 4., sin(an) * 4., S + F * 3.))), sin(an) * ra); n = vec3(cos(an), .3, sin(an)); vL = p;
+  float e = ea(F, P.z), ra = mix(P.w, 1., e) + Q.x * uv.y * .2 * e; float an = Q.y > 0. ? A + (uv.x - .5) * 2. * Q.y : uv.x * 6.28318; p = vec3(cos(an) * ra, uv.y * P.x * min(1., ra * ra * 2.4) * (1. - F * F) * (Q.z > .5 ? 1. : 0.55 + 0.9 * no(vec3(cos(an) * 4., sin(an) * 4., S + F * 3.))), sin(an) * ra); n = vec3(cos(an), .3, sin(an)); vL = p;
 #endif
 #ifdef BOCA
   float f = P.w > 0. ? fract(T * P.w + dat.w) : clamp(F * (1. + .35 * dat.w) - .12 * dat.w, 0., 1.), e = ea(f, 2.6); vF = f; float si = dat.z * (P.w > 0. ? sin(3.1416 * pow(f, .6)) : (.35 + .65 * ea(f * 3., 2.)) * (1. - smoothstep(.42 + .2 * dat.w, 1., f))) * Q.y;
@@ -80,7 +80,8 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
 #endif
 #ifdef ONDA
   float nz = fb(vec3(vL.xz * 5., vU.y * 2. - F * 5. + S)); float q = nz + .42 - vU.y * .9 - F * 1.1 * P.y; if (Q.y > 0.) q -= 1.1 * smoothstep(.55, 1., abs(vU.x * 2. - 1.));   // con q[1], solo un abanico de esa media abertura
-  if (q < .12) discard; c = mix(C3, C2, smoothstep(.12, .3, q)); c = mix(c, C1, smoothstep(.42, .6, q)); a = smoothstep(.12, .2, q);
+  if (Q.z > .5) { float k = vU.x * Q.z, i = floor(k), b = abs(fract(k) - .5) * 2., al = (.28 + .72 * h3(vec3(i, S, 2.))) * (.75 + .25 * sin(T * 26. + i * 1.7)) * (1. - F * .5); if (b > .72 || vU.y > al) discard; c = mix(C2, C1, smoothstep(al - .3, al - .12, vU.y)); c = mix(c, C3, smoothstep(.5, .66, b) * .8); a = 1. - smoothstep(.55, 1., F); }   // barras de ecualizador en corro
+  else { if (q < .12) discard; c = mix(C3, C2, smoothstep(.12, .3, q)); c = mix(c, C1, smoothstep(.42, .6, q)); a = smoothstep(.12, .2, q); }
 #endif
 #ifdef FUEGO
   // explosión: del blanco al naranja, al rojo y al humo según se enfría; por dentro arde más que por el borde, y se va a jirones
@@ -113,7 +114,7 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
   vec2 p = vL.xz; float d = length(p), an = atan(p.y, p.x); a = 0.;
  #ifdef GRIETA
   // suelo roto: rajas que nacen del golpe, quiebran y se afilan hacia fuera, con alguna rama; el fondo brilla un instante y el labio de abajo coge la luz
-  float ab = ea(F * 9., 2.), va = 1. - smoothstep(.62, 1., F), nn = floor(clamp(P.x * .62, 4., 9.)), me = -9., gw = 1., sd = 0., pxg = fwidth(p.x);
+  float ab = ea(F * 9., 2.), va = 1. - smoothstep(.34, .8, F), nn = floor(clamp(P.x * .62, 4., 9.)), me = -9., gw = 1., sd = 0., pxg = fwidth(p.x);
   for (int i = 0; i < 9; i++) { float k = float(i); if (k >= nn) break; float a0 = (k + .7 * (h3(vec3(k, S, 1.)) - .5)) / nn * 6.28318 + S, L = (.66 + .34 * h3(vec3(k, S, 2.))) * ab, z = d * 10. + k * 3., z0 = floor(z), wb = mix(h3(vec3(z0, S, k)), h3(vec3(z0 + 1., S, k)), z - z0) - .5;
     float dd = mod(an - a0 + 3.14159, 6.28318) - 3.14159 - wb * .17 / (d + .12), w = .05 * pow(max(0., 1. - d / max(L, .01)), .7) * smoothstep(-.06, .3, d) * (.55 + .6 * h3(vec3(k, S, 4.)));
     if (d < L && abs(dd) < 1.5) { float x = w - d * abs(sin(dd)); if (x / max(w, .001) > me) { me = x / max(w, .001); gw = w; sd = sign(dd); } }
@@ -139,7 +140,7 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
  #endif
 #endif
 #ifdef HAZ
-  float fr = abs(dot(n, uMira)), nz = no(vec3(vU.x * P.x * 1.5 - T * 16., vU.y * 6., S)); float q = fr * .9 + (nz - .5) * .7; if (q < .16) discard; c = mix(C3, C2, smoothstep(.16, .36, q)); c = mix(c, C1, smoothstep(.55, .72, q)); a = smoothstep(.16, .26, q);
+  float fr = abs(dot(n, uMira)), nz = no(vec3(vU.x * P.x * 1.5 - T * 16., vU.y * 6., S)); float q = fr * .9 + (nz - .5) * .7; if (P.w > .5) { c = mix(C2, C1, .5 * smoothstep(.7, 1., fr)); a = smoothstep(.0, .75, fr) * (1. - smoothstep(.25, 1., vU.x)) * smoothstep(0., .04, vU.x); } else { if (q < .16) discard; c = mix(C3, C2, smoothstep(.16, .36, q)); c = mix(c, C1, smoothstep(.55, .72, q)); a = smoothstep(.16, .26, q); }   // p[3] = 1: haz de foco, liso y que se apaga a lo largo
 #endif
 #ifdef PILAR
   float fr = abs(dot(n, normalize(vec3(uMira.x, 0., uMira.z)))), nz = fb(vec3(vL.x * 3., vU.y * P.x * .6 + T * 5., vL.z * 3. + S)); float q = fr * 1.05 + (nz - .5) * .9 - smoothstep(.55, 1., vU.y) * .8 - (1. - AL) * 1.3; if (q < .2) discard; c = mix(C3, C2, smoothstep(.2, .42, q)); c = mix(c, C1, smoothstep(.55, .8, q)); a = smoothstep(.2, .4, q) * P.z;
@@ -179,7 +180,7 @@ const T3_COLS = new Map(), t3RGB = c => { if (Array.isArray(c)) return c; let v 
 function t3Fx(capa, k, x, y, r, o) {
   const V = T3F.V; if (!V || r < 2 || !cdSee(x, y, r * 1.6 + 60) || T3F.cu > (OPT.fx === 'bajo' ? 26 : 90)) return; T3F.cu++; if (OPT.fx === 'bajo' && o.bajo === 0) return; const I = t3FxToma(k), U = I.U, u = U.P.value, q = U.Q.value; I.x = x; I.y = y;
   U.F.value = o.f || 0; U.T.value = o.t === undefined ? T3F.t : o.t; U.S.value = (o.s || 0) % 97; U.A.value = o.a || 0; U.AL.value = o.al === undefined ? 1 : o.al; u.set(...(o.p || [0, 0, 0, 0])); q.set(...(o.q || [0, 0, 0, 0])); U.C1.value.set(...t3RGB(o.c1 || '#ffffff')); U.C2.value.set(...t3RGB(o.c2 || '#ffc040')); U.C3.value.set(...t3RGB(o.c3 || '#a03010')); U.uOp.value = o.op === undefined ? 1 : o.op; U.uPr.value = o.pr || 2.8; I.z = o.z || 0;
-  const bo = k[0] === 'B' || k[1] === 'L' || k[0] === 'F', w = o.w || (bo && o.p ? Math.max(1.1, o.p[0] + 1.15 * o.q[1] + (o.q[3] > 0.5 && k[1] === 'L' ? 1.8 * o.q[1] : 0)) : 1.1), h = o.h || 0; I.lado = r * 2 * w + h * T3_S; I.pf = (r * w + h * T3_S) / I.lado; I.esc = r; I.alto = r; const qm = T3.q || 1; I.fino = Math.min(1, (o.px || (OPT.fx === 'bajo' ? 260 : 560)) / (I.lado * qm)) * (o.fino || 1); I.suma = o.suma; V.push(I); T3F.L[capa].push(I); return I;
+  const bo = k[0] === 'B' || k[1] === 'L' || k[0] === 'F', w = o.w || (bo && o.p ? Math.max(1.1, o.p[0] + 1.15 * o.q[1] + (o.q[3] > 0.5 && k[1] === 'L' ? 1.8 * o.q[1] : 0)) : 1.1), h = o.h || 0; I.lado = r * 2 * w + h * T3_S; I.pf = (r * w + h * T3_S) / I.lado; I.esc = r; I.alto = r; const qm = T3.q || 1; I.fino = Math.min(1, (o.px || (OPT.fx === 'bajo' ? 260 : 560)) / (I.lado * qm)) * (o.fino || 1); I.suma = o.suma; I.corte = k[0] === 'G' && k[1] === 'R' ? t3Abanico(x, y, r) : null; V.push(I); T3F.L[capa].push(I); return I;
 }
 function t3FxPrepara(V, t) {
   T3F.V = V; T3F.t = t; T3F.cu = 0; for (const k in T3F.n) { T3F.n[k] = 0; for (const I of T3F.pool[k]) I.raiz.visible = false; } for (const L of T3F.L) L.length = 0;
@@ -187,4 +188,10 @@ function t3FxPrepara(V, t) {
   for (const L of [KFX, RFX]) for (const o of L) { const h = T3_FX[o.k]; if (!h || o.t < 0 || !(o.life > 0)) { o._f3 = 0; continue; } o._f3 = T3.f; h(o, clamp(o.t / o.life, 0, 1), t3Fx, t); }
   if (typeof t3Sueltos === 'function') t3Sueltos(t3Fx, t); T3F.en = 0;
 }
-function t3FxPinta(capa, cx, cy) { const g = ctx; for (const I of T3F.L[capa]) { if (I.f !== T3.f) continue; if (I.suma) g.globalCompositeOperation = 'lighter'; t3Copia(g, I, I.x - cx, I.y - cy); if (I.suma) g.globalCompositeOperation = 'source-over'; } }
+// hasta dónde llega una rotura del suelo en cada dirección: se para en muros, rocas y edificios (se calcula una vez por sitio). null = nada la corta
+const T3_AB = new Map();
+function t3Abanico(x, y, r) {
+  const k = Math.round(x) + ',' + Math.round(y) + ',' + Math.round(r) + ',' + curBiome; let v = T3_AB.get(k); if (v !== undefined) return v; if (T3_AB.size > 60) T3_AB.clear(); v = null;
+  const n = r > 120 ? 72 : 40, L = []; let hay = 0; for (let i = 0; i < n; i++) { const a = i * TAU / n, d = rayClip(x, y, a, r * 1.15); if (d < r * 1.1) hay = 1; L.push(Math.cos(a) * d, Math.sin(a) * d); } if (hay) v = L; T3_AB.set(k, v); return v;
+}
+function t3FxPinta(capa, cx, cy) { const g = ctx; for (const I of T3F.L[capa]) { if (I.f !== T3.f) continue; if (I.corte) { const L = I.corte; g.save(); g.beginPath(); for (let i = 0; i < L.length; i += 2) g.lineTo(I.x - cx + L[i], I.y - cy + L[i + 1]); g.closePath(); g.clip(); t3Copia(g, I, I.x - cx, I.y - cy); g.restore(); continue; } if (I.suma) g.globalCompositeOperation = 'lighter'; t3Copia(g, I, I.x - cx, I.y - cy); if (I.suma) g.globalCompositeOperation = 'source-over'; } }

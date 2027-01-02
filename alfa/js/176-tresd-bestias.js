@@ -44,7 +44,7 @@ const T3_BE = {
     t3BePon(I, 'raiz', 0, 0.12 + 0.1 * m * Math.max(0, -Math.cos(w + 0.5)) + 0.035 * t3Si(t * 2) + 0.34 * en, -0.22 * en);
   },
 };
-const T3_BED = { tigre: { k: 56, zan: 2.5, canto: [1.35, 0.95, 0.5, 1] }, gorila: { k: 54, zan: 1.9, canto: [0.9, 1.0, 1.5, 1] }, aguila: { k: 52, zan: 2, canto: [1.3, 1.1, 0.6, 1], mide: 3.6 }, dragon: { k: 50, zan: 2, canto: [1.4, 0.9, 0.4, 1.1], mide: 4.5 }, quilin: { k: 78, zan: 3.1, mide: 2.5, canto: [0.7, 1.9, 1.6, 1.7], mide: 2.5 } };
+const T3_BED = { tigre: { k: 56, zan: 2.5, canto: [1.35, 0.95, 0.5, 1] }, gorila: { k: 54, zan: 1.9, canto: [0.9, 1.0, 1.5, 1] }, aguila: { k: 52, zan: 2, canto: [1.3, 1.1, 0.6, 1], mide: 3.6 }, dragon: { k: 50, zan: 2, canto: [1.4, 0.9, 0.4, 1.1], mide: 4.5 }, quilin: { k: 64, zan: 3.1, mide: 2.5, canto: [0.7, 1.9, 1.6, 1.7], mide: 2.5 } };
 for (const n in T3_BED) { T3_HE['rb' + n] = Object.assign({ m: 'rb' + n, f: 'libre', n, gros: 1.7, bestia: 1 }, T3_BED[n]); } ['tigre', 'gorila', 'aguila', 'dragon', 'quilin'].forEach((n, i) => { T3_RBF[i + 1] = 'rb' + n; });
 T3_HF.libre = [];
 function t3BePosa(I, Q, D, t, dt, o) {   // lo mismo que t3HePosa para un cuerpo de esqueleto propio
@@ -57,7 +57,7 @@ function t3BePosa(I, Q, D, t, dt, o) {   // lo mismo que t3HePosa para un cuerpo
   const R = I.raiz; R.position.set(0, 0, 0); R.scale.setScalar(1); R.rotation.set(0, I.yaw, 0); T3_BE[D.n](S, I); R.updateMatrixWorld(true); const ve = 1 / 210; S.vx = d && dt ? dx / dt * ve : 0; S.vz = d && dt ? dy / dt * ve / T3_C : 0; if (o.foto) for (const q of I.cad) q.d.set(0, 0, 0); t3Blando(I, S.vx, S.vz, o.foto ? 1 : dt, t);
   const al = k * I.M.alto; I.z = S.z; I.cabeceo = I.ladeo = I.incX = I.incZ = 0; I.fino = MOBILE || OPT.fx === 'bajo' ? 1 : 1.2; t3Coloca(I, k * Math.max(I.M.alto * 1.9, (D.mide || 1.7) * 1.55) + 40 + S.z * 1.3, al);
   const U = I.U, n = S.nace; U.uLuz.value.set(1.05, 1.05, 1.05, 1); U.uCanto.value.set(...D.canto); U.uFlash.value.set(1, 0.94, 0.9, !o.foto && Q.hurtFlash > 0 ? clamp(Q.hurtFlash * 1.6, 0, 0.34) : 0); U.uTinte.value.set(1, 1, 1, 0); U.uDis.value = 0; U.uAl.value = Q.stealth > 0 && !o.foto ? 0.5 : 1; I.gros = D.gros; U.uBorde.value.set(0, 0, 0);
-  if (!o.foto) { const m = t - (Q.rbFt || -9); if (m >= 0 && m < 0.3) U.uFlash.value.set(1, 0.95, 0.8, 0.95 * (1 - m / 0.3)); if (D.n === 'quilin') { if (n < 0.6) { U.uFlash.value.set(0.85, 1, 0.96, 1 - acSuave(n, 0.1, 0.34)); } const q = 1 + 0.25 * t3Si(t * 7) + 1.6 * t3On(S.ua, 0, 0.04, 0.1, 0.35); U.uCanto.value.set(0.7 * q, 1.9 * q, 1.6 * q, 1.7); if (Q.rbQ > 0 && Q.rbQ < 1.2) U.uAl.value = 0.72 + 0.28 * t3Si(t * 24); }
+  if (!o.foto) { const m = t - (Q.rbFt || -9); if (m >= 0 && m < 0.16) U.uFlash.value.set(...t3RGB(RB_COL[Q.rbF] || RB_COL[0]), 0.55 * (1 - m / 0.16));   // se tiñe del color de la forma: en blanco era un recorte de papel if (D.n === 'quilin') { if (n < 0.6) { U.uFlash.value.set(0.85, 1, 0.96, 1 - acSuave(n, 0.1, 0.34)); } const q = 1 + 0.25 * t3Si(t * 7) + 1.6 * t3On(S.ua, 0, 0.04, 0.1, 0.35); U.uCanto.value.set(0.7 * q, 1.9 * q, 1.6 * q, 1.7); if (Q.rbQ > 0 && Q.rbQ < 1.2) U.uAl.value = 0.72 + 0.28 * t3Si(t * 24); }
     if (Q === me && SI.k > 0.02 && SI.t === t) { const s = Math.min(1, SI.k * 1.2); U.uBorde.value.set(0.9 * s, 0.82 * s, 0.6 * s); } }
   I.S = S; I.pies = t3PieY(Q.c ? Q.c.r || 14 : 14); return S;
 }
