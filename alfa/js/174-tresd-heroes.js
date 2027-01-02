@@ -5,7 +5,7 @@
 const T3_TALLA = 1.27, T3_HE = {}, T3_ID = { golemHeroe: 'golem' }, T3_V = {}, t3v = n => T3_V[n] || (T3_V[n] = new TRES.Vector3()), t3q = n => T3_V['q' + n] || (T3_V['q' + n] = new TRES.Quaternion());
 T3.hp = new Map(); T3.hv = [];
 function t3Heroes() {   // primero el personaje elegido; los demás, sin prisa
-  const yo = me && me.c.id, L = [yo, ...Object.keys(T3_PD).filter(n => T3_PD[n] === yo), ...Object.keys(T3_HE)].filter((n, i, a) => T3_HE[n] && a.indexOf(n) === i); for (const n of L.slice(0, 1)) t3Pide(T3_HE[n].m, ...T3_HF[T3_HE[n].f]); let i = 0; const s = () => { if (i >= L.length || T3.no) return; const D = T3_HE[L[i++]]; t3Pide(D.m, ...T3_HF[D.f]); setTimeout(s, 160); }; setTimeout(s, 500);
+  const yo = me && me.c.id, L = [yo, ...(yo === 'reybestias' ? Object.values(T3_RBF) : []), ...Object.keys(T3_PD).filter(n => T3_PD[n] === yo), ...Object.keys(T3_HE)].filter((n, i, a) => T3_HE[n] && a.indexOf(n) === i); for (const n of L.slice(0, yo === 'reybestias' ? 6 : 1)) t3Pide(T3_HE[n].m, ...T3_HF[T3_HE[n].f]); let i = 0; const s = () => { if (i >= L.length || T3.no) return; const D = T3_HE[L[i++]]; t3Pide(D.m, ...T3_HF[D.f]); setTimeout(s, 160); }; setTimeout(s, 500);
 }
 const T3_HF = { cm: ['cm-general', 'cm-mueve', 'cm-mueve2', 'cm-melee', 'cm-rango', 'cm-vida'], cg: ['cg-general', 'cg-mueve', 'cg-melee', 'cg-vida'] };
 const t3HeOk = c => { const D = c && !c.skin && T3_HE[c.id]; return !!D && T3.on && !T3.no && T3.M.has(D.m) && T3_HF[D.f].every(n => T3.pide.get(n) === 2); };
@@ -207,7 +207,7 @@ T3_HE.umbrarca = { m: 'umbrarca', f: 'cm', k: 53, tres: 0.8, corre: 'quieto', ca
   } };
 // ---- Rey de las Bestias: la vara va a la espalda, la saca al golpear y en el tercer golpe crece de verdad hasta donde pega
 T3_HE.reybestias = { m: 'reybestias', lad: 2.3, f: 'cm', k: 54, canto: [1.35, 0.95, 0.5, 1.1], zan: 1.9, echa: 0.2,
-  id(Q) { const F = rbForma({ pl: Q }); return F ? T3_RBF[F] && t3Hay(T3_HE[T3_RBF[F]].m) ? T3_RBF[F] : null : 'reybestias'; },
+  id(Q) { if (!Q._rbP && T3.on) { Q._rbP = 1; for (const n of Object.values(T3_RBF)) t3Pide(T3_HE[n].m); } const F = rbForma({ pl: Q }); return F && T3_RBF[F] && t3Hay(T3_HE[T3_RBF[F]].m) ? T3_RBF[F] : 'reybestias'; },   // las formas se piden en cuanto aparece; si alguna aún no ha llegado, sigue siendo el mono, nunca el dibujo viejo
   pose(S) {
     const { Q, t, o } = S, u = o.esp ? Q.u : o.foto ? 9 : t - (Q.rbA || -9), k = o.esp ? (u < 0.7 ? 1 + (Q.nk & 1) : 0) : Q.rbAk || 0, gC = S.gs('clava'), gS = S.gs('sopla'); S.e = 0; S.est = 1; S.tip = 0; S.sop = -1;
     if (Q.rbJt > 0 && Q.rbJd > 0) { const f = 1 - Q.rbJt / Q.rbJd; S.L.push(['esquiva', -clamp(f, 0.001, 0.99), 9, '']); S.z = 26 * Math.sin(Math.PI * f); S.rumbo = Q.rbJa; S.atq = 1; S.entero = 1; return; }

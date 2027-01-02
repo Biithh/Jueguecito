@@ -200,7 +200,8 @@ function t3Fx(capa, k, x, y, r, o) {
 }
 function t3FxPrepara(V, t) {
   T3F.V = V; T3F.t = t; T3F.cu = 0; for (const k in T3F.n) { T3F.n[k] = 0; for (const I of T3F.pool[k]) I.raiz.visible = false; } for (const L of T3F.L) L.length = 0;
-  T3F.en = 1; for (const Q of T3.hv) { const I = Q._t3h, D = I && T3_HE[I.id]; if (D && D.fx) D.fx(I.S, t3Fx, t); }
+  T3F.en = 1; for (const Q of T3.hv) { if (!Q._t3p && Q.c) { Q._t3p = 1; for (const n in T3_PD) if (T3_PD[n] === Q.c.id) t3Pide(T3_HE[n].m); for (const n of { rockera: ['altavoz'], chef: ['cuchillo', 'tarta'], medico: ['jeringa'] }[Q.c.id] || []) t3Pide(T3_HE[n].m); }   // las piezas de su ulti se piden en cuanto aparece
+    const I = Q._t3h, D = I && T3_HE[I.id]; if (D && D.fx) D.fx(I.S, t3Fx, t); }
   for (const L of [KFX, RFX]) for (const o of L) { const h = T3_FX[o.k]; if (!h || o.t < 0 || !(o.life > 0)) { o._f3 = 0; continue; } o._f3 = T3.f; h(o, clamp(o.t / o.life, 0, 1), t3Fx, t); }
   if (typeof t3Sueltos === 'function') t3Sueltos(t3Fx, t); T3F.en = 0;
 }
