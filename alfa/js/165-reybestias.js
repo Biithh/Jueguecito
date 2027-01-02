@@ -84,7 +84,7 @@ function rbTick(dt) {
   if (P.rbJt > 0) { const d = Math.min(dt, P.rbJt); mueveCuerpo(P, Math.cos(P.rbJa) * P.rbJv * d, Math.sin(P.rbJa) * P.rbJv * d); P.rbJt = Math.max(0, P.rbJt - dt); if (P.rbJt <= 0) rbCae(); }
   if (P.rbQ > 0) { rbTormenta(dt); P.rbQ = Math.max(0, P.rbQ - dt); if (P.rbQ <= 0) { kfx({ k: 'rbcentella', x: P.x, y: P.y, r: RB_TR.rf, life: 1.1, s: 5 }); rbTrueno(P.x, P.y, RB_TR.rf, RB_TR.fin * (P.evoUlt ? 1.2 : 1), 14, 0.5); game.shake = Math.max(game.shake, 12); sfx('rbpisoton'); P.rbF = 0; P.rbT = 0; P.rbFt = game.t; rfx({ k: 'rbmuda', x: P.x, y: P.y, q: P, n: 0, life: 0.72 }); sfx('rbvuelve'); } }
   else if (P.rbT > 0) { P.rbT = Math.max(0, P.rbT - dt); if (P.rbT <= 0) { P.rbF = 0; P.rbFt = game.t; P.rbA = -9; P.rbAk = 0; rfx({ k: 'rbmuda', x: P.x, y: P.y, q: P, n: 0, life: 0.72 }); sfx('rbvuelve'); } }
-  const L = acMios('rbdob'); if (L.length) acMueve(L, dt, { ve: 300, al: 74, cd: 0.7, dmg: 13 * (P.rbPel || 1), lejos: 340, n: 2, son: 'rbpalo', nace: 0.28 });
+  const L = acMios('rbdob'); if (L.length) acMueve(L, dt, { ve: 300, al: 74, cd: 0.7, dmg: 13 * (P.rbPel || 1), lejos: 340, n: 2, sep: 72, son: 'rbpalo', nace: 0.28 });
 }
 AIX.reybestias = { shoot: rbAtaca, ab: rbSalta, sec: rbPelos, ult: rbQuilin, tick: rbTick, corta: rbFin,
   bar() { const n = RB_FORMA[P.rbN || 1]; if (P.rbQ > 0) return [P.rbQ / 10, '#7ff0c8', `Quilin ${Math.ceil(P.rbQ)} s · luego ${n}`]; if (P.rbT > 0) return [P.rbT / (RB_DUR + (P.rbMas || 0)), RB_COL[P.rbF], `${RB_FORMA[P.rbF][0].toUpperCase() + RB_FORMA[P.rbF].slice(1)} ${Math.ceil(P.rbT)} s · luego ${n}`]; return [game.t - (P.rbA || -9) < RB_ENLAZA ? (P.rbC || 0) / 3 : 0, RB_COL[0], `Salto: ${n}`]; } };

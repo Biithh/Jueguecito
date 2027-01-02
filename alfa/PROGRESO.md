@@ -3,6 +3,16 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 17.ª ronda de los ocho personajes (2 de enero de 2027)
+- **Roca de verdad** (`arte/tresd/brote.py`, `penasco.py`; `t3Brotes` en `179`): el Pisotón y la ulti del Gólem levantan brotes modelados de piedra y cristal que rompen el suelo y se vuelven a hundir (antes, cucuruchos); los del gorila toman el color del suelo del mapa. Las grietas también.
+- **Gólem**: hacia arriba, el puño se abre a un lado y su golpe queda detrás de la cabeza (`t3Atras`).
+- **Escopetera**: el dragón ya no se le enrosca como un flotador; sube en espiral y nada entero sobre su hombro, mirando a donde apunta.
+- **Mago**: la bola de fuego nace con relieve, no como un disco crema. **Rockera**: chorros de fuego afilados con chispas en vez de gotas. **Quilin**: el rayo de entrada baja en haces.
+- **Maestro**: eclipse del doble de tamaño, por encima de la cabeza; espectros pequeños y a un lado de su presa. **Rey**: los dobles nacen dorados y no se le pegan (`sep` en `acMueve`).
+- **Médico**: tres jeringas clavadas como mucho, sierra con mango a tamaño fijo. Con golpes seguidos, el enemigo ya no se queda blanco.
+- **Gólem, puñetazo**: puño más grande y lascas del suelo justo en el borde de lo que alcanza. **Chef**: cada cuchillada se nota y la sartén ya no le tapa la boca. **Médico**: el charco se ve hasta el final.
+- **Marcador**: con la ventana estrecha, la ficha ya no se mete bajo el reloj.
+
 ## 16.ª ronda de los ocho personajes (2 de enero de 2027)
 - **Fuego que da luz** (`ASTRO` −2, `175`): las explosiones ya no son bolas pintadas; el calor sale de dentro (blanco, amarillo, naranja, rojo) y solo el humo tiene sombra. Meteorito y bola del Mago.
 - **Quilin**: pisotón y cascos levantan volutas de tormenta; fuera los rayos del suelo y el garabato del hocico.

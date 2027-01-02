@@ -9,7 +9,7 @@ const GO_CORE = '45,212,191', GO_CORE2 = '153,246,228';
 
 // ---------------------------------------------------------------- puños (básico)
 function goPunch(hits) {
-  const a = P.angle; rfx({ k: 'gowhoosh', x: P.x, y: P.y, a, sw: -(P.swing || 1), life: 0.22 });
+  const a = P.angle; rfx({ k: 'gowhoosh', x: P.x, y: P.y, a, sw: -(P.swing || 1), life: 0.5 });
   for (const e of hits) { const hx = e.x - Math.cos(a) * e.r * 0.7, hy = e.y - Math.sin(a) * e.r * 0.7; hkStar(hx, hy, 1.4, a); rkGlow(hx, hy, 50, 0.15, GO_CORE); rkSparks(hx, hy, 4, 240, GO_CORE2, a, 0.8); hkRocks(hx, hy, 4, 180, a, 0.9); hkDust(e.x, e.y, 2, 8, 70, 0.7); }
   if (hits.length) game.shake = Math.max(game.shake, 6);
 }
@@ -74,7 +74,7 @@ function drawGolemAir(cx, cy) {
     else if (o.k === 'gocore') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy, R = 30 + f * 20; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - f) * 0.9; g.drawImage(rkGlowSpr(GO_CORE), qx - R * 2, qy - R * 2, R * 4, R * 4); g.restore(); }
     else if (o.k === 'gofly') { const p = rkOut(f), px = o.x + (o.tx - o.x) * p - cx, py = o.y + (o.ty - o.y) * p - cy - Math.sin(p * Math.PI) * 20; g.save(); g.translate(px, py); g.rotate(f * 6 + o.seed); goRock(g, o.s, o.seed); g.restore(); }
     else if (o.k === 'goasm') { const Q = o.o, qx = (Q ? Q.x : o.x) - cx, qy = (Q ? Q.y : o.y) - cy; if (f > 0.6) { const k = (f - 0.6) / 0.4; g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - k; g.drawImage(rkGlowSpr(GO_CORE), qx - 40, qy - 40, 80, 80); g.strokeStyle = '#fff'; g.lineWidth = 3; efCirc(g, qx, qy, 14 + k * 30); g.restore(); } }
-    else if (o.k === 'gowhoosh') { const Q = P, p = rkOut(f), R = 66, a1 = o.a + o.sw * 0.12, a0 = a1 + o.sw * (0.35 + 0.75 * p); g.save(); g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = '#e7e2da'; g.lineWidth = 15 * (1 - f) + 2; efCurvo(g, x, y, R, Math.min(a0, a1), Math.max(a0, a1)); g.restore(); }   // el aire que deja detrás el puño, por el lado del que viene
+    else if (o.k === 'gowhoosh') { if (o.t > 0.22) continue; const Q = P, f = o.t / 0.22, p = rkOut(f), R = 66, a1 = o.a + o.sw * 0.12, a0 = a1 + o.sw * (0.35 + 0.75 * p); g.save(); g.globalAlpha = 0.5 * (1 - f); g.strokeStyle = '#e7e2da'; g.lineWidth = 15 * (1 - f) + 2; efCurvo(g, x, y, R, Math.min(a0, a1), Math.max(a0, a1)); g.restore(); }   // el aire que deja detrás el puño, por el lado del que viene
   }
   g.globalAlpha = 1;
 }

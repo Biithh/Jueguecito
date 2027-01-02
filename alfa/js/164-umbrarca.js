@@ -21,7 +21,7 @@ function acMueve(L, dt, c) {
     if (!e || (z._b = (z._b || 0) - dt) <= 0) { z._b = 0.4; let m = 1e9; e = null; for (const q of enemies) { if (q.dead || q.charm > 0 || q.inv > 0 || d2(q.x, q.y, P.x, P.y) > c.lejos ** 2) continue; const d = Math.hypot(q.x - z.x, q.y - z.y) + (visto.has(q) ? 90 : 0); if (d < m && !losBlocked(z.x, z.y, q.x, q.y)) { m = d; e = q; } } }
     z._e = e; let tx, ty, a; const g = i / L.length * TAU + game.t * 0.5;
     if (e) { visto.add(e); a = Math.atan2(e.y - z.y, e.x - z.x); const w = e.r + c.al * 0.55, k = Math.atan2(-0.62 - 0.3 * (i >> 1), (e.x >= P.x ? 1 : -1) * (i & 1 ? -1 : 1)) + 0.16 * Math.sin(game.t + i);   // por encima del rival y a un lado: así da la cara a la cámara y no lo tapa
-      tx = e.x + Math.cos(k) * w; ty = e.y + Math.sin(k) * w; } else { tx = P.x + Math.cos(g) * 58; ty = P.y + Math.sin(g) * 58; a = P.angle; }
+      tx = e.x + Math.cos(k) * w; ty = e.y + Math.sin(k) * w; const px = tx - P.x, py = ty - P.y, pd = Math.hypot(px, py) || 1, sp = c.sep || 0; if (pd < sp) { tx = P.x + px / pd * sp; ty = P.y + py / pd * sp; } } else { tx = P.x + Math.cos(g) * 58; ty = P.y + Math.sin(g) * 58; a = P.angle; }
     const dx = tx - z.x, dy = ty - z.y, d = Math.hypot(dx, dy); if (d > 3) { const v = Math.min(d, c.ve * dt * (d > 300 ? 2 : 1)); z.x = clamp(z.x + dx / d * v, 14, WORLD.w - 14); z.y = clamp(z.y + dy / d * v, 14, WORLD.h - 14); if (!e) a = Math.atan2(dy, dx); }
     if (e && z.cd <= 0 && Math.hypot(e.x - z.x, e.y - z.y) < e.r + c.al) {
       z.cd = c.cd; acPose(z, a, true); let n = c.n; const da = q => { const q0 = Math.hypot(q.x - z.x, q.y - z.y) || 1; damageEnemy(q, c.dmg * P.wDmg); if (!q.dead && q.type !== 'jefe') { q.x += (q.x - z.x) / q0 * 4; q.y += (q.y - z.y) / q0 * 4; } };

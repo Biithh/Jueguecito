@@ -3024,7 +3024,7 @@ function drawHud() {
     ctx.textAlign = 'left'; ctx.fillStyle = '#f1f5fb'; ctx.font = '800 16px Segoe UI, sans-serif'; ctx.fillText(c.name, hx + 54, hy + 8, 182); ctx.fillStyle = hudClaro(c.color); ctx.font = '13px Segoe UI, sans-serif'; ctx.fillText(c.weapon, hx + 54, hy + 26, 182);
   } else if (!dhm) {
   bar(0, 0, VW, 12, P.xp / P.xpNext, '#38bdf8', 'rgba(0,0,0,.75)');
-  ctx.font = 'bold 15px Segoe UI, sans-serif'; const hnw = ctx.measureText(c.name).width; ctx.font = '13px Segoe UI, sans-serif'; const hpw = clamp(84 + hnw + ctx.measureText(c.weapon).width, 252, hudEst() ? VW - 262 : Math.min(330, VW / 2 - 118));   // con nombres largos la ficha se ensancha en vez de encoger la letra
+  ctx.font = 'bold 15px Segoe UI, sans-serif'; const hnw = ctx.measureText(c.name).width; ctx.font = '13px Segoe UI, sans-serif'; const hpw = clamp(84 + hnw + ctx.measureText(c.weapon).width, 252, hudEst() ? VW - 262 : Math.max(252, Math.min(330, VW / 2 - 146)));   // con nombres largos la ficha se ensancha en vez de encoger la letra
   panel(hx - 6, hy - 6, hpw, 66); const vx = hx + 58, vw = hpw - 70;
   const hf = clamp(P.hp / P.maxHp, 0, 1), hb = hf < 0.3 ? '#ef4444' : hf < 0.55 ? '#eab308' : '#22c55e'; if (!(P._hpR >= hf)) P._hpR = hf; else P._hpR = Math.max(hf, P._hpR - (P._hpR - hf) * 0.045 - 0.0006);
   bar(vx, hy, vw, 22, P._hpR, P._hpR > hf + 0.004 ? '#ffe3b0' : hb); if (P._hpR > hf + 0.004) bar(vx, hy, vw, 22, hf, hb, 'rgba(0,0,0,0)');   // lo perdido se queda un instante en claro
@@ -3035,9 +3035,9 @@ function drawHud() {
   ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 3; ctx.strokeText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), vx + vw / 2, hy + 16, vw - 12);
   ctx.fillText(`${Math.ceil(P.hp)} / ${P.maxHp}` + (P.extraHp > 0 ? `  +${Math.ceil(P.extraHp)}` : ''), vx + vw / 2, hy + 16, vw - 12);
   ctx.textAlign = 'left'; ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillStyle = '#e8ecf1';
-  const nw = Math.min(vw * 0.62, hnw); ctx.fillText(c.name, vx + 2, hy + 41, nw);
+  const sinA = vw - Math.min(vw * 0.62, hnw) - 10 < (ctx.font = '13px Segoe UI, sans-serif', ctx.measureText(c.weapon).width) * 0.74, nw = Math.min(sinA ? vw - 4 : vw * 0.62, hnw); ctx.font = 'bold 15px Segoe UI, sans-serif'; ctx.fillText(c.name, vx + 2, hy + 41, nw);   // si el arma no cabe, solo el nombre: ya sale en su panel de abajo
   ctx.fillStyle = hudClaro(c.color); ctx.font = hudEst() ? '600 15px Segoe UI, sans-serif' : '13px Segoe UI, sans-serif';
-  ctx.fillText(c.weapon, vx + 10 + nw, hy + 41, vw - nw - 10);
+  if (!sinA) ctx.fillText(c.weapon, vx + 10 + nw, hy + 41, vw - nw - 10);
   hudMedalla(hx + 23, hy + 27, 29, c, P.xp / P.xpNext, P.level);
   }
   let by = dhm ? dhHudTop() : paseo ? hy + 46 : hy + 70;

@@ -19,7 +19,8 @@ function t3Deja(I) { I.raiz.visible = false; I.e = null; const L = T3.pool.get(I
 function t3Tinte(I, e, t) {   // estado de un vistazo: hielo, veneno, fuego, susto, oro
   const u = I.U, T = u.uTinte.value, C = u.uCanto.value; let r = 0, g = 0, b = 0, a = 0; if (e.golden) { r = 1; g = 0.74; b = 0.14; a = 0.82; } else if (e.scared > 0 && !dyAnyAngry()) { r = 0.3; g = 0.45; b = 1; a = 0.7; } else if (e.frozen > 0) { r = 0.55; g = 0.85; b = 1; a = 0.75; } else if (e.stoneT > t) { r = g = b = 0.6; a = 0.9; } else if (e.chill > 0 || e.fcold > 0) { r = 0.5; g = 0.8; b = 1; a = Math.min(0.5, 0.15 + (e.chill || 30) / 200); }
   else if (e.dot) { const c = efRGB(e.dot.color).split(','); r = c[0] / 255; g = c[1] / 255; b = c[2] / 255; a = 0.34 + 0.1 * Math.sin(t * 9 + I.ph); } else if (e.charm > 0) { r = 1; g = 0.5; b = 0.8; a = 0.4; }
-  T.set(r, g, b, a); const el = e.elite; C.set(el ? 2.2 : 0.95, el ? 1.1 : 0.72, el ? 0.5 : 0.85, el ? 1.5 : 0.8); const f = e.flash > 0; if (f && !I.fl) I.gol = t; I.fl = f; const q = t - I.gol; u.uFlash.value.set(1, 0.97, 0.92, q >= 0 && q < 0.1 ? 0.85 * (1 - q / 0.1) : 0);
+  T.set(r, g, b, a); const el = e.elite; C.set(el ? 2.2 : 0.95, el ? 1.1 : 0.72, el ? 0.5 : 0.85, el ? 1.5 : 0.8); const f = e.flash > 0; if (f && !I.fl) { I.golA = t - (I.gol ?? -9) < 0.32 ? 0.26 : 0.85; I.gol = t; }   // ametrallado, solo el primer golpe lo pone blanco: si no, no se le veía nunca
+  I.fl = f; const q = t - I.gol; u.uFlash.value.set(1, 0.97, 0.92, q >= 0 && q < 0.1 ? I.golA * (1 - q / 0.1) : 0);
 }
 function t3EnPosa(I, e, k, D, t, dt) {
   const T = nearestPlayer(e.x, e.y) || P, oculto = T.stealth > 0 || T.burrow, an = oculto ? (e.wob || 0) * 0.2 : Math.atan2(T.y - e.y, T.x - e.x), still = e.stun > 0 || e.frozen > 0; let dx = e.x - I.x, dy = e.y - I.y, d = Math.hypot(dx, dy); if (I.nuevo || d > 90) { d = 0; I.x = e.x; I.y = e.y; } const v = dt > 0 ? d / dt : I.v; I.v += (v - I.v) * Math.min(1, dt * 9); I.x = e.x; I.y = e.y;
