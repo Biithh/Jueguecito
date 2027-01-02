@@ -76,7 +76,8 @@ function mdSyrHit(b, e) {
   const big = b.r >= 8;
   if (!big) {   // se clava, se vacía dentro y salpica hacia fuera por donde ha entrado
     const A = Math.atan2(b.vy, b.vx), n = OPT.fx === 'bajo' ? 2 : 5; let q = 0; for (const o of RFX) if (o.k === 'mdclava' && o.e === e) q++;
-    if (q < 3) rfx({ k: 'mdclava', e, x: e.x, y: e.y, a: A, d: e.r * rand(0.62, 0.86), l: clamp((-(b.x - e.x) * Math.sin(A) + (b.y - e.y) * Math.cos(A)) * 0.8, -e.r * 0.6, e.r * 0.6), life: 0.44 }); rfx({ k: 'mdsalpica', x: b.x, y: b.y, a: A + Math.PI, life: 0.26, sd: Math.random() * 40 });
+    if (q >= 5) { const v = RFX.find(o => o.k === 'mdclava' && o.e === e); if (v) v.t = Math.max(v.t, v.life * 0.62); }   // como un acerico: cada una se clava en otro sitio y con otro ángulo; a la sexta se cae la más vieja
+    if (q < 7) { const L = [0, 0.62, -0.58, 0.3, -0.3][(e._mdN = ((e._mdN || 0) + 1) % 5)]; rfx({ k: 'mdclava', e, x: e.x, y: e.y, a: A - L * 0.75 + rand(-0.12, 0.12), d: e.r * rand(0.55, 0.8), l: L * e.r * 0.8, life: 0.8 }); } rfx({ k: 'mdsalpica', x: b.x, y: b.y, a: A + Math.PI, life: 0.28, sd: Math.random() * 40 });
     for (let i = 0; i < n; i++) { const a = A + Math.PI + rand(-0.85, 0.85), v = rand(70, 190); rfx({ k: 'mddrop', x: b.x, y: b.y, z: 6, vz: rand(50, 150), g: 520, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.2, life: rand(0.3, 0.5), s: rand(1.6, 3) }); } return;
   }
   rkGlow(e.x, e.y, 90, 0.15, MD_BLUE);

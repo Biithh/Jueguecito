@@ -3,6 +3,12 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 15.ª ronda de los ocho personajes (2 de enero de 2027)
+- **Médico**: las jeringas se clavan cada una en un sitio y con su ángulo, hasta cinco a la vez: el enemigo acaba lleno de ellas. El cañón escupe un fogonazo de medicina.
+- **Rockera**: el concierto arranca con ocho chorros de fuego de color alrededor de la tarima; los focos ya no queman el centro.
+- **Chef**: la tarta revienta en una corona de nata, y la mesa sigue viva mientras cura: cada segundo la fuente brinca, suelta vapor y vuela un bocado a cada compañero.
+- **Gorila**: puños con nudillos que crecen al descargar y losas arrancadas del suelo.
+
 ## 14.ª ronda de los ocho personajes (2 de enero de 2027)
 - **Cada uno con su onda** (`T3_ONDAS`, `175` y `179`): losas que se levantan (Gólem), corro de descargas (Mago, quilin), aro limpio con eco (Médico, Chef), barras de sonido (Rockera) y llamas (Escopetera). Antes, el mismo aro de fuego en todos.
 - **Explosiones con volumen**: bolas con luz, sombra y vida propia que suben, se enrojecen y acaban en humo oscuro (`ASTRO` −2). Ninguna pasa por delante de un jugador (`t3Cerca`).
