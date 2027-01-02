@@ -45,7 +45,7 @@ function update(dt) {
   rzBalas();
   for (const b of bullets) if (b.dead && b.shatter && !b.shattered) {   // la roca se rompe en pedazos que salen disparados
     b.shattered = true; withPlayer(players.includes(b.o) ? b.o : me, () => { for (let k = 0; k < b.shatter; k++) { const a = k * TAU / b.shatter + rand(-0.2, 0.2); bulletOut(b.x, b.y, a, rand(380, 520), b.dmg * 0.25, { life: 0.4, hitsLeft: 1, r: 7, color: '#78716c', knock: 10, style: 'rock', seed: k }); } });
-    burst(b.x, b.y, '#a8a29e', 14, 260, 4); game.shake = Math.max(game.shake, 6);
+    if (typeof t3Mio === 'function' && t3Mio(b.o || P)) rfx({ k: 't3rompe', x: b.x, y: b.y, life: 0.6 }); else burst(b.x, b.y, '#a8a29e', 14, 260, 4); game.shake = Math.max(game.shake, 6);
   }
   for (const b of bullets) if (b.dead && b.remate) { rfx({ k: b.remate, x: b.x, y: b.y, a: Math.atan2(b.vy, b.vx), R: b.r, sd: (b.x * 3 + b.y * 7) & 1023, life: 0.7 }); if (b.remate === 'zhlagrima') kfx({ k: 'zhcharco', x: b.x, y: b.y, R: b.r * 1.9, sd: (b.x * 3 + b.y * 7) & 255, life: 3.2 }); b.remate = 0; }   // proyectiles gigantes que se rompen a la vista (162-alardes.js)
   bullets = bullets.filter(b => !b.dead);

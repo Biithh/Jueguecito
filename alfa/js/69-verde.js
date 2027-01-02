@@ -91,7 +91,7 @@ function drawHkBoulder(b, x, y) {   // trozo de suelo arrancado: alto en el aire
   g.restore();
   if (Math.random() < 0.5) rfx({ k: 'hkrock', x: b.x + rand(-R, R) * 0.5, y: b.y, z: h, vz: 0, g: 600, vx: rand(-30, 30), vy: rand(-30, 30), drag: 0.5, life: 0.6, rot: 0, vr: 6, s: rand(2, 4), c: '#57534e', seed: 1 });
 }
-function hkRockHit(b, e) { if (b._hk) return; b._hk = 1; if (t3Mio(b.o || P)) { rfx({ k: 'hkstar', x: e.x, y: e.y, s: 2, a: Math.atan2(b.vy, b.vx), life: 0.3 }); game.shake = Math.max(game.shake, 7); return; } hkCrater(e.x, e.y, 70, 3); hkRocks(e.x, e.y, 14, 260, undefined, 0, true); hkDust(e.x, e.y, 8, 30, 150, 1); rkGlow(e.x, e.y, 90, 0.2, HK_W); game.shake = Math.max(game.shake, 9); }
+function hkRockHit(b, e) { if (b._hk) return; b._hk = 1; if (t3Mio(b.o || P)) { rfx({ k: 'hkstar', x: e.x, y: e.y, s: 1.1, a: Math.atan2(b.vy, b.vx), life: 0.24 }); game.shake = Math.max(game.shake, 5); return; } hkCrater(e.x, e.y, 70, 3); hkRocks(e.x, e.y, 14, 260, undefined, 0, true); hkDust(e.x, e.y, 8, 30, 150, 1); rkGlow(e.x, e.y, 90, 0.2, HK_W); game.shake = Math.max(game.shake, 9); }
 
 // ---------------------------------------------------------------- Aplauso de trueno (ulti)
 function hkClap(Q) {

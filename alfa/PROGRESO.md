@@ -3,6 +3,14 @@
 Historial del encargo de `alfa/ENCARGO.md` (27-12-2026). El estado del momento está en `alfa/RELEVO.md`. Lo anterior, en el
 `PROGRESO.md` de la raíz (entradas «Alfa»).
 
+## 8.ª ronda de los ocho personajes (2 de enero de 2027)
+- Chispas: ya no son bolitas, son astillas de luz con cola (`ROCAS` con `q[3] = 1`, `t3Chispas`). Los tajos acaban en punta.
+- Médico: la jeringa se clava modelada y se vacía; Supercarga sin huevo: aro que se vacía con el tiempo, cruz en el suelo y dos cruces en órbita; la estela de la sierra va detrás de la hoja; la jeringa explosiva ya no tapa al enemigo.
+- Mago: el orbe es una estrella arcana con cola (pieza nueva `ASTRO`); báculo más bajo y adelantado, con el cristal azul desde cualquier ángulo.
+- Gólem: el puño está extendido y crece cuando sale el daño. El peñasco se parte al acabar, no en el primer enemigo.
+- Chef: la sartén toca cuando sale el daño. Rockera: las ondas nacen en las cuerdas.
+- Maestro: tres cortes en vez de la zarpa; los espectros se ponen detrás del rival; marca de vuelta mayor. Rey: aliento de dragón de lenguas que corren desde los dientes, plumas mayores que salen de las alas, el quilin se alza sobre su sitio.
+
 ## Preparación (27-12-2026)
 - Normas antiguas movidas a `beta/CLAUDE.md`; normas de la alfa en `alfa/CLAUDE.md`; seis agentes en `.claude/agents/`.
 - Candidato a mejora para otro encargo: **Rey Hielo** (sus animaciones son anteriores al trabajo en Blender).

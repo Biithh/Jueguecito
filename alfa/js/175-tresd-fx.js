@@ -48,6 +48,9 @@ void main(){ vU = uv; vH = 0.; vec3 p = position, n = normal; vD = dat; vF = F; 
 #endif
 #ifdef ROCAS
   float ti = F * P.w, v0 = dat.z; vec3 dir = vec3(cos(dat.x), 0., sin(dat.x)); if (Q.z > 0.) { float g = A + (fract(dat.x / 6.28318) - .5) * Q.z; dir = vec3(cos(g), 0., sin(g)); } float y = P.y * v0 * ti - P.z * ti * ti * .5, tb = 2. * P.y * v0 / P.z, yb = ti > tb ? max(0., P.y * v0 * .32 * (ti - tb) - P.z * (ti - tb) * (ti - tb) * .5) : y; vec3 c = dir * (Q.x + dat.y * P.x * ea(ti / max(.01, tb * 1.25), 1.5)); c.y = yb + .02; float sz = Q.y * (.45 + .8 * dat.w) * (1. - smoothstep(.72, 1., F)); mat3 R = ry(dat.x * 9. + ti * 7. * (1. - smoothstep(tb, tb * 1.4, ti))); vec3 q = R * position; q = vec3(q.x, q.y * cos(ti * 8. + dat.x) - q.z * sin(ti * 8. + dat.x), q.y * sin(ti * 8. + dat.x) + q.z * cos(ti * 8. + dat.x)); p = q * sz + c; n = normalize(q);
+  if (Q.w > .5) {   // chispa: una astilla estirada en la dirección en que vuela, con la cola fina; no rueda ni bota
+    vec3 ve = normalize(dir * max(.15, P.x * (1. - ti / (tb * 1.25 + .01))) + vec3(0., (P.y * v0 - P.z * ti) * .5, 0.)), la = normalize(cross(ve, uMira)), h2 = cross(ve, la); c.y = max(y, .02); float zz = Q.y * (.5 + .7 * dat.w) * (1. - smoothstep(.3, .7, F)), co = position.x * .5 + .5; p = c + ve * position.x * zz * 3.4 + (la * position.y + h2 * position.z) * zz * .55 * (.15 + co); n = normalize(la * position.y + h2 * position.z + ve * .3);
+  }
 #endif
 #ifdef DOMO
   p = position * vec3(1., P.x, 1.) * (1. + .03 * sin(T * 6. + position.y * 8.)); p.y += P.y; n = normal; vL = position;
@@ -69,6 +72,9 @@ void main(){ vU = uv; vH = 0.; vec3 p = position, n = normal; vD = dat; vF = F; 
 #ifdef PILAR
   float an = uv.x * 6.28318, w = (.8 + .2 * sin(T * 30. + uv.y * 9.)) * mix(1., P.y, uv.y) * (1. + .5 * pow(1. - uv.y, 6.)); p = vec3(cos(an) * w, uv.y * P.x, sin(an) * w); n = vec3(cos(an), 0., sin(an)); vL = p;
 #endif
+#ifdef ASTRO
+  p = vec3(position.x, 0., 0.) + vec3(0., uMira.z, -uMira.y) * -position.z; n = uMira; vU = position.xz;   // mira a la cámara
+#endif
   vY = p.y; vN = normalize(n); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
 const T3_FXF = `
 varying vec2 vU; varying vec3 vN; varying vec3 vL; varying vec4 vD; varying float vF, vY, vH; ${T3_RU}
@@ -76,7 +82,7 @@ vec3 tono(vec3 n, float k){ float l = dot(n, normalize(vec3(-.55, .78, .42))) * 
 uniform vec4 uCel;
 void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCoord.x > uCel.z || gl_FragCoord.y > uCel.w) discard; vec3 c = C2; float a = 1.; vec3 n = normalize(vN);
 #ifdef TAJO
-  float he = ea(F * P2_, 2.2), ta = smoothstep(.18, .95, F); float u = vU.x, v = vU.y; if (u > he) discard; float co = (he - u), nz = no(vec3(u * 5. - T * 6., v * 11. + S, S)); float q = v * 1.15 - .1 - co * .55 - ta * 1.15 + (nz - .5) * .7; if (q < 0.) discard; c = mix(C3, C2, smoothstep(0., .28, q)); c = mix(c, C1, smoothstep(.36, .5, q + .25 * smoothstep(.72, .96, v))); a = smoothstep(0., .1, q); 
+  float he = ea(F * P2_, 2.2), ta = smoothstep(.18, .95, F); float u = vU.x, v = vU.y; if (u > he) discard; { float pu = clamp((min(he, 1.) - u) / .2, 0., 1.); if (abs(v - .62) > .72 * sqrt(pu)) discard; } float co = (he - u), nz = no(vec3(u * 5. - T * 6., v * 11. + S, S)); float q = v * 1.15 - .1 - co * .55 - ta * 1.15 + (nz - .5) * .7; if (q < 0.) discard; c = mix(C3, C2, smoothstep(0., .28, q)); c = mix(c, C1, smoothstep(.36, .5, q + .25 * smoothstep(.72, .96, v))); a = smoothstep(0., .1, q); 
 #endif
 #ifdef ONDA
   float nz = fb(vec3(vL.xz * 5., vU.y * 2. - F * 5. + S)); float q = nz + .42 - vU.y * .9 - F * 1.1 * P.y; if (Q.y > 0.) q -= 1.1 * smoothstep(.55, 1., abs(vU.x * 2. - 1.));   // con q[1], solo un abanico de esa media abertura
@@ -151,6 +157,15 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
 #endif
 #ifdef GIRO
   float nz = no(vec3(vU.x * 9. - T * 7., vU.y * 3. + vD.x, S)), v = 1. - abs(vU.y - .5) * 2.; float q = v * .9 + (nz - .5) * .9 - (1. - AL) * 1.2 - smoothstep(.8, 1., vU.x) * .5; if (q < .2) discard; c = mix(C3, C2, smoothstep(.2, .4, q)); c = mix(c, C1, smoothstep(.62, .8, q)); a = smoothstep(.2, .3, q);
+#endif
+#ifdef ASTRO
+  vec2 p = mat2(cos(A), -sin(A), sin(A), cos(A)) * vU;
+  if (P.x < 1.5) {   // estela: una sola cola que se afila hacia atrás (la cabeza está en +x)
+    float u = clamp(p.x * .5 + .5, 0., 1.), w = P.y * pow(u, .8) * sqrt(max(0., 1. - pow(u, 9.))), on = .1 * sin(p.x * 7. + T * 26. + S) * (1. - u); float v = abs(p.y - on) / max(w, .001); if (v > 1. || u < .03) discard; float nz = no(vec3(p.x * 5. + T * 12., p.y * 9., S)); c = mix(C1, C2, smoothstep(.2, .55, v + (nz - .5) * .7 + (1. - u) * .5)); c = mix(c, C3, smoothstep(.66, .84, v)); a = smoothstep(1., .9, v) * smoothstep(.02, .3, u);
+  } else {   // estrella de P.x puntas y filo P.y
+    float an = atan(p.y, p.x), g = 6.28318 / P.x, h = abs(mod(an, g) - g * .5) / (g * .5), d = length(p), R = mix(P.y, 1., pow(h, 2.4)) * .97, v = d / R; if (v > 1.) discard; c = P.z > .5 ? C3 : mix(C1, C2, smoothstep(.34, .5, v)); if (P.z < .5) c = mix(c, C3, smoothstep(.72, .9, v)); a = smoothstep(1., .93, v);
+  }
+  a *= AL;
 #endif
   a *= Q2A; gl_FragColor = vec4(c, 1.) * a; }`;
 function t3FxGeo(k) {
