@@ -175,7 +175,7 @@ T3_HE.umbrarca = { m: 'umbrarca', f: 'cm', k: 53, tres: 0.8, corre: 'quieto', ca
   },
   luz(S) {
     const { Q, t, o, I } = S, U = I.U; if (o.esp) { U.uCar.value = 0; U.uTinte.value.set(0.2, 0.11, 0.58, 0.8); U.uCanto.value.set(0.9, 0.6, 2.4, 1.6); U.uAl.value = 0.9; U.uDis.value = Math.max(0, 1 - Q.na) * 0.95 + (1 - Q.fi) * 0.95; U.uT.value = Q.sd || 0; return; }
-    if (o.foto) { U.uCar.value = 6; return; } const lu = umLuces({ pl: Q, t }); U.uCar.value = lu.v.reduce((a, b) => a + b, 0) + (Q.umQ > 0 ? 6 : 0); const f = Math.max(...lu.f, 0), j = t - (Q.umJ || -9); if (f > 0) U.uFlash.value.set(0.75, 0.66, 1, Math.max(U.uFlash.value.w, f * 0.4)); if (j >= 0 && j < 0.1) U.uFlash.value.set(0.1, 0.05, 0.26, 0.9 * (1 - j / 0.1)); if (Q.umQ > 0) { const q = 1 + 0.25 * Math.sin(t * 6); U.uCanto.value.set(2.6 * q, 2.2 * q, 4.2 * q, 2.8); U.uBorde.value.set(0.8, 0.68, 1); }
+    if (o.foto) { U.uCar.value = 6; return; } const lu = umLuces({ pl: Q, t }); U.uCar.value = lu.v.reduce((a, b) => a + b, 0) + (Q.umQ > 0 ? 6 : 0); const f = Math.max(...lu.f, 0), j = t - (Q.umJ || -9); if (f > 0) U.uFlash.value.set(0.75, 0.66, 1, Math.max(U.uFlash.value.w, f * 0.4)); if (j >= 0 && j < 0.4) { U.uFlash.value.set(0.8, 0.7, 1, 0.5 * Math.max(0, 1 - j / 0.12)); const q = 1 - j / 0.4; U.uCanto.value.set(1.6 + 2.2 * q, 1.2 + 2 * q, 3 + 2 * q, 1.5 + 2 * q); U.uBorde.value.set(0.85 * q, 0.75 * q, q); } if (Q.umQ > 0) { const q = 1 + 0.25 * Math.sin(t * 6); U.uCanto.value.set(2.6 * q, 2.2 * q, 4.2 * q, 2.8); U.uBorde.value.set(0.8, 0.68, 1); }
   } };
 // ---- Rey de las Bestias: la vara va a la espalda, la saca al golpear y en el tercer golpe crece de verdad hasta donde pega
 T3_HE.reybestias = { m: 'reybestias', f: 'cm', k: 54, canto: [1.35, 0.95, 0.5, 1.1], zan: 1.9, echa: 0.2,
@@ -226,5 +226,5 @@ function t3Encaja(g, c, x, y, lado) {   // retrato de cuerpo entero dentro de un
 T3_HE.reybestias.an = 0.84; T3_HE.medico.an = 0.95; T3_HE.umbrarca.an = 0.9;   // altos de adorno: un poco más pequeños en los retratos
 function t3Oro(S) {   // Supercarga del Médico: él y quien lleva el rayo se vuelven de oro pulido (rojo los dos últimos segundos), con un brillo que los recorre
   const Q = S.Q, M = S.o.foto || S.o.al ? null : Q.uber > 0 ? Q : players.find(m => m.uber > 0 && !m.dead && m.beamIdx >= 0 && m.beamIdx === Q.idx); if (!M) return; const U = S.I.U, f = M.uber < 2 && Math.sin(S.t * 18) > 0, g = Math.pow(0.5 + 0.5 * Math.sin(S.t * 5), 6);
-  if (f) { U.uTinte.value.set(1, 0.26, 0.1, 0.72); U.uCanto.value.set(3, 1, 0.5, 1.4); } else { U.uTinte.value.set(1, 0.72, 0.16, 0.8); U.uCanto.value.set(3.2, 2.1, 0.7, 1.3 + 0.7 * g); U.uBorde.value.set(1, 0.62, 0.12); } U.uFlash.value.set(1, 0.95, 0.75, 0.1 * g);
+  if (f) { U.uTinte.value.set(1, 0.26, 0.1, 0.72); U.uCanto.value.set(3, 1, 0.5, 1.4); } else { U.uTinte.value.set(1, 0.7, 0.14, 0.64); U.uCanto.value.set(3.2, 2.1, 0.7, 1.3 + 0.7 * g); U.uBorde.value.set(1, 0.62, 0.12); } U.uFlash.value.set(1, 0.95, 0.75, 0.1 * g);
 }

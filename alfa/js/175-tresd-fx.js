@@ -85,8 +85,9 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
 #endif
 #ifdef FUEGO
   // explosión: del blanco al naranja, al rojo y al humo según se enfría; por dentro arde más que por el borde, y se va a jirones
-  { float er = fb(vL * 1.5 + vec3(0., -vF * 2.4, S)), fr = max(dot(n, uMira), 0.), di = smoothstep(.36, .84, vF); if (er < di * .95) discard; float te = 1.3 - vF * (2.3 - Q.w) - (1. - fr) * .62 + (er - .5) * .7;
-  float l = dot(n, normalize(vec3(-.55, .78, .42))) * .5 + .5; c = mix(vec3(.17, .11, .15), vec3(.36, .26, .29), smoothstep(.45, .52, l)); c = mix(c, vec3(.56, .43, .42), smoothstep(.8, .86, l)); c = mix(c, C3, smoothstep(.12, .2, te)); c = mix(c, C2, smoothstep(.34, .44, te)); c = mix(c, mix(C2, C1, .62), smoothstep(.6, .68, te)); c = mix(c, C1, smoothstep(.84, .92, te)); c = mix(c, C2, smoothstep(.09, .0, er - di * .95) * step(.02, di) * (1. - vF)); }
+  { float er = fb(vL * 1.5 + vec3(0., -vF * 2.4, S)), fr = max(dot(n, uMira), 0.), di = smoothstep(.2, .74, vF); if (er < di * .95) discard; float te = 1.34 - vF * (1.5 - Q.w) - (1. - fr) * .5 + (er - .5) * .5;
+  c = mix(C3 * .62, C3, smoothstep(.02, .14, te));   // se deshace en lengüetas rojas: la costra gris de antes parecía una roca
+  c = mix(c, C2, smoothstep(.34, .44, te)); c = mix(c, mix(C2, C1, .62), smoothstep(.6, .68, te)); c = mix(c, C1, smoothstep(.84, .92, te)); c = mix(c, C2, smoothstep(.09, .0, er - di * .95) * step(.02, di) * (1. - vF)); }
 #elif defined(BOCA)
   float er = fb(vL * 1.7 + vec3(0., -vF * 2., S)); float di = smoothstep(.84, 1., vF) * .6; if (er < di * .8) discard;
 #ifdef LLAMA

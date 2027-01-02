@@ -53,7 +53,7 @@ void main(){
   vec3 luz = mix(vec3(0.36, 0.30, 0.52), vec3(1.30, 1.16, 0.98), d) + mix(vec3(0.20, 0.13, 0.10), vec3(0.20, 0.27, 0.40), ar); vec3 o = c * luz * uLuz.rgb;
   vec3 h = normalize(normalize(vec3(-0.55, 0.78, 0.42)) + uMira); float sp = pow(max(dot(n, h), 0.0), mix(18.0, 46.0, bri)); o += sp * mix(vec3(0.05), c * 1.6 + 0.35, bri) * uLuz.rgb;
   float fr = pow(1.0 - max(dot(n, uMira), 0.0), 2.6), rl = smoothstep(-0.1, 0.9, dot(n, normalize(vec3(0.45, 0.5, -0.75)))); o += uCanto.rgb * uCanto.a * fr * (0.25 + rl) * (0.5 + c);
-  o = mix(o, mix(vec3(0.05, 0.02, 0.13) + c * 0.03, c * 1.9 + vec3(0.10) * smoothstep(0.02, 0.2, max(c.r, max(c.g, c.b))), on), lp); float g = dot(o, vec3(0.3, 0.6, 0.1)); o = mix(vec3(g), o, 1.16);
+  o = mix(o, mix(vec3(0.10, 0.04, 0.27), c * 1.9 + vec3(0.10) * smoothstep(0.02, 0.2, max(c.r, max(c.g, c.b))), on), lp); float g = dot(o, vec3(0.3, 0.6, 0.1)); o = mix(vec3(g), o, 1.16);
   o = mix(o, uFlash.rgb, uFlash.a); o = mix(o, uCanto.rgb * 2.2, ds);
   gl_FragColor = vec4(pow(clamp(o, 0.0, 1.0), vec3(0.4545)), 1.0) * uAl; }`;
 function t3Arranca() {
