@@ -7,7 +7,7 @@ const T3_MT = { tierra: { c1: '#c9a676', c2: '#8a6a46', c3: '#3c2a1c' }, tabla: 
 const t3Mat = () => T3_MT[typeof EF_FIRME !== 'undefined' && EF_FIRME[curBiome] || 'losas'] || T3_MT.losas, t3U = (t, a, b) => clamp((t - a) / (b - a), 0, 1);
 const t3o = (p, o) => Object.assign({}, p, o);
 // piezas compuestas que usan varios: polvareda, cráter y chispas
-function t3Polvo(e, x, y, r, f, s, M = t3Mat()) { if (f >= 1) return; e(0, 'BOCA:30', x, y, r, { c1: '#efe0c4', c2: M.c1, c3: M.c2, f, s, p: [1, 0.1, 0, 0], q: [0.66, 0.07, 0, 0], h: r * 0.4, w: 1.35, op: 0.85, bajo: 0 }); }
+function t3Polvo(e, x, y, r, f, s, M = t3Mat()) { if (f >= 1) return; e(0, 'ONDA', x, y, r * 1.06, { c1: '#f4e8d2', c2: M.c1, c3: M.c2, f, s, p: [0.3, 1, 1.7, 0.45], q: [1, 0, 0, 0], h: r * 0.34, op: 0.8 * (1 - f * f), bajo: 0 }); }
 function t3Crater(e, x, y, r, f, s, luz, n = 9) { e(0, 'GRIETA', x, y, r, t3o(luz, { f, s, p: [n, 1, 0, 0] })); }
 function t3Cascos(e, x, y, r, f, s, n = 14, M = t3Mat()) { e(1, 'ROCAS:' + n, x, y, r, t3o(M, { f, s, p: [0.75, 1.7, 5.2, 0.95], q: [0.32, Math.min(0.07, 7 / r), 0, 0], h: r * 0.8 })); }
 // ================================================================ Maestro de las Sombras
@@ -67,7 +67,7 @@ T3_FX.rbsismo = (o, f, e, t) => {   // los nudillos hunden el suelo: cráter, bl
 };
 T3_FX.rbpisa = (o, f, e, t) => { if (o.s === 2) { t3Crater(e, o.x, o.y, o.r * 1.2, f, o.x, { c1: '#ffe9a0', c2: '#ffb52e', c3: t3Mat().c3 }, 7); e(0, 'ONDA', o.x, o.y, o.r * 1.5, t3o(t3Mat(), { f, s: 1, p: [0.35, 1, 2.2, 0.2], h: 20 })); } t3Polvo(e, o.x, o.y, o.r * 1.5, f, o.y); };
 T3_FX.rbmuda = (o, f, e, t) => {   // cambio de forma: estalla en una nube de cuento con un torbellino de su color
-  const Q = o.q || o, C = RB_COL[o.n] || RB_COL[0]; e(1, 'BOCA:16', Q.x, Q.y, 62, t3o(T3_PAL.nub, { f, s: o.n || 0, p: [1, 0.55, 0.15, 0], q: [0.05, 0.42, 0, 0.3], h: 70, w: 1.4 })); e(1, 'GIRO:5', Q.x, Q.y, 62, { c1: '#ffffff', c2: C, c3: C, f, s: 2, al: 1 - acSuave(f, 0.45, 1), t: o.t, p: [0.95, 3, 9, 1.5 * acSuave(f, 0, 0.5)], q: [0.6, 0.24, 0, 0], h: 90 });
+  const Q = o.q || o, C = RB_COL[o.n] || RB_COL[0]; e(0, 'BOCA:14', Q.x, Q.y - 4, 74, t3o(T3_PAL.nub, { f: 0.12 + 0.88 * f, s: o.n || 0, p: [1, 0.3, 0.05, 0], q: [0.3, 0.3, 0, 0.3], h: 60, w: 1.4 })); e(1, 'GIRO:5', Q.x, Q.y, 62, { c1: '#ffffff', c2: C, c3: C, f, s: 2, al: 1 - acSuave(f, 0.45, 1), t: o.t, p: [0.95, 3, 9, 1.5 * acSuave(f, 0, 0.5)], q: [0.6, 0.24, 0, 0], h: 90 });
   e(0, 'ONDA', Q.x, Q.y, 88, { c1: '#ffffff', c2: C, c3: '#c43a16', f, s: 1, p: [0.3, 1, 2.4, 0.2], h: 26 }); e(1, 'ROCAS:12', Q.x, Q.y, 84, { c1: '#ffffff', c2: '#ffe08a', c3: C, f, s: 5, p: [1, 1.8, 4.4, 0.95], q: [0.2, 0.06, 0, 0], h: 80, bajo: 0 });
 };
 T3_FX.rbplum = (o, f, e, t) => { e(1, 'BOCA:5', o.x, o.y, 26, t3o(T3_PAL.oro, { f, s: o.s, a: o.a + Math.PI, p: [1, 0.4, 0.3, 0], q: [0, 0.3, 2, 0.5], h: 30 })); e(1, 'PICOS:7', o.x, o.y, 15, t3o(T3_PAL.oro, { f: Math.min(1, f * 1.4), s: o.s, a: o.s, p: [1.6, 1.1, 0, 0], q: [0.16, 1, 0, 0.3], h: 30, w: 2.2 })); };

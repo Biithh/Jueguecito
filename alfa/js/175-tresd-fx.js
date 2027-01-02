@@ -112,14 +112,15 @@ void main(){ if (gl_FragCoord.x < uCel.x || gl_FragCoord.y < uCel.y || gl_FragCo
 #ifdef SUELO
   vec2 p = vL.xz; float d = length(p), an = atan(p.y, p.x); a = 0.;
  #ifdef GRIETA
-  // suelo roto en losas: cada una se hunde hacia el centro y solo brilla el fondo de la raja, un instante
-  float ab = ea(F * 9., 2.), es = 2.3 + P.x * .17; float pxg = fwidth(p.x) * es; vec2 g = p * es, ig = floor(g), fg = g - ig, mg = vec2(0.), mr = vec2(0.); float md = 9., bd = 9.;
-  for (int j = -1; j < 2; j++) for (int i = -1; i < 2; i++) { vec2 b = vec2(float(i), float(j)), r = b + .08 + .84 * vec2(h3(vec3(ig + b, S)), h3(vec3(ig + b, S + 7.3))) - fg; float e = dot(r, r); if (e < md) { md = e; mr = r; mg = b; } }
-  for (int j = -2; j < 3; j++) for (int i = -2; i < 3; i++) { vec2 b = mg + vec2(float(i), float(j)), r = b + .08 + .84 * vec2(h3(vec3(ig + b, S)), h3(vec3(ig + b, S + 7.3))) - fg, v = r - mr; if (dot(v, v) > 1e-4) bd = min(bd, dot(.5 * (mr + r), normalize(v))); }
-  vec2 ce = (g + mr) / es; float dc = length(ce), hc = h3(vec3(ig + mg, S + 3.1)), va = 1. - smoothstep(.62, 1., F); if (dc > ab * (.5 + .44 * hc) + .04) discard;
-  float th = (.1 * pow(1. - min(dc, 1.), 1.4) * (.45 + 1.1 * h3(vec3(ig + mg, S + 9.))) + .006) * ab, fi = clamp(th / (pxg * .8), 0., 1.); th = max(th, pxg * .8); float lu = P.y * (1. - smoothstep(.1, .42, F)) * (1. - .8 * dc), x = (th - bd) / max(th, .001); float in_ = dot(ce / max(dc, .05), vec2(.5, .8));
-  if (x > 0.) { c = mix(C3 * .16, C2, smoothstep(.15, .6, x) * lu); c = mix(c, C1, smoothstep(.55, .95, x) * lu); a = .93 * va * fi * fi * (1. - smoothstep(.6, .98, dc)); }
-  else { float bo = smoothstep(.07, .0, bd - th) * (1. - dc), s = clamp(in_ * .7 + (hc - .5) * .7, -1., 1.) * (1. - .55 * dc); c = s + bo * .5 > 0. ? vec3(1., .93, .8) : vec3(.05, .03, .06); a = (abs(s) * .26 + max(0., bo) * .2) * va; }
+  // suelo roto: rajas que nacen del golpe, quiebran y se afilan hacia fuera, con alguna rama; el fondo brilla un instante y el labio de abajo coge la luz
+  float ab = ea(F * 9., 2.), va = 1. - smoothstep(.62, 1., F), nn = floor(clamp(P.x * .62, 4., 9.)), me = -9., gw = 1., sd = 0., pxg = fwidth(p.x);
+  for (int i = 0; i < 9; i++) { float k = float(i); if (k >= nn) break; float a0 = (k + .7 * (h3(vec3(k, S, 1.)) - .5)) / nn * 6.28318 + S, L = (.66 + .34 * h3(vec3(k, S, 2.))) * ab, z = d * 10. + k * 3., z0 = floor(z), wb = mix(h3(vec3(z0, S, k)), h3(vec3(z0 + 1., S, k)), z - z0) - .5;
+    float dd = mod(an - a0 + 3.14159, 6.28318) - 3.14159 - wb * .17 / (d + .12), w = .05 * pow(max(0., 1. - d / max(L, .01)), .7) * smoothstep(-.06, .3, d) * (.55 + .6 * h3(vec3(k, S, 4.)));
+    if (d < L && abs(dd) < 1.5) { float x = w - d * abs(sin(dd)); if (x / max(w, .001) > me) { me = x / max(w, .001); gw = w; sd = sign(dd); } }
+    float r0 = (.26 + .3 * h3(vec3(k, S, 5.))) * ab, sg = h3(vec3(k, S, 6.)) > .5 ? 1. : -1., d2_ = dd - sg * (d - r0) * 1.5 / (d + .2), w2 = .034 * smoothstep(L * .95, r0, d); if (d > r0 && d < L * .95 && abs(d2_) < 1.5) { float x = w2 - d * abs(sin(d2_)); if (x / max(w2, .001) > me) { me = x / max(w2, .001); gw = w2; sd = sign(d2_); } } }
+  float luB = P.y * (1. - smoothstep(.1, .42, F)) * (1. - .8 * d), bl = pxg * 1.2 / max(gw, .0005), lado = sd * dot(vec2(-sin(an), cos(an)), vec2(-.5, -.8)); if (me < -.55 - bl) discard;
+  if (me > 0.) { c = mix(C3 * .32, C3 * .1, smoothstep(0., .6, me)); c = mix(c, mix(C2, C1, smoothstep(.3, .9, me)), luB * smoothstep(.1, .5, me)); a = .95 * va * smoothstep(0., max(bl, .08), me); }
+  else { c = lado < 0. ? vec3(1., .93, .8) : vec3(.05, .03, .06); a = .34 * abs(lado) * va * smoothstep(-.55, -.05, me); }
  #endif
  #ifdef CHARCO
   float am = Q.x > 0. ? Q.x : 1., bo = mix(.95, .8, am) + am * (.1 * sin(an * 5. + S) + .09 * sin(an * 9. - T * 1.7 + S * 2.) + .13 * (no(vec3(cos(an) * 3., sin(an) * 3., T * .8 + S)) - .5)); bo *= AL; bo = min(bo, .8 + .17 * (1. - exp(-max(bo - .8, 0.) * 5.))); float q = bo - d; if (q < -.03) discard; float gi = log(d + .06) * 2.6 + T * P.x; vec2 pg = mat2(cos(gi), -sin(gi), sin(gi), cos(gi)) * p; float sw = fb(vec3(pg * 2.6, T * .35 + S)); c = mix(C3, C2, smoothstep(.48, .72, sw) * P.y * smoothstep(0., .3, q + .1)); c = mix(c, C1, smoothstep(.05, 0., abs(q - .01)) * P.z); a = smoothstep(-.03, .0, q) * P.w;

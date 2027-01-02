@@ -159,7 +159,7 @@ T3_HE.medico = { m: 'medico', f: 'cm', k: 50, canto: [1.3, 0.8, 0.8, 1],
     if (Q.reloading && Q.reloadTotal > 0) { S.L.push(['pistolaCarga', -clamp(1 - Q.reloadT / Q.reloadTotal, 0.001, 0.99), 9, '^']); S.apunta = 1; return; }
     if (u < 0.35) { t3Golpe(S, 'pistolaTira', u, 0.03, 0.14, 0.06, 0.35, '^', 9, 1.6); S.rec = fpGolpe(u, 0.02, 0.12); S.cab = -0.07 * S.rec; }
   }, antes(S) { if (S.rec) t3Tuerce(S.I, 'chest', 0, -0.12 * S.rec); },
-  tras(S) { const b = S.I.huesos.arma; if (!b) return; const s = S.gs('serrucho'), k = s >= 0 && s < 0.36 ? 0.001 : 1; b.scale.setScalar(k); if (k < 1) b.updateMatrixWorld(true); else if (S.gesto('uber') < 0 && !(S.Q.reloading && S.Q.reloadTotal > 0)) t3Apunta(S); },
+  tras(S) { const b = S.I.huesos.arma; if (!b) return; const s = S.gs('serrucho'), k = s >= 0 && s < 0.46 ? 0.001 : 1; b.scale.setScalar(k); if (k < 1) b.updateMatrixWorld(true); else if (S.gesto('uber') < 0 && !(S.Q.reloading && S.Q.reloadTotal > 0)) t3Apunta(S); },
 };
 // ---- Maestro de las Sombras: no pisa, se desliza; las garras barren bajas y las fisuras se encienden con cada sombra
 T3_HE.umbrarca = { m: 'umbrarca', f: 'cm', k: 53, tres: 0.8, corre: 'quieto', canto: [0.5, 0.36, 1.25, 1.2], echa: 0.34, gros: 1.9,
